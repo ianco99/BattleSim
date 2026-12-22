@@ -7,3 +7,4 @@ pub mod conditions;
 pub mod dice;
 pub mod effects;
 pub mod rulesets;
+pub mod spells;

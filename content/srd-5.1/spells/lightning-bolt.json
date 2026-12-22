@@ -1,0 +1,27 @@
+{
+    "id": "lightning-bolt",
+    "display_name": "Lightning Bolt",
+    "level": 3,
+    "school": "evocation",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "a bit of fur and a rod of amber, crystal, or glass"
+    },
+    "range": "self",
+    "targeting": {
+        "area": { "shape": { "line": { "length_in_feet": 100, "width_in_feet": 5 } } }
+    },
+    "resolution": {
+        "saving_throw": { "ability": "dexterity", "is_damage_halved_on_success": true }
+    },
+    "effects": [{ "damage": { "dice": "8d6", "damage_type": "lightning" } }],
+    "scaling": { "additional_dice": 1 },
+    "manual_features": [
+        {
+            "display_name": "Ignites Objects",
+            "summary": "Flammable objects in the area catch fire if no one is wearing or carrying them."
+        }
+    ]
+}

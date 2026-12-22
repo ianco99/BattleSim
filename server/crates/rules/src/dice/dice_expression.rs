@@ -113,6 +113,14 @@ impl DiceExpression {
         }
     }
 
+    pub fn strengthened(&self, additional_dice: u32, additional_amount: i64) -> DiceExpression {
+        DiceExpression {
+            dice_count: self.dice_count.saturating_add(additional_dice),
+            die_sides: self.die_sides,
+            flat_modifier: self.flat_modifier + additional_amount,
+        }
+    }
+
     fn parse_flat_value(
         text: &str,
         compact_text: &str,

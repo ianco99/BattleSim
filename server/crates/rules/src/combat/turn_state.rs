@@ -1,5 +1,6 @@
 use crate::attacks::Multiattack;
 use crate::combatants::CombatantID;
+use crate::spells::SpellCastThisTurn;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TurnState {
@@ -9,6 +10,7 @@ pub struct TurnState {
     has_disengaged: bool,
     remaining_movement_in_feet: u32,
     remaining_attacks: Multiattack,
+    spells_cast: Vec<SpellCastThisTurn>,
 }
 
 impl TurnState {
@@ -20,6 +22,7 @@ impl TurnState {
             has_disengaged: false,
             remaining_movement_in_feet: movement_in_feet,
             remaining_attacks: Multiattack::default(),
+            spells_cast: Vec::new(),
         }
     }
 
@@ -47,6 +50,10 @@ impl TurnState {
         &self.remaining_attacks
     }
 
+    pub fn spells_cast(&self) -> &[SpellCastThisTurn] {
+        &self.spells_cast
+    }
+
     pub(crate) fn mark_action_used(&mut self) {
         self.has_used_action = true;
     }
@@ -65,5 +72,9 @@ impl TurnState {
 
     pub(crate) fn set_remaining_attacks(&mut self, remaining_attacks: Multiattack) {
         self.remaining_attacks = remaining_attacks;
+    }
+
+    pub(crate) fn add_spell_cast(&mut self, spell_cast: SpellCastThisTurn) {
+        self.spells_cast.push(spell_cast);
     }
 }

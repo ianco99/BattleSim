@@ -4,6 +4,7 @@ use crate::combatants::{
     Ability, AbilityScores, CreatureSize, CreatureTrait, CreatureType, SkillProficiency,
 };
 use crate::conditions::ConditionKind;
+use crate::spells::Spellcasting;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct StatBlock {
@@ -26,4 +27,5 @@ pub struct StatBlock {
     pub attacks: Vec<AttackDefinition>,
     pub multiattack: Multiattack,
     pub special_actions: Vec<SpecialActionDefinition>,
+    pub spellcasting: Option<Spellcasting>,
 }

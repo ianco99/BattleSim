@@ -13,6 +13,28 @@ pub struct DamagePart {
 }
 
 impl DamagePart {
+    const DAMAGE_DIVISOR_AFTER_SAVING_THROW: u32 = 2;
+
+    pub fn from_roll(
+        damage_roll: DiceRoll,
+        damage_type: DamageType,
+        adjustment: DamageAdjustment,
+        is_halved_by_saving_throw: bool,
+    ) -> DamagePart {
+        let mut amount: u32 = damage_roll.total_at_least_zero();
+        if is_halved_by_saving_throw {
+            amount /= DamagePart::DAMAGE_DIVISOR_AFTER_SAVING_THROW;
+        }
+
+        DamagePart {
+            damage_type,
+            damage_roll: Some(damage_roll),
+            is_halved_by_saving_throw,
+            adjustment,
+            amount: adjustment.adjusted_amount(amount),
+        }
+    }
+
     pub fn total_amount(damage_parts: &[DamagePart]) -> u32 {
         let mut total_amount: u32 = 0;
         for damage_part in damage_parts {

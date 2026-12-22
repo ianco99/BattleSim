@@ -1,0 +1,17 @@
+use serde::Deserialize;
+
+use crate::combatants::Ability;
+use crate::spells::SpellAttackKind;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum SpellResolution {
+    Automatic,
+    AttackRoll {
+        kind: SpellAttackKind,
+    },
+    SavingThrow {
+        ability: Ability,
+        is_damage_halved_on_success: bool,
+    },
+}

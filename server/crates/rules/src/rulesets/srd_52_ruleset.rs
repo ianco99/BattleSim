@@ -1,6 +1,7 @@
 use crate::combatants::Combatant;
 use crate::conditions::{Condition, Exhaustion};
 use crate::rulesets::{Edition, Ruleset};
+use crate::spells::SpellCastThisTurn;
 
 pub struct Srd52Ruleset;
 
@@ -45,6 +46,18 @@ impl Ruleset for Srd52Ruleset {
 
     fn is_fooled_by_stealth(&self, _observer: &Combatant, stealth_total: i64) -> bool {
         stealth_total >= Srd52Ruleset::HIDE_DIFFICULTY_CLASS
+    }
+
+    fn can_cast_in_same_turn(
+        &self,
+        earlier_spell: SpellCastThisTurn,
+        next_spell: SpellCastThisTurn,
+    ) -> bool {
+        earlier_spell.is_cantrip() || next_spell.is_cantrip()
+    }
+
+    fn is_simultaneous_damage_rolled_once(&self) -> bool {
+        false
     }
 
     fn exhaustion_d20_penalty(&self, exhaustion: Exhaustion) -> u32 {

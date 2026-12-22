@@ -90,7 +90,7 @@ impl Battle {
             return Err(RuleViolation::CannotHealTheDead { combatant_id });
         }
 
-        self.restore_hit_points(combatant_id, amount);
+        self.restore_hit_points(combatant_id, amount, None);
         Ok(())
     }
 

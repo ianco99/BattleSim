@@ -192,7 +192,11 @@ impl Battle {
         }
     }
 
-    fn record_action_cost(&mut self, combatant_id: CombatantID, action_cost: ActionCost) {
+    pub(super) fn record_action_cost(
+        &mut self,
+        combatant_id: CombatantID,
+        action_cost: ActionCost,
+    ) {
         match action_cost {
             ActionCost::Action => self.record(BattleEvent::ActionUsed { combatant_id }),
             ActionCost::BonusAction => self.record(BattleEvent::BonusActionUsed { combatant_id }),

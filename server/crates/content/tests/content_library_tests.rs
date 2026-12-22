@@ -2,9 +2,11 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use content::monsters::{ChallengeRating, MonsterDefinition};
+use content::spells::SpellDefinition;
 use content::{ContentError, ContentLibrary, ContentProblem};
 use rules::actions::Recharge;
 use rules::rulesets::Edition;
+use rules::spells::SpellRange;
 
 const CONTENT_FOLDER: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../content");
 const TEMPORARY_FOLDER: &str = env!("CARGO_TARGET_TMPDIR");
@@ -36,16 +38,27 @@ const RAT: &str = r#"{
     ]
 }"#;
 
+fn load_single_entry(
+    test_name: &str,
+    folder: &str,
+    file_name: &str,
+    text: &str,
+) -> Result<ContentLibrary, ContentError> {
+    let content_folder: PathBuf = Path::new(TEMPORARY_FOLDER).join(test_name);
+    let edition_folder: PathBuf = content_folder.join("srd-5.1");
+    for entry_folder in ["monsters", "spells"] {
+        fs::create_dir_all(edition_folder.join(entry_folder)).unwrap();
+    }
+    fs::write(edition_folder.join(folder).join(file_name), text).unwrap();
+    ContentLibrary::load(Edition::Srd51, &content_folder)
+}
+
 fn load_single_monster(
     test_name: &str,
     file_name: &str,
     text: &str,
 ) -> Result<ContentLibrary, ContentError> {
-    let content_folder: PathBuf = Path::new(TEMPORARY_FOLDER).join(test_name);
-    let monster_folder: PathBuf = content_folder.join("srd-5.1").join("monsters");
-    fs::create_dir_all(&monster_folder).unwrap();
-    fs::write(monster_folder.join(file_name), text).unwrap();
-    ContentLibrary::load(Edition::Srd51, &content_folder)
+    load_single_entry(test_name, "monsters", file_name, text)
 }
 
 fn problem_with(test_name: &str, text: &str) -> ContentProblem {
@@ -309,4 +322,89 @@ fn the_proficiency_bonus_grows_with_the_challenge_rating() {
         );
     }
     assert!(ChallengeRating::try_from(String::from("1/3")).is_err());
+}
+
+const SPARK: &str = r#"{
+    "id": "spark",
+    "display_name": "Spark",
+    "level": 1,
+    "school": "evocation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": false },
+    "range": "touch",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+    "resolution": "automatic",
+    "effects": [{ "damage": { "dice": "1d4", "damage_type": "lightning" } }]
+}"#;
+
+fn problem_with_spell(test_name: &str, text: &str) -> ContentProblem {
+    match load_single_entry(test_name, "spells", "spark.json", text) {
+        Err(ContentError::InvalidEntry { source, .. }) => source,
+        other_result => panic!("expected an invalid entry, got {other_result:?}"),
+    }
+}
+
+#[test]
+fn a_new_file_is_a_new_spell() {
+    let library: ContentLibrary =
+        load_single_entry("new_spell", "spells", "spark.json", SPARK).unwrap();
+
+    let spark: &SpellDefinition = library.find_spell("spark").unwrap();
+    assert_eq!(spark.create_spell().name, "Spark");
+    assert_eq!(library.spells().len(), 1);
+}
+
+#[test]
+fn a_spell_that_cannot_work_is_rejected() {
+    for (test_name, text, expected_problem) in [
+        (
+            "spell_level",
+            SPARK.replace("\"level\": 1", "\"level\": 10"),
+            ContentProblem::SpellLevelTooHigh { level: 10 },
+        ),
+        (
+            "spell_effects",
+            SPARK.replace(
+                "[{ \"damage\": { \"dice\": \"1d4\", \"damage_type\": \"lightning\" } }]",
+                "[]",
+            ),
+            ContentProblem::SpellWithoutEffects,
+        ),
+        (
+            "spell_targets",
+            SPARK.replace("\"count\": 1", "\"count\": 0"),
+            ContentProblem::SpellWithoutTargets,
+        ),
+        (
+            "spell_self_range",
+            SPARK.replace("\"touch\"", "\"self\""),
+            ContentProblem::SpellRangeDoesNotFitItsTargets {
+                range: SpellRange::Caster,
+            },
+        ),
+        (
+            "spell_cone_range",
+            SPARK.replace(
+                "{ \"creatures\": { \"count\": 1, \"is_sight_required\": false } }",
+                "{ \"area\": { \"shape\": { \"cone\": { \"length_in_feet\": 15 } } } }",
+            ),
+            ContentProblem::SpellRangeDoesNotFitItsTargets {
+                range: SpellRange::Touch,
+            },
+        ),
+    ] {
+        assert_eq!(problem_with_spell(test_name, &text), expected_problem);
+    }
+}
+
+#[test]
+fn a_spell_file_cannot_hold_damage_that_was_already_rolled() {
+    let result: Result<ContentLibrary, ContentError> = load_single_entry(
+        "rolled_damage",
+        "spells",
+        "spark.json",
+        &SPARK.replace("\"damage\": {", "\"rolled_damage\": {"),
+    );
+
+    assert!(matches!(result, Err(ContentError::InvalidJson { .. })));
 }

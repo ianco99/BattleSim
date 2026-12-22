@@ -10,6 +10,7 @@ use rules::combatants::{
 use rules::conditions::ConditionKind;
 use rules::dice::DiceExpression;
 use rules::effects::Effect;
+use rules::spells::Spellcasting;
 
 pub struct StatBlockBuilder {
     stat_block: StatBlock,
@@ -54,6 +55,7 @@ impl StatBlockBuilder {
                 }],
                 multiattack: Multiattack::default(),
                 special_actions: Vec::new(),
+                spellcasting: None,
             },
         }
     }
@@ -196,6 +198,11 @@ impl StatBlockBuilder {
 
     pub fn special_action(mut self, special_action: SpecialActionDefinition) -> StatBlockBuilder {
         self.stat_block.special_actions.push(special_action);
+        self
+    }
+
+    pub fn spellcasting(mut self, spellcasting: Spellcasting) -> StatBlockBuilder {
+        self.stat_block.spellcasting = Some(spellcasting);
         self
     }
 

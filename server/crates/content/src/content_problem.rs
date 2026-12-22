@@ -1,5 +1,6 @@
 use rules::actions::Recharge;
 use rules::combatants::Ability;
+use rules::spells::SpellRange;
 use thiserror::Error;
 
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -32,4 +33,12 @@ pub enum ContentProblem {
     SpecialActionWithoutEffects { special_action_name: String },
     #[error("\"{name}\" has {recharge}, which a d6 cannot both fail and succeed")]
     ImpossibleRecharge { name: String, recharge: Recharge },
+    #[error("level {level} is above the highest spell level")]
+    SpellLevelTooHigh { level: u32 },
+    #[error("the spell does nothing")]
+    SpellWithoutEffects,
+    #[error("the spell targets no creatures")]
+    SpellWithoutTargets,
+    #[error("a range of {range} does not fit what the spell targets")]
+    SpellRangeDoesNotFitItsTargets { range: SpellRange },
 }

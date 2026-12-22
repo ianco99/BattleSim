@@ -1,0 +1,28 @@
+{
+    "id": "healing-word",
+    "display_name": "Healing Word",
+    "level": 1,
+    "school": "evocation",
+    "casting_time": "bonus_action",
+    "components": { "is_verbal": true, "is_somatic": false },
+    "range": { "distance": { "in_feet": 60 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+    "resolution": "automatic",
+    "effects": [
+        {
+            "only_if": {
+                "requirement": { "target_is_not": { "creature_type": "undead" } },
+                "effects": [
+                    {
+                        "only_if": {
+                            "requirement": { "target_is_not": { "creature_type": "construct" } },
+                            "effects": [{ "heal": { "dice": "1d4" } }]
+                        }
+                    }
+                ]
+            }
+        }
+    ],
+    "is_spellcasting_modifier_added": true,
+    "scaling": { "additional_dice": 1 }
+}

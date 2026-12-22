@@ -1,6 +1,6 @@
 use crate::actions::ActionOption;
-use crate::attacks::{AttackDefinition, AttackOutcome, Multiattack};
-use crate::combat::{Battle, BattleEvent, RuleViolation, TurnState};
+use crate::attacks::{AttackDefinition, AttackOutcome, AttackRange, Multiattack};
+use crate::combat::{Battle, BattleEvent, PreparedAttack, RuleViolation, TurnState};
 use crate::combatants::{Combatant, CombatantID, LifeState};
 use crate::dice::{AdvantageState, D20Roll};
 use crate::effects::EffectContext;
@@ -88,10 +88,7 @@ impl Battle {
         attacker_id: CombatantID,
         target_id: CombatantID,
     ) -> Result<(), RuleViolation> {
-        let target: &Combatant = self.state.roster().require(target_id)?;
-        if target.life_state() == LifeState::Dead {
-            return Err(RuleViolation::TargetIsDead { target_id });
-        }
+        self.require_target_not_dead(target_id)?;
 
         let attacker: &Combatant = self.state.roster().require(attacker_id)?;
         if attacker.conditions().is_charmed_by(target_id) {
@@ -99,6 +96,16 @@ impl Battle {
                 combatant_id: attacker_id,
                 charmer_id: target_id,
             });
+        }
+        Ok(())
+    }
+
+    pub(super) fn require_target_not_dead(
+        &self,
+        target_id: CombatantID,
+    ) -> Result<(), RuleViolation> {
+        if self.state.roster().require(target_id)?.life_state() == LifeState::Dead {
+            return Err(RuleViolation::TargetIsDead { target_id });
         }
         Ok(())
     }
@@ -128,9 +135,24 @@ impl Battle {
         attack: &AttackDefinition,
     ) {
         let attacker: &Combatant = &self.state.roster()[attacker_id];
+        let prepared_attack: PreparedAttack = PreparedAttack {
+            action_option: ActionOption::Attack { attack_index },
+            range: attack.range,
+            attack_bonus: attacker.attack_roll_bonus(attack, self.state.ruleset()),
+            hit_effects: attack.hit_effects.clone(),
+        };
+        self.roll_attack(attacker_id, target_id, &prepared_attack);
+    }
+
+    pub(super) fn roll_attack(
+        &mut self,
+        attacker_id: CombatantID,
+        target_id: CombatantID,
+        prepared_attack: &PreparedAttack,
+    ) {
+        let attacker: &Combatant = &self.state.roster()[attacker_id];
         let target: &Combatant = &self.state.roster()[target_id];
         let distance_in_feet: u32 = self.state.distance_between(attacker_id, target_id);
-        let attack_bonus: i64 = attacker.attack_roll_bonus(attack, self.state.ruleset());
         let target_armor_class: u32 = target.armor_class();
         let is_every_hit_critical: bool =
             target.conditions().is_critically_hit_from(distance_in_feet);
@@ -138,10 +160,11 @@ impl Battle {
         let helper_ids: Vec<CombatantID> =
             self.state.roster().helper_ids_for(attacker_id, target_id);
         let advantage_state: AdvantageState =
-            self.attack_advantage_state(attacker_id, target_id, attack);
+            self.attack_advantage_state(attacker_id, target_id, prepared_attack.range);
 
         let attack_roll: D20Roll = self.dice_roller.roll_d20(advantage_state);
-        let attack_total: i64 = i64::from(attack_roll.kept_die_result()) + attack_bonus;
+        let attack_total: i64 =
+            i64::from(attack_roll.kept_die_result()) + prepared_attack.attack_bonus;
         let mut outcome: AttackOutcome =
             AttackOutcome::from_attack_roll(attack_roll, attack_total, target_armor_class);
         if outcome == AttackOutcome::Hit && is_every_hit_critical {
@@ -150,15 +173,15 @@ impl Battle {
         self.record(BattleEvent::AttackRolled {
             attacker_id,
             target_id,
-            attack_index,
+            action_option: prepared_attack.action_option,
             distance_in_feet,
             attack_roll,
-            attack_bonus,
+            attack_bonus: prepared_attack.attack_bonus,
             attack_total,
             target_armor_class,
             outcome,
         });
-        self.expend_if_it_recharges(attacker_id, ActionOption::Attack { attack_index });
+        self.expend_if_it_recharges(attacker_id, prepared_attack.action_option);
 
         for helper_id in helper_ids {
             self.record(BattleEvent::HelpUsed {
@@ -176,7 +199,7 @@ impl Battle {
         }
 
         self.apply_effects(
-            &attack.hit_effects,
+            &prepared_attack.hit_effects,
             EffectContext {
                 source_id: attacker_id,
                 target_id,
@@ -191,7 +214,7 @@ impl Battle {
         &self,
         attacker_id: CombatantID,
         target_id: CombatantID,
-        attack: &AttackDefinition,
+        attack_range: AttackRange,
     ) -> AdvantageState {
         let ruleset: &dyn Ruleset = self.state.ruleset();
         let attacker: &Combatant = &self.state.roster()[attacker_id];
@@ -209,7 +232,7 @@ impl Battle {
             || self.has_pack_tactics_against(attacker_id, target_id)
             || target.conditions().is_easier_to_hit(distance_in_feet);
         let has_disadvantage: bool = !attacker.can_see(target, ruleset)
-            || self.is_attack_hindered(attacker_id, target_id, attack)
+            || self.is_attack_hindered(attacker_id, target_id, attack_range)
             || target.conditions().is_harder_to_hit(distance_in_feet)
             || (target.is_dodging() && can_target_see_attacker);
         AdvantageState::from_circumstances(has_advantage, has_disadvantage)
@@ -219,16 +242,15 @@ impl Battle {
         &self,
         attacker_id: CombatantID,
         target_id: CombatantID,
-        attack: &AttackDefinition,
+        attack_range: AttackRange,
     ) -> bool {
-        let is_ranged_attack_with_enemy_nearby: bool = attack.range.is_ranged()
+        let is_ranged_attack_with_enemy_nearby: bool = attack_range.is_ranged()
             && self.state.has_threatening_enemy_within(
                 attacker_id,
                 Battle::RANGED_ATTACK_NEARBY_ENEMY_DISTANCE_IN_FEET,
             );
         is_ranged_attack_with_enemy_nearby
-            || attack
-                .range
+            || attack_range
                 .is_beyond_normal_range(self.state.distance_between(attacker_id, target_id))
             || self.state.roster()[attacker_id]
                 .conditions()

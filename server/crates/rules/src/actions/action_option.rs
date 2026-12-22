@@ -4,6 +4,7 @@ use std::fmt;
 pub enum ActionOption {
     Attack { attack_index: usize },
     SpecialAction { special_action_index: usize },
+    Spell { spell_index: usize },
 }
 
 impl fmt::Display for ActionOption {
@@ -13,6 +14,7 @@ impl fmt::Display for ActionOption {
             ActionOption::SpecialAction {
                 special_action_index,
             } => write!(formatter, "special action {special_action_index}"),
+            ActionOption::Spell { spell_index } => write!(formatter, "spell {spell_index}"),
         }
     }
 }

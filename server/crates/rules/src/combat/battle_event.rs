@@ -1,3 +1,5 @@
+use std::collections::BTreeMap;
+
 use crate::actions::{ActionOption, ReadiedAction, ReadiedResponse, Recharge};
 use crate::attacks::{AttackBonus, AttackOutcome, DamagePart, Multiattack};
 use crate::battlefields::Position;
@@ -7,7 +9,8 @@ use crate::combatants::{
     SideID, StatBlock,
 };
 use crate::conditions::{Condition, ConditionEnding};
-use crate::dice::D20Roll;
+use crate::dice::{D20Roll, DiceRoll};
+use crate::spells::{SpellAim, SpellCastThisTurn};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum BattleEvent {
@@ -56,6 +59,19 @@ pub enum BattleEvent {
         combatant_id: CombatantID,
         target_id: CombatantID,
         special_action_index: usize,
+    },
+    SpellSlotExpended {
+        combatant_id: CombatantID,
+        slot_level: u32,
+        remaining_count: u32,
+    },
+    SpellCast {
+        caster_id: CombatantID,
+        spell_index: usize,
+        spell_cast: SpellCastThisTurn,
+        casting_level: u32,
+        aim: SpellAim,
+        target_ids: Vec<CombatantID>,
     },
     ActionOptionExpended {
         combatant_id: CombatantID,
@@ -210,7 +226,7 @@ pub enum BattleEvent {
     AttackRolled {
         attacker_id: CombatantID,
         target_id: CombatantID,
-        attack_index: usize,
+        action_option: ActionOption,
         distance_in_feet: u32,
         attack_roll: D20Roll,
         attack_bonus: i64,
@@ -239,6 +255,7 @@ pub enum BattleEvent {
     HitPointsRestored {
         combatant_id: CombatantID,
         amount: u32,
+        healing_roll: Option<DiceRoll>,
         remaining_hit_points: u32,
     },
     DeathSavingThrowRolled {
@@ -268,6 +285,8 @@ impl BattleEvent {
     const TURN_SLOT_SEPARATOR: &str = " | ";
     const SHARED_TURN_SEPARATOR: &str = " + ";
     const DAMAGE_PART_SEPARATOR: &str = " and ";
+    const SPELL_TARGET_SEPARATOR: &str = ", ";
+    const NO_SPELL_TARGETS: &str = "no one";
 
     pub fn describe(&self, battle: &Battle) -> String {
         match self {
@@ -360,6 +379,35 @@ impl BattleEvent {
                 ),
                 battle.combatant_name(*target_id)
             ),
+            BattleEvent::SpellSlotExpended {
+                combatant_id,
+                slot_level,
+                remaining_count,
+            } => format!(
+                "{} spends a level {slot_level} spell slot, {remaining_count} left",
+                battle.combatant_name(*combatant_id)
+            ),
+            BattleEvent::SpellCast {
+                caster_id,
+                spell_index,
+                aim,
+                target_ids,
+                ..
+            } => {
+                let targets: String = BattleEvent::describe_spell_targets(battle, target_ids);
+                let aim_description: String = match aim {
+                    SpellAim::Creatures { .. } => format!("on {targets}"),
+                    SpellAim::Point { center } => format!("at {center} and catches {targets}"),
+                    SpellAim::Direction { toward } => {
+                        format!("toward {toward} and catches {targets}")
+                    }
+                };
+                format!(
+                    "{} casts {} {aim_description}",
+                    battle.combatant_name(*caster_id),
+                    battle.spell_name(*caster_id, *spell_index)
+                )
+            }
             BattleEvent::ActionOptionExpended {
                 combatant_id,
                 action_option,
@@ -641,7 +689,7 @@ impl BattleEvent {
             BattleEvent::AttackRolled {
                 attacker_id,
                 target_id,
-                attack_index,
+                action_option,
                 distance_in_feet,
                 attack_roll,
                 attack_bonus,
@@ -652,7 +700,7 @@ impl BattleEvent {
                 "{} attacks {} with {} from {distance_in_feet} ft: d20 {attack_roll} {attack_bonus:+} = {attack_total} vs AC {target_armor_class}, {outcome}",
                 battle.combatant_name(*attacker_id),
                 battle.combatant_name(*target_id),
-                battle.attack_name(*attacker_id, *attack_index)
+                battle.action_option_name(*attacker_id, *action_option)
             ),
             BattleEvent::DamageDealt {
                 target_id,
@@ -688,11 +736,18 @@ impl BattleEvent {
             BattleEvent::HitPointsRestored {
                 combatant_id,
                 amount,
+                healing_roll,
                 remaining_hit_points,
-            } => format!(
-                "{} regains {amount} HP, {remaining_hit_points} HP now",
-                battle.combatant_name(*combatant_id)
-            ),
+            } => {
+                let roll_description: String = match healing_roll {
+                    Some(healing_roll) => format!(" ({healing_roll})"),
+                    None => String::new(),
+                };
+                format!(
+                    "{} regains {amount} HP{roll_description}, {remaining_hit_points} HP now",
+                    battle.combatant_name(*combatant_id)
+                )
+            }
             BattleEvent::DeathSavingThrowRolled {
                 combatant_id,
                 death_saving_throw_roll,
@@ -749,6 +804,28 @@ impl BattleEvent {
                 description.push_str(BattleEvent::DAMAGE_PART_SEPARATOR);
             }
             description.push_str(&damage_part.to_string());
+        }
+        description
+    }
+
+    fn describe_spell_targets(battle: &Battle, target_ids: &[CombatantID]) -> String {
+        let mut hit_counts_by_target_id: BTreeMap<CombatantID, u32> = BTreeMap::new();
+        for target_id in target_ids {
+            *hit_counts_by_target_id.entry(*target_id).or_insert(0) += 1;
+        }
+
+        let mut description: String = String::new();
+        for (target_id, hit_count) in &hit_counts_by_target_id {
+            if !description.is_empty() {
+                description.push_str(BattleEvent::SPELL_TARGET_SEPARATOR);
+            }
+            description.push_str(battle.combatant_name(*target_id));
+            if *hit_count > 1 {
+                description.push_str(&format!(" x{hit_count}"));
+            }
+        }
+        if description.is_empty() {
+            description.push_str(BattleEvent::NO_SPELL_TARGETS);
         }
         description
     }

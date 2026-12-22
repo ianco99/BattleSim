@@ -3,8 +3,8 @@ use crate::attacks::{AttackDefinition, AttackOutcome, DamagePart};
 use crate::combat::{Battle, BattleEvent, RuleViolation};
 use crate::combatants::{AbilityCheck, Combatant, CombatantID};
 use crate::conditions::{ActiveCondition, Binding, Condition};
-use crate::dice::{AdvantageState, D20Roll};
-use crate::effects::{Effect, EffectContext};
+use crate::dice::{AdvantageState, D20Roll, DiceRoll};
+use crate::effects::Effect;
 use crate::rulesets::Ruleset;
 
 impl Battle {
@@ -105,7 +105,7 @@ impl Battle {
         let attack_bonus: i64 = attacker.attack_roll_bonus(attack, self.state.ruleset());
         let is_attacker_hiding: bool = attacker.hiding_stealth_total().is_some();
         let has_disadvantage: bool = !attacker.has_sight()
-            || self.is_attack_hindered(attacker_id, bound_combatant_id, attack);
+            || self.is_attack_hindered(attacker_id, bound_combatant_id, attack.range);
         let advantage_state: AdvantageState =
             AdvantageState::from_circumstances(false, has_disadvantage);
 
@@ -134,11 +134,13 @@ impl Battle {
             return;
         }
 
-        let context: EffectContext = EffectContext {
-            is_critical_hit: outcome == AttackOutcome::CriticalHit,
-            ..EffectContext::without_attack_roll(attacker_id, bound_combatant_id)
-        };
-        self.damage_binding(bound_combatant_id, condition, binding, attack, context);
+        self.damage_binding(
+            bound_combatant_id,
+            condition,
+            binding,
+            attack,
+            outcome == AttackOutcome::CriticalHit,
+        );
     }
 
     fn damage_binding(
@@ -147,21 +149,20 @@ impl Battle {
         condition: Condition,
         binding: &Binding,
         attack: &AttackDefinition,
-        context: EffectContext,
+        is_critical_hit: bool,
     ) {
         let mut damage_parts: Vec<DamagePart> = Vec::new();
         for effect in &attack.hit_effects {
             if let Effect::Damage { dice, damage_type } = effect {
-                damage_parts.push(
-                    self.roll_damage_part(
-                        *dice,
-                        *damage_type,
-                        binding
-                            .damage_affinities
-                            .adjustment_for(*damage_type, false),
-                        context,
-                    ),
-                );
+                let damage_roll: DiceRoll = self.roll_damage(*dice, is_critical_hit);
+                damage_parts.push(DamagePart::from_roll(
+                    damage_roll,
+                    *damage_type,
+                    binding
+                        .damage_affinities
+                        .adjustment_for(*damage_type, false),
+                    false,
+                ));
             }
         }
         if damage_parts.is_empty() {

@@ -6,6 +6,7 @@ use crate::actions::SpecialActionDefinition;
 use crate::attacks::AttackDefinition;
 use crate::combat::RuleViolation;
 use crate::combatants::{Combatant, CombatantID, SideID};
+use crate::spells::{Spell, Spellcasting};
 
 pub struct CombatantRoster {
     combatants_by_id: BTreeMap<CombatantID, Combatant>,
@@ -70,6 +71,21 @@ impl CombatantRoster {
             None => Err(RuleViolation::UnknownSpecialAction {
                 combatant_id,
                 special_action_index,
+            }),
+        }
+    }
+
+    pub fn require_spell(
+        &self,
+        combatant_id: CombatantID,
+        spell_index: usize,
+    ) -> Result<(&Spellcasting, &Spell), RuleViolation> {
+        let combatant: &Combatant = self.require(combatant_id)?;
+        match (combatant.spellcasting(), combatant.spell(spell_index)) {
+            (Some(spellcasting), Some(spell)) => Ok((spellcasting, spell)),
+            _ => Err(RuleViolation::UnknownSpell {
+                combatant_id,
+                spell_index,
             }),
         }
     }

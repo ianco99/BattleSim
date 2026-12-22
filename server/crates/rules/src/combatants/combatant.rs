@@ -7,6 +7,7 @@ use crate::combatants::{
 use crate::conditions::{ActiveCondition, ActiveConditions, Condition, Exhaustion};
 use crate::dice::AdvantageState;
 use crate::rulesets::Ruleset;
+use crate::spells::{Spell, SpellSlots, Spellcasting};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Combatant {
@@ -23,6 +24,7 @@ pub struct Combatant {
     help_target_id: Option<CombatantID>,
     readied_action: Option<ReadiedAction>,
     expended_action_options: Vec<ActionOption>,
+    spell_slots: SpellSlots,
 }
 
 impl Combatant {
@@ -38,6 +40,10 @@ impl Combatant {
         position: Position,
     ) -> Combatant {
         let hit_points: HitPoints = HitPoints::new(stat_block.maximum_hit_points);
+        let spell_slots: SpellSlots = match &stat_block.spellcasting {
+            Some(spellcasting) => spellcasting.spell_slots.clone(),
+            None => SpellSlots::default(),
+        };
         Combatant {
             id,
             side_id,
@@ -52,6 +58,7 @@ impl Combatant {
             help_target_id: None,
             readied_action: None,
             expended_action_options: Vec::new(),
+            spell_slots,
         }
     }
 
@@ -220,7 +227,34 @@ impl Combatant {
             ActionOption::SpecialAction {
                 special_action_index,
             } => self.special_action(special_action_index)?.recharge,
+            ActionOption::Spell { .. } => None,
         }
+    }
+
+    pub fn spellcasting(&self) -> Option<&Spellcasting> {
+        self.stat_block.spellcasting.as_ref()
+    }
+
+    pub fn spell(&self, spell_index: usize) -> Option<&Spell> {
+        self.spellcasting()?.spells.get(spell_index)
+    }
+
+    pub fn spell_slots(&self) -> &SpellSlots {
+        &self.spell_slots
+    }
+
+    pub fn spell_attack_bonus(&self, spellcasting: &Spellcasting) -> i64 {
+        spellcasting.attack_bonus(
+            &self.stat_block.ability_scores,
+            self.stat_block.proficiency_bonus,
+        )
+    }
+
+    pub fn spell_difficulty_class(&self, spellcasting: &Spellcasting) -> u32 {
+        spellcasting.difficulty_class(
+            &self.stat_block.ability_scores,
+            self.stat_block.proficiency_bonus,
+        )
     }
 
     pub fn expended_action_options(&self) -> &[ActionOption] {
@@ -400,6 +434,10 @@ impl Combatant {
     pub(crate) fn regain(&mut self, action_option: ActionOption) {
         self.expended_action_options
             .retain(|expended_option: &ActionOption| *expended_option != action_option);
+    }
+
+    pub(crate) fn set_spell_slot_count(&mut self, slot_level: u32, count: u32) {
+        self.spell_slots.set_count_at(slot_level, count);
     }
 
     pub(crate) fn set_exhaustion(&mut self, exhaustion: Exhaustion) {

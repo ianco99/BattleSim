@@ -1,4 +1,4 @@
-use crate::battlefields::{Battlefield, Position, PositionError};
+use crate::battlefields::{Battlefield, MapPoint, Position, PositionError};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct SketchBattlefield {
@@ -61,5 +61,17 @@ impl Battlefield for SketchBattlefield {
         }
 
         Ok(())
+    }
+
+    fn middle_of_space(&self, position: Position) -> MapPoint {
+        MapPoint::at(position)
+    }
+
+    fn distance_to_point_in_feet(&self, from: Position, point: Position) -> u32 {
+        self.distance_in_feet(from, point)
+    }
+
+    fn check_point(&self, point: Position) -> Result<(), PositionError> {
+        self.check_position(point)
     }
 }

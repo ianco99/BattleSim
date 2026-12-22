@@ -2,7 +2,7 @@ use crate::attacks::DamagePart;
 use crate::combat::{Battle, BattleEvent};
 use crate::combatants::{Combatant, CombatantID, DeathSavingThrowOutcome, HitPoints, LifeState};
 use crate::conditions::{Condition, ConditionDuration};
-use crate::dice::{AdvantageState, D20Roll};
+use crate::dice::{AdvantageState, D20Roll, DiceRoll};
 use crate::rulesets::Ruleset;
 
 impl Battle {
@@ -42,7 +42,12 @@ impl Battle {
         self.change_life_state(target_id, life_state_after);
     }
 
-    pub(super) fn restore_hit_points(&mut self, combatant_id: CombatantID, amount: u32) {
+    pub(super) fn restore_hit_points(
+        &mut self,
+        combatant_id: CombatantID,
+        amount: u32,
+        healing_roll: Option<DiceRoll>,
+    ) {
         let combatant: &Combatant = &self.state.roster()[combatant_id];
         let life_state_after: LifeState = combatant.life_state_after_healing(amount);
         let hit_points_after: HitPoints = combatant.hit_points().after_healing(amount);
@@ -50,6 +55,7 @@ impl Battle {
         self.record(BattleEvent::HitPointsRestored {
             combatant_id,
             amount,
+            healing_roll,
             remaining_hit_points: hit_points_after.current(),
         });
 
@@ -103,7 +109,11 @@ impl Battle {
         });
 
         if outcome == DeathSavingThrowOutcome::RegainOneHitPoint {
-            self.restore_hit_points(combatant_id, Battle::HIT_POINTS_REGAINED_ON_NATURAL_TWENTY);
+            self.restore_hit_points(
+                combatant_id,
+                Battle::HIT_POINTS_REGAINED_ON_NATURAL_TWENTY,
+                None,
+            );
             return;
         }
 

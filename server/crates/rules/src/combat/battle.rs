@@ -10,6 +10,7 @@ mod movement;
 mod reactions;
 mod readied_actions;
 mod special_actions;
+mod spells;
 mod turns;
 
 use std::collections::btree_map::Values;
@@ -35,6 +36,7 @@ impl Battle {
     const UNKNOWN_COMBATANT_NAME: &str = "an unknown combatant";
     const UNKNOWN_ATTACK_NAME: &str = "an unknown attack";
     const UNKNOWN_SPECIAL_ACTION_NAME: &str = "an unknown special action";
+    const UNKNOWN_SPELL_NAME: &str = "an unknown spell";
 
     pub fn new(
         ruleset: Box<dyn Ruleset>,
@@ -136,6 +138,13 @@ impl Battle {
         }
     }
 
+    pub fn spell_name(&self, combatant_id: CombatantID, spell_index: usize) -> &str {
+        match self.state.roster().require_spell(combatant_id, spell_index) {
+            Ok((_, spell)) => &spell.name,
+            Err(_) => Battle::UNKNOWN_SPELL_NAME,
+        }
+    }
+
     pub fn action_option_name(
         &self,
         combatant_id: CombatantID,
@@ -148,6 +157,9 @@ impl Battle {
             ActionOption::SpecialAction {
                 special_action_index,
             } => special_action_index,
+            ActionOption::Spell { spell_index } => {
+                return self.spell_name(combatant_id, spell_index);
+            }
         };
         let combatant: &Combatant = match self.state.roster().find(combatant_id) {
             Some(combatant) => combatant,
@@ -284,6 +296,12 @@ impl Battle {
                 target_id,
                 special_action_index,
             } => self.resolve_use_special_action(combatant_id, target_id, special_action_index)?,
+            Intent::CastSpell {
+                caster_id,
+                spell_index,
+                casting_level,
+                aim,
+            } => self.resolve_cast_spell(caster_id, spell_index, casting_level, aim)?,
             Intent::BreakFree {
                 combatant_id,
                 condition,

@@ -8,6 +8,7 @@ use rules::combatants::{Combatant, CombatantID, CreatureTrait};
 use rules::conditions::{ActiveCondition, Condition};
 
 use crate::event_printer::EventPrinter;
+use crate::spell_advisor::SpellAdvisor;
 
 pub struct SkirmishDirector {
     battle: Battle,
@@ -49,6 +50,7 @@ impl SkirmishDirector {
             self.stand_up_if_prone(combatant_id);
             self.slip_out_of_melee(combatant_id);
             self.hide_before_shooting(combatant_id);
+            self.heal_an_ally(combatant_id);
             self.fight(combatant_id);
         }
 
@@ -57,7 +59,31 @@ impl SkirmishDirector {
         }
     }
 
+    fn heal_an_ally(&mut self, combatant_id: CombatantID) {
+        let healing_spell: Option<Intent> =
+            SpellAdvisor::new(&self.battle, self.combatant(combatant_id)).best_healing_spell();
+        if let Some(healing_spell) = healing_spell {
+            self.submit(healing_spell);
+        }
+    }
+
+    fn cast_a_harmful_spell(&mut self, combatant_id: CombatantID) -> bool {
+        let harmful_spell: Option<Intent> =
+            SpellAdvisor::new(&self.battle, self.combatant(combatant_id)).best_harmful_spell();
+        match harmful_spell {
+            Some(harmful_spell) => {
+                self.submit(harmful_spell);
+                true
+            }
+            None => false,
+        }
+    }
+
     fn fight(&mut self, combatant_id: CombatantID) {
+        if self.cast_a_harmful_spell(combatant_id) {
+            return;
+        }
+
         let target_id: CombatantID = match self.choose_target_for(combatant_id) {
             Some(target_id) => target_id,
             None => return,

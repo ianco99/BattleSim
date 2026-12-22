@@ -1,0 +1,19 @@
+{
+    "id": "fire-bolt",
+    "display_name": "Fire Bolt",
+    "level": 0,
+    "school": "evocation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": { "distance": { "in_feet": 120 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+    "resolution": { "attack_roll": { "kind": "ranged" } },
+    "effects": [{ "damage": { "dice": "1d10", "damage_type": "fire" } }],
+    "scaling": { "additional_dice": 1 },
+    "manual_features": [
+        {
+            "display_name": "Ignites Objects",
+            "summary": "A flammable object it hits catches fire if no one is wearing or carrying it."
+        }
+    ]
+}

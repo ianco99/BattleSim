@@ -300,6 +300,24 @@ impl BattleState {
                     combatant.regain(*action_option);
                 }
             }
+            BattleEvent::SpellSlotExpended {
+                combatant_id,
+                slot_level,
+                remaining_count,
+            } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_spell_slot_count(*slot_level, *remaining_count);
+                }
+            }
+            BattleEvent::SpellCast {
+                caster_id,
+                spell_cast,
+                ..
+            } => {
+                if let Some(active_turn) = self.turn_tracker.find_active_turn_mut(*caster_id) {
+                    active_turn.add_spell_cast(*spell_cast);
+                }
+            }
             BattleEvent::ReactionUsed { combatant_id } => {
                 if let Some(combatant) = self.roster.find_mut(*combatant_id) {
                     combatant.set_has_used_reaction(true);

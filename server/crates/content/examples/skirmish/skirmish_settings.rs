@@ -3,22 +3,26 @@ use rules::rulesets::Edition;
 pub struct SkirmishSettings {
     pub seed: u64,
     pub edition: Edition,
+    pub hero_ids: Vec<String>,
     pub monster_ids: Vec<String>,
 }
 
 impl SkirmishSettings {
     const SEED_ARGUMENT: &str = "--seed";
     const EDITION_ARGUMENT: &str = "--edition";
+    const HEROES_ARGUMENT: &str = "--heroes";
     const MONSTERS_ARGUMENT: &str = "--monsters";
-    const MONSTER_SEPARATOR: char = ',';
+    const ID_SEPARATOR: char = ',';
     const DEFAULT_SEED: u64 = 16;
-    const DEFAULT_MONSTER_IDS: [&str; 2] = ["ghoul", "skeleton"];
+    const DEFAULT_HERO_IDS: &str = "ser-aldric,brannoc";
+    const DEFAULT_MONSTER_IDS: &str = "ghoul,skeleton";
 
     pub fn from_arguments(arguments: &[String]) -> SkirmishSettings {
         let mut settings: SkirmishSettings = SkirmishSettings {
             seed: SkirmishSettings::DEFAULT_SEED,
             edition: Edition::Srd52,
-            monster_ids: Vec::new(),
+            hero_ids: SkirmishSettings::split_ids(SkirmishSettings::DEFAULT_HERO_IDS),
+            monster_ids: SkirmishSettings::split_ids(SkirmishSettings::DEFAULT_MONSTER_IDS),
         };
 
         for name_and_value in arguments.windows(2) {
@@ -30,21 +34,25 @@ impl SkirmishSettings {
                 SkirmishSettings::EDITION_ARGUMENT => {
                     settings.edition = SkirmishSettings::find_edition(value);
                 }
+                SkirmishSettings::HEROES_ARGUMENT => {
+                    settings.hero_ids = SkirmishSettings::split_ids(value);
+                }
                 SkirmishSettings::MONSTERS_ARGUMENT => {
-                    for monster_id in value.split(SkirmishSettings::MONSTER_SEPARATOR) {
-                        settings.monster_ids.push(String::from(monster_id));
-                    }
+                    settings.monster_ids = SkirmishSettings::split_ids(value);
                 }
                 _ => {}
             }
         }
 
-        if settings.monster_ids.is_empty() {
-            for monster_id in SkirmishSettings::DEFAULT_MONSTER_IDS {
-                settings.monster_ids.push(String::from(monster_id));
-            }
-        }
         settings
+    }
+
+    fn split_ids(ids: &str) -> Vec<String> {
+        let mut split_ids: Vec<String> = Vec::new();
+        for id in ids.split(SkirmishSettings::ID_SEPARATOR) {
+            split_ids.push(String::from(id));
+        }
+        split_ids
     }
 
     fn find_edition(edition_id: &str) -> Edition {

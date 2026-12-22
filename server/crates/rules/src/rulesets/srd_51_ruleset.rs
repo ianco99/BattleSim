@@ -1,6 +1,8 @@
+use crate::actions::ActionCost;
 use crate::combatants::Combatant;
 use crate::conditions::Exhaustion;
 use crate::rulesets::{Edition, Ruleset};
+use crate::spells::SpellCastThisTurn;
 
 pub struct Srd51Ruleset;
 
@@ -47,6 +49,23 @@ impl Ruleset for Srd51Ruleset {
 
     fn is_fooled_by_stealth(&self, observer: &Combatant, stealth_total: i64) -> bool {
         stealth_total > observer.passive_perception(self)
+    }
+
+    fn can_cast_in_same_turn(
+        &self,
+        earlier_spell: SpellCastThisTurn,
+        next_spell: SpellCastThisTurn,
+    ) -> bool {
+        match (earlier_spell.casting_time, next_spell.casting_time) {
+            (ActionCost::Action, ActionCost::Action) => true,
+            (ActionCost::Action, ActionCost::BonusAction) => earlier_spell.is_cantrip(),
+            (ActionCost::BonusAction, ActionCost::Action) => next_spell.is_cantrip(),
+            (ActionCost::BonusAction, ActionCost::BonusAction) => false,
+        }
+    }
+
+    fn is_simultaneous_damage_rolled_once(&self) -> bool {
+        true
     }
 
     fn exhaustion_d20_penalty(&self, _exhaustion: Exhaustion) -> u32 {

@@ -7,12 +7,14 @@ use std::path::{Path, PathBuf};
 use rules::rulesets::Edition;
 
 use crate::monsters::MonsterDefinition;
+use crate::spells::SpellDefinition;
 use crate::{ContentEntry, ContentError, ContentProblem};
 
 #[derive(Debug)]
 pub struct ContentLibrary {
     edition: Edition,
     monsters_by_id: BTreeMap<String, MonsterDefinition>,
+    spells_by_id: BTreeMap<String, SpellDefinition>,
 }
 
 impl ContentLibrary {
@@ -22,10 +24,13 @@ impl ContentLibrary {
         let edition_folder: PathBuf = content_folder.join(edition.id());
         let monsters_by_id: BTreeMap<String, MonsterDefinition> =
             ContentLibrary::load_entries::<MonsterDefinition>(&edition_folder)?;
+        let spells_by_id: BTreeMap<String, SpellDefinition> =
+            ContentLibrary::load_entries::<SpellDefinition>(&edition_folder)?;
 
         Ok(ContentLibrary {
             edition,
             monsters_by_id,
+            spells_by_id,
         })
     }
 
@@ -39,6 +44,14 @@ impl ContentLibrary {
 
     pub fn find_monster(&self, monster_id: &str) -> Option<&MonsterDefinition> {
         self.monsters_by_id.get(monster_id)
+    }
+
+    pub fn spells(&self) -> Values<'_, String, SpellDefinition> {
+        self.spells_by_id.values()
+    }
+
+    pub fn find_spell(&self, spell_id: &str) -> Option<&SpellDefinition> {
+        self.spells_by_id.get(spell_id)
     }
 
     fn load_entries<TEntry: ContentEntry>(

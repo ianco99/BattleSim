@@ -60,6 +60,46 @@ pub enum RuleViolation {
         combatant_id: CombatantID,
         action_option: ActionOption,
     },
+    #[error("Combatant {combatant_id} has no spell {spell_index}")]
+    UnknownSpell {
+        combatant_id: CombatantID,
+        spell_index: usize,
+    },
+    #[error("A level {spell_level} spell cannot be cast at level {casting_level}")]
+    WrongCastingLevel {
+        spell_level: u32,
+        casting_level: u32,
+    },
+    #[error("Combatant {combatant_id} has no level {slot_level} spell slot left")]
+    NoSpellSlotLeft {
+        combatant_id: CombatantID,
+        slot_level: u32,
+    },
+    #[error(
+        "Combatant {combatant_id} cannot cast spell {spell_index} after what it cast this turn"
+    )]
+    SpellNotAllowedThisTurn {
+        combatant_id: CombatantID,
+        spell_index: usize,
+    },
+    #[error("Spell {spell_index} of combatant {combatant_id} is not aimed that way")]
+    WrongSpellAim {
+        combatant_id: CombatantID,
+        spell_index: usize,
+    },
+    #[error("The spell needs {expected_count} targets but was given {given_count}")]
+    WrongTargetCount {
+        expected_count: u32,
+        given_count: u32,
+    },
+    #[error("The point {point} is {distance_in_feet} ft away, beyond {range_in_feet} ft")]
+    PointBeyondRange {
+        point: Position,
+        distance_in_feet: u32,
+        range_in_feet: u32,
+    },
+    #[error("Combatant {combatant_id} has to aim the spell away from its own space")]
+    AimedAtOwnSpace { combatant_id: CombatantID },
     #[error("Combatant {combatant_id} does not have {creature_trait}")]
     MissingTrait {
         combatant_id: CombatantID,

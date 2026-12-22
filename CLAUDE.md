@@ -22,6 +22,7 @@ cargo test --workspace
 cargo fmt --all
 cargo clippy --workspace --all-targets -- -D warnings
 cargo run -p content --example skirmish -- --edition srd-5.1 --monsters ghoul,skeleton --seed 16
+cargo run -p content --example skirmish -- --edition srd-5.2 --heroes ser-aldric,mirelle,tobren --monsters ogre,ogre,wolf --seed 2
 cargo run -p api
 
 cd web
@@ -42,13 +43,18 @@ CI (`.github/workflows`) runs fmt, clippy and tests for `server/`, and builds an
 - DM-only actions are `DungeonMasterCommand`s, kept apart from the `Intent`s that combatants submit. The API layer decides who may send which.
 - Content is data. A spell or feature is composed from effect primitives (`rules/src/effects`) in JSON. A new spell is new data; a new primitive is a new enum variant.
 - `ContentLibrary::load(edition, folder)` reads `content/<edition id>/<entry folder>/*.json`. Adding a file adds an entry; no code lists them. Unknown fields are errors, and each entry checks itself (`ContentEntry::check`).
-- What the engine cannot do yet for a monster goes in its `manual_features`, so the DM can see it and run it by hand. Remove it from there when the engine learns it.
+- What the engine cannot do yet for a monster or a spell goes in its `manual_features`, so the DM can see it and run it by hand. Remove it from there when the engine learns it.
 - All direct damage of one hit is one `DamageDealt` event with one `DamagePart` per damage type. Damage behind a saving throw is a separate event.
 - Every active condition has a `ConditionEnding`: when removed, after a turn in a given round, on a repeated saving throw, or when freed. The timed ones are checked when the creature's turn ends. `ConditionDuration` is the same thing as written in the JSON, before the battle turns it into rounds.
 - A condition that ends when freed has a `Binding` (a web): it has its own armor class and hit points, any creature can attack it (`Intent::AttackBinding`), and some also allow an ability check (`Intent::BreakFree`).
 - The first attack of a turn uses the action. If that attack belongs to the creature's `Multiattack`, the turn keeps the rest of it in `TurnState::remaining_attacks`. There is no separate Multiattack intent. Reactions are always a single attack.
-- `ActionOption` names one attack or special action of a stat block. Options with a `Recharge` are expended on use and roll a d6 at the start of each of the creature's turns.
+- `ActionOption` names one attack, special action or spell of a stat block. Options with a `Recharge` are expended on use and roll a d6 at the start of each of the creature's turns.
 - A special action has effects and a target but no attack roll.
+- A `Spell` says who it can target (`SpellTargeting`), how it is resolved (`SpellResolution`: automatic, attack roll or saving throw), its effects, and what it gains per upgrade (`SpellScaling`: one upgrade per slot level above its own, or at caster levels 5, 11 and 17 for a cantrip). `SpellDefinition` in `content` is the JSON file and creates the `Spell`.
+- `Battle::plan_spell` checks a casting and lists who it would affect without changing anything. `Intent::CastSpell` runs the same check. Clients and the AI use it to preview areas.
+- Weapon and spell attacks share `Battle::roll_attack`, which takes a `PreparedAttack`.
+- Damage shared by several creatures is rolled once: `Effect::with_damage_rolled` turns `Damage` into `RolledDamage`, which exists only in the engine and never in JSON.
+- A creature is in an area when the middle of its space is (`AreaOfEffect::covers`). `MapPoint` counts half feet, so the middle of a grid square is a whole number. On the grid, a sphere is centered on a corner between squares.
 - Traits that change the rules are `CreatureTrait` variants, and what they do lives in `combat/battle/creature_traits.rs`.
 - A move has a `MovementSource`: the turn's movement, or a special move (Aggressive, a readied move) with its own allowance that leaves the turn's movement alone.
 - Damage and conditions from the DM are applied exactly as given: resistances and vulnerabilities only change damage from effects.

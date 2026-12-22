@@ -2,6 +2,7 @@ use crate::actions::{ActionCost, ReadiedAction};
 use crate::battlefields::Position;
 use crate::combatants::CombatantID;
 use crate::conditions::Condition;
+use crate::spells::SpellAim;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Intent {
@@ -54,6 +55,12 @@ pub enum Intent {
         combatant_id: CombatantID,
         target_id: CombatantID,
         special_action_index: usize,
+    },
+    CastSpell {
+        caster_id: CombatantID,
+        spell_index: usize,
+        casting_level: u32,
+        aim: SpellAim,
     },
     BreakFree {
         combatant_id: CombatantID,

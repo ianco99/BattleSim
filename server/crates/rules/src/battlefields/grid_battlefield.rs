@@ -1,4 +1,4 @@
-use crate::battlefields::{Battlefield, Position, PositionError};
+use crate::battlefields::{Battlefield, MapPoint, Position, PositionError};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct GridBattlefield {
@@ -53,6 +53,26 @@ impl GridBattlefield {
         feet.saturating_add(GridBattlefield::HALF_CELL_IN_FEET) / GridBattlefield::CELL_SIZE_IN_FEET
             * GridBattlefield::CELL_SIZE_IN_FEET
     }
+
+    fn check_multiple_of_cell_size(position: Position) -> Result<(), PositionError> {
+        let is_on_grid: bool = position
+            .x_in_feet
+            .is_multiple_of(GridBattlefield::CELL_SIZE_IN_FEET)
+            && position
+                .y_in_feet
+                .is_multiple_of(GridBattlefield::CELL_SIZE_IN_FEET);
+        if !is_on_grid {
+            return Err(PositionError::NotOnGrid { position });
+        }
+        Ok(())
+    }
+
+    fn distance_from_cell_side_in_feet(cell_start_in_feet: u32, point_in_feet: u32) -> u32 {
+        if point_in_feet < cell_start_in_feet {
+            return cell_start_in_feet - point_in_feet;
+        }
+        (point_in_feet - cell_start_in_feet).saturating_sub(GridBattlefield::CELL_SIZE_IN_FEET)
+    }
 }
 
 impl Battlefield for GridBattlefield {
@@ -73,19 +93,31 @@ impl Battlefield for GridBattlefield {
     }
 
     fn check_position(&self, position: Position) -> Result<(), PositionError> {
-        let is_on_cell: bool = position
-            .x_in_feet
-            .is_multiple_of(GridBattlefield::CELL_SIZE_IN_FEET)
-            && position
-                .y_in_feet
-                .is_multiple_of(GridBattlefield::CELL_SIZE_IN_FEET);
-        if !is_on_cell {
-            return Err(PositionError::NotOnGrid { position });
-        }
+        GridBattlefield::check_multiple_of_cell_size(position)?;
 
         if position.x_in_feet >= self.width_in_feet() || position.y_in_feet >= self.height_in_feet()
         {
             return Err(PositionError::OutsideBattlefield { position });
+        }
+
+        Ok(())
+    }
+
+    fn middle_of_space(&self, position: Position) -> MapPoint {
+        MapPoint::middle_of_square(position, GridBattlefield::CELL_SIZE_IN_FEET)
+    }
+
+    fn distance_to_point_in_feet(&self, from: Position, point: Position) -> u32 {
+        GridBattlefield::distance_from_cell_side_in_feet(from.x_in_feet, point.x_in_feet).max(
+            GridBattlefield::distance_from_cell_side_in_feet(from.y_in_feet, point.y_in_feet),
+        )
+    }
+
+    fn check_point(&self, point: Position) -> Result<(), PositionError> {
+        GridBattlefield::check_multiple_of_cell_size(point)?;
+
+        if point.x_in_feet > self.width_in_feet() || point.y_in_feet > self.height_in_feet() {
+            return Err(PositionError::OutsideBattlefield { position: point });
         }
 
         Ok(())

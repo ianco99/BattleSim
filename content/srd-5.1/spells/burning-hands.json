@@ -1,0 +1,21 @@
+{
+    "id": "burning-hands",
+    "display_name": "Burning Hands",
+    "level": 1,
+    "school": "evocation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": "self",
+    "targeting": { "area": { "shape": { "cone": { "length_in_feet": 15 } } } },
+    "resolution": {
+        "saving_throw": { "ability": "dexterity", "is_damage_halved_on_success": true }
+    },
+    "effects": [{ "damage": { "dice": "3d6", "damage_type": "fire" } }],
+    "scaling": { "additional_dice": 1 },
+    "manual_features": [
+        {
+            "display_name": "Ignites Objects",
+            "summary": "Flammable objects in the area catch fire if no one is wearing or carrying them."
+        }
+    ]
+}

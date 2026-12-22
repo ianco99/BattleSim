@@ -1,6 +1,7 @@
 use crate::combatants::Combatant;
 use crate::conditions::Exhaustion;
 use crate::rulesets::Edition;
+use crate::spells::SpellCastThisTurn;
 
 pub trait Ruleset: Send {
     fn edition(&self) -> Edition;
@@ -20,6 +21,14 @@ pub trait Ruleset: Send {
     fn has_initiative_disadvantage(&self, combatant: &Combatant) -> bool;
 
     fn is_fooled_by_stealth(&self, observer: &Combatant, stealth_total: i64) -> bool;
+
+    fn can_cast_in_same_turn(
+        &self,
+        earlier_spell: SpellCastThisTurn,
+        next_spell: SpellCastThisTurn,
+    ) -> bool;
+
+    fn is_simultaneous_damage_rolled_once(&self) -> bool;
 
     fn exhaustion_d20_penalty(&self, exhaustion: Exhaustion) -> u32;
 

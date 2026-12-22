@@ -8,8 +8,8 @@ use rules::combatants::{
 use rules::conditions::ConditionKind;
 use serde::Deserialize;
 
-use crate::monsters::{ChallengeRating, HitPointDefinition, ManualFeature};
-use crate::{ContentEntry, ContentProblem};
+use crate::monsters::{ChallengeRating, HitPointDefinition};
+use crate::{ContentEntry, ContentProblem, ManualFeature};
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -68,6 +68,7 @@ impl MonsterDefinition {
             attacks: self.attacks.clone(),
             multiattack: self.multiattack.clone(),
             special_actions: self.special_actions.clone(),
+            spellcasting: None,
         }
     }
 

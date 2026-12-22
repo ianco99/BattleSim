@@ -7,8 +7,6 @@ use crate::effects::{Effect, EffectContext};
 use crate::rulesets::Ruleset;
 
 impl Battle {
-    const DAMAGE_DIVISOR_AFTER_SAVING_THROW: u32 = 2;
-
     pub(super) fn apply_effects(&mut self, effects: &[Effect], context: EffectContext) {
         let applicable_effects: Vec<&Effect> =
             Effect::applicable_among(effects, &self.state.roster()[context.target_id], context);
@@ -34,7 +32,15 @@ impl Battle {
                     *is_damage_halved_on_success,
                     context,
                 ),
-                Effect::Damage { .. } | Effect::OnlyIf { .. } => {}
+                Effect::Heal { dice } => {
+                    let healing_roll: DiceRoll = self.dice_roller.roll(*dice);
+                    self.restore_hit_points(
+                        context.target_id,
+                        healing_roll.total_at_least_zero(),
+                        Some(healing_roll),
+                    );
+                }
+                Effect::Damage { .. } | Effect::RolledDamage { .. } | Effect::OnlyIf { .. } => {}
             }
         }
     }
@@ -121,11 +127,25 @@ impl Battle {
     fn apply_damage_effects(&mut self, effects: &[&Effect], context: EffectContext) {
         let mut damage_parts: Vec<DamagePart> = Vec::new();
         for effect in effects {
-            if let Effect::Damage { dice, damage_type } = effect {
-                let adjustment: DamageAdjustment =
-                    self.state.roster()[context.target_id].damage_adjustment_for(*damage_type);
-                damage_parts.push(self.roll_damage_part(*dice, *damage_type, adjustment, context));
-            }
+            let (damage_roll, damage_type): (DiceRoll, DamageType) = match effect {
+                Effect::Damage { dice, damage_type } => (
+                    self.roll_damage(*dice, context.is_critical_hit),
+                    *damage_type,
+                ),
+                Effect::RolledDamage {
+                    damage_roll,
+                    damage_type,
+                } => (damage_roll.clone(), *damage_type),
+                _ => continue,
+            };
+            let adjustment: DamageAdjustment =
+                self.state.roster()[context.target_id].damage_adjustment_for(damage_type);
+            damage_parts.push(DamagePart::from_roll(
+                damage_roll,
+                damage_type,
+                adjustment,
+                context.is_damage_halved,
+            ));
         }
 
         if !damage_parts.is_empty() {
@@ -133,30 +153,10 @@ impl Battle {
         }
     }
 
-    pub(super) fn roll_damage_part(
-        &mut self,
-        dice: DiceExpression,
-        damage_type: DamageType,
-        adjustment: DamageAdjustment,
-        context: EffectContext,
-    ) -> DamagePart {
-        let rolled_dice: DiceExpression = if context.is_critical_hit {
-            dice.with_doubled_dice()
-        } else {
-            dice
-        };
-        let damage_roll: DiceRoll = self.dice_roller.roll(rolled_dice);
-        let mut amount: u32 = damage_roll.total_at_least_zero();
-        if context.is_damage_halved {
-            amount /= Battle::DAMAGE_DIVISOR_AFTER_SAVING_THROW;
+    pub(super) fn roll_damage(&mut self, dice: DiceExpression, is_critical_hit: bool) -> DiceRoll {
+        if is_critical_hit {
+            return self.dice_roller.roll(dice.with_doubled_dice());
         }
-
-        DamagePart {
-            damage_type,
-            damage_roll: Some(damage_roll),
-            is_halved_by_saving_throw: context.is_damage_halved,
-            adjustment,
-            amount: adjustment.adjusted_amount(amount),
-        }
+        self.dice_roller.roll(dice)
     }
 }

@@ -22,14 +22,7 @@ impl Battle {
         self.require_recharged(combatant_id, action_option)?;
         self.require_target_open_to_harm(combatant_id, target_id)?;
 
-        let distance_in_feet: u32 = self.state.distance_between(combatant_id, target_id);
-        if distance_in_feet > special_action.range_in_feet {
-            return Err(RuleViolation::TargetBeyondRange {
-                target_id,
-                distance_in_feet,
-                range_in_feet: special_action.range_in_feet,
-            });
-        }
+        self.require_target_within(combatant_id, target_id, special_action.range_in_feet)?;
         self.require_target_in_sight(combatant_id, target_id)?;
 
         self.record(BattleEvent::ActionUsed { combatant_id });
@@ -57,6 +50,23 @@ impl Battle {
             return Err(RuleViolation::NotRechargedYet {
                 combatant_id,
                 action_option,
+            });
+        }
+        Ok(())
+    }
+
+    pub(super) fn require_target_within(
+        &self,
+        combatant_id: CombatantID,
+        target_id: CombatantID,
+        range_in_feet: u32,
+    ) -> Result<(), RuleViolation> {
+        let distance_in_feet: u32 = self.state.distance_between(combatant_id, target_id);
+        if distance_in_feet > range_in_feet {
+            return Err(RuleViolation::TargetBeyondRange {
+                target_id,
+                distance_in_feet,
+                range_in_feet,
             });
         }
         Ok(())
