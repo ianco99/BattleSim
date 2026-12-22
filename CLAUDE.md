@@ -1,0 +1,66 @@
+# BattleSim
+
+Multiplayer battle simulator for the 5e rules (2014 = SRD 5.1, 2024 = SRD 5.2). Accounts, rooms, live battles that every room member sees, and characters players can claim when the DM allows it.
+
+## Layout
+
+| Folder | What it is |
+|---|---|
+| `server/crates/rules` | The rules engine. No IO, no async, no web, no logging. Deterministic from a seed. |
+| `server/crates/content` | Loads and validates content JSON into typed definitions. |
+| `server/crates/api` | Axum binary: composition root, HTTP, WebSocket, auth, room actors, Postgres via sqlx. |
+| `server/migrations` | SQL migrations. |
+| `content/srd-5.1`, `content/srd-5.2` | Classes, species, spells, monsters and conditions as JSON. |
+| `web` | React + TypeScript + Vite, deployed to GitHub Pages. |
+
+## Commands
+
+```
+cd server
+cargo build
+cargo test --workspace
+cargo fmt --all
+cargo clippy --workspace --all-targets -- -D warnings
+cargo run -p api
+
+cd web
+npm install
+npm run dev        # http://localhost:5173/BattleSim/
+npm run build      # tsc type check, then vite build into web/dist
+```
+
+CI (`.github/workflows`) runs fmt, clippy and tests for `server/`, and builds and deploys `web/` to Pages. The production API URL comes from the repository variable `API_URL`.
+
+## Architecture
+
+- `rules` is the engine-free logic. `api` is a thin shell around it. `web` is a mirror: it draws state and sends intents, and it never resolves a rule.
+- A battle is its seed plus an ordered log of `BattleEvent`s. `resolve(intent)` produces events and `apply(event)` is the only way battle state changes. Replays, DM rewind and reconnects all build on this.
+- Content is data. A spell or feature is composed from effect primitives in JSON. A new spell is new data; a new primitive is a new enum variant.
+- The ruleset (`Srd51` or `Srd52`) belongs to the room. Mechanics that differ between editions branch on it.
+- Positions are in feet. The rules ask the battlefield for distances and never check whether it is a grid or a sketch.
+- Each room is an actor: a tokio task that owns its battle, takes commands on an `mpsc` channel and publishes events on a `broadcast` channel.
+- Protocol types are Rust structs. TypeScript types are generated from them with `ts-rs` into `web/src/protocol/generated/`; never edit those by hand.
+- Composition roots are explicit and read top to bottom: `server/crates/api/src/main.rs` and `web/src/main.tsx`.
+- Auth uses bearer session tokens, not cookies, because the Pages site and the API are on different sites. Only the SHA-256 of a token is stored.
+
+## Conventions
+
+These are Ian's global rules applied to Rust and TypeScript.
+
+- No comments, except a short `//TODO:` for unfinished work. When something is unclear, rename or extract until it is not.
+- No `utils`, `helpers`, `common` or `misc` modules and no grab-bag free functions. Behaviour goes in `impl` blocks (Rust) or classes (TS) on the type that owns the data. React components are function components because React requires it; logic they need lives in classes.
+- Explicit types on every `let`/`const` binding, parameter and return. No `any`. No `as` casts to silence the compiler.
+- Long, descriptive names, no abbreviations: `ApplicationProperties`, not `AppProps`. IDs are written `ID`: `CombatantID` in Rust types, `combatantID` in TS. Rust fields and functions stay `snake_case` because the compiler requires it: `combatant_id`.
+- Booleans start with `is`, `has` or `can`. Maps are named `<value>_by_<key>` / `<value>By<Key>`.
+- Logic code prefers plain `for` loops over iterator or array method chains. `.map` in JSX to render a list is fine.
+- Read-only state: private fields plus getter methods in Rust, `public readonly` fields in TS.
+- Guard clauses return early. Errors are dedicated types (`thiserror` in Rust) with messages that name the thing and its IDs. No `unwrap()` outside tests and startup.
+- One primary type per file, named after the file.
+- Indentation is four spaces everywhere. Rust formatting is whatever `cargo fmt` produces.
+- Patterns are written by hand (actors, the store, the event log, the AI). Cryptography and serialization come from vetted crates.
+
+## Content and license
+
+- Only SRD 5.1 and SRD 5.2 content ships (CC-BY-4.0). Do not add text, names or mechanics from non-SRD books, renamed or not.
+- Every content entry has an `id` and a separate `display_name`.
+- The public name of the site must not use the "D&D" or "Dungeons & Dragons" trademarks. The site carries the CC-BY attribution statement.

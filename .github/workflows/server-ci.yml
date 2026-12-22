@@ -1,0 +1,26 @@
+name: Server
+
+on:
+  push:
+    branches: [main]
+    paths: ["server/**", "content/**", ".github/workflows/server-ci.yml"]
+  pull_request:
+    paths: ["server/**", "content/**", ".github/workflows/server-ci.yml"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: server
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: server
+      - run: cargo fmt --all --check
+      - run: cargo clippy --workspace --all-targets -- -D warnings
+      - run: cargo test --workspace
