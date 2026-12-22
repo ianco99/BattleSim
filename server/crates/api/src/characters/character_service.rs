@@ -12,6 +12,7 @@ use crate::ApiError;
 use crate::accounts::UserID;
 use crate::characters::{CharacterDraft, CharacterID, CharacterPreview, CharacterView};
 use crate::compendium::Compendium;
+use crate::tables::{CombatantFeature, LoadedCreature};
 
 pub struct CharacterService {
     database: PgPool,
@@ -51,6 +52,22 @@ impl CharacterService {
         choices: &CharacterChoices,
     ) -> Result<CharacterSheet, CharacterProblem> {
         CharacterBuilder::new(self.compendium.library(edition), choices)?.build()
+    }
+
+    pub async fn load_creature(
+        &self,
+        owner_id: UserID,
+        character_id: CharacterID,
+    ) -> Result<LoadedCreature, ApiError> {
+        let character: CharacterView = self.find(owner_id, character_id).await?;
+        let sheet: CharacterSheet = self
+            .build(character.edition, &character.choices)
+            .map_err(ApiError::invalid_input)?;
+        Ok(LoadedCreature {
+            edition: character.edition,
+            stat_block: sheet.stat_block,
+            features: CombatantFeature::of_character(&sheet.features),
+        })
     }
 
     pub async fn list(&self, owner_id: UserID) -> Result<Vec<CharacterView>, ApiError> {

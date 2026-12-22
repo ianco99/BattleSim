@@ -21,7 +21,7 @@ mod turns;
 use std::collections::btree_map::Values;
 
 use crate::actions::ActionOption;
-use crate::battlefields::Battlefield;
+use crate::battlefields::{Battlefield, Position};
 use crate::combat::{
     BattleEvent, BattlePhase, BattleState, DungeonMasterCommand, InitiativeEntry, Intent,
     InterruptedAction, InterruptedMove, RuleViolation, TurnSlot, TurnState, TurnTracker,
@@ -63,9 +63,13 @@ impl Battle {
     ) -> Battle {
         let mut battle: Battle = Battle::new(ruleset, battlefield, dice_roller);
         for event in events {
-            battle.record(event.clone());
+            battle.repeat(event.clone());
         }
         battle
+    }
+
+    pub fn repeat(&mut self, event: BattleEvent) {
+        self.record(event);
     }
 
     pub fn ruleset(&self) -> &dyn Ruleset {
@@ -148,6 +152,16 @@ impl Battle {
             Some(combatant) => combatant.name(),
             None => Battle::UNKNOWN_COMBATANT_NAME,
         }
+    }
+
+    pub fn is_space_free(
+        &self,
+        position: Position,
+        moving_combatant_id: Option<CombatantID>,
+    ) -> bool {
+        self.state
+            .check_space_is_free(position, moving_combatant_id)
+            .is_ok()
     }
 
     pub fn attack_name(&self, combatant_id: CombatantID, attack_index: usize) -> &str {

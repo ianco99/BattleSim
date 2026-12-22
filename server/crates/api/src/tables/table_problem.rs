@@ -1,0 +1,60 @@
+use thiserror::Error;
+
+#[derive(Debug, Error, PartialEq, Eq)]
+pub enum TableProblem {
+    #[error("Only the DM can do that")]
+    OnlyDungeonMaster,
+    #[error("Only a player can do that")]
+    OnlyPlayer,
+    #[error("You are not in this room")]
+    NotAMember,
+    #[error("You do not control {combatant_name}")]
+    NotInControl { combatant_name: String },
+    #[error("{message}")]
+    RuleBroken { message: String },
+    #[error("That combatant is not in the battle")]
+    UnknownCombatant,
+    #[error("There is no monster called {monster_id}")]
+    UnknownMonster { monster_id: String },
+    #[error("That character could not be read")]
+    UnknownCharacter,
+    #[error("{name} is a character for {needed_edition}, and this room plays {room_edition}")]
+    WrongEdition {
+        name: String,
+        needed_edition: String,
+        room_edition: String,
+    },
+    #[error("Add between 1 and {maximum_count} at a time")]
+    WrongCount { maximum_count: u32 },
+    #[error("A battle holds at most {maximum_count} combatants")]
+    TooManyCombatants { maximum_count: usize },
+    #[error("There is no free space left on the battlefield")]
+    NoFreeSpace,
+    #[error("A battlefield measures {shortest_side_in_feet} to {longest_side_in_feet} ft per side")]
+    BattlefieldSize {
+        shortest_side_in_feet: u32,
+        longest_side_in_feet: u32,
+    },
+    #[error("Answer the pending reaction first")]
+    ReactionPending,
+    #[error("There is nothing to undo")]
+    NothingToUndo,
+    #[error("Claiming is turned off")]
+    ClaimingDisabled,
+    #[error("You already asked for {name}")]
+    AlreadyClaimed { name: String },
+    #[error("{name} already has a player")]
+    AlreadyControlled { name: String },
+    #[error("Wait until the DM answers your other requests")]
+    TooManyClaims,
+    #[error("That request no longer exists")]
+    UnknownClaim,
+    #[error("Only a player of this room can control a combatant")]
+    ControllerNotAPlayer,
+    #[error("The map does not fit there")]
+    InvalidMapPlacement,
+    #[error("That drawing cannot be read")]
+    InvalidStroke,
+    #[error("The drawing holds at most {maximum_count} strokes")]
+    TooManyStrokes { maximum_count: usize },
+}

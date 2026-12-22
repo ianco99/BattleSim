@@ -1,0 +1,99 @@
+use rules::combat::Battle;
+use rules::combatants::{CombatantID, SideID};
+use serde::Serialize;
+use ts_rs::TS;
+
+use crate::tables::{Audience, TableSettings};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
+#[serde(rename_all = "snake_case")]
+#[ts(export)]
+pub enum DecisionKind {
+    OpportunityAttack,
+    ReactionSpell,
+    ReadiedAction,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct ReactionOfferView {
+    pub reactor_id: CombatantID,
+    pub attack_indices: Vec<usize>,
+    pub spell_indices: Vec<usize>,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct DecisionView {
+    pub kind: DecisionKind,
+    pub cause_id: CombatantID,
+    pub offers: Vec<ReactionOfferView>,
+}
+
+impl DecisionView {
+    pub fn create(
+        battle: &Battle,
+        settings: &TableSettings,
+        audience: Audience,
+    ) -> Option<DecisionView> {
+        let mut decision: DecisionView = DecisionView::find_pending(battle)?;
+        if audience == Audience::Players {
+            decision.offers.retain(|offer: &ReactionOfferView| {
+                let side_id: Option<SideID> = battle
+                    .combatant(offer.reactor_id)
+                    .map(|combatant| combatant.side_id());
+                side_id == Some(TableSettings::party_side_id())
+                    || settings.controller_of(offer.reactor_id).is_player()
+            });
+            if settings.is_concealed(decision.cause_id) && decision.offers.is_empty() {
+                return None;
+            }
+        }
+        Some(decision)
+    }
+
+    fn find_pending(battle: &Battle) -> Option<DecisionView> {
+        if let Some(interrupted_action) = battle.interrupted_action() {
+            let mut offers: Vec<ReactionOfferView> = Vec::new();
+            for offer in interrupted_action.offers() {
+                offers.push(ReactionOfferView {
+                    reactor_id: offer.reactor_id(),
+                    attack_indices: Vec::new(),
+                    spell_indices: offer.spell_indices().to_vec(),
+                });
+            }
+            return Some(DecisionView {
+                kind: DecisionKind::ReactionSpell,
+                cause_id: interrupted_action.pending_action().actor_id(),
+                offers,
+            });
+        }
+
+        if let Some(interrupted_move) = battle.interrupted_move() {
+            let mut offers: Vec<ReactionOfferView> = Vec::new();
+            for offer in interrupted_move.offers() {
+                offers.push(ReactionOfferView {
+                    reactor_id: offer.reactor_id(),
+                    attack_indices: offer.attack_indices().to_vec(),
+                    spell_indices: Vec::new(),
+                });
+            }
+            return Some(DecisionView {
+                kind: DecisionKind::OpportunityAttack,
+                cause_id: interrupted_move.combatant_id(),
+                offers,
+            });
+        }
+
+        let triggered_combatant_id: CombatantID = battle.triggered_combatant_id()?;
+        Some(DecisionView {
+            kind: DecisionKind::ReadiedAction,
+            cause_id: triggered_combatant_id,
+            offers: vec![ReactionOfferView {
+                reactor_id: triggered_combatant_id,
+                attack_indices: Vec::new(),
+                spell_indices: Vec::new(),
+            }],
+        })
+    }
+}

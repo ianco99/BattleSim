@@ -4,9 +4,11 @@ CREATE TABLE rooms (
     name TEXT NOT NULL,
     edition TEXT NOT NULL,
     invite_code TEXT NOT NULL UNIQUE,
-    table_state JSONB NOT NULL,
+    settings JSONB NOT NULL,
     created_at TIMESTAMPTZ NOT NULL DEFAULT now()
 );
+
+CREATE INDEX rooms_by_owner ON rooms (owner_id);
 
 CREATE TABLE room_members (
     room_id BIGINT NOT NULL REFERENCES rooms (id) ON DELETE CASCADE,
@@ -30,17 +32,17 @@ CREATE TABLE battle_events (
     battle_id BIGINT NOT NULL REFERENCES battles (id) ON DELETE CASCADE,
     event_index BIGINT NOT NULL,
     step_number BIGINT NOT NULL,
+    is_concealed BOOLEAN NOT NULL,
     payload JSONB NOT NULL,
     PRIMARY KEY (battle_id, event_index)
 );
 
 CREATE TABLE room_strokes (
-    id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     room_id BIGINT NOT NULL REFERENCES rooms (id) ON DELETE CASCADE,
-    payload JSONB NOT NULL
+    stroke_id BIGINT NOT NULL,
+    payload JSONB NOT NULL,
+    PRIMARY KEY (room_id, stroke_id)
 );
-
-CREATE INDEX room_strokes_by_room ON room_strokes (room_id, id);
 
 CREATE TABLE room_maps (
     room_id BIGINT PRIMARY KEY REFERENCES rooms (id) ON DELETE CASCADE,

@@ -3,7 +3,7 @@ use crate::conditions::Exhaustion;
 use crate::rulesets::Edition;
 use crate::spells::SpellCastThisTurn;
 
-pub trait Ruleset: Send {
+pub trait Ruleset: Send + Sync {
     fn edition(&self) -> Edition;
 
     fn is_ally_space_difficult_terrain(&self) -> bool;

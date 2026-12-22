@@ -437,8 +437,15 @@ impl BattleEvent {
             BattleEvent::ActiveEffectEnded {
                 target_id, source, ..
             } => vec![*target_id, source.combatant_id],
-            BattleEvent::ActionInterrupted { pending_action, .. } => {
-                vec![pending_action.actor_id()]
+            BattleEvent::ActionInterrupted {
+                pending_action,
+                offers,
+            } => {
+                let mut combatant_ids: Vec<CombatantID> = vec![pending_action.actor_id()];
+                for offer in offers {
+                    combatant_ids.push(offer.reactor_id());
+                }
+                combatant_ids
             }
             BattleEvent::AttackResumed {
                 attacker_id,
@@ -446,7 +453,17 @@ impl BattleEvent {
                 ..
             } => vec![*attacker_id, *target_id],
             BattleEvent::SpellResumed { caster_id, .. } => vec![*caster_id],
-            BattleEvent::MoveInterrupted { combatant_id, .. } => vec![*combatant_id],
+            BattleEvent::MoveInterrupted {
+                combatant_id,
+                offers,
+                ..
+            } => {
+                let mut combatant_ids: Vec<CombatantID> = vec![*combatant_id];
+                for offer in offers {
+                    combatant_ids.push(offer.reactor_id());
+                }
+                combatant_ids
+            }
             BattleEvent::HelpGiven {
                 combatant_id,
                 target_id,
@@ -489,8 +506,14 @@ impl BattleEvent {
             BattleEvent::DamageDealt { target_id, .. } => vec![*target_id],
             BattleEvent::SavingThrowRolled { combatant_id, .. } => vec![*combatant_id],
             BattleEvent::DeathSavingThrowRolled { combatant_id, .. } => vec![*combatant_id],
-            BattleEvent::TurnOrderSet { .. }
-            | BattleEvent::RoundStarted { .. }
+            BattleEvent::TurnOrderSet { turn_order, .. } => {
+                let mut combatant_ids: Vec<CombatantID> = Vec::new();
+                for turn_slot in turn_order {
+                    combatant_ids.extend_from_slice(turn_slot.combatant_ids());
+                }
+                combatant_ids
+            }
+            BattleEvent::RoundStarted { .. }
             | BattleEvent::FieldOfViewHidingChanged { .. }
             | BattleEvent::BattleEnded { .. } => Vec::new(),
         }
@@ -510,8 +533,25 @@ impl BattleEvent {
         combatant_ids
     }
 
+    pub fn hit_points_owner_id(&self) -> Option<CombatantID> {
+        match self {
+            BattleEvent::CombatantJoined { combatant_id, .. }
+            | BattleEvent::HitPointsRestored { combatant_id, .. }
+            | BattleEvent::MaximumHitPointsChanged { combatant_id, .. } => Some(*combatant_id),
+            BattleEvent::DamageDealt { target_id, .. } => Some(*target_id),
+            _ => None,
+        }
+    }
+
     pub fn describe(&self, battle: &Battle) -> String {
         match self {
+            BattleEvent::CombatantJoined { stat_block, .. } => format!(
+                "{} (AC {}, {} HP, speed {} ft)",
+                self.describe_without_hit_points(battle),
+                stat_block.armor_class,
+                stat_block.maximum_hit_points,
+                stat_block.speed_in_feet
+            ),
             BattleEvent::DamageDealt {
                 remaining_hit_points,
                 ..
@@ -545,13 +585,7 @@ impl BattleEvent {
                 stat_block,
                 position,
                 ..
-            } => format!(
-                "{} joins side {side_id} at {position} (AC {}, {} HP, speed {} ft)",
-                stat_block.name,
-                stat_block.armor_class,
-                stat_block.maximum_hit_points,
-                stat_block.speed_in_feet
-            ),
+            } => format!("{} joins side {side_id} at {position}", stat_block.name),
             BattleEvent::CombatantLeft { combatant_id } => {
                 format!("{} leaves the battle", battle.combatant_name(*combatant_id))
             }

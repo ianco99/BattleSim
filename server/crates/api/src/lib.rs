@@ -5,8 +5,10 @@ mod application_state;
 pub mod characters;
 pub mod compendium;
 mod json_body;
+pub mod rooms;
 mod server_configuration;
 pub mod sheets;
+pub mod tables;
 
 pub use api_error::ApiError;
 pub use api_router::ApiRouter;

@@ -43,6 +43,7 @@ dependencies = [
  "serde_json",
  "sha2",
  "sqlx",
+ "tactics",
  "thiserror",
  "tokio",
  "tokio-tungstenite 0.30.0",
