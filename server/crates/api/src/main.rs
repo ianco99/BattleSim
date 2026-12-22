@@ -1,7 +1,7 @@
 use std::error::Error;
 use std::net::SocketAddr;
 
-use api::{ApiRouter, ApplicationState, ServerConfiguration};
+use api::{ApiRouter, ApplicationState, ServerConfiguration, ShutdownSignal};
 use axum::Router;
 use sqlx::PgPool;
 use tokio::net::TcpListener;
@@ -31,9 +31,7 @@ async fn main() -> Result<(), Box<dyn Error>> {
         listener,
         router.into_make_service_with_connect_info::<SocketAddr>(),
     )
-    .with_graceful_shutdown(async {
-        tokio::signal::ctrl_c().await.ok();
-    })
+    .with_graceful_shutdown(ShutdownSignal::receive())
     .await?;
     Ok(())
 }

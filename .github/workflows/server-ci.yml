@@ -13,6 +13,21 @@ jobs:
     defaults:
       run:
         working-directory: server
+    env:
+      TEST_DATABASE_URL: postgres://battlesim:battlesim-development@127.0.0.1:5432/battlesim_test
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: battlesim
+          POSTGRES_PASSWORD: battlesim-development
+          POSTGRES_DB: battlesim_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U battlesim"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
     steps:
       - uses: actions/checkout@v7
       - uses: dtolnay/rust-toolchain@stable
@@ -24,3 +39,5 @@ jobs:
       - run: cargo fmt --all --check
       - run: cargo clippy --workspace --all-targets -- -D warnings
       - run: cargo test --workspace
+      - name: Generated TypeScript types are up to date
+        run: test -z "$(git status --porcelain -- ../web/src/protocol/generated)"

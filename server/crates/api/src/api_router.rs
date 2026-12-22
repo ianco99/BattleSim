@@ -1,5 +1,6 @@
 use axum::Router;
-use axum::http::{HeaderValue, Method, header};
+use axum::http::{HeaderValue, Method, StatusCode, header};
+use axum::routing::get;
 use tower_http::cors::CorsLayer;
 use tower_http::limit::RequestBodyLimitLayer;
 use tower_http::set_header::SetResponseHeaderLayer;
@@ -23,6 +24,7 @@ impl ApiRouter {
             .allow_headers([header::AUTHORIZATION, header::CONTENT_TYPE]);
 
         Router::new()
+            .route("/health", get(StatusCode::NO_CONTENT))
             .merge(AccountRoutes::create())
             .merge(CharacterRoutes::create())
             .merge(CompendiumRoutes::create())

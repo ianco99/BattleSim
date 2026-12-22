@@ -19,7 +19,11 @@ export function Application(): ReactElement {
     const session: SessionState = useStore(services.sessionStore);
 
     if (session.status === "restoring")
-        return <Notice title="BattleSim" message="Connecting…" />;
+        return (
+            <Notice title="BattleSim" message="Connecting…">
+                <p className="hint">When nobody has played for a while, the server needs up to a minute to wake up.</p>
+            </Notice>
+        );
 
     if (session.status === "unreachable")
         return (

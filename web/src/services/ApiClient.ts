@@ -31,6 +31,10 @@ export class ApiClient {
         return `${this.baseUrl}/maps/${imageID}`;
     }
 
+    public async wakeServer(): Promise<void> {
+        await this.send("GET", "/health", undefined);
+    }
+
     public async upload<TResponse>(path: string, file: Blob): Promise<TResponse> {
         const response: Response = await this.send("POST", path, file);
         const body: TResponse = await response.json();

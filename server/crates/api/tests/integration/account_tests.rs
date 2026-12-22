@@ -3,6 +3,15 @@ use reqwest::{Method, Response};
 use serde_json::{Value, json};
 
 #[tokio::test]
+async fn the_host_can_ask_whether_the_server_is_healthy() {
+    let server: TestServer = TestServer::start().await;
+
+    let response: Response = server.request(Method::GET, "/health").send().await.unwrap();
+
+    assert_eq!(response.status(), 204);
+}
+
+#[tokio::test]
 async fn a_registered_user_is_signed_in_and_can_sign_out() {
     let server: TestServer = TestServer::start().await;
     let user: TestUser = server.register().await;

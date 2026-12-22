@@ -10,6 +10,6 @@ export class ApplicationConfiguration {
         if (configuredApiBaseUrl === undefined || configuredApiBaseUrl === "")
             return new ApplicationConfiguration(null);
 
-        return new ApplicationConfiguration(configuredApiBaseUrl);
+        return new ApplicationConfiguration(configuredApiBaseUrl.replace(/\/+$/, ""));
     }
 }

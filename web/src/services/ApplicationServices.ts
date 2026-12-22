@@ -22,6 +22,7 @@ export class ApplicationServices {
     }
 
     public start(): void {
+        this.apiClient.wakeServer().catch((): void => undefined);
         void this.sessionStore.restore();
     }
 }

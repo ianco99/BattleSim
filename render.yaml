@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: battlesim-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./server/Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: CLIENT_ADDRESS_HEADER
+        value: CF-Connecting-IP
