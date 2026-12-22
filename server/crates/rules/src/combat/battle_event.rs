@@ -1180,7 +1180,7 @@ impl BattleEvent {
             }
             BattleEvent::BattleEnded { winning_side_id } => match winning_side_id {
                 Some(winning_side_id) => {
-                    format!("The battle is over: side {winning_side_id} wins")
+                    format!("The battle is over, won by side {winning_side_id}")
                 }
                 None => String::from("The battle is over: no one is left standing"),
             },

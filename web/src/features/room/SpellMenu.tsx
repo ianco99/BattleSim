@@ -1,0 +1,109 @@
+import { useState, type ChangeEvent, type Dispatch, type ReactElement, type SetStateAction } from "react";
+import type { CombatantSheet } from "../../protocol/generated/CombatantSheet";
+import type { CombatantView } from "../../protocol/generated/CombatantView";
+import type { SpellSheet } from "../../protocol/generated/SpellSheet";
+import { useRoom, type OpenRoom } from "./RoomContext";
+import { SpellCastingOptions } from "./SpellCastingOptions";
+
+export interface SpellMenuProperties {
+    combatant: CombatantView;
+    sheet: CombatantSheet;
+}
+
+export function SpellMenu(properties: SpellMenuProperties): ReactElement {
+    const { toolStore }: OpenRoom = useRoom();
+    const combatant: CombatantView = properties.combatant;
+    const options: SpellCastingOptions = new SpellCastingOptions(combatant.private?.spell_slots ?? []);
+    const [spellIndex, setSpellIndex]: [number | null, Dispatch<SetStateAction<number | null>>] = useState<
+        number | null
+    >(null);
+    const [chosenLevel, setChosenLevel]: [number | null, Dispatch<SetStateAction<number | null>>] = useState<
+        number | null
+    >(null);
+    const castableSpells: SpellSheet[] = properties.sheet.stat_block.spells.filter(
+        (spell: SpellSheet) => spell.is_castable_in_battle && spell.casting_time !== "reaction",
+    );
+    const spell: SpellSheet | undefined = castableSpells.find(
+        (candidate: SpellSheet) => candidate.spell_index === spellIndex,
+    );
+    const levels: number[] = spell === undefined ? [] : options.levelsFor(spell);
+    const castingLevel: number | undefined =
+        chosenLevel !== null && levels.includes(chosenLevel) ? chosenLevel : levels[0];
+
+    function cast(chosenSpell: SpellSheet, level: number): void {
+        if (chosenSpell.targeting === "self") {
+            void toolStore.submit({
+                cast_spell: {
+                    caster_id: combatant.id,
+                    spell_index: chosenSpell.spell_index,
+                    casting_level: level,
+                    aim: "oneself",
+                },
+            });
+            return;
+        }
+        toolStore.use({
+            kind: "aim",
+            combatantID: combatant.id,
+            name: chosenSpell.name,
+            action: { kind: "spell", spellIndex: chosenSpell.spell_index, castingLevel: level },
+            targeting: chosenSpell.targeting,
+            normalRangeInFeet: chosenSpell.range_in_feet,
+            longestRangeInFeet: chosenSpell.range_in_feet,
+            maximumCount: SpellCastingOptions.targetCount(chosenSpell, level),
+            chosenTargetIDs: [],
+        });
+    }
+
+    return (
+        <div className="spell-menu">
+            <select
+                aria-label="Spell"
+                value={spellIndex ?? ""}
+                onChange={(event: ChangeEvent<HTMLSelectElement>): void =>
+                    setSpellIndex(event.target.value === "" ? null : Number(event.target.value))
+                }
+            >
+                <option value="">Cast a spell…</option>
+                {castableSpells.map((candidate: SpellSheet) => (
+                    <option
+                        key={candidate.spell_index}
+                        value={candidate.spell_index}
+                        disabled={options.levelsFor(candidate).length === 0}
+                    >
+                        {candidate.level === 0 ? "cantrip" : `level ${candidate.level}`} – {candidate.name}
+                        {candidate.casting_time === "bonus action" ? " (bonus action)" : ""}
+                        {candidate.is_run_by_hand ? " (by hand)" : ""}
+                    </option>
+                ))}
+            </select>
+            {spell !== undefined && spell.level > 0 && levels.length > 0 && (
+                <select
+                    aria-label="Spell slot"
+                    value={castingLevel}
+                    onChange={(event: ChangeEvent<HTMLSelectElement>): void =>
+                        setChosenLevel(Number(event.target.value))
+                    }
+                >
+                    {levels.map((level: number) => (
+                        <option key={level} value={level}>
+                            level {level} slot
+                        </option>
+                    ))}
+                </select>
+            )}
+            {spell !== undefined && castingLevel !== undefined && (
+                <button type="button" className="small" onClick={(): void => cast(spell, castingLevel)}>
+                    {spell.targeting === "self" ? "Cast" : "Aim"}
+                </button>
+            )}
+            {spell !== undefined && (
+                <span className="hint spell-summary">
+                    {[spell.range, spell.resolution, spell.effects, spell.is_concentration ? "concentration" : ""]
+                        .filter((text: string) => text !== "")
+                        .join(" · ")}
+                </span>
+            )}
+        </div>
+    );
+}

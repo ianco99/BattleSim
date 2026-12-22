@@ -37,9 +37,18 @@ impl Default for TableSettings {
 
 impl TableSettings {
     const PARTY_SIDE: u32 = 0;
+    const ENEMY_SIDE: u32 = 1;
 
     pub fn party_side_id() -> SideID {
         SideID::new(TableSettings::PARTY_SIDE)
+    }
+
+    pub fn side_name(side_id: SideID) -> String {
+        match side_id.value() {
+            TableSettings::PARTY_SIDE => "the party".to_string(),
+            TableSettings::ENEMY_SIDE => "the enemies".to_string(),
+            value => format!("side {}", value + 1),
+        }
     }
 
     pub fn controller_of(&self, combatant_id: CombatantID) -> CombatantController {

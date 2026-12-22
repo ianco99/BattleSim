@@ -138,6 +138,7 @@ impl RoomTable {
         count: u32,
         side_id: SideID,
         position: Option<Position>,
+        controller: CombatantController,
         is_concealed: bool,
     ) -> Result<Vec<TableChange>, TableProblem> {
         if count == 0 || count > RoomTable::MAXIMUM_MONSTERS_AT_ONCE {
@@ -158,7 +159,7 @@ impl RoomTable {
             stat_blocks.push(monster.create_stat_block());
         }
         let record: CombatantRecord = CombatantRecord {
-            controller: CombatantController::DungeonMaster,
+            controller,
             is_concealed,
             features: CombatantFeature::of_monster(monster),
         };

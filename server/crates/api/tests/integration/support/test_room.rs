@@ -65,6 +65,7 @@ impl TestRoom {
             "count": count,
             "side_id": side_id,
             "position": null,
+            "is_automatic": false,
             "is_concealed": is_concealed,
         }})
     }

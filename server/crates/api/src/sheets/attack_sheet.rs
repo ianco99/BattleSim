@@ -12,6 +12,8 @@ pub struct AttackSheet {
     pub is_ranged: bool,
     pub is_bonus_action: bool,
     pub range: String,
+    pub normal_distance_in_feet: u32,
+    pub longest_distance_in_feet: u32,
     pub attack_bonus: i64,
     pub effects: String,
 }
@@ -36,6 +38,8 @@ impl AttackSheet {
             is_ranged: attack.range.is_ranged(),
             is_bonus_action: attack.cost != AttackCost::Action,
             range: attack.range.to_string(),
+            normal_distance_in_feet: attack.range.normal_distance_in_feet(),
+            longest_distance_in_feet: attack.range.longest_distance_in_feet(),
             attack_bonus: attack
                 .attack_bonus
                 .value(&stat_block.ability_scores, stat_block.proficiency_bonus),

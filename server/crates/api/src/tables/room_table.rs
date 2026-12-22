@@ -185,8 +185,23 @@ impl RoomTable {
                 count,
                 side_id,
                 position,
+                is_automatic,
                 is_concealed,
-            } => self.add_monsters(&monster_id, count, side_id, position, is_concealed),
+            } => {
+                let controller: CombatantController = if is_automatic {
+                    CombatantController::Automatic
+                } else {
+                    CombatantController::DungeonMaster
+                };
+                self.add_monsters(
+                    &monster_id,
+                    count,
+                    side_id,
+                    position,
+                    controller,
+                    is_concealed,
+                )
+            }
             TableRequest::AddCharacter {
                 side_id, position, ..
             } => self.add_creature(

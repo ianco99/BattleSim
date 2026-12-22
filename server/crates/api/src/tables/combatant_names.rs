@@ -1,10 +1,13 @@
+use std::collections::BTreeSet;
+
 use rules::combat::Battle;
-use rules::combatants::CombatantID;
+use rules::combatants::{CombatantID, SideID};
 
 use crate::tables::{Audience, TableSettings};
 
 pub struct CombatantNames {
     names: Vec<(CombatantID, String)>,
+    side_ids: BTreeSet<SideID>,
 }
 
 impl CombatantNames {
@@ -12,11 +15,13 @@ impl CombatantNames {
 
     pub fn of(battle: &Battle) -> CombatantNames {
         let mut names: Vec<(CombatantID, String)> = Vec::new();
+        let mut side_ids: BTreeSet<SideID> = BTreeSet::new();
         for combatant in battle.combatants() {
             names.push((combatant.id(), combatant.name().to_string()));
+            side_ids.insert(combatant.side_id());
         }
         names.reverse();
-        CombatantNames { names }
+        CombatantNames { names, side_ids }
     }
 
     pub fn known_to(
@@ -37,6 +42,12 @@ impl CombatantNames {
 
     pub fn fill_in(&self, text: &str) -> String {
         let mut filled_text: String = text.to_string();
+        for side_id in self.side_ids.iter().rev() {
+            filled_text = filled_text.replace(
+                &format!("side {side_id}"),
+                &TableSettings::side_name(*side_id),
+            );
+        }
         for (combatant_id, name) in &self.names {
             filled_text = filled_text
                 .replace(&format!("Combatant {combatant_id}"), name)

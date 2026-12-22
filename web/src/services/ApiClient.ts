@@ -23,6 +23,20 @@ export class ApiClient {
         this.sessionRejectedListener = listener;
     }
 
+    public webSocketUrl(path: string): string {
+        return `${this.baseUrl.replace(/^http/, "ws")}${path}`;
+    }
+
+    public mapUrl(imageID: string): string {
+        return `${this.baseUrl}/maps/${imageID}`;
+    }
+
+    public async upload<TResponse>(path: string, file: Blob): Promise<TResponse> {
+        const response: Response = await this.send("POST", path, file);
+        const body: TResponse = await response.json();
+        return body;
+    }
+
     public async get<TResponse>(path: string): Promise<TResponse> {
         const response: Response = await this.send("GET", path, undefined);
         const body: TResponse = await response.json();
@@ -54,7 +68,8 @@ export class ApiClient {
         const usedToken: string | null = this.sessionToken;
         if (usedToken !== null)
             headers.set("Authorization", `Bearer ${usedToken}`);
-        if (requestBody !== undefined)
+        const isFile: boolean = requestBody instanceof Blob;
+        if (requestBody !== undefined && !isFile)
             headers.set("Content-Type", "application/json");
 
         let response: Response;
@@ -62,7 +77,7 @@ export class ApiClient {
             response = await fetch(`${this.baseUrl}${path}`, {
                 method,
                 headers,
-                body: requestBody === undefined ? null : JSON.stringify(requestBody),
+                body: ApiClient.writeBody(requestBody),
             });
         } catch {
             throw new ApiRequestError(0, "The server cannot be reached");
@@ -75,6 +90,14 @@ export class ApiClient {
         if (response.status === ApiClient.unauthorizedStatus && usedToken !== null && usedToken === this.sessionToken)
             this.sessionRejectedListener?.();
         throw error;
+    }
+
+    private static writeBody(requestBody: unknown): BodyInit | null {
+        if (requestBody === undefined)
+            return null;
+        if (requestBody instanceof Blob)
+            return requestBody;
+        return JSON.stringify(requestBody);
     }
 
     private static async readError(response: Response): Promise<ApiRequestError> {

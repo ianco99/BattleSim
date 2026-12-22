@@ -22,6 +22,25 @@ impl AttackRange {
         }
     }
 
+    pub fn normal_distance_in_feet(&self) -> u32 {
+        match *self {
+            AttackRange::Melee { reach_in_feet } => reach_in_feet,
+            AttackRange::Ranged {
+                normal_range_in_feet,
+                ..
+            } => normal_range_in_feet,
+        }
+    }
+
+    pub fn longest_distance_in_feet(&self) -> u32 {
+        match *self {
+            AttackRange::Melee { reach_in_feet } => reach_in_feet,
+            AttackRange::Ranged {
+                long_range_in_feet, ..
+            } => long_range_in_feet,
+        }
+    }
+
     pub fn can_reach(&self, distance_in_feet: u32) -> bool {
         match *self {
             AttackRange::Melee { reach_in_feet } => distance_in_feet <= reach_in_feet,

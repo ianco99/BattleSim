@@ -7,6 +7,7 @@ use crate::tables::{Audience, CombatantNames, LogKind, LogLine, TableSettings};
 pub struct LogEntry {
     pub step_number: u32,
     pub is_concealed: bool,
+    is_said_by_next_line: bool,
     kind: LogKind,
     text: String,
     text_without_hit_points: String,
@@ -34,11 +35,19 @@ impl LogEntry {
         LogEntry {
             step_number,
             is_concealed,
+            is_said_by_next_line: LogEntry::is_turn_of_one(event),
             kind: LogKind::of(event),
             text: combatant_names.fill_in(&event.describe(battle)),
             text_without_hit_points: combatant_names
                 .fill_in(&event.describe_without_hit_points(battle)),
             hit_points_side_id,
+        }
+    }
+
+    fn is_turn_of_one(event: &BattleEvent) -> bool {
+        match event {
+            BattleEvent::TurnSlotStarted { combatant_ids, .. } => combatant_ids.len() == 1,
+            _ => false,
         }
     }
 
@@ -105,7 +114,8 @@ impl BattleLog {
     ) -> Vec<LogLine> {
         let mut lines: Vec<LogLine> = Vec::new();
         for (sequence, entry) in self.entries.iter().enumerate().skip(first_sequence) {
-            if entry.is_concealed && audience == Audience::Players {
+            let is_kept_secret: bool = entry.is_concealed && audience == Audience::Players;
+            if is_kept_secret || entry.is_said_by_next_line {
                 continue;
             }
             lines.push(LogLine {

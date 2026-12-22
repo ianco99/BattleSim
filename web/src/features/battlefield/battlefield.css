@@ -1,0 +1,254 @@
+.battlefield {
+    position: relative;
+    display: flex;
+    flex: 1;
+    min-height: 320px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: #101216;
+}
+
+.battlefield-canvas {
+    width: 100%;
+    height: 100%;
+    touch-action: none;
+    user-select: none;
+}
+
+.battlefield-canvas.uses-select {
+    cursor: grab;
+}
+
+.battlefield-canvas.uses-move,
+.battlefield-canvas.uses-aim,
+.battlefield-canvas.uses-draw,
+.battlefield-canvas.uses-calibrate {
+    cursor: crosshair;
+}
+
+.battlefield-canvas.uses-erase {
+    cursor: cell;
+}
+
+.battlefield-canvas .ground {
+    fill: #23272f;
+}
+
+.battlefield-canvas pattern path {
+    fill: none;
+    stroke: #ffffff;
+    stroke-opacity: 0.13;
+    stroke-width: 0.12;
+}
+
+.battlefield-frame {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 0.3;
+}
+
+.battlefield-zoom {
+    position: absolute;
+    right: 10px;
+    bottom: 10px;
+    display: flex;
+    gap: 4px;
+}
+
+.battlefield-zoom button {
+    background: var(--surface);
+}
+
+.calibration-prompt {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    width: 270px;
+}
+
+.calibration-frame {
+    fill: var(--focus);
+    fill-opacity: 0.15;
+    stroke: var(--focus);
+    stroke-width: 0.25;
+}
+
+.token {
+    cursor: pointer;
+}
+
+.token-body {
+    fill: #5b6472;
+    stroke: #0c0d10;
+    stroke-width: 0.15;
+}
+
+.token.side-0 .token-body {
+    fill: #38699c;
+}
+
+.token.side-1 .token-body {
+    fill: #98453b;
+}
+
+.token.side-2 .token-body {
+    fill: #4c7a4f;
+}
+
+.token.side-3 .token-body {
+    fill: #7a5a96;
+}
+
+.token-ring {
+    fill: none;
+    stroke: transparent;
+    stroke-width: 0.45;
+}
+
+.token.is-active .token-ring {
+    stroke: var(--accent);
+}
+
+.token.is-selected .token-ring {
+    stroke: var(--text);
+}
+
+.token.is-targeted .token-ring {
+    stroke: var(--danger);
+    stroke-width: 0.8;
+}
+
+.token.is-concealed {
+    opacity: 0.55;
+}
+
+.token.is-concealed .token-body,
+.token.is-hiding .token-body {
+    stroke: var(--text);
+    stroke-dasharray: 0.8 0.6;
+    stroke-width: 0.3;
+}
+
+.token.is-down .token-body {
+    fill: #3a3f4a;
+}
+
+.token text {
+    fill: var(--text);
+    text-anchor: middle;
+    pointer-events: none;
+}
+
+.token-initials {
+    font-size: 1.7px;
+    font-weight: 700;
+}
+
+.token-name,
+.token-conditions {
+    font-size: 1.15px;
+    paint-order: stroke;
+    stroke: #101216;
+    stroke-width: 0.35px;
+}
+
+.token-conditions {
+    font-size: 1px;
+}
+
+.token .token-name {
+    visibility: hidden;
+}
+
+.token:hover .token-name,
+.token.is-active .token-name,
+.token.is-selected .token-name,
+.token.is-targeted .token-name {
+    visibility: visible;
+}
+
+.token .token-conditions {
+    fill: var(--accent);
+}
+
+.token-health-back {
+    fill: #0c0d10;
+}
+
+.token-health {
+    fill: var(--success);
+}
+
+.targeting .range {
+    fill: var(--focus);
+    fill-opacity: 0.05;
+    stroke: var(--focus);
+    stroke-width: 0.2;
+}
+
+.targeting .range.is-long {
+    fill: none;
+    stroke-dasharray: 1 1;
+    stroke-opacity: 0.6;
+}
+
+.targeting .area {
+    fill: var(--accent);
+    fill-opacity: 0.25;
+    stroke: var(--accent);
+    stroke-width: 0.25;
+}
+
+.movement polyline {
+    fill: none;
+    stroke: var(--focus);
+    stroke-width: 0.5;
+    stroke-dasharray: 1.4 0.9;
+}
+
+.movement circle {
+    fill: var(--focus);
+}
+
+.movement text {
+    fill: var(--text);
+    font-size: 1.7px;
+    font-weight: 600;
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: #101216;
+    stroke-width: 0.45px;
+}
+
+.movement.is-blocked polyline {
+    stroke: var(--danger);
+}
+
+.movement.is-blocked circle {
+    fill: var(--danger);
+}
+
+.drawing-toolbar {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.swatch {
+    width: 26px;
+    height: 26px;
+    padding: 0;
+    border: 2px solid var(--border);
+}
+
+.swatch[aria-pressed="true"] {
+    border-color: var(--text);
+}
+
+.inline-field {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+}

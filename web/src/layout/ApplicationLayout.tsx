@@ -18,6 +18,7 @@ export function ApplicationLayout(properties: ApplicationLayoutProperties): Reac
                     BattleSim
                 </NavLink>
                 <nav>
+                    <NavLink to="/rooms">Rooms</NavLink>
                     <NavLink to="/characters">Characters</NavLink>
                     <NavLink to="/license">License</NavLink>
                 </nav>

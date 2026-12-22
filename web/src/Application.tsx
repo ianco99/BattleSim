@@ -5,6 +5,8 @@ import { CharacterEditorPage } from "./features/characters/CharacterEditorPage";
 import { CharacterListPage } from "./features/characters/CharacterListPage";
 import { HomePage } from "./features/home/HomePage";
 import { LicensePage } from "./features/home/LicensePage";
+import { RoomPage } from "./features/room/RoomPage";
+import { RoomListPage } from "./features/rooms/RoomListPage";
 import { ApplicationLayout } from "./layout/ApplicationLayout";
 import { Notice } from "./layout/Notice";
 import { useServices } from "./services/ServicesContext";
@@ -41,6 +43,8 @@ export function Application(): ReactElement {
         <Routes>
             <Route element={<ApplicationLayout user={session.user} />}>
                 <Route path="/" element={<HomePage />} />
+                <Route path="/rooms" element={<RoomListPage />} />
+                <Route path="/rooms/:roomID" element={<RoomPage sessionToken={session.sessionToken} />} />
                 <Route path="/characters" element={<CharacterListPage />} />
                 <Route path="/characters/new" element={<CharacterEditorPage key="new" />} />
                 <Route path="/characters/:characterID" element={<CharacterEditorPage />} />

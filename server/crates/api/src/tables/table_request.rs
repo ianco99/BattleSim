@@ -31,6 +31,7 @@ pub enum TableRequest {
         count: u32,
         side_id: SideID,
         position: Option<Position>,
+        is_automatic: bool,
         is_concealed: bool,
     },
     AddCharacter {
