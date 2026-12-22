@@ -1,10 +1,14 @@
 use std::fmt;
 
+use serde::{Deserialize, Serialize};
+
 use crate::rulesets::{Ruleset, Srd51Ruleset, Srd52Ruleset};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 pub enum Edition {
+    #[serde(rename = "srd-5.1")]
     Srd51,
+    #[serde(rename = "srd-5.2")]
     Srd52,
 }
 

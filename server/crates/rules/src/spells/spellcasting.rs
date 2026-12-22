@@ -1,7 +1,9 @@
+use serde::{Deserialize, Serialize};
+
 use crate::combatants::{Ability, AbilityScores};
 use crate::spells::{Spell, SpellSlots};
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Spellcasting {
     pub ability: Ability,
     pub caster_level: u32,

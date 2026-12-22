@@ -1,0 +1,21 @@
+{
+    "id": "gust-of-wind",
+    "display_name": "Gust of Wind",
+    "level": 2,
+    "class_ids": ["druid", "sorcerer", "wizard"],
+    "school": "evocation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "A legume seed" },
+    "range": "self",
+    "targeting": "self",
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 10 } },
+    "outlasts_its_targets": true,
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot and keeps the concentration. The DM applies what the description says."
+        }
+    ],
+    "description": "A line of strong wind 60 feet long and 10 feet wide blasts from you in a direction you choose for the spell's duration. Each creature that starts its turn in the line must succeed on a strength saving throw or be pushed 15 feet away from you in a direction following the line.\nAny creature in the line must spend 2 feet of movement for every 1 foot it moves when moving closer to you.\nThe gust disperses gas or vapor, and it extinguishes candles, torches, and similar unprotected flames in the area. It causes protected flames, such as those of lanterns, to dance wildly and has a 50 percent chance to extinguish them.\nAs a bonus action on each of your turns before the spell ends, you can change the direction in which the line blasts from you."
+}

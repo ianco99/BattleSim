@@ -1,0 +1,23 @@
+{
+    "id": "resilient-sphere",
+    "display_name": "Resilient Sphere",
+    "level": 4,
+    "class_ids": ["wizard"],
+    "school": "abjuration",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "a glass sphere" },
+    "range": { "distance": { "in_feet": 30 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+    "resolution": {
+        "saving_throw": { "ability": "dexterity", "is_damage_halved_on_success": false }
+    },
+    "duration": { "concentration": { "rounds": 10 } },
+    "outlasts_its_targets": true,
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot, rolls the saving throw and keeps the concentration. The DM applies what the description says."
+        }
+    ],
+    "description": "A shimmering sphere encloses a Large or smaller creature or object within range. An unwilling creature must succeed on a Dexterity saving throw or be enclosed for the duration.\nNothing-not physical objects, energy, or other spell effects-can pass through the barrier, in or out, though a creature in the sphere can breathe there. The sphere is immune to all damage, and a creature or object inside can't be damaged by attacks or effects originating from outside, nor can a creature inside the sphere damage anything outside it.\nThe sphere is weightless and just large enough to contain the creature or object inside. An enclosed creature can take an action to push against the sphere's walls and thus roll the sphere at up to half the creature's Speed. Similarly, the globe can be picked up and moved by other creatures.\nA Disintegrate spell targeting the globe destroys it without harming anything inside."
+}

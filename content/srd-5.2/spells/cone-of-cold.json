@@ -1,0 +1,21 @@
+{
+    "id": "cone-of-cold",
+    "display_name": "Cone of Cold",
+    "level": 5,
+    "class_ids": ["druid", "sorcerer", "wizard"],
+    "school": "evocation",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "a small crystal or glass cone"
+    },
+    "range": "self",
+    "targeting": { "area": { "shape": { "cone": { "length_in_feet": 60 } } } },
+    "resolution": {
+        "saving_throw": { "ability": "constitution", "is_damage_halved_on_success": true }
+    },
+    "effects": [{ "damage": { "dice": "8d8", "damage_type": "cold" } }],
+    "scaling": { "additional_dice": 1 },
+    "description": "You unleash a blast of cold air. Each creature in a 60-foot Cone originating from you makes a Constitution saving throw, taking 8d8 Cold damage on a failed save or half as much damage on a successful one. A creature killed by this spell becomes a frozen statue until it thaws.\nThe damage increases by 1d8 for each spell slot level above 5."
+}

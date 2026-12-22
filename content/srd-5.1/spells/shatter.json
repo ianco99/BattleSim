@@ -1,0 +1,17 @@
+{
+    "id": "shatter",
+    "display_name": "Shatter",
+    "level": 2,
+    "class_ids": ["bard", "sorcerer", "warlock", "wizard"],
+    "school": "evocation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "A burst of mica" },
+    "range": { "distance": { "in_feet": 60 } },
+    "targeting": { "area": { "shape": { "sphere": { "radius_in_feet": 10 } } } },
+    "resolution": {
+        "saving_throw": { "ability": "constitution", "is_damage_halved_on_success": true }
+    },
+    "effects": [{ "damage": { "dice": "3d8", "damage_type": "thunder" } }],
+    "scaling": { "additional_dice": 1 },
+    "description": "A sudden loud ringing noise, painfully intense, erupts from a point of your choice within range. Each creature in a 10-foot-radius sphere centered on that point must make a Constitution saving throw. A creature takes 3d8 thunder damage on a failed save, or half as much damage on a successful one. A creature made of inorganic material such as stone, crystal, or metal has disadvantage on this saving throw.\nA non-magical item that is not worn or carried also suffers damage if it is in the area of the spell.\nAt Higher Levels. When you cast this spell using a 3 or higher level spell slot, the damage of the spell increases by 1d8 for each level of higher spell slot 2."
+}

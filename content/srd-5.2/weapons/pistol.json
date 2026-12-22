@@ -1,0 +1,10 @@
+{
+    "id": "pistol",
+    "display_name": "Pistol",
+    "category": "martial",
+    "damage": "1d10",
+    "damage_type": "piercing",
+    "range": { "ranged": { "normal_range_in_feet": 30, "long_range_in_feet": 90 } },
+    "has_loading": true,
+    "mastery": "vex"
+}

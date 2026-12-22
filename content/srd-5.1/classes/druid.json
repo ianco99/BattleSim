@@ -1,0 +1,341 @@
+{
+    "id": "druid",
+    "display_name": "Druid",
+    "subclass_name": "Circle of the Land",
+    "hit_die": 8,
+    "saving_throw_proficiencies": ["intelligence", "wisdom"],
+    "skill_choices": {
+        "count": 2,
+        "skills": [
+            "arcana",
+            "animal_handling",
+            "insight",
+            "medicine",
+            "nature",
+            "perception",
+            "religion",
+            "survival"
+        ]
+    },
+    "armor_training": ["light", "medium", "shield"],
+    "weapon_training": [],
+    "trained_weapon_ids": [
+        "club",
+        "dagger",
+        "javelin",
+        "mace",
+        "quarterstaff",
+        "sickle",
+        "spear",
+        "dart",
+        "sling",
+        "scimitar"
+    ],
+    "spellcasting": {
+        "ability": "wisdom",
+        "cantrips_formula": "by_level(1, 2, 4, 3, 10, 4)",
+        "prepared_spells_formula": "max(1, spellcasting + level)",
+        "spell_slots_by_level": [
+            [2],
+            [3],
+            [4, 2],
+            [4, 3],
+            [4, 3, 2],
+            [4, 3, 3],
+            [4, 3, 3, 1],
+            [4, 3, 3, 2],
+            [4, 3, 3, 3, 1],
+            [4, 3, 3, 3, 2],
+            [4, 3, 3, 3, 2, 1],
+            [4, 3, 3, 3, 2, 1],
+            [4, 3, 3, 3, 2, 1, 1],
+            [4, 3, 3, 3, 2, 1, 1],
+            [4, 3, 3, 3, 2, 1, 1, 1],
+            [4, 3, 3, 3, 2, 1, 1, 1],
+            [4, 3, 3, 3, 2, 1, 1, 1, 1],
+            [4, 3, 3, 3, 3, 1, 1, 1, 1],
+            [4, 3, 3, 3, 3, 2, 1, 1, 1],
+            [4, 3, 3, 3, 3, 2, 2, 1, 1]
+        ]
+    },
+    "features": [
+        {
+            "id": "spellcasting-druid",
+            "display_name": "Spellcasting: Druid",
+            "level": 1,
+            "summary": "Drawing on the divine essence of nature itself, you can cast spells to shape that essence to your will."
+        },
+        {
+            "id": "druidic",
+            "display_name": "Druidic",
+            "level": 1,
+            "summary": "You know Druidic, the secret language of druids. You can speak the language and use it to leave hidden messages. You and others who know this language automatically spot such a message. Others spot the message's presence with a successful DC 15 Wisdom (Perception) check but can't decipher it without magic."
+        },
+        {
+            "id": "wild-shape-cr-1-4-or-below-no-flying-or-swim-speed",
+            "display_name": "Wild Shape (CR 1/4 or below, no flying or swim speed)",
+            "level": 2,
+            "summary": "Starting at 2nd level, you can use your action to magically assume the shape of a beast that you have seen before. You can use this feature twice. You regain expended uses when you finish a short or long rest.\nYour druid level determines the beasts you can transform into, as shown in the Beast Shapes table. At 2nd level, for example, you can transform into any beast that has a challenge rating of 1/4 or lower that doesn't have a flying or swimming speed.\nYou can stay in a beast shape for a number of hours equal to half your druid level (rounded down). You then revert to your normal form unless you expend another use of this feature. You can revert to your normal form earlier by using a bonus action on your turn. You automatically revert if you fall unconscious, drop to 0 hit points, or die.\nWhile you are transformed, the following rules apply:\n- Your game statistics are replaced by the statistics of the beast, but you retain your alignment, personality, and Intelligence, Wisdom, and Charisma scores. You also retain all of your skill and saving throw proficiencies, in addition to gaining those of the creature. If the creature has the same proficiency as you and the bonus in its stat block is higher than yours, use the creature's bonus instead of yours. If the creature has any legendary or lair actions, you can't use them.\n- When you transform, you assume the beast's hit points and Hit Dice. When you revert to your normal form, you return to the number of hit points you had before you transformed. However, if you revert as a result of dropping to 0 hit points, any excess damage carries over to your normal form. For example, if you take 10 damage in animal form and have only 1 hit point left, you revert and take 9 damage. As long as the excess damage doesn't reduce your normal form to 0 hit points, you aren't knocked unconscious.\n- You can't cast spells, and your ability to speak or take any action that requires hands is limited to the capabilities of your beast form. Transforming doesn't break your concentration on a spell you've already cast, however, or prevent you from taking actions that are part of a spell, such as call lightning, that you've already cast.\n- You retain the benefit of any features from your class, race, or other source and can use them if the new form is physically capable of doing so. However, you can't use any of your special senses, such as darkvision, unless your new form also has that sense.\n- You choose whether your equipment falls to the ground in your space, merges into your new form, or is worn by it. Worn equipment functions as normal, but the GM decides whether it is practical for the new form to wear a piece of equipment, based on the creature's shape and size. Your equipment doesn't change size or shape to match the new form, and any equipment that the new form can't wear must either fall to the ground or merge with it. Equipment that merges with the form has no effect until you leave the form."
+        },
+        {
+            "id": "circle-of-the-land",
+            "display_name": "Circle of the Land",
+            "level": 2,
+            "summary": "The Circle of the Land is made up of mystics and sages who safeguard ancient knowledge and rites through a vast oral tradition. These druids meet within sacred circles of trees or standing stones to whisper primal secrets in Druidic. The circle's wisest members preside as the chief priests of communities that hold to the Old Faith and serve as advisors to the rulers of those folk. As a member of this circle, your magic is influenced by the land where you were initiated into the circle's mysterious rites."
+        },
+        {
+            "id": "bonus-cantrip",
+            "display_name": "Bonus Cantrip",
+            "level": 2,
+            "subclass_name": "Circle of the Land",
+            "summary": "When you choose this circle at 2nd level, you learn one additional druid cantrip of your choice."
+        },
+        {
+            "id": "natural-recovery",
+            "display_name": "Natural Recovery",
+            "level": 2,
+            "subclass_name": "Circle of the Land",
+            "summary": "Starting at 2nd level, you can regain some of your magical energy by sitting in meditation and communing with nature. During a short rest, you choose expended spell slots to recover. The spell slots can have a combined level that is equal to or less than half your druid level (rounded up), and none of the slots can be 6th level or higher. You can't use this feature again until you finish a long rest.\nFor example, when you are a 4th-level druid, you can recover up to two levels worth of spell slots. You can recover either a 2nd-level slot or two 1st-level slots."
+        },
+        {
+            "id": "circle-spells",
+            "display_name": "Circle Spells",
+            "level": 3,
+            "summary": "Your mystical connection to the land infuses you with the ability to cast certain spells. At 3rd, 5th, 7th, and 9th level you gain access to circle spells connected to the land where you became a druid.\nChoose that land - arctic, coast, desert, forest, grassland, mountain, or swamp - and consult the associated list of spells.\nOnce you gain access to a circle spell, you always have it prepared, and it doesn't count against the number of spells you can prepare each day. If you gain access to a spell that doesn't appear on the druid spell list, the spell is nonetheless a druid spell for you.",
+            "options": {
+                "count_formula": "1",
+                "choices": [
+                    {
+                        "id": "land-arctic",
+                        "display_name": "Arctic",
+                        "summary": "Always prepared: level 3: Hold Person, Spike Growth; level 5: Sleet Storm, Slow; level 7: Freedom Of Movement, Ice Storm; level 9: Commune With Nature, Cone Of Cold.",
+                        "grants": [
+                            {
+                                "leveled_spells": [
+                                    { "level": 3, "spell_ids": ["hold-person", "spike-growth"] },
+                                    { "level": 5, "spell_ids": ["sleet-storm", "slow"] },
+                                    {
+                                        "level": 7,
+                                        "spell_ids": ["freedom-of-movement", "ice-storm"]
+                                    },
+                                    {
+                                        "level": 9,
+                                        "spell_ids": ["commune-with-nature", "cone-of-cold"]
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "id": "land-coast",
+                        "display_name": "Coast",
+                        "summary": "Always prepared: level 3: Mirror Image, Misty Step; level 5: Water Breathing, Water Walk; level 7: Control Water, Freedom Of Movement; level 9: Conjure Elemental, Scrying.",
+                        "grants": [
+                            {
+                                "leveled_spells": [
+                                    { "level": 3, "spell_ids": ["mirror-image", "misty-step"] },
+                                    { "level": 5, "spell_ids": ["water-breathing", "water-walk"] },
+                                    {
+                                        "level": 7,
+                                        "spell_ids": ["control-water", "freedom-of-movement"]
+                                    },
+                                    { "level": 9, "spell_ids": ["conjure-elemental", "scrying"] }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "id": "land-desert",
+                        "display_name": "Desert",
+                        "summary": "Always prepared: level 3: Blur, Silence; level 5: Create Food And Water, Protection From Energy; level 7: Blight, Hallucinatory Terrain; level 9: Insect Plague, Wall Of Stone.",
+                        "grants": [
+                            {
+                                "leveled_spells": [
+                                    { "level": 3, "spell_ids": ["blur", "silence"] },
+                                    {
+                                        "level": 5,
+                                        "spell_ids": [
+                                            "create-food-and-water",
+                                            "protection-from-energy"
+                                        ]
+                                    },
+                                    { "level": 7, "spell_ids": ["blight", "hallucinatory-terrain"] },
+                                    { "level": 9, "spell_ids": ["insect-plague", "wall-of-stone"] }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "id": "land-forest",
+                        "display_name": "Forest",
+                        "summary": "Always prepared: level 3: Barkskin, Spider Climb; level 5: Call Lightning, Plant Growth; level 7: Divination, Freedom Of Movement; level 9: Commune With Nature, Tree Stride.",
+                        "grants": [
+                            {
+                                "leveled_spells": [
+                                    { "level": 3, "spell_ids": ["barkskin", "spider-climb"] },
+                                    { "level": 5, "spell_ids": ["call-lightning", "plant-growth"] },
+                                    {
+                                        "level": 7,
+                                        "spell_ids": ["divination", "freedom-of-movement"]
+                                    },
+                                    {
+                                        "level": 9,
+                                        "spell_ids": ["commune-with-nature", "tree-stride"]
+                                    }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "id": "land-grassland",
+                        "display_name": "Grassland",
+                        "summary": "Always prepared: level 3: Invisibility, Pass Without Trace; level 5: Daylight, Haste; level 7: Divination, Freedom Of Movement; level 9: Dream, Insect Plague.",
+                        "grants": [
+                            {
+                                "leveled_spells": [
+                                    {
+                                        "level": 3,
+                                        "spell_ids": ["invisibility", "pass-without-trace"]
+                                    },
+                                    { "level": 5, "spell_ids": ["daylight", "haste"] },
+                                    {
+                                        "level": 7,
+                                        "spell_ids": ["divination", "freedom-of-movement"]
+                                    },
+                                    { "level": 9, "spell_ids": ["dream", "insect-plague"] }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "id": "land-mountain",
+                        "display_name": "Mountain",
+                        "summary": "Always prepared: level 3: Spider Climb, Spike Growth; level 5: Lightning Bolt, Meld Into Stone; level 7: Stone Shape, Stoneskin; level 9: Passwall, Wall Of Stone.",
+                        "grants": [
+                            {
+                                "leveled_spells": [
+                                    { "level": 3, "spell_ids": ["spider-climb", "spike-growth"] },
+                                    {
+                                        "level": 5,
+                                        "spell_ids": ["lightning-bolt", "meld-into-stone"]
+                                    },
+                                    { "level": 7, "spell_ids": ["stone-shape", "stoneskin"] },
+                                    { "level": 9, "spell_ids": ["passwall", "wall-of-stone"] }
+                                ]
+                            }
+                        ]
+                    },
+                    {
+                        "id": "land-swamp",
+                        "display_name": "Swamp",
+                        "summary": "Always prepared: level 3: Darkness, Acid Arrow; level 5: Water Walk, Stinking Cloud; level 7: Freedom Of Movement, Locate Creature; level 9: Insect Plague, Scrying.",
+                        "grants": [
+                            {
+                                "leveled_spells": [
+                                    { "level": 3, "spell_ids": ["darkness", "acid-arrow"] },
+                                    { "level": 5, "spell_ids": ["water-walk", "stinking-cloud"] },
+                                    {
+                                        "level": 7,
+                                        "spell_ids": ["freedom-of-movement", "locate-creature"]
+                                    },
+                                    { "level": 9, "spell_ids": ["insect-plague", "scrying"] }
+                                ]
+                            }
+                        ]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "wild-shape-cr-1-2-or-below-no-flying-speed",
+            "display_name": "Wild Shape (CR 1/2 or below, no flying speed)",
+            "level": 4,
+            "summary": "Starting at 2nd level, you can use your action to magically assume the shape of a beast that you have seen before. You can use this feature twice. You regain expended uses when you finish a short or long rest.\nYour druid level determines the beasts you can transform into, as shown in the Beast Shapes table. At 2nd level, for example, you can transform into any beast that has a challenge rating of 1/4 or lower that doesn't have a flying or swimming speed.\nYou can stay in a beast shape for a number of hours equal to half your druid level (rounded down). You then revert to your normal form unless you expend another use of this feature. You can revert to your normal form earlier by using a bonus action on your turn. You automatically revert if you fall unconscious, drop to 0 hit points, or die.\nWhile you are transformed, the following rules apply:\n- Your game statistics are replaced by the statistics of the beast, but you retain your alignment, personality, and Intelligence, Wisdom, and Charisma scores. You also retain all of your skill and saving throw proficiencies, in addition to gaining those of the creature. If the creature has the same proficiency as you and the bonus in its stat block is higher than yours, use the creature's bonus instead of yours. If the creature has any legendary or lair actions, you can't use them.\n- When you transform, you assume the beast's hit points and Hit Dice. When you revert to your normal form, you return to the number of hit points you had before you transformed. However, if you revert as a result of dropping to 0 hit points, any excess damage carries over to your normal form. For example, if you take 10 damage in animal form and have only 1 hit point left, you revert and take 9 damage. As long as the excess damage doesn't reduce your normal form to 0 hit points, you aren't knocked unconscious.\n- You can't cast spells, and your ability to speak or take any action that requires hands is limited to the capabilities of your beast form. Transforming doesn't break your concentration on a spell you've already cast, however, or prevent you from taking actions that are part of a spell, such as call lightning, that you've already cast.\n- You retain the benefit of any features from your class, race, or other source and can use them if the new form is physically capable of doing so. However, you can't use any of your special senses, such as darkvision, unless your new form also has that sense.\n- You choose whether your equipment falls to the ground in your space, merges into your new form, or is worn by it. Worn equipment functions as normal, but the GM decides whether it is practical for the new form to wear a piece of equipment, based on the creature's shape and size. Your equipment doesn't change size or shape to match the new form, and any equipment that the new form can't wear must either fall to the ground or merge with it. Equipment that merges with the form has no effect until you leave the form."
+        },
+        {
+            "id": "ability-score-improvement",
+            "display_name": "Ability Score Improvement",
+            "level": 4,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "lands-stride",
+            "display_name": "Land's Stride",
+            "level": 6,
+            "subclass_name": "Circle of the Land",
+            "summary": "Starting at 6th level, moving through nonmagical difficult terrain costs you no extra movement. You can also pass through nonmagical plants without being slowed by them and without taking damage from them if they have thorns, spines, or a similar hazard.\nIn addition, you have advantage on saving throws against plants that are magically created or manipulated to impede movement, such those created by the entangle spell."
+        },
+        {
+            "id": "wild-shape-cr-1-or-below",
+            "display_name": "Wild Shape (CR 1 or below)",
+            "level": 8,
+            "summary": "Starting at 2nd level, you can use your action to magically assume the shape of a beast that you have seen before. You can use this feature twice. You regain expended uses when you finish a short or long rest.\nYour druid level determines the beasts you can transform into, as shown in the Beast Shapes table. At 2nd level, for example, you can transform into any beast that has a challenge rating of 1/4 or lower that doesn't have a flying or swimming speed.\nYou can stay in a beast shape for a number of hours equal to half your druid level (rounded down). You then revert to your normal form unless you expend another use of this feature. You can revert to your normal form earlier by using a bonus action on your turn. You automatically revert if you fall unconscious, drop to 0 hit points, or die.\nWhile you are transformed, the following rules apply:\n- Your game statistics are replaced by the statistics of the beast, but you retain your alignment, personality, and Intelligence, Wisdom, and Charisma scores. You also retain all of your skill and saving throw proficiencies, in addition to gaining those of the creature. If the creature has the same proficiency as you and the bonus in its stat block is higher than yours, use the creature's bonus instead of yours. If the creature has any legendary or lair actions, you can't use them.\n- When you transform, you assume the beast's hit points and Hit Dice. When you revert to your normal form, you return to the number of hit points you had before you transformed. However, if you revert as a result of dropping to 0 hit points, any excess damage carries over to your normal form. For example, if you take 10 damage in animal form and have only 1 hit point left, you revert and take 9 damage. As long as the excess damage doesn't reduce your normal form to 0 hit points, you aren't knocked unconscious.\n- You can't cast spells, and your ability to speak or take any action that requires hands is limited to the capabilities of your beast form. Transforming doesn't break your concentration on a spell you've already cast, however, or prevent you from taking actions that are part of a spell, such as call lightning, that you've already cast.\n- You retain the benefit of any features from your class, race, or other source and can use them if the new form is physically capable of doing so. However, you can't use any of your special senses, such as darkvision, unless your new form also has that sense.\n- You choose whether your equipment falls to the ground in your space, merges into your new form, or is worn by it. Worn equipment functions as normal, but the GM decides whether it is practical for the new form to wear a piece of equipment, based on the creature's shape and size. Your equipment doesn't change size or shape to match the new form, and any equipment that the new form can't wear must either fall to the ground or merge with it. Equipment that merges with the form has no effect until you leave the form."
+        },
+        {
+            "id": "ability-score-improvement-8",
+            "display_name": "Ability Score Improvement",
+            "level": 8,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "natures-ward",
+            "display_name": "Nature's Ward",
+            "level": 10,
+            "subclass_name": "Circle of the Land",
+            "summary": "When you reach 10th level, you can't be charmed or frightened by elementals or fey, and you are immune to poison and disease.",
+            "grants": [
+                { "condition_immunities": ["poisoned"] },
+                { "damage_immunities": ["poison"] }
+            ],
+            "manual_part": "The immunity to being charmed or frightened only covers elementals and fey."
+        },
+        {
+            "id": "ability-score-improvement-12",
+            "display_name": "Ability Score Improvement",
+            "level": 12,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "natures-sanctuary",
+            "display_name": "Nature's Sanctuary",
+            "level": 14,
+            "subclass_name": "Circle of the Land",
+            "summary": "When you reach 14th level, creatures of the natural world sense your connection to nature and become hesitant to attack you. When a beast or plant creature attacks you, that creature must make a Wisdom saving throw against your druid spell save DC. On a failed save, the creature must choose a different target, or the attack automatically misses. On a successful save, the creature is immune to this effect for 24 hours. The creature is aware of this effect before it makes its attack against you."
+        },
+        {
+            "id": "ability-score-improvement-16",
+            "display_name": "Ability Score Improvement",
+            "level": 16,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "timeless-body",
+            "display_name": "Timeless Body",
+            "level": 18,
+            "summary": "Starting at 18th level, the primal magic that you wield causes you to age more slowly. For every 10 years that pass, your body ages only 1 year."
+        },
+        {
+            "id": "beast-spells",
+            "display_name": "Beast Spells",
+            "level": 18,
+            "summary": "Beginning at 18th level, you can cast many of your druid spells in any shape you assume using Wild Shape. You can perform the somatic and verbal components of a druid spell while in a beast shape, but you aren't able to provide material components."
+        },
+        {
+            "id": "ability-score-improvement-19",
+            "display_name": "Ability Score Improvement",
+            "level": 19,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "archdruid",
+            "display_name": "Archdruid",
+            "level": 20,
+            "summary": "At 20th level, you can use your Wild Shape an unlimited number of times.\nAdditionally, you can ignore the verbal and somatic components of your druid spells, as well as any material components that lack a cost and aren't consumed by a spell. You gain this benefit in both your normal shape and your beast shape from Wild Shape."
+        }
+    ]
+}

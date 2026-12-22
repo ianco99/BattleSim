@@ -1,0 +1,19 @@
+{
+    "id": "mage-hand",
+    "display_name": "Mage Hand",
+    "level": 0,
+    "class_ids": ["bard", "sorcerer", "warlock", "wizard"],
+    "school": "conjuration",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": { "distance": { "in_feet": 30 } },
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "A spectral, floating hand appears at a point you choose within range. The hand lasts for the duration. The hand vanishes if it is ever more than 30 feet away from you or if you cast this spell again.\nWhen you cast the spell, you can use the hand to manipulate an object, open an unlocked door or container, stow or retrieve an item from an open container, or pour the contents out of a vial.\nAs a Magic action on your later turns, you can control the hand thus again. As part of that action, you can move the hand up to 30 feet.\nThe hand can't attack, activate magic items, or carry more than 10 pounds."
+}

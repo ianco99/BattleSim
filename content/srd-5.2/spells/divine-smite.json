@@ -1,0 +1,30 @@
+{
+    "id": "divine-smite",
+    "display_name": "Divine Smite",
+    "level": 1,
+    "class_ids": ["paladin"],
+    "school": "evocation",
+    "casting_time": "bonus_action",
+    "components": { "is_verbal": true, "is_somatic": false },
+    "range": "self",
+    "targeting": "self",
+    "resolution": "automatic",
+    "duration": { "rounds": { "count": 10 } },
+    "lasting_effects": [
+        {
+            "weapon_hit_effects": {
+                "effects": [{ "damage": { "dice": "2d8", "damage_type": "radiant" } }],
+                "filter": "melee"
+            }
+        }
+    ],
+    "end_triggers": ["target_hits"],
+    "scaling": { "additional_dice": 1 },
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "It is announced before the attack and waits for the next melee hit. The extra 1d8 against a fiend or an undead is added by hand."
+        }
+    ],
+    "description": "The target takes an extra 2d8 Radiant damage from the attack. The damage increases by 1d8 if the target is a Fiend or an Undead.\nThe damage increases by 1d8 for each spell slot level above 1."
+}

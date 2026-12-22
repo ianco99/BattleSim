@@ -1,0 +1,23 @@
+{
+    "id": "shillelagh",
+    "display_name": "Shillelagh",
+    "level": 0,
+    "class_ids": ["druid"],
+    "school": "transmutation",
+    "casting_time": "bonus_action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "Mistletoe, a shamrock leaf, and a club or quarterstaff"
+    },
+    "range": "touch",
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "The wood of a club or a quarterstaff you are holding is imbued with nature's power. For the duration, you can use your spellcasting ability instead of Strength for the attack and damage rolls of melee attacks using that weapon, and the weapon's damage die becomes a d8. The weapon also becomes magical, if it isn't already. The spell ends if you cast it again or if you let go of the weapon."
+}

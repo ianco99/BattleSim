@@ -2,6 +2,7 @@
     "id": "shield-of-faith",
     "display_name": "Shield of Faith",
     "level": 1,
+    "class_ids": ["cleric", "paladin"],
     "school": "abjuration",
     "casting_time": "bonus_action",
     "components": { "is_verbal": true, "is_somatic": true },
@@ -9,5 +10,6 @@
     "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
     "resolution": "automatic",
     "duration": { "concentration": { "rounds": 100 } },
-    "lasting_effects": [{ "armor_class_bonus": { "amount": 2 } }]
+    "lasting_effects": [{ "armor_class_bonus": { "amount": 2 } }],
+    "description": "A shimmering field surrounds a creature of your choice within range, granting it a +2 bonus to AC for the duration."
 }

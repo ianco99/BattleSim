@@ -1,0 +1,21 @@
+{
+    "id": "enthrall",
+    "display_name": "Enthrall",
+    "level": 2,
+    "class_ids": ["bard", "warlock"],
+    "school": "enchantment",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": { "distance": { "in_feet": 60 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+    "resolution": { "saving_throw": { "ability": "wisdom", "is_damage_halved_on_success": false } },
+    "duration": { "concentration": { "rounds": 10 } },
+    "outlasts_its_targets": true,
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot, rolls the saving throw and keeps the concentration. The DM applies what the description says."
+        }
+    ],
+    "description": "You weave a distracting string of words, causing creatures of your choice that you can see within range to make a Wisdom saving throw. Any creature you or your companions are fighting automatically succeeds on this save. On a failed save, a target has a -10 penalty to Wisdom (Perception) checks and Passive Perception until the spell ends."
+}

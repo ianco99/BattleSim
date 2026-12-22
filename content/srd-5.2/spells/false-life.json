@@ -1,0 +1,15 @@
+{
+    "id": "false-life",
+    "display_name": "False Life",
+    "level": 1,
+    "class_ids": ["sorcerer", "wizard"],
+    "school": "necromancy",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "a drop of alcohol" },
+    "range": "self",
+    "targeting": "self",
+    "resolution": "automatic",
+    "effects": [{ "grant_temporary_hit_points": { "dice": "2d4+4" } }],
+    "scaling": { "additional_amount": 5 },
+    "description": "You gain 2d4 + 4 Temporary Hit Points.\nYou gain 5 additional Temporary Hit Points for each spell slot level above 1."
+}

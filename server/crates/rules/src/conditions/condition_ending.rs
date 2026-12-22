@@ -1,10 +1,13 @@
 use std::fmt;
 
+use serde::{Deserialize, Serialize};
+
 use crate::combatants::{AbilityCheck, SavingThrow};
 use crate::conditions::Binding;
-use crate::spells::SpellSource;
+use crate::effects::EffectSource;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum ConditionEnding {
     WhenRemoved,
     AfterTurnInRound {
@@ -18,8 +21,8 @@ pub enum ConditionEnding {
         escape_check: Option<AbilityCheck>,
         binding: Binding,
     },
-    WithSpell {
-        source: SpellSource,
+    WithEffect {
+        source: EffectSource,
     },
 }
 
@@ -30,7 +33,7 @@ impl ConditionEnding {
             | ConditionEnding::WhenSaved { last_round, .. } => round >= last_round,
             ConditionEnding::WhenRemoved
             | ConditionEnding::WhenFreed { .. }
-            | ConditionEnding::WithSpell { .. } => false,
+            | ConditionEnding::WithEffect { .. } => false,
         }
     }
 
@@ -55,9 +58,9 @@ impl ConditionEnding {
         }
     }
 
-    pub fn spell_source(&self) -> Option<SpellSource> {
+    pub fn effect_source(&self) -> Option<EffectSource> {
         match *self {
-            ConditionEnding::WithSpell { source } => Some(source),
+            ConditionEnding::WithEffect { source } => Some(source),
             _ => None,
         }
     }
@@ -94,7 +97,7 @@ impl fmt::Display for ConditionEnding {
                 escape_check: None,
                 binding,
             } => write!(formatter, "until an attack destroys the {binding}"),
-            ConditionEnding::WithSpell { .. } => write!(formatter, "until the spell ends"),
+            ConditionEnding::WithEffect { .. } => write!(formatter, "until the spell ends"),
         }
     }
 }

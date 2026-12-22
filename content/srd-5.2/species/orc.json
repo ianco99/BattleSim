@@ -1,0 +1,42 @@
+{
+    "id": "orc",
+    "display_name": "Orc",
+    "size": "medium",
+    "speed_in_feet": 30,
+    "features": [
+        {
+            "id": "adrenaline-rush",
+            "display_name": "Adrenaline Rush",
+            "summary": "You can take the Dash action as a Bonus Action. When you do so, you gain a number of Temporary Hit Points equal to your Proficiency Bonus.\nYou can use this trait a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Short or Long Rest.",
+            "grants": [
+                { "resource": { "name": "Adrenaline Rush", "maximum": "=proficiency" } },
+                {
+                    "special_action": {
+                        "name": "Adrenaline Rush",
+                        "cost": "bonus_action",
+                        "targeting": "self",
+                        "resource_cost": { "resource": "Adrenaline Rush", "amount": 1 },
+                        "effects": [
+                            { "take_basic_action": { "basic_action": "dash" } },
+                            { "grant_temporary_hit_points": { "dice": "{proficiency}" } }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "darkvision",
+            "display_name": "Darkvision",
+            "summary": "You have Darkvision with a range of 120 feet."
+        },
+        {
+            "id": "relentless-endurance",
+            "display_name": "Relentless Endurance",
+            "summary": "When you are reduced to 0 Hit Points but not killed outright, you can drop to 1 Hit Point instead. Once you use this trait, you can't do so again until you finish a Long Rest.",
+            "grants": [
+                { "trait": "relentless_endurance" },
+                { "resource": { "name": "Relentless Endurance", "maximum": 1 } }
+            ]
+        }
+    ]
+}

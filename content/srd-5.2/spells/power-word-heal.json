@@ -1,0 +1,21 @@
+{
+    "id": "power-word-heal",
+    "display_name": "Power Word Heal",
+    "level": 9,
+    "class_ids": ["bard", "cleric"],
+    "school": "enchantment",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": false },
+    "range": { "distance": { "in_feet": 60 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+    "resolution": "automatic",
+    "effects": [
+        { "heal": { "dice": "1000" } },
+        { "end_condition": { "condition": "charmed" } },
+        { "end_condition": { "condition": "frightened" } },
+        { "end_condition": { "condition": "paralyzed" } },
+        { "end_condition": { "condition": "poisoned" } },
+        { "end_condition": { "condition": "stunned" } }
+    ],
+    "description": "A wave of healing energy washes over one creature you can see within range. The target regains all its Hit Points. If the creature has the Charmed, Frightened, Paralyzed, Poisoned, or Stunned condition, the condition ends. If the creature has the Prone condition, it can use its Reaction to stand up."
+}

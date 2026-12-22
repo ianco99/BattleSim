@@ -1,0 +1,23 @@
+{
+    "id": "darkvision",
+    "display_name": "Darkvision",
+    "level": 2,
+    "class_ids": ["druid", "ranger", "sorcerer", "wizard"],
+    "school": "transmutation",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "Either a pinch of dried carrot or an agate"
+    },
+    "range": "touch",
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "You touch a willing creature to grant it the ability to see in the dark. For the duration, that creature has darkvision out to a range of 60 feet."
+}

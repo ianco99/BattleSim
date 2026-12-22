@@ -1,0 +1,19 @@
+{
+    "id": "sanctuary",
+    "display_name": "Sanctuary",
+    "level": 1,
+    "class_ids": ["cleric"],
+    "school": "abjuration",
+    "casting_time": "bonus_action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "A small silver mirror" },
+    "range": { "distance": { "in_feet": 30 } },
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "You ward a creature within range against attack. Until the spell ends, any creature who targets the warded creature with an attack or a harmful spell must first make a wisdom saving throw. On a failed save, the creature must choose a new target or lose the attack or spell. This spell doesn't protect the warded creature from area effects, such as the explosion of a fireball.\nIf the warded creature makes an attack or casts a spell that affects an enemy creature, this spell ends."
+}

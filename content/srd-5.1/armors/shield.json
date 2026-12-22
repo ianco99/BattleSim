@@ -1,0 +1,6 @@
+{
+    "id": "shield",
+    "display_name": "Shield",
+    "category": "shield",
+    "base_armor_class": 2
+}

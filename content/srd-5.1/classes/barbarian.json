@@ -1,0 +1,280 @@
+{
+    "id": "barbarian",
+    "display_name": "Barbarian",
+    "subclass_name": "Path of the Berserker",
+    "hit_die": 12,
+    "saving_throw_proficiencies": ["strength", "constitution"],
+    "skill_choices": {
+        "count": 2,
+        "skills": [
+            "animal_handling",
+            "athletics",
+            "intimidation",
+            "nature",
+            "perception",
+            "survival"
+        ]
+    },
+    "armor_training": ["light", "medium", "shield"],
+    "weapon_training": ["simple", "martial"],
+    "features": [
+        {
+            "id": "rage",
+            "display_name": "Rage",
+            "level": 1,
+            "summary": "In battle, you fight with primal ferocity. On your turn, you can enter a rage as a bonus action. While raging, you gain the following benefits if you aren't wearing heavy armor:\n- You have advantage on Strength checks and Strength saving throws.\n- When you make a melee weapon Attack using Strength, you gain a +2 bonus to the damage roll. This bonus increases as you level.\n- You have Resistance to bludgeoning, piercing, and slashing damage.\nIf you are able to cast Spells, you can't cast them or concentrate on them while raging.\nYour rage lasts for 1 minute. It ends early if you are knocked Unconscious or if Your Turn ends and you haven't attacked a hostile creature since your last turn or taken damage since then. You can also end your rage on Your Turn as a Bonus Action.\nOnce you have raged the maximum number of times for your barbarian level, you must finish a Long Rest before you can rage again. You may rage 2 times at 1st level, 3 at 3rd, 4 at 6th, 5 at 12th, and 6 at 17th.",
+            "grants": [
+                {
+                    "resource": {
+                        "name": "Rage",
+                        "maximum": "=by_level(1, 2, 3, 3, 6, 4, 12, 5, 17, 6, 20, 99)"
+                    }
+                },
+                {
+                    "special_action": {
+                        "name": "Rage",
+                        "cost": "bonus_action",
+                        "targeting": "self",
+                        "resource_cost": { "resource": "Rage", "amount": 1 },
+                        "lasting_effects": [
+                            {
+                                "damage_resistance": {
+                                    "damage_types": ["bludgeoning", "piercing", "slashing"]
+                                }
+                            },
+                            {
+                                "weapon_damage_bonus": {
+                                    "amount": "=by_level(1, 2, 9, 3, 16, 4)",
+                                    "filter": "strength_melee"
+                                }
+                            },
+                            { "saving_throw_advantage": { "abilities": ["strength"] } }
+                        ],
+                        "duration": { "rounds": { "count": 10 } }
+                    }
+                }
+            ],
+            "manual_part": "It ends early after a turn without attacking or being hurt, and spells cannot be cast during it. The DM ends it by hand."
+        },
+        {
+            "id": "unarmored-defense",
+            "display_name": "Unarmored Defense",
+            "level": 1,
+            "summary": "While you are not wearing any armor, your Armor Class equals 10 + your Dexterity modifier + your Constitution modifier. You can use a shield and still gain this benefit.",
+            "grants": [
+                {
+                    "unarmored_defense": {
+                        "base": 10,
+                        "abilities": ["dexterity", "constitution"],
+                        "can_use_shield": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": "reckless-attack",
+            "display_name": "Reckless Attack",
+            "level": 2,
+            "summary": "Starting at 2nd level, you can throw aside all concern for defense to attack with fierce desperation. When you make your first attack on your turn, you can decide to attack recklessly. Doing so gives you advantage on melee weapon attack rolls using Strength during this turn, but attack rolls against you have advantage until your next turn.",
+            "grants": [
+                {
+                    "special_action": {
+                        "name": "Reckless Attack",
+                        "cost": "free",
+                        "targeting": "self",
+                        "lasting_effects": [
+                            { "attack_advantage": { "filter": "strength_melee" } },
+                            "attackers_have_advantage"
+                        ],
+                        "duration": { "rounds": { "count": 1 } }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "danger-sense",
+            "display_name": "Danger Sense",
+            "level": 2,
+            "summary": "At 2nd level, you gain an uncanny sense of when things nearby aren't as they should be, giving you an edge when you dodge away from danger. You have advantage on Dexterity saving throws against effects that you can see, such as traps and spells. To gain this benefit, you can't be blinded, deafened, or incapacitated.",
+            "grants": [{ "trait": { "saving_throw_advantage": { "ability": "dexterity" } } }],
+            "manual_part": "It only counts against effects the barbarian can see, and not while blinded, deafened or incapacitated."
+        },
+        {
+            "id": "frenzy",
+            "display_name": "Frenzy",
+            "level": 3,
+            "subclass_name": "Path of the Berserker",
+            "summary": "Starting when you choose this path at 3rd level, you can go into a frenzy when you rage. If you do so, for the duration of your rage you can make a single melee weapon attack as a bonus action on each of your turns after this one. When your rage ends, you suffer one level of exhaustion (as described in appendix A)."
+        },
+        {
+            "id": "ability-score-improvement",
+            "display_name": "Ability Score Improvement",
+            "level": 4,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "extra-attack",
+            "display_name": "Extra Attack",
+            "level": 5,
+            "summary": "Beginning at 5th level, you can attack twice, instead of once, whenever you take the Attack action on your turn.",
+            "grants": [{ "extra_attacks": { "count": 1 } }]
+        },
+        {
+            "id": "fast-movement",
+            "display_name": "Fast Movement",
+            "level": 5,
+            "summary": "Starting at 5th level, your speed increases by 10 feet while you aren't wearing heavy armor.",
+            "grants": [{ "speed": { "in_feet": 10, "is_lost_in_heavy_armor": true } }]
+        },
+        {
+            "id": "mindless-rage",
+            "display_name": "Mindless Rage",
+            "level": 6,
+            "subclass_name": "Path of the Berserker",
+            "summary": "Beginning at 6th level, you can't be charmed or frightened while raging. If you are charmed or frightened when you enter your rage, the effect is suspended for the duration of the rage."
+        },
+        {
+            "id": "feral-instinct",
+            "display_name": "Feral Instinct",
+            "level": 7,
+            "summary": "By 7th level, your instincts are so honed that you have advantage on initiative rolls.\nAdditionally, if you are surprised at the beginning of combat and aren't incapacitated, you can act normally on your first turn, but only if you enter your rage before doing anything else on that turn.",
+            "grants": [{ "trait": "initiative_advantage" }],
+            "manual_part": "Acting while surprised is run by hand."
+        },
+        {
+            "id": "ability-score-improvement-8",
+            "display_name": "Ability Score Improvement",
+            "level": 8,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "brutal-critical-1-die",
+            "display_name": "Brutal Critical (1 die)",
+            "level": 9,
+            "summary": "Beginning at 9th level, you can roll one additional weapon damage die when determining the extra damage for a critical hit with a melee attack. This increases to two additional dice at 13th level and three additional dice at 17th level.",
+            "grants": [
+                {
+                    "trait": {
+                        "brutal_critical": { "additional_dice": "=by_level(9, 1, 13, 2, 17, 3)" }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "intimidating-presence",
+            "display_name": "Intimidating Presence",
+            "level": 10,
+            "subclass_name": "Path of the Berserker",
+            "summary": "Beginning at 10th level, you can use your action to frighten someone with your menacing presence. When you do so, choose one creature that you can see within 30 feet of you. If the creature can see or hear you, it must succeed on a Wisdom saving throw (DC equal to 8 + your proficiency bonus + your Charisma modifier) or be frightened of you until the end of your next turn. On subsequent turns, you can use your action to extend the duration of this effect on the frightened creature until the end of your next turn. This effect ends if the creature ends its turn out of line of sight or more than 60 feet away from you.\nIf the creature succeeds on its saving throw, you can't use this feature on that creature again for 24 hours.",
+            "grants": [
+                {
+                    "special_action": {
+                        "name": "Intimidating Presence",
+                        "cost": "action",
+                        "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+                        "range_in_feet": 30,
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "wisdom",
+                                        "difficulty_class": "=8 + proficiency + charisma"
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "start_lasting_effects": {
+                                                "lasting_effect_group": {
+                                                    "effect_id": "Intimidating Presence",
+                                                    "duration": "until_end_of_next_turn",
+                                                    "effects": [
+                                                        {
+                                                            "impose_condition": {
+                                                                "condition": "frightened"
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "relentless-rage",
+            "display_name": "Relentless Rage",
+            "level": 11,
+            "summary": "Starting at 11th level, your rage can keep you fighting despite grievous wounds. If you drop to 0 hit points while you're raging and don't die outright, you can make a DC 10 Constitution saving throw. If you succeed, you drop to 1 hit point instead.\nEach time you use this feature after the first, the DC increases by 5. When you finish a short or long rest, the DC resets to 10."
+        },
+        {
+            "id": "ability-score-improvement-12",
+            "display_name": "Ability Score Improvement",
+            "level": 12,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "brutal-critical-2-dice",
+            "display_name": "Brutal Critical (2 dice)",
+            "level": 13,
+            "summary": "Beginning at 9th level, you can roll one additional weapon damage die when determining the extra damage for a critical hit with a melee attack. This increases to two additional dice at 13th level and three additional dice at 17th level."
+        },
+        {
+            "id": "retaliation",
+            "display_name": "Retaliation",
+            "level": 14,
+            "subclass_name": "Path of the Berserker",
+            "summary": "Starting at 14th level, when you take damage from a creature that is within 5 feet of you, you can use your reaction to make a melee weapon Attack against that creature."
+        },
+        {
+            "id": "persistent-rage",
+            "display_name": "Persistent Rage",
+            "level": 15,
+            "summary": "Beginning at 15th level, your rage is so fierce that it ends early only if you fall unconscious or if you choose to end it."
+        },
+        {
+            "id": "ability-score-improvement-16",
+            "display_name": "Ability Score Improvement",
+            "level": 16,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "brutal-critical-3-dice",
+            "display_name": "Brutal Critical (3 dice)",
+            "level": 17,
+            "summary": "Beginning at 9th level, you can roll one additional weapon damage die when determining the extra damage for a critical hit with a melee attack. This increases to two additional dice at 13th level and three additional dice at 17th level."
+        },
+        {
+            "id": "indomitable-might",
+            "display_name": "Indomitable Might",
+            "level": 18,
+            "summary": "Beginning at 18th level, if your total for a Strength check is less than your Strength score, you can use that score in place of the total."
+        },
+        {
+            "id": "ability-score-improvement-19",
+            "display_name": "Ability Score Improvement",
+            "level": 19,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "primal-champion",
+            "display_name": "Primal Champion",
+            "level": 20,
+            "summary": "At 20th level, you embody the power of the wilds. Your Strength and Constitution scores increase by 4. Your maximum for those scores is now 24.",
+            "grants": [
+                { "ability_score_increase": { "ability": "strength", "amount": 4 } },
+                { "ability_score_increase": { "ability": "constitution", "amount": 4 } },
+                { "ability_score_maximum": { "maximum": 24 } }
+            ]
+        }
+    ]
+}

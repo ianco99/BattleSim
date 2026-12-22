@@ -1,0 +1,23 @@
+{
+    "id": "shocking-grasp",
+    "display_name": "Shocking Grasp",
+    "level": 0,
+    "class_ids": ["sorcerer", "wizard"],
+    "school": "evocation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": "touch",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+    "resolution": { "attack_roll": { "kind": "melee" } },
+    "effects": [{ "damage": { "dice": "1d8", "damage_type": "lightning" } }],
+    "duration": { "rounds": { "count": 1 } },
+    "lasting_effects": ["no_reactions"],
+    "scaling": { "additional_dice": 1 },
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The advantage against a target in metal armor is run by hand."
+        }
+    ],
+    "description": "Lightning springs from your hand to deliver a shock to a creature you try to touch. Make a melee spell attack against the target. You have advantage on the attack roll if the target is wearing armor made of metal. On a hit, the target takes 1d8 lightning damage, and it can't take reactions until the start of its next turn.\nThe spell's damage increases by 1d8 when you reach 5th level (2d8), 11th level (3d8), and 17th level (4d8)."
+}

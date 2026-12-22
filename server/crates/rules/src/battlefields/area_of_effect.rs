@@ -19,8 +19,15 @@ impl AreaOfEffect {
     pub fn covers(&self, point: MapPoint) -> bool {
         let offset: MapVector = self.origin.vector_to(point);
         match self.shape {
-            AreaShape::Sphere { radius_in_feet } => {
+            AreaShape::Sphere { radius_in_feet } | AreaShape::Emanation { radius_in_feet } => {
                 offset.squared_length() <= AreaOfEffect::squared_in_half_feet(radius_in_feet)
+            }
+            AreaShape::Square { side_in_feet } => {
+                offset.longest_axis_length() * 2 <= AreaOfEffect::in_half_feet(side_in_feet)
+            }
+            AreaShape::Cube { side_in_feet } => {
+                self.is_ahead_within(offset, side_in_feet)
+                    && self.is_inside_line_sides(offset, side_in_feet)
             }
             AreaShape::Cone { length_in_feet } => {
                 self.is_ahead_within(offset, length_in_feet) && self.is_inside_cone_sides(offset)
@@ -55,8 +62,11 @@ impl AreaOfEffect {
     }
 
     fn squared_in_half_feet(distance_in_feet: u32) -> i128 {
-        let distance_in_half_feet: i128 =
-            i128::from(distance_in_feet) * i128::from(MapPoint::HALF_FEET_PER_FOOT);
+        let distance_in_half_feet: i128 = AreaOfEffect::in_half_feet(distance_in_feet);
         distance_in_half_feet * distance_in_half_feet
+    }
+
+    fn in_half_feet(distance_in_feet: u32) -> i128 {
+        i128::from(distance_in_feet) * i128::from(MapPoint::HALF_FEET_PER_FOOT)
     }
 }

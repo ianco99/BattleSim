@@ -1,0 +1,16 @@
+{
+    "id": "longstrider",
+    "display_name": "Longstrider",
+    "level": 1,
+    "class_ids": ["bard", "druid", "ranger", "wizard"],
+    "school": "transmutation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "A pinch of dirt" },
+    "range": "touch",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+    "resolution": "automatic",
+    "duration": { "rounds": { "count": 600 } },
+    "lasting_effects": [{ "speed_bonus": { "in_feet": 10 } }],
+    "scaling": { "additional_targets": 1 },
+    "description": "You touch a creature. The target's speed increases by 10 feet until the spell ends.\nAt Higher Levels. When you cast this spell using a spell slot of 2nd level or higher, you can target one additional creature for each spell slot above 1st."
+}

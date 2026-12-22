@@ -1,3 +1,4 @@
+use crate::actions::ActionOption;
 use crate::battlefields::{Battlefield, Position};
 use crate::combat::{
     BattleEvent, BattlePhase, CombatantRoster, InterruptedAction, InterruptedMove, RuleViolation,
@@ -274,10 +275,16 @@ impl BattleState {
             } => {
                 self.turn_tracker
                     .start_turn(*combatant_id, *movement_in_feet);
+                self.roster.forget_traits_used_this_turn();
             }
             BattleEvent::ActionUsed { combatant_id } => {
                 if let Some(active_turn) = self.turn_tracker.find_active_turn_mut(*combatant_id) {
                     active_turn.mark_action_used();
+                }
+            }
+            BattleEvent::ActionRegained { combatant_id } => {
+                if let Some(active_turn) = self.turn_tracker.find_active_turn_mut(*combatant_id) {
+                    active_turn.regain_action();
                 }
             }
             BattleEvent::BonusActionUsed { combatant_id } => {
@@ -329,17 +336,17 @@ impl BattleState {
                     active_turn.add_spell_cast(*spell_cast);
                 }
             }
-            BattleEvent::ActiveSpellStarted {
+            BattleEvent::ActiveEffectStarted {
                 target_id,
-                active_spell,
+                active_effect,
             } => {
                 if let Some(target) = self.roster.find_mut(*target_id) {
-                    target.start_spell(active_spell.clone());
+                    target.start_effect(active_effect.clone());
                 }
             }
-            BattleEvent::ActiveSpellEnded { target_id, source } => {
+            BattleEvent::ActiveEffectEnded { target_id, source } => {
                 if let Some(target) = self.roster.find_mut(*target_id) {
-                    target.end_spell(*source);
+                    target.end_effect(*source);
                 }
             }
             BattleEvent::ConcentrationStarted {
@@ -548,21 +555,73 @@ impl BattleState {
                     active_turn.set_remaining_movement(*remaining_movement_in_feet);
                 }
             }
-            BattleEvent::AttackRolled { .. }
-            | BattleEvent::BindingAttackRolled { .. }
+            BattleEvent::AttackRolled {
+                attacker_id,
+                action_option,
+                ..
+            } => {
+                if let ActionOption::Attack { .. } = action_option
+                    && let Some(active_turn) = self.turn_tracker.find_active_turn_mut(*attacker_id)
+                {
+                    active_turn.mark_attacked();
+                }
+            }
+            BattleEvent::TraitUsed {
+                combatant_id,
+                creature_trait,
+            } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.mark_trait_used(creature_trait.clone());
+                }
+            }
+            BattleEvent::ResourceSpent {
+                combatant_id,
+                resource,
+                remaining_count,
+            }
+            | BattleEvent::ResourceRegained {
+                combatant_id,
+                resource,
+                remaining_count,
+            } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_resource_count(resource, *remaining_count);
+                }
+            }
+            BattleEvent::CombatantPushed {
+                combatant_id,
+                destination,
+            } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_position(*destination);
+                }
+            }
+            BattleEvent::TemporaryHitPointsGained {
+                combatant_id,
+                temporary_hit_points,
+                ..
+            } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_temporary_hit_points(*temporary_hit_points);
+                }
+            }
+            BattleEvent::BindingAttackRolled { .. }
             | BattleEvent::BreakFreeAttempted { .. }
             | BattleEvent::SpecialActionUsed { .. }
             | BattleEvent::SpellBlocked { .. }
-            | BattleEvent::TraitUsed { .. }
             | BattleEvent::SavingThrowRolled { .. }
             | BattleEvent::SavingThrowFailedAutomatically { .. } => {}
             BattleEvent::DamageDealt {
                 target_id,
+                damage_parts,
                 remaining_hit_points,
+                remaining_temporary_hit_points,
                 ..
             } => {
                 if let Some(target) = self.roster.find_mut(*target_id) {
                     target.set_current_hit_points(*remaining_hit_points);
+                    target.set_temporary_hit_points(*remaining_temporary_hit_points);
+                    target.stop_regeneration_after(damage_parts);
                 }
             }
             BattleEvent::HitPointsRestored {
@@ -594,6 +653,9 @@ impl BattleState {
             }
             BattleEvent::TurnEnded { combatant_id } => {
                 self.turn_tracker.end_turn(*combatant_id);
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.allow_regeneration();
+                }
             }
             BattleEvent::BattleEnded { winning_side_id } => {
                 self.phase = BattlePhase::Ended {

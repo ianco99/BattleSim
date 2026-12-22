@@ -1,0 +1,19 @@
+{
+    "id": "power-word-kill",
+    "display_name": "Power Word Kill",
+    "level": 9,
+    "class_ids": ["bard", "sorcerer", "warlock", "wizard"],
+    "school": "enchantment",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": false },
+    "range": { "distance": { "in_feet": 60 } },
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "You compel one creature you can see within range to die. If the target has 100 Hit Points or fewer, it dies. Otherwise, it takes 12d12 Psychic damage."
+}

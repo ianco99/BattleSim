@@ -1,0 +1,8 @@
+{
+    "id": "splint-armor",
+    "display_name": "Splint Armor",
+    "category": "heavy",
+    "base_armor_class": 17,
+    "minimum_strength": 15,
+    "has_stealth_disadvantage": true
+}

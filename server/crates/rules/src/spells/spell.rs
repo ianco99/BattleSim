@@ -1,11 +1,11 @@
-use crate::combatants::SavingThrow;
-use crate::effects::Effect;
-use crate::spells::{
-    CastingTime, LastingEffect, LastingSpell, ReactionTrigger, SpellDuration, SpellEndTrigger,
-    SpellRange, SpellResolution, SpellScaling, SpellTargeting,
-};
+use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+use crate::actions::{ActionTargeting, CastingTime, ReactionTrigger};
+use crate::combatants::SavingThrow;
+use crate::effects::{Effect, EffectDuration, EffectEndTrigger, LastingEffect, LastingEffectGroup};
+use crate::spells::{SpellRange, SpellResolution, SpellScaling};
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Spell {
     pub id: String,
     pub name: String,
@@ -14,14 +14,15 @@ pub struct Spell {
     pub reaction_triggers: Vec<ReactionTrigger>,
     pub is_verbal: bool,
     pub range: SpellRange,
-    pub targeting: SpellTargeting,
+    pub targeting: ActionTargeting,
     pub resolution: SpellResolution,
     pub effects: Vec<Effect>,
     pub lasting_effects: Vec<LastingEffect>,
-    pub duration: SpellDuration,
-    pub end_triggers: Vec<SpellEndTrigger>,
+    pub duration: EffectDuration,
+    pub end_triggers: Vec<EffectEndTrigger>,
     pub is_spellcasting_modifier_added: bool,
     pub scaling: SpellScaling,
+    pub outlasts_its_targets: bool,
 }
 
 impl Spell {
@@ -36,6 +37,11 @@ impl Spell {
     pub fn is_harmful(&self) -> bool {
         Effect::is_any_harmful(&self.effects)
             || LastingEffect::is_any_harmful(&self.lasting_effects)
+    }
+
+    pub fn is_reaction_judged_by_hand(&self) -> bool {
+        self.reaction_triggers
+            .contains(&ReactionTrigger::JudgedByHand)
     }
 
     pub fn can_be_cast_at(&self, casting_level: u32) -> bool {
@@ -61,17 +67,39 @@ impl Spell {
         caster_level: u32,
         spellcasting_modifier: i64,
     ) -> Vec<Effect> {
-        let additional_dice: u32 =
-            self.scaling.additional_dice * self.upgrade_count(casting_level, caster_level);
-        let additional_amount: i64 = if self.is_spellcasting_modifier_added {
-            spellcasting_modifier
-        } else {
-            0
-        };
-        Effect::strengthened(&self.effects, additional_dice, additional_amount)
+        Effect::strengthened(
+            &self.effects,
+            self.additional_dice_when_cast(casting_level, caster_level),
+            self.additional_amount_when_cast(casting_level, caster_level, spellcasting_modifier),
+        )
     }
 
-    pub fn lasting_part(&self, spell_index: usize, difficulty_class: u32) -> Option<LastingSpell> {
+    fn additional_dice_when_cast(&self, casting_level: u32, caster_level: u32) -> u32 {
+        self.scaling.additional_dice * self.upgrade_count(casting_level, caster_level)
+    }
+
+    fn additional_amount_when_cast(
+        &self,
+        casting_level: u32,
+        caster_level: u32,
+        spellcasting_modifier: i64,
+    ) -> i64 {
+        let additional_amount: i64 = i64::from(
+            self.scaling.additional_amount * self.upgrade_count(casting_level, caster_level),
+        );
+        if self.is_spellcasting_modifier_added {
+            return additional_amount + spellcasting_modifier;
+        }
+        additional_amount
+    }
+
+    pub fn lasting_part_when_cast(
+        &self,
+        casting_level: u32,
+        caster_level: u32,
+        spellcasting_modifier: i64,
+        difficulty_class: u32,
+    ) -> Option<LastingEffectGroup> {
         if self.lasting_effects.is_empty() {
             return None;
         }
@@ -87,11 +115,18 @@ impl Spell {
             }),
             _ => None,
         };
-        Some(LastingSpell {
-            spell_index,
-            spell_id: self.id.clone(),
+        Some(LastingEffectGroup {
+            effect_id: self.id.clone(),
             duration: self.duration,
-            effects: self.lasting_effects.clone(),
+            effects: LastingEffect::strengthened(
+                &self.lasting_effects,
+                self.additional_dice_when_cast(casting_level, caster_level),
+                self.additional_amount_when_cast(
+                    casting_level,
+                    caster_level,
+                    spellcasting_modifier,
+                ),
+            ),
             repeated_saving_throw,
             end_triggers: self.end_triggers.clone(),
         })

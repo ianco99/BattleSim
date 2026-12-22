@@ -1,0 +1,19 @@
+{
+    "id": "remove-curse",
+    "display_name": "Remove Curse",
+    "level": 3,
+    "class_ids": ["cleric", "paladin", "warlock", "wizard"],
+    "school": "abjuration",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": "touch",
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "At your touch, all curses affecting one creature or object end. If the object is a cursed magic item, its curse remains, but the spell breaks its owner's attunement to the object so it can be removed or discarded."
+}

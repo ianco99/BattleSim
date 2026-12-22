@@ -1,0 +1,21 @@
+{
+    "id": "mislead",
+    "display_name": "Mislead",
+    "level": 5,
+    "class_ids": ["bard", "warlock", "wizard"],
+    "school": "illusion",
+    "casting_time": "action",
+    "components": { "is_verbal": false, "is_somatic": true },
+    "range": "self",
+    "targeting": "self",
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 600 } },
+    "outlasts_its_targets": true,
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot and keeps the concentration. The DM applies what the description says."
+        }
+    ],
+    "description": "You gain the Invisible condition at the same time that an illusory double of you appears where you are standing. The double lasts for the duration, but the invisibility ends immediately after you make an attack roll, deal damage, or cast a spell.\nAs a Magic action, you can move the illusory double up to twice your Speed and make it gesture, speak, and behave in whatever way you choose. It is intangible and invulnerable.\nYou can see through its eyes and hear through its ears as if you were located where it is."
+}

@@ -1,0 +1,19 @@
+{
+    "id": "animal-friendship",
+    "display_name": "Animal Friendship",
+    "level": 1,
+    "class_ids": ["bard", "druid", "ranger"],
+    "school": "enchantment",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "a morsel of food" },
+    "range": { "distance": { "in_feet": 30 } },
+    "targeting": {
+        "creatures": { "count": 1, "is_sight_required": true, "creature_type": "beast" }
+    },
+    "resolution": { "saving_throw": { "ability": "wisdom", "is_damage_halved_on_success": false } },
+    "duration": { "rounds": { "count": 14400 } },
+    "lasting_effects": [{ "impose_condition": { "condition": "charmed" } }],
+    "end_triggers": ["target_is_damaged"],
+    "scaling": { "additional_targets": 1 },
+    "description": "Target a Beast that you can see within range. The target must succeed on a Wisdom saving throw or have the Charmed condition for the duration. If you or one of your allies deals damage to the target, the spells ends.\nYou can target one additional Beast for each spell slot level above 1."
+}

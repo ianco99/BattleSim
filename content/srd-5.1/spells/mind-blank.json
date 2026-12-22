@@ -1,0 +1,18 @@
+{
+    "id": "mind-blank",
+    "display_name": "Mind Blank",
+    "level": 8,
+    "class_ids": ["bard", "wizard"],
+    "school": "abjuration",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": "touch",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+    "resolution": "automatic",
+    "duration": { "rounds": { "count": 14400 } },
+    "lasting_effects": [
+        { "damage_immunity": { "damage_types": ["psychic"] } },
+        { "condition_immunity": { "condition": "charmed" } }
+    ],
+    "description": "Until the spell ends, one willing creature you touch is immune to psychic damage, any effect that would sense its emotions or read its thoughts, divination spells, and the charmed condition. The spell even foils wish spells and spells or effects of similar power used to affect the target's mind or to gain information about the target."
+}

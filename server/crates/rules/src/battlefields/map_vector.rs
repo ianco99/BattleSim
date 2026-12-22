@@ -16,6 +16,10 @@ impl MapVector {
         self.x_in_half_feet == 0 && self.y_in_half_feet == 0
     }
 
+    pub fn longest_axis_length(&self) -> i128 {
+        self.x_in_half_feet.abs().max(self.y_in_half_feet.abs())
+    }
+
     pub fn squared_length(&self) -> i128 {
         self.dot_product(*self)
     }

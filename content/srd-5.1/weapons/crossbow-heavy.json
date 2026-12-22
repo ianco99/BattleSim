@@ -1,0 +1,11 @@
+{
+    "id": "crossbow-heavy",
+    "display_name": "Crossbow, heavy",
+    "category": "martial",
+    "damage": "1d10",
+    "damage_type": "piercing",
+    "range": { "ranged": { "normal_range_in_feet": 100, "long_range_in_feet": 400 } },
+    "is_heavy": true,
+    "is_two_handed": true,
+    "has_loading": true
+}

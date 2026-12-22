@@ -2,6 +2,7 @@
     "id": "lightning-bolt",
     "display_name": "Lightning Bolt",
     "level": 3,
+    "class_ids": ["sorcerer", "wizard"],
     "school": "evocation",
     "casting_time": "action",
     "components": {
@@ -17,5 +18,6 @@
         "saving_throw": { "ability": "dexterity", "is_damage_halved_on_success": true }
     },
     "effects": [{ "damage": { "dice": "8d6", "damage_type": "lightning" } }],
-    "scaling": { "additional_dice": 1 }
+    "scaling": { "additional_dice": 1 },
+    "description": "A stroke of lightning forming a 100-foot-long, 5-foot-wide Line blasts out from you in a direction you choose. Each creature in the Line makes a Dexterity saving throw, taking 8d6 Lightning damage on a failed save or half as much damage on a successful one.\nThe damage increases by 1d6 for each spell slot level above 3."
 }

@@ -1,0 +1,41 @@
+{
+    "id": "lightfoot-halfling",
+    "display_name": "Lightfoot Halfling",
+    "size": "small",
+    "speed_in_feet": 25,
+    "features": [
+        {
+            "id": "ability-score-increase",
+            "display_name": "Ability Score Increase",
+            "summary": "Dexterity +2 and Charisma +1.",
+            "grants": [
+                { "ability_score_increase": { "ability": "dexterity", "amount": 2 } },
+                { "ability_score_increase": { "ability": "charisma", "amount": 1 } }
+            ]
+        },
+        {
+            "id": "lucky",
+            "display_name": "Lucky",
+            "summary": "When you roll a 1 on the d20 for an attack roll, ability check, or saving throw, you can reroll the die and must use the new roll.",
+            "grants": [{ "trait": "lucky" }]
+        },
+        {
+            "id": "brave",
+            "display_name": "Brave",
+            "summary": "You have advantage on saving throw against being frightened.",
+            "grants": [
+                { "trait": { "saving_throw_advantage_against": { "condition": "frightened" } } }
+            ]
+        },
+        {
+            "id": "halfling-nimbleness",
+            "display_name": "Halfling Nimbleness",
+            "summary": "You can move through the space of any creature that is of a size larger than yours."
+        },
+        {
+            "id": "naturally-stealthy",
+            "display_name": "Naturally Stealthy",
+            "summary": "You can attempt to hide even when you are obscured only by a creature that is at least one size larger than you."
+        }
+    ]
+}

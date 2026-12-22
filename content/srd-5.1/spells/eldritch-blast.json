@@ -1,0 +1,17 @@
+{
+    "id": "eldritch-blast",
+    "display_name": "Eldritch Blast",
+    "level": 0,
+    "class_ids": ["warlock"],
+    "school": "evocation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": { "distance": { "in_feet": 120 } },
+    "targeting": {
+        "creatures": { "count": 1, "can_repeat_targets": true, "is_sight_required": false }
+    },
+    "resolution": { "attack_roll": { "kind": "ranged" } },
+    "effects": [{ "damage": { "dice": "1d10", "damage_type": "force" } }],
+    "scaling": { "additional_targets": 1 },
+    "description": "A beam of crackling energy streaks toward a creature within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 force damage. The spell creates more than one beam when you reach higher levels: two beams at 5th level, three beams at 11th level, and four beams at 17th level. You can direct the beams at the same target or at different ones. Make a separate attack roll for each beam."
+}

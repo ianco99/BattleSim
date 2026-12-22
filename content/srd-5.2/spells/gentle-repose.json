@@ -1,0 +1,23 @@
+{
+    "id": "gentle-repose",
+    "display_name": "Gentle Repose",
+    "level": 2,
+    "class_ids": ["cleric", "paladin", "wizard"],
+    "school": "necromancy",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "2 Copper Pieces, which the spell consumes"
+    },
+    "range": "touch",
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "You touch a corpse or other remains. For the duration, the target is protected from decay and can't become Undead.\nThe spell also effectively extends the time limit on raising the target from the dead, since days spent under the influence of this spell don't count against the time limit of spells such as Raise Dead."
+}

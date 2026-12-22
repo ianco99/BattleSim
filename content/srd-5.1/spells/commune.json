@@ -1,0 +1,23 @@
+{
+    "id": "commune",
+    "display_name": "Commune",
+    "level": 5,
+    "class_ids": ["cleric"],
+    "school": "divination",
+    "casting_time": "longer_than_a_turn",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "Incense and a vial of holy or unholy water"
+    },
+    "range": "self",
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "You contact your deity or a divine proxy and ask up to three questions that can be answered with a yes or no. You must ask your questions before the spell ends. You receive a correct answer for each question.\nDivine beings aren't necessarily omniscient, so you might receive \"unclear\" as an answer if a question pertains to information that lies beyond the deity's knowledge. In a case where a one-word answer could be misleading or contrary to the deity's interests, the GM might offer a short phrase as an answer instead.\nIf you cast the spell two or more times before finishing your next long rest, there is a cumulative 25 percent chance for each casting after the first that you get no answer. The GM makes this roll in secret."
+}

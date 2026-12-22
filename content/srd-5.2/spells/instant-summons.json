@@ -1,0 +1,23 @@
+{
+    "id": "instant-summons",
+    "display_name": "Instant Summons",
+    "level": 6,
+    "class_ids": ["wizard"],
+    "school": "conjuration",
+    "casting_time": "longer_than_a_turn",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "a sapphire worth 1,000+ GP"
+    },
+    "range": "touch",
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "You touch the sapphire used in the casting and an object weighing 10 pounds or less whose longest dimension is 6 feet or less. The spell leaves an Invisible mark on that object and invisibly inscribes the object's name on the sapphire. Each time you cast this spell, you must use a different sapphire.\nThereafter, you can take a Magic action to speak the object's name and crush the sapphire. The object instantly appears in your hand regardless of physical or planar distances, and the spell ends.\nIf another creature is holding or carrying the object, crushing the sapphire doesn't transport it, but instead you learn who that creature is and where that creature is currently located."
+}

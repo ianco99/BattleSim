@@ -1,0 +1,19 @@
+{
+    "id": "regenerate",
+    "display_name": "Regenerate",
+    "level": 7,
+    "class_ids": ["bard", "cleric", "druid"],
+    "school": "transmutation",
+    "casting_time": "longer_than_a_turn",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "a prayer wheel" },
+    "range": "touch",
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "A creature you touch regains 4d8 + 15 Hit Points. For the duration, the target regains 1 Hit Point at the start of each of its turns, and any severed body parts regrow after 2 minutes."
+}

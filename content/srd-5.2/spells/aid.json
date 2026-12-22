@@ -1,0 +1,15 @@
+{
+    "id": "aid",
+    "display_name": "Aid",
+    "level": 2,
+    "class_ids": ["bard", "cleric", "druid", "paladin", "ranger"],
+    "school": "abjuration",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "a strip of white cloth" },
+    "range": { "distance": { "in_feet": 30 } },
+    "targeting": { "creatures": { "count": 3, "is_sight_required": true } },
+    "resolution": "automatic",
+    "effects": [{ "increase_maximum_hit_points": { "amount": 5 } }],
+    "scaling": { "additional_amount": 5 },
+    "description": "Choose up to three creatures within range. Each target's Hit Point maximum and current Hit Points increase by 5 for the duration.\nEach target's Hit Points increase by 5 for each spell slot level above 2."
+}

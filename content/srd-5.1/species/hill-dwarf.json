@@ -1,0 +1,54 @@
+{
+    "id": "hill-dwarf",
+    "display_name": "Hill Dwarf",
+    "size": "medium",
+    "speed_in_feet": 25,
+    "features": [
+        {
+            "id": "ability-score-increase",
+            "display_name": "Ability Score Increase",
+            "summary": "Constitution +2 and Wisdom +1.",
+            "grants": [
+                { "ability_score_increase": { "ability": "constitution", "amount": 2 } },
+                { "ability_score_increase": { "ability": "wisdom", "amount": 1 } }
+            ]
+        },
+        {
+            "id": "darkvision",
+            "display_name": "Darkvision",
+            "summary": "You have superior vision in dark and dim conditions. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You cannot discern color in darkness, only shades of gray."
+        },
+        {
+            "id": "dwarven-resilience",
+            "display_name": "Dwarven Resilience",
+            "summary": "You have advantage on saving throws against poison, and you have resistance against poison damage.",
+            "grants": [
+                { "damage_resistances": ["poison"] },
+                { "trait": { "saving_throw_advantage_against": { "condition": "poisoned" } } }
+            ]
+        },
+        {
+            "id": "dwarven-combat-training",
+            "display_name": "Dwarven Combat Training",
+            "summary": "You have proficiency with the battleaxe, handaxe, light hammer, and warhammer.",
+            "grants": [
+                {
+                    "weapon_training": {
+                        "weapon_ids": ["battleaxe", "handaxe", "light-hammer", "warhammer"]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "stonecunning",
+            "display_name": "Stonecunning",
+            "summary": "Whenever you make an Intelligence (History) check related to the origin of stonework, you are considered proficient in the History skill and add double your proficiency bonus to the check, instead of your normal proficiency bonus."
+        },
+        {
+            "id": "dwarven-toughness",
+            "display_name": "Dwarven Toughness",
+            "summary": "Your hit point maximum increases by 1, and it increases by 1 every time you gain a level.",
+            "grants": [{ "hit_points": { "amount": "=level" } }]
+        }
+    ]
+}

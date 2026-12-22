@@ -1,0 +1,24 @@
+{
+    "id": "magic-weapon",
+    "display_name": "Magic Weapon",
+    "level": 2,
+    "class_ids": ["paladin", "wizard"],
+    "school": "transmutation",
+    "casting_time": "bonus_action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": "touch",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 600 } },
+    "lasting_effects": [
+        { "attack_roll_bonus": { "dice": "1" } },
+        { "weapon_damage_bonus": { "amount": 1, "filter": "any" } }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The higher bonuses of higher slots are run by hand."
+        }
+    ],
+    "description": "You touch a nonmagical weapon. Until the spell ends, that weapon becomes a magic weapon with a +1 bonus to attack rolls and damage rolls.\nAt Higher Levels. When you cast this spell using a spell slot of 4th level or higher, the bonus increases to +2. When you use a spell slot of 6th level or higher, the bonus increases to +3."
+}

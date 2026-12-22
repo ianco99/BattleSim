@@ -1,0 +1,21 @@
+{
+    "id": "expeditious-retreat",
+    "display_name": "Expeditious Retreat",
+    "level": 1,
+    "class_ids": ["sorcerer", "warlock", "wizard"],
+    "school": "transmutation",
+    "casting_time": "bonus_action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": "self",
+    "targeting": "self",
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 100 } },
+    "outlasts_its_targets": true,
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot and keeps the concentration. The DM applies what the description says."
+        }
+    ],
+    "description": "You take the Dash action, and until the spell ends, you can take that action again as a Bonus Action."
+}

@@ -1,0 +1,23 @@
+{
+    "id": "true-resurrection",
+    "display_name": "True Resurrection",
+    "level": 9,
+    "class_ids": ["cleric", "druid"],
+    "school": "necromancy",
+    "casting_time": "longer_than_a_turn",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "diamonds worth 25,000+ GP,, which the spell consumes"
+    },
+    "range": "touch",
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "You touch a creature that has been dead for no longer than 200 years and that died for any reason except old age. The creature is revived with all its Hit Points.\nThis spell closes all wounds, neutralizes any poison, cures all magical contagions, and lifts any curses affecting the creature when it died. The spell replaces damaged or missing organs and limbs. If the creature was Undead, it is restored to its non-Undead form.\nThe spell can provide a new body if the original no longer exists, in which case you must speak the creature's name. The creature then appears in an unoccupied space you choose within 10 feet of you."
+}

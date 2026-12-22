@@ -1,0 +1,19 @@
+{
+    "id": "darkvision",
+    "display_name": "Darkvision",
+    "level": 2,
+    "class_ids": ["druid", "ranger", "sorcerer", "wizard"],
+    "school": "transmutation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "a dried carrot" },
+    "range": "touch",
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "For the duration, a willing creature you touch has Darkvision with a range of 150 feet."
+}

@@ -1,0 +1,10 @@
+{
+    "id": "maul",
+    "display_name": "Maul",
+    "category": "martial",
+    "damage": "2d6",
+    "damage_type": "bludgeoning",
+    "range": { "melee": { "reach_in_feet": 5 } },
+    "is_heavy": true,
+    "is_two_handed": true
+}

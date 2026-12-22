@@ -1,0 +1,29 @@
+{
+    "id": "hypnotic-pattern",
+    "display_name": "Hypnotic Pattern",
+    "level": 3,
+    "class_ids": ["bard", "sorcerer", "warlock", "wizard"],
+    "school": "illusion",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": false,
+        "is_somatic": true,
+        "material": "A glowing stick of incense or a crystal vial filled with phosphorescent material"
+    },
+    "range": { "distance": { "in_feet": 120 } },
+    "targeting": { "area": { "shape": { "square": { "side_in_feet": 30 } } } },
+    "resolution": { "saving_throw": { "ability": "wisdom", "is_damage_halved_on_success": false } },
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": [
+        { "impose_condition": { "condition": "charmed" } },
+        { "impose_condition": { "condition": "incapacitated" } }
+    ],
+    "end_triggers": ["target_is_damaged"],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The target also has a speed of 0, and can be shaken out of it with an action."
+        }
+    ],
+    "description": "You create a twisting pattern of colors that weaves through the air inside a 30-foot cube within range. The pattern appears for a moment and vanishes. Each creature in the area who sees the pattern must make a wisdom saving throw. On a failed save, the creature becomes charmed for the duration. While charmed by this spell, the creature is incapacitated and has a speed of 0.\nThe spell ends for an affected creature if it takes any damage or if someone else uses an action to shake the creature out of its stupor."
+}

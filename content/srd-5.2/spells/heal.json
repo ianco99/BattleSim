@@ -1,0 +1,20 @@
+{
+    "id": "heal",
+    "display_name": "Heal",
+    "level": 6,
+    "class_ids": ["cleric", "druid"],
+    "school": "abjuration",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": { "distance": { "in_feet": 60 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+    "resolution": "automatic",
+    "effects": [
+        { "heal": { "dice": "70" } },
+        { "end_condition": { "condition": "blinded" } },
+        { "end_condition": { "condition": "deafened" } },
+        { "end_condition": { "condition": "poisoned" } }
+    ],
+    "scaling": { "additional_amount": 10 },
+    "description": "Choose a creature that you can see within range. Positive energy washes through the target, restoring 70 Hit Points. This spell also ends the Blinded, Deafened, and Poisoned conditions on the target.\nThe healing increases by 10 for each spell slot level above 6."
+}

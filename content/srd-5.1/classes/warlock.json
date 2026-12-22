@@ -1,0 +1,396 @@
+{
+    "id": "warlock",
+    "display_name": "Warlock",
+    "subclass_name": "The Fiend",
+    "hit_die": 8,
+    "saving_throw_proficiencies": ["wisdom", "charisma"],
+    "skill_choices": {
+        "count": 2,
+        "skills": [
+            "arcana",
+            "deception",
+            "history",
+            "intimidation",
+            "investigation",
+            "nature",
+            "religion"
+        ]
+    },
+    "armor_training": ["light"],
+    "weapon_training": ["simple"],
+    "spellcasting": {
+        "ability": "charisma",
+        "cantrips_formula": "by_level(1, 2, 4, 3, 10, 4)",
+        "prepared_spells_formula": "by_level(1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6, 7, 7, 8, 8, 9, 9, 10, 11, 11, 13, 12, 15, 13, 17, 14, 19, 15)",
+        "spell_slots_by_level": [
+            [1],
+            [2],
+            [0, 2],
+            [0, 2],
+            [0, 0, 2],
+            [0, 0, 2],
+            [0, 0, 0, 2],
+            [0, 0, 0, 2],
+            [0, 0, 0, 0, 2],
+            [0, 0, 0, 0, 2],
+            [0, 0, 0, 0, 3, 1],
+            [0, 0, 0, 0, 3, 1],
+            [0, 0, 0, 0, 3, 1, 1],
+            [0, 0, 0, 0, 3, 1, 1],
+            [0, 0, 0, 0, 3, 1, 1, 1],
+            [0, 0, 0, 0, 3, 1, 1, 1],
+            [0, 0, 0, 0, 4, 1, 1, 1, 1],
+            [0, 0, 0, 0, 4, 1, 1, 1, 1],
+            [0, 0, 0, 0, 4, 1, 1, 1, 1],
+            [0, 0, 0, 0, 4, 1, 1, 1, 1]
+        ]
+    },
+    "features": [
+        {
+            "id": "dark-ones-blessing",
+            "display_name": "Dark One's Blessing",
+            "level": 1,
+            "subclass_name": "The Fiend",
+            "summary": "Starting at 1st level, when you reduce a hostile creature to 0 hit points, you gain temporary hit points equal to your Charisma modifier + your warlock level (minimum of 1)."
+        },
+        {
+            "id": "pact-magic",
+            "display_name": "Pact Magic",
+            "level": 1,
+            "summary": "Your arcane research and the magic bestowed on you by your patron have given you facility with spells."
+        },
+        {
+            "id": "expanded-spell-list",
+            "display_name": "Expanded Spell List",
+            "level": 1,
+            "subclass_name": "The Fiend",
+            "summary": "The Fiend adds these spells to the warlock spell list: Burning Hands, Command, Blindness Deafness, Scorching Ray, Fireball, Stinking Cloud, Fire Shield, Wall Of Fire, Flame Strike, Hallow.",
+            "grants": [
+                {
+                    "spell_list_additions": [
+                        "burning-hands",
+                        "command",
+                        "blindness-deafness",
+                        "scorching-ray",
+                        "fireball",
+                        "stinking-cloud",
+                        "fire-shield",
+                        "wall-of-fire",
+                        "flame-strike",
+                        "hallow"
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "eldritch-invocations",
+            "display_name": "Eldritch Invocations",
+            "level": 2,
+            "summary": "In your study of occult lore, you have unearthed eldritch invocations, fragments of forbidden knowledge that imbue you with an abiding magical ability.\nAt 2nd level, you gain two eldritch invocations of your choice. Your invocation options are detailed at the end of the class description. When you gain certain warlock levels, you gain additional invocations of your choice, as shown in the Invocations Known column of the Warlock table.\nAdditionally, when you gain a level in this class, you can choose one of the invocations you know and replace it with another invocation that you could learn at that level.",
+            "options": {
+                "count_formula": "by_level(2, 2, 5, 3, 7, 4, 9, 5, 12, 6, 15, 7, 18, 8)",
+                "choices": [
+                    {
+                        "id": "invocation-agonizing-blast",
+                        "display_name": "Agonizing Blast",
+                        "summary": "When you cast eldritch blast, add your Charisma modifier to the damage it deals on a hit.",
+                        "grants": [{ "modifier_on_spell": { "spell_id": "eldritch-blast" } }]
+                    },
+                    {
+                        "id": "invocation-armor-of-shadows",
+                        "display_name": "Armor of Shadows",
+                        "summary": "You can cast mage armor on yourself at will, without expending a spell slot or material components."
+                    },
+                    {
+                        "id": "invocation-beast-speech",
+                        "display_name": "Beast Speech",
+                        "summary": "You can cast speak with animals at will, without expending a spell slot."
+                    },
+                    {
+                        "id": "invocation-beguiling-influence",
+                        "display_name": "Beguiling Influence",
+                        "summary": "You gain proficiency in the Deception and Persuasion skills."
+                    },
+                    {
+                        "id": "invocation-book-of-ancient-secrets",
+                        "display_name": "Book of Ancient Secrets",
+                        "summary": "You can now inscribe magical rituals in your Book of Shadows. Choose two 1st-level spells that have the ritual tag from any class's spell list (the two needn't be from the same list). The spells appear in the book and don't count against the number of spells you know. With your Book of Shadows in hand, you can cast the chosen spells as rituals. You can't cast the spells except as rituals, unless you've learned them by some other means. You can also cast a warlock spell you know as a ritual if it has the ritual tag.\nOn your adventures, you can add other ritual spells to your Book of Shadows. When you find such a spell, you can add it to the book if the spell's level is equal to or less than half your warlock level (rounded up) and if you can spare the time to transcribe the spell. For each level of the spell, the transcription process takes 2 hours and costs 50 gp for the rare inks needed to inscribe it."
+                    },
+                    {
+                        "id": "invocation-devils-sight",
+                        "display_name": "Devil's Sight",
+                        "summary": "You can see normally in darkness, both magical and nonmagical, to a distance of 120 feet."
+                    },
+                    {
+                        "id": "invocation-eldritch-sight",
+                        "display_name": "Eldritch Sight",
+                        "summary": "You can cast detect magic at will, without expending a spell slot."
+                    },
+                    {
+                        "id": "invocation-eldritch-spear",
+                        "display_name": "Eldritch Spear",
+                        "summary": "When you cast eldritch blast, its range is 300 feet."
+                    },
+                    {
+                        "id": "invocation-eyes-of-the-rune-keeper",
+                        "display_name": "Eyes of the Rune Keeper",
+                        "summary": "You can read all writing."
+                    },
+                    {
+                        "id": "invocation-fiendish-vigor",
+                        "display_name": "Fiendish Vigor",
+                        "summary": "You can cast false life on yourself at will as a 1st-level spell, without expending a spell slot or material components."
+                    },
+                    {
+                        "id": "invocation-gaze-of-two-minds",
+                        "display_name": "Gaze of Two Minds",
+                        "summary": "You can use your action to touch a willing humanoid and perceive through its senses until the end of your next turn. As long as the creature is on the same plane of existence as you, you can use your action on subsequent turns to maintain this connection, extending the duration until the end of your next turn. While perceiving through the other creature's senses, you benefit from any special senses possessed by that creature, and you are blinded and deafened to your own surroundings."
+                    },
+                    {
+                        "id": "invocation-mask-of-many-faces",
+                        "display_name": "Mask of Many Faces",
+                        "summary": "You can cast disguise self at will, without expending a spell slot."
+                    },
+                    {
+                        "id": "invocation-misty-visions",
+                        "display_name": "Misty Visions",
+                        "summary": "You can cast silent image at will, without expending a spell slot or material components."
+                    },
+                    {
+                        "id": "invocation-repelling-blast",
+                        "display_name": "Repelling Blast",
+                        "summary": "When you hit a creature with eldritch blast, you can push the creature up to 10 feet away from you in a straight line."
+                    },
+                    {
+                        "id": "invocation-thief-of-five-fates",
+                        "display_name": "Thief of Five Fates",
+                        "summary": "You can cast bane once using a warlock spell slot. You can't do so again until you finish a long rest."
+                    },
+                    {
+                        "id": "invocation-voice-of-the-chain-master",
+                        "display_name": "Voice of the Chain Master",
+                        "summary": "You can communicate telepathically with your familiar and perceive through your familiar's senses as long as you are on the same plane of existence.\nAdditionally, while perceiving through your familiar's senses, you can also speak through your familiar in your own voice, even if your familiar is normally incapable of speech."
+                    },
+                    {
+                        "id": "invocation-mire-the-mind",
+                        "display_name": "Mire the Mind",
+                        "summary": "You can cast slow once using a warlock spell slot. You can't do so again until you finish a long rest."
+                    },
+                    {
+                        "id": "invocation-one-with-shadows",
+                        "display_name": "One with Shadows",
+                        "summary": "When you are in an area of dim light or darkness, you can use your action to become invisible until you move or take an action or a reaction."
+                    },
+                    {
+                        "id": "invocation-sign-of-ill-omen",
+                        "display_name": "Sign of Ill Omen",
+                        "summary": "You can cast bestow curse once using a warlock spell slot. You can't do so again until you finish a long rest."
+                    },
+                    {
+                        "id": "invocation-thirsting-blade",
+                        "display_name": "Thirsting Blade",
+                        "summary": "You can attack with your pact weapon twice, instead of once, whenever you take the Attack action on your turn.",
+                        "grants": [{ "extra_attacks": { "count": 1 } }]
+                    },
+                    {
+                        "id": "invocation-bewitching-whispers",
+                        "display_name": "Bewitching Whispers",
+                        "summary": "You can cast compulsion once using a warlock spell slot. You can't do so again until you finish a long rest."
+                    },
+                    {
+                        "id": "invocation-dreadful-word",
+                        "display_name": "Dreadful Word",
+                        "summary": "You can cast confusion once using a warlock spell slot. You can't do so again until you finish a long rest."
+                    },
+                    {
+                        "id": "invocation-sculptor-of-flesh",
+                        "display_name": "Sculptor of Flesh",
+                        "summary": "You can cast polymorph once using a warlock spell slot. You can't do so again until you finish a long rest."
+                    },
+                    {
+                        "id": "invocation-ascendant-step",
+                        "display_name": "Ascendant Step",
+                        "summary": "You can cast levitate on yourself at will, without expending a spell slot or material components."
+                    },
+                    {
+                        "id": "invocation-minions-of-chaos",
+                        "display_name": "Minions of Chaos",
+                        "summary": "You can cast conjure elemental once using a warlock spell slot. You can't do so again until you finish a long rest."
+                    },
+                    {
+                        "id": "invocation-otherworldly-leap",
+                        "display_name": "Otherworldly Leap",
+                        "summary": "You can cast jump on yourself at will, without expending a spell slot or material components."
+                    },
+                    {
+                        "id": "invocation-whispers-of-the-grave",
+                        "display_name": "Whispers of the Grave",
+                        "summary": "You can cast speak with dead at will, without expending a spell slot."
+                    },
+                    {
+                        "id": "invocation-lifedrinker",
+                        "display_name": "Lifedrinker",
+                        "summary": "When you hit a creature with your pact weapon, the creature takes extra necrotic damage equal to your Charisma modifier (minimum 1)."
+                    },
+                    {
+                        "id": "invocation-chains-of-carceri",
+                        "display_name": "Chains of Carceri",
+                        "summary": "You can cast hold monster at will - targeting a celestial, fiend, or elemental - without expending a spell slot or material components. You must finish a long rest before you can use this invocation on the same creature again."
+                    },
+                    {
+                        "id": "invocation-master-of-myriad-forms",
+                        "display_name": "Master of Myriad Forms",
+                        "summary": "You can cast alter self at will, without expending a spell slot."
+                    },
+                    {
+                        "id": "invocation-visions-of-distant-realms",
+                        "display_name": "Visions of Distant Realms",
+                        "summary": "You can cast arcane eye at will, without expending a spell slot."
+                    },
+                    {
+                        "id": "invocation-witch-sight",
+                        "display_name": "Witch Sight",
+                        "summary": "You can see the true form of any shapechanger or creature concealed by illusion or transmutation magic while the creature is within 30 feet of you and within line of sight."
+                    }
+                ]
+            }
+        },
+        {
+            "id": "pact-boon",
+            "display_name": "Pact Boon",
+            "level": 3,
+            "summary": "At 3rd level, your otherworldly patron bestows a gift upon you for your loyal service. You gain one of the following features of your choice.",
+            "options": {
+                "count_formula": "1",
+                "choices": [
+                    {
+                        "id": "pact-of-the-blade",
+                        "display_name": "Pact of the Blade",
+                        "summary": "You can use your action to create a pact weapon in your empty hand. You can choose the form that this melee weapon takes each time you create it. You are proficient with it while you wield it. This weapon counts as magical for the purpose of overcoming resistance and immunity to nonmagical attacks and damage.\nYour pact weapon disappears if it is more than 5 feet away from you for 1 minute or more. It also disappears if you use this feature again, if you dismiss the weapon (no action required), or if you die.\nYou can transform one magic weapon into your pact weapon by performing a special ritual while you hold the weapon. You perform the ritual over the course of 1 hour, which can be done during a short rest. You can then dismiss the weapon, shunting it into an extradimensional space, and it appears whenever you create your pact weapon thereafter. You can't affect an artifact or a sentient weapon in this way. The weapon ceases being your pact weapon if you die, if you perform the 1-hour ritual on a different weapon, or if you use a 1-hour ritual to break your bond to it. The weapon appears at your feet if it is in the extradimensional space when the bond breaks.\nIf you serve the Fiend, your weapon could be an axe made of black metal and adorned with decorative flames."
+                    },
+                    {
+                        "id": "pact-of-the-chain",
+                        "display_name": "Pact of the Chain",
+                        "summary": "You learn the find familiar spell and can cast it as a ritual. The spell doesn't count against your number of spells known.\nWhen you cast the spell, you can choose one of the normal forms for your familiar or one of the following special forms: imp, pseudodragon, quasit, or sprite.\nAdditionally, when you take the Attack action, you can forgo one of your own attacks to allow your familiar to make one attack of its own with its reaction.\nYour familiar is more cunning than a typical familiar. Its default form can be a reflection of your patron, with imps and quasits tied to the Fiend."
+                    },
+                    {
+                        "id": "pact-of-the-tome",
+                        "display_name": "Pact of the Tome",
+                        "summary": "Your patron gives you a grimoire called a Book of Shadows. When you gain this feature, choose three cantrips from any class's spell list (the three needn't be from the same list). While the book is on your person, you can cast those cantrips at will. They don't count against your number of cantrips known. If they don't appear on the warlock spell list, they are nonetheless warlock spells for you.\nIf you lose your Book of Shadows, you can perform a 1-hour ceremony to receive a replacement from your patron. This ceremony can be performed during a short or long rest, and it destroys the previous book. The book turns to ash when you die.\nYour Book of Shadows could be a weighty tome bound in demon hide studded with iron, holding spells of conjuration and a wealth of forbidden lore about the sinister regions of the cosmos, a gift of the Fiend."
+                    }
+                ]
+            }
+        },
+        {
+            "id": "ability-score-improvement",
+            "display_name": "Ability Score Improvement",
+            "level": 4,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "dark-ones-own-luck",
+            "display_name": "Dark One's Own Luck",
+            "level": 6,
+            "subclass_name": "The Fiend",
+            "summary": "Starting at 6th level, you can call on your patron to alter fate in your favor. When you make an ability check or a saving throw, you can use this feature to add a d10 to your roll. You can do so after seeing the initial roll but before any of the roll's effects occur.\nOnce you use this feature, you can't use it again until you finish a short or long rest.",
+            "grants": [
+                { "resource": { "name": "Dark One's Own Luck", "maximum": 1 } },
+                {
+                    "special_action": {
+                        "name": "Dark One's Own Luck",
+                        "cost": "free",
+                        "targeting": "self",
+                        "resource_cost": { "resource": "Dark One's Own Luck", "amount": 1 },
+                        "manual_effect": "Add a d10 to one ability check or saving throw."
+                    }
+                }
+            ]
+        },
+        {
+            "id": "ability-score-improvement-8",
+            "display_name": "Ability Score Improvement",
+            "level": 8,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "fiendish-resilience",
+            "display_name": "Fiendish Resilience",
+            "level": 10,
+            "subclass_name": "The Fiend",
+            "summary": "Starting at 10th level, you can choose one damage type when you finish a short or long rest. You gain resistance to that damage type until you choose a different one with this feature. Damage from magical weapons or silver weapons ignores this resistance."
+        },
+        {
+            "id": "mystic-arcanum-6th-level",
+            "display_name": "Mystic Arcanum (6th level)",
+            "level": 11,
+            "summary": "At 11th level, your patron bestows upon you a magical secret called an arcanum. Choose one 6thlevel spell from the warlock spell list as this arcanum.\nYou can cast your arcanum spell once without expending a spell slot. You must finish a long rest before you can do so again.\nAt higher levels, you gain more warlock spells of your choice that can be cast in this way: one 7thlevel spell at 13th level, one 8th-level spell at 15th level, and one 9th-level spell at 17th level. You regain all uses of your Mystic Arcanum when you finish a long rest."
+        },
+        {
+            "id": "ability-score-improvement-12",
+            "display_name": "Ability Score Improvement",
+            "level": 12,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "mystic-arcanum-7th-level",
+            "display_name": "Mystic Arcanum (7th level)",
+            "level": 13,
+            "summary": "At 11th level, your patron bestows upon you a magical secret called an arcanum. Choose one 6thlevel spell from the warlock spell list as this arcanum.\nYou can cast your arcanum spell once without expending a spell slot. You must finish a long rest before you can do so again.\nAt higher levels, you gain more warlock spells of your choice that can be cast in this way: one 7thlevel spell at 13th level, one 8th-level spell at 15th level, and one 9th-level spell at 17th level. You regain all uses of your Mystic Arcanum when you finish a long rest."
+        },
+        {
+            "id": "hurl-through-hell",
+            "display_name": "Hurl Through Hell",
+            "level": 14,
+            "subclass_name": "The Fiend",
+            "summary": "Starting at 14th level, when you hit a creature with an attack, you can use this feature to instantly transport the target through the lower planes. The creature disappears and hurtles through a nightmare landscape.\nAt the end of your next turn, the target returns to the space it previously occupied, or the nearest unoccupied space. If the target is not a fiend, it takes 10d10 psychic damage as it reels from its horrific experience.\nOnce you use this feature, you can't use it again until you finish a long rest.",
+            "grants": [
+                { "resource": { "name": "Hurl Through Hell", "maximum": 1 } },
+                {
+                    "special_action": {
+                        "name": "Hurl Through Hell",
+                        "cost": "free",
+                        "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+                        "range_in_feet": 120,
+                        "resource_cost": { "resource": "Hurl Through Hell", "amount": 1 },
+                        "manual_effect": "Use it after a hit. The target disappears until the end of the warlock's next turn and takes 10d10 psychic damage if it is not a fiend."
+                    }
+                }
+            ]
+        },
+        {
+            "id": "mystic-arcanum-8th-level",
+            "display_name": "Mystic Arcanum (8th level)",
+            "level": 15,
+            "summary": "At 11th level, your patron bestows upon you a magical secret called an arcanum. Choose one 6thlevel spell from the warlock spell list as this arcanum.\nYou can cast your arcanum spell once without expending a spell slot. You must finish a long rest before you can do so again.\nAt higher levels, you gain more warlock spells of your choice that can be cast in this way: one 7thlevel spell at 13th level, one 8th-level spell at 15th level, and one 9th-level spell at 17th level. You regain all uses of your Mystic Arcanum when you finish a long rest."
+        },
+        {
+            "id": "ability-score-improvement-16",
+            "display_name": "Ability Score Improvement",
+            "level": 16,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "mystic-arcanum-9th-level",
+            "display_name": "Mystic Arcanum (9th level)",
+            "level": 17,
+            "summary": "At 11th level, your patron bestows upon you a magical secret called an arcanum. Choose one 6thlevel spell from the warlock spell list as this arcanum.\nYou can cast your arcanum spell once without expending a spell slot. You must finish a long rest before you can do so again.\nAt higher levels, you gain more warlock spells of your choice that can be cast in this way: one 7thlevel spell at 13th level, one 8th-level spell at 15th level, and one 9th-level spell at 17th level. You regain all uses of your Mystic Arcanum when you finish a long rest."
+        },
+        {
+            "id": "ability-score-improvement-19",
+            "display_name": "Ability Score Improvement",
+            "level": 19,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "eldritch-master",
+            "display_name": "Eldritch Master",
+            "level": 20,
+            "summary": "At 20th level, you can draw on your inner reserve of mystical power while entreating your patron to regain expended spell slots. You can spend 1 minute entreating your patron for aid to regain all your expended spell slots from your Pact Magic feature.\nOnce you regain spell slots with this feature, you must finish a long rest before you can do so again."
+        }
+    ]
+}

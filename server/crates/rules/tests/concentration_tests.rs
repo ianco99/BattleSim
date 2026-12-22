@@ -1,12 +1,14 @@
 mod fixtures;
 
 use fixtures::{Showdown, SpellBuilder};
+use rules::actions::ActionAim;
 use rules::battlefields::Position;
 use rules::combat::{BattleEvent, Intent, RuleViolation};
 use rules::combatants::{Ability, CombatantID, StatBlock};
 use rules::conditions::Condition;
+use rules::effects::EffectDuration;
 use rules::rulesets::Edition;
-use rules::spells::{Spell, SpellAim, SpellDuration};
+use rules::spells::Spell;
 
 const HIT: u32 = 15;
 const FAILED_SAVE: u32 = 3;
@@ -131,7 +133,7 @@ fn an_area_tests_concentration_after_every_target_has_rolled() {
     let center: Position = Showdown::cell(11, 10);
     showdown.end_turns_until_the_caster_acts_again();
 
-    let events: Vec<BattleEvent> = showdown.cast(1, 3, SpellAim::Point { center }).unwrap();
+    let events: Vec<BattleEvent> = showdown.cast(1, 3, ActionAim::Point { center }).unwrap();
 
     let mut order: Vec<Ability> = Vec::new();
     for event in &events {
@@ -218,7 +220,7 @@ fn concentration_ends_at_will_but_only_when_there_is_some() {
 #[test]
 fn a_concentration_spell_lasts_as_many_rounds_as_it_says() {
     let short_shield: Spell = SpellBuilder::shield_of_faith()
-        .duration(SpellDuration::Concentration { rounds: 2 })
+        .duration(EffectDuration::Concentration { rounds: 2 })
         .build();
     let mut showdown: Showdown = Showdown::start(
         Edition::Srd52,

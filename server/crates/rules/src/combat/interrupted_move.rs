@@ -1,7 +1,9 @@
+use serde::{Deserialize, Serialize};
+
 use crate::combat::{MoveStep, MovementSource, OpportunityAttackOffer};
 use crate::combatants::CombatantID;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InterruptedMove {
     combatant_id: CombatantID,
     movement_source: MovementSource,

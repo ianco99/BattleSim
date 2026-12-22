@@ -1,0 +1,21 @@
+{
+    "id": "locate-object",
+    "display_name": "Locate Object",
+    "level": 2,
+    "class_ids": ["bard", "cleric", "druid", "paladin", "ranger", "wizard"],
+    "school": "divination",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "A forked twig" },
+    "range": "self",
+    "targeting": "self",
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 100 } },
+    "outlasts_its_targets": true,
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot and keeps the concentration. The DM applies what the description says."
+        }
+    ],
+    "description": "Describe or name an object that is familiar to you. You sense the direction to the object's location, as long as that object is within 1,000 feet of you. If the object is in motion, you know the direction of its movement.\nThe spell can locate a specific object known to you, as long as you have seen it up close - within 30 feet - at least once. Alternatively, the spell can locate the nearest object of a particular kind, such as a certain kind of apparel, jewelry, furniture, tool, or weapon.\nThis spell can't locate an object if any thickness of lead, even a thin sheet, blocks a direct path between you and the object."
+}

@@ -1,0 +1,23 @@
+{
+    "id": "greater-restoration",
+    "display_name": "Greater Restoration",
+    "level": 5,
+    "class_ids": ["bard", "cleric", "druid", "paladin", "ranger"],
+    "school": "abjuration",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "diamond dust worth 100+ GP, which the spell consumes"
+    },
+    "range": "touch",
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "You touch a creature and magically remove one of the following effects from it: • 1 Exhaustion level • The Charmed or Petrified condition • A curse, including the target's Attunement to a cursed magic item • Any reduction to one of the target's ability scores • Any reduction to the target's Hit Point maximum"
+}

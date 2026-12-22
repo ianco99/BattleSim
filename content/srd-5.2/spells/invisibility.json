@@ -2,6 +2,7 @@
     "id": "invisibility",
     "display_name": "Invisibility",
     "level": 2,
+    "class_ids": ["bard", "sorcerer", "warlock", "wizard"],
     "school": "illusion",
     "casting_time": "action",
     "components": { "is_verbal": true, "is_somatic": true },
@@ -11,5 +12,6 @@
     "duration": { "concentration": { "rounds": 600 } },
     "lasting_effects": [{ "impose_condition": { "condition": "invisible" } }],
     "end_triggers": ["target_attacks", "target_casts_spell", "target_deals_damage"],
-    "scaling": { "additional_targets": 1 }
+    "scaling": { "additional_targets": 1 },
+    "description": "A creature you touch has the Invisible condition until the spell ends. The spell ends early immediately after the target makes an attack roll, deals damage, or casts a spell.\nYou can target one additional creature for each spell slot level above 2."
 }

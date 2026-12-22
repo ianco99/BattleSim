@@ -1,0 +1,22 @@
+{
+    "id": "fire-storm",
+    "display_name": "Fire Storm",
+    "level": 7,
+    "class_ids": ["cleric", "druid", "sorcerer"],
+    "school": "evocation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": { "distance": { "in_feet": 150 } },
+    "targeting": { "creatures": { "count": 20, "is_sight_required": true } },
+    "resolution": {
+        "saving_throw": { "ability": "dexterity", "is_damage_halved_on_success": true }
+    },
+    "effects": [{ "damage": { "dice": "7d10", "damage_type": "fire" } }],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "Pick the creatures inside the ten 10-foot cubes by hand."
+        }
+    ],
+    "description": "A storm made up of sheets of roaring flame appears in a location you choose within range. The area of the storm consists of up to ten 10-foot cubes, which you can arrange as you wish. Each cube must have at least one face adjacent to the face of another cube. Each creature in the area must make a dexterity saving throw. It takes 7d10 fire damage on a failed save, or half as much damage on a successful one.\nThe fire damages objects in the area and ignites flammable objects that aren't being worn or carried. If you choose, plant life in the area is unaffected by this spell."
+}

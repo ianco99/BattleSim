@@ -1,7 +1,9 @@
-use crate::conditions::{Condition, ConditionEnding};
-use crate::spells::SpellSource;
+use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+use crate::conditions::{Condition, ConditionEnding};
+use crate::effects::EffectSource;
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ActiveCondition {
     condition: Condition,
     ending: ConditionEnding,
@@ -20,8 +22,8 @@ impl ActiveCondition {
         &self.ending
     }
 
-    pub fn spell_source(&self) -> Option<SpellSource> {
-        self.ending.spell_source()
+    pub fn effect_source(&self) -> Option<EffectSource> {
+        self.ending.effect_source()
     }
 
     pub(crate) fn set_binding_hit_points(&mut self, hit_points: u32) {

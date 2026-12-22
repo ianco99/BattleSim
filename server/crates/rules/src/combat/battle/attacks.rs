@@ -1,14 +1,16 @@
-use crate::actions::ActionOption;
-use crate::attacks::{AttackDefinition, AttackOutcome, AttackRange, Multiattack};
+use crate::actions::{ActionOption, ReactionTrigger};
+use crate::attacks::{AttackCost, AttackDefinition, AttackOutcome, AttackRange, Multiattack};
 use crate::combat::{
     Battle, BattleEvent, PendingAction, PendingAttack, PreparedAttack, ReactionSpellOffer,
     RuleViolation, TurnState,
 };
-use crate::combatants::{Combatant, CombatantID, LifeState};
-use crate::dice::{AdvantageState, D20Roll};
-use crate::effects::EffectContext;
+use crate::combatants::{Combatant, CombatantID, CreatureTrait, LifeState};
+use crate::dice::{AdvantageState, D20Roll, DiceExpression};
+use crate::effects::{
+    ActiveEffects, Effect, EffectContext, EffectEndTrigger, EffectSource, LastingEffect,
+    RollModifier, RollPurpose,
+};
 use crate::rulesets::Ruleset;
-use crate::spells::{ReactionTrigger, SpellEndTrigger, SpellRollModifier};
 
 impl Battle {
     const RANGED_ATTACK_NEARBY_ENEMY_DISTANCE_IN_FEET: u32 = 5;
@@ -36,6 +38,18 @@ impl Battle {
     ) -> Result<AttackDefinition, RuleViolation> {
         let active_turn: &TurnState = self.require_turn_to_act(attacker_id)?;
         let attack: AttackDefinition = self.require_ready_attack(attacker_id, attack_index)?;
+        if active_turn.remaining_attacks().includes(&attack.name) {
+            return Ok(attack);
+        }
+        if attack.cost != AttackCost::Action {
+            if attack.cost == AttackCost::BonusActionAfterAttack && !active_turn.has_attacked() {
+                return Err(RuleViolation::HasNotAttackedYet {
+                    combatant_id: attacker_id,
+                });
+            }
+            self.require_unused_bonus_action(attacker_id)?;
+            return Ok(attack);
+        }
         if active_turn.remaining_attacks().is_empty() {
             self.require_action(attacker_id)?;
         } else if !active_turn.remaining_attacks().includes(&attack.name) {
@@ -70,6 +84,12 @@ impl Battle {
                 Some(active_turn) => active_turn.remaining_attacks().clone(),
                 None => Multiattack::default(),
             };
+        if attack.cost != AttackCost::Action && !available_attacks.includes(&attack.name) {
+            self.record(BattleEvent::BonusActionUsed {
+                combatant_id: attacker_id,
+            });
+            return;
+        }
         if available_attacks.is_empty() {
             self.record(BattleEvent::ActionUsed {
                 combatant_id: attacker_id,
@@ -144,6 +164,7 @@ impl Battle {
             range: attack.range,
             attack_bonus: attacker.attack_roll_bonus(attack, self.state.ruleset()),
             hit_effects: attack.hit_effects.clone(),
+            miss_effects: attack.miss_effects.clone(),
         };
         self.make_attacks_in_a_row(attacker_id, &prepared_attack, &[target_id]);
     }
@@ -182,13 +203,14 @@ impl Battle {
         let helper_ids: Vec<CombatantID> =
             self.state.roster().helper_ids_for(attacker_id, target_id);
         let advantage_state: AdvantageState =
-            self.attack_advantage_state(attacker_id, target_id, prepared_attack.range);
+            self.attack_advantage_state(attacker_id, target_id, prepared_attack);
 
-        let attack_roll: D20Roll = self.dice_roller.roll_d20(advantage_state);
-        let spell_modifiers: Vec<SpellRollModifier> = self.roll_spell_modifiers_for(attacker_id);
+        let attack_roll: D20Roll = self.roll_d20_for(attacker_id, advantage_state);
+        let roll_modifiers: Vec<RollModifier> =
+            self.roll_modifiers_for(attacker_id, RollPurpose::Attack);
         let attack_total: i64 = i64::from(attack_roll.kept_die_result())
             + prepared_attack.attack_bonus
-            + SpellRollModifier::total_of(&spell_modifiers);
+            + RollModifier::total_of(&roll_modifiers);
         let pending_attack: PendingAttack = PendingAttack {
             attacker_id,
             target_id,
@@ -205,7 +227,7 @@ impl Battle {
             distance_in_feet: self.state.distance_between(attacker_id, target_id),
             attack_roll,
             attack_bonus: prepared_attack.attack_bonus,
-            spell_modifiers,
+            roll_modifiers,
             attack_total,
             target_armor_class: self.state.roster()[target_id].armor_class(),
             outcome,
@@ -223,10 +245,16 @@ impl Battle {
             });
         }
 
-        self.end_spells_when(attacker_id, SpellEndTrigger::TargetAttacks);
-        self.end_spells_when(target_id, SpellEndTrigger::TargetIsAttacked);
+        self.end_effects_when(attacker_id, EffectEndTrigger::TargetAttacks);
+        self.end_effects_when(target_id, EffectEndTrigger::TargetIsAttacked);
+        self.end_effects_of_source_when(
+            target_id,
+            attacker_id,
+            EffectEndTrigger::TargetIsAttackedBySource,
+        );
 
         if outcome == AttackOutcome::Miss {
+            self.land_attack(&pending_attack, outcome);
             return;
         }
         let offers: Vec<ReactionSpellOffer> =
@@ -250,6 +278,8 @@ impl Battle {
             pending_attack.attack_roll,
             pending_attack.attack_total,
             target.armor_class(),
+            self.state.roster()[pending_attack.attacker_id]
+                .lowest_critical_roll_with(pending_attack.prepared_attack.action_option),
         );
         if outcome == AttackOutcome::Hit
             && target.conditions().is_critically_hit_from(distance_in_feet)
@@ -260,15 +290,24 @@ impl Battle {
     }
 
     pub(super) fn land_attack(&mut self, pending_attack: &PendingAttack, outcome: AttackOutcome) {
-        if outcome == AttackOutcome::Miss {
+        let effects: Vec<Effect> = match outcome {
+            AttackOutcome::Miss => pending_attack.prepared_attack.miss_effects.clone(),
+            AttackOutcome::Hit | AttackOutcome::CriticalHit => {
+                self.effects_of_hit(pending_attack, outcome == AttackOutcome::CriticalHit)
+            }
+        };
+        if effects.is_empty() {
             return;
         }
 
         let first_new_event_index: usize = self.event_log.len();
         self.apply_effects(
-            &pending_attack.prepared_attack.hit_effects,
+            &effects,
             EffectContext {
-                source_id: pending_attack.attacker_id,
+                source: EffectSource {
+                    combatant_id: pending_attack.attacker_id,
+                    action_option: pending_attack.prepared_attack.action_option,
+                },
                 target_id: pending_attack.target_id,
                 had_advantage: pending_attack.attack_roll.advantage_state()
                     == AdvantageState::Advantage,
@@ -277,19 +316,73 @@ impl Battle {
             },
         );
         self.test_concentration_after_damage_since(first_new_event_index);
+        if outcome != AttackOutcome::Miss
+            && let ActionOption::Attack { .. } = pending_attack.prepared_attack.action_option
+        {
+            self.end_effects_when(pending_attack.attacker_id, EffectEndTrigger::TargetHits);
+        }
+    }
+
+    fn effects_of_hit(
+        &mut self,
+        pending_attack: &PendingAttack,
+        is_critical_hit: bool,
+    ) -> Vec<Effect> {
+        let attacker_id: CombatantID = pending_attack.attacker_id;
+        let mut effects: Vec<Effect> = pending_attack.prepared_attack.hit_effects.clone();
+        if let ActionOption::Attack { attack_index } = pending_attack.prepared_attack.action_option
+            && let Some(attack) = self.state.roster()[attacker_id]
+                .attack(attack_index)
+                .cloned()
+        {
+            let active_effects: &ActiveEffects = self.state.roster()[attacker_id].active_effects();
+            let weapon_damage_bonus: u32 = active_effects.weapon_damage_bonus_with(&attack);
+            let weapon_hit_effects: Vec<Effect> = active_effects.weapon_hit_effects_with(&attack);
+            let additional_dice: u32 = if is_critical_hit {
+                self.additional_critical_dice_with(attacker_id, &attack)
+            } else {
+                0
+            };
+            effects =
+                Effect::with_first_damage_strengthened(&effects, 0, i64::from(weapon_damage_bonus));
+            if let Some(damage_type) = Effect::first_damage_type_in(&effects)
+                && let Some(die_sides) = Effect::first_damage_die_in(&effects)
+                && additional_dice > 0
+            {
+                effects.push(Effect::RolledDamage {
+                    damage_roll: self
+                        .dice_roller
+                        .roll(DiceExpression::of(additional_dice, die_sides)),
+                    damage_type,
+                });
+            }
+            effects.extend(weapon_hit_effects);
+            effects.extend(self.sneak_attack_against(&attack, pending_attack));
+            effects.extend(self.extra_damage_once_per_turn(&attack, pending_attack));
+        }
+        effects.extend(
+            self.state.roster()[pending_attack.target_id]
+                .active_effects()
+                .extra_damage_from(attacker_id),
+        );
+        effects
     }
 
     fn attack_advantage_state(
         &self,
         attacker_id: CombatantID,
         target_id: CombatantID,
-        attack_range: AttackRange,
+        prepared_attack: &PreparedAttack,
     ) -> AdvantageState {
         let ruleset: &dyn Ruleset = self.state.ruleset();
         let attacker: &Combatant = &self.state.roster()[attacker_id];
         let target: &Combatant = &self.state.roster()[target_id];
         let distance_in_feet: u32 = self.state.distance_between(attacker_id, target_id);
         let can_target_see_attacker: bool = target.can_see(attacker, ruleset);
+        let attack: Option<&AttackDefinition> = match prepared_attack.action_option {
+            ActionOption::Attack { attack_index } => attacker.attack(attack_index),
+            _ => None,
+        };
         let is_helped: bool = !self
             .state
             .roster()
@@ -298,14 +391,22 @@ impl Battle {
 
         let has_advantage: bool = !can_target_see_attacker
             || is_helped
-            || target.active_spells().is_giving_attackers_advantage()
+            || target.active_effects().is_giving_attackers_advantage()
+            || target.active_effects().is_giving_advantage_to(attacker_id)
+            || attacker.active_effects().has_attack_advantage_with(attack)
+            || (attacker.has_trait(CreatureTrait::BloodFrenzy)
+                && target.hit_points().missing() > 0)
             || self.has_pack_tactics_against(attacker_id, target_id)
             || target.conditions().is_easier_to_hit(distance_in_feet);
         let has_disadvantage: bool = !attacker.can_see(target, ruleset)
-            || self.is_attack_hindered(attacker_id, target_id, attack_range)
+            || self.is_attack_hindered(attacker_id, target_id, prepared_attack.range)
+            || target.active_effects().has_any(|effect: &LastingEffect| {
+                *effect == LastingEffect::AttackersHaveDisadvantage
+            })
             || target.conditions().is_harder_to_hit(distance_in_feet)
             || (target.is_dodging() && can_target_see_attacker);
-        AdvantageState::from_circumstances(has_advantage, has_disadvantage)
+        let is_elusive: bool = target.has_trait(CreatureTrait::Elusive) && target.can_act();
+        AdvantageState::from_circumstances(has_advantage && !is_elusive, has_disadvantage)
     }
 
     pub(super) fn is_attack_hindered(
@@ -325,5 +426,8 @@ impl Battle {
             || self.state.roster()[attacker_id]
                 .conditions()
                 .is_hindered_attacking(target_id, self.state.ruleset())
+            || self.state.roster()[attacker_id]
+                .active_effects()
+                .has_any(|effect: &LastingEffect| *effect == LastingEffect::AttackDisadvantage)
     }
 }

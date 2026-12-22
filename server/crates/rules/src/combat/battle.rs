@@ -1,4 +1,4 @@
-mod active_spells;
+mod active_effects;
 mod attacks;
 mod basic_actions;
 mod bindings;
@@ -14,6 +14,7 @@ mod reactions;
 mod readied_actions;
 mod special_actions;
 mod spells;
+mod targeting;
 mod turns;
 
 use std::collections::btree_map::Values;
@@ -219,7 +220,7 @@ impl Battle {
             let initiative_bonus: i64 =
                 combatant.initiative_bonus() - i64::from(combatant.d20_penalty(ruleset));
             let advantage_state: AdvantageState = combatant.initiative_advantage_state(ruleset);
-            let initiative_roll: D20Roll = self.dice_roller.roll_d20(advantage_state);
+            let initiative_roll: D20Roll = self.roll_d20_for(combatant_id, advantage_state);
             let initiative_total: i64 =
                 i64::from(initiative_roll.kept_die_result()) + initiative_bonus;
             self.record(BattleEvent::InitiativeRolled {
@@ -300,9 +301,9 @@ impl Battle {
             } => self.resolve_attack(attacker_id, target_id, attack_index)?,
             Intent::UseSpecialAction {
                 combatant_id,
-                target_id,
                 special_action_index,
-            } => self.resolve_use_special_action(combatant_id, target_id, special_action_index)?,
+                aim,
+            } => self.resolve_use_special_action(combatant_id, special_action_index, aim)?,
             Intent::CastSpell {
                 caster_id,
                 spell_index,

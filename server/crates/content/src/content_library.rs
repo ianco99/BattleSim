@@ -6,6 +6,8 @@ use std::path::{Path, PathBuf};
 
 use rules::rulesets::Edition;
 
+use crate::characters::{BackgroundDefinition, ClassDefinition, SpeciesDefinition};
+use crate::equipment::{ArmorDefinition, WeaponDefinition};
 use crate::monsters::MonsterDefinition;
 use crate::spells::SpellDefinition;
 use crate::{ContentEntry, ContentError, ContentProblem};
@@ -15,6 +17,11 @@ pub struct ContentLibrary {
     edition: Edition,
     monsters_by_id: BTreeMap<String, MonsterDefinition>,
     spells_by_id: BTreeMap<String, SpellDefinition>,
+    species_by_id: BTreeMap<String, SpeciesDefinition>,
+    classes_by_id: BTreeMap<String, ClassDefinition>,
+    backgrounds_by_id: BTreeMap<String, BackgroundDefinition>,
+    weapons_by_id: BTreeMap<String, WeaponDefinition>,
+    armors_by_id: BTreeMap<String, ArmorDefinition>,
 }
 
 impl ContentLibrary {
@@ -32,6 +39,13 @@ impl ContentLibrary {
             edition,
             monsters_by_id,
             spells_by_id,
+            species_by_id: ContentLibrary::load_entries::<SpeciesDefinition>(&edition_folder)?,
+            classes_by_id: ContentLibrary::load_entries::<ClassDefinition>(&edition_folder)?,
+            backgrounds_by_id: ContentLibrary::load_entries::<BackgroundDefinition>(
+                &edition_folder,
+            )?,
+            weapons_by_id: ContentLibrary::load_entries::<WeaponDefinition>(&edition_folder)?,
+            armors_by_id: ContentLibrary::load_entries::<ArmorDefinition>(&edition_folder)?,
         })
     }
 
@@ -53,6 +67,46 @@ impl ContentLibrary {
 
     pub fn find_spell(&self, spell_id: &str) -> Option<&SpellDefinition> {
         self.spells_by_id.get(spell_id)
+    }
+
+    pub fn species(&self) -> Values<'_, String, SpeciesDefinition> {
+        self.species_by_id.values()
+    }
+
+    pub fn find_species(&self, species_id: &str) -> Option<&SpeciesDefinition> {
+        self.species_by_id.get(species_id)
+    }
+
+    pub fn classes(&self) -> Values<'_, String, ClassDefinition> {
+        self.classes_by_id.values()
+    }
+
+    pub fn find_class(&self, class_id: &str) -> Option<&ClassDefinition> {
+        self.classes_by_id.get(class_id)
+    }
+
+    pub fn backgrounds(&self) -> Values<'_, String, BackgroundDefinition> {
+        self.backgrounds_by_id.values()
+    }
+
+    pub fn find_background(&self, background_id: &str) -> Option<&BackgroundDefinition> {
+        self.backgrounds_by_id.get(background_id)
+    }
+
+    pub fn weapons(&self) -> Values<'_, String, WeaponDefinition> {
+        self.weapons_by_id.values()
+    }
+
+    pub fn find_weapon(&self, weapon_id: &str) -> Option<&WeaponDefinition> {
+        self.weapons_by_id.get(weapon_id)
+    }
+
+    pub fn armors(&self) -> Values<'_, String, ArmorDefinition> {
+        self.armors_by_id.values()
+    }
+
+    pub fn find_armor(&self, armor_id: &str) -> Option<&ArmorDefinition> {
+        self.armors_by_id.get(armor_id)
     }
 
     fn check_mentioned_spells(

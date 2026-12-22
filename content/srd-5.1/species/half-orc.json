@@ -1,0 +1,43 @@
+{
+    "id": "half-orc",
+    "display_name": "Half-Orc",
+    "size": "medium",
+    "speed_in_feet": 30,
+    "features": [
+        {
+            "id": "ability-score-increase",
+            "display_name": "Ability Score Increase",
+            "summary": "Strength +2 and Constitution +1.",
+            "grants": [
+                { "ability_score_increase": { "ability": "strength", "amount": 2 } },
+                { "ability_score_increase": { "ability": "constitution", "amount": 1 } }
+            ]
+        },
+        {
+            "id": "darkvision",
+            "display_name": "Darkvision",
+            "summary": "You have superior vision in dark and dim conditions. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You cannot discern color in darkness, only shades of gray."
+        },
+        {
+            "id": "menacing",
+            "display_name": "Menacing",
+            "summary": "You gain proficiency in the Intimidation skill.",
+            "grants": [{ "skill_proficiencies": ["intimidation"] }]
+        },
+        {
+            "id": "relentless-endurance",
+            "display_name": "Relentless Endurance",
+            "summary": "When you are reduced to 0 hit points but not killed outright, you can drop to 1 hit point instead. you cannot use this feature again until you finish a long rest.",
+            "grants": [
+                { "trait": "relentless_endurance" },
+                { "resource": { "name": "Relentless Endurance", "maximum": 1 } }
+            ]
+        },
+        {
+            "id": "savage-attacks",
+            "display_name": "Savage Attacks",
+            "summary": "When you score a critical hit with a melee weapon attack, you can roll one of the weapon's damage dice one additional time and add it to the extra damage of the critical hit.",
+            "grants": [{ "trait": { "brutal_critical": { "additional_dice": 1 } } }]
+        }
+    ]
+}

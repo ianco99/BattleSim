@@ -1,8 +1,10 @@
+use crate::actions::ActionOption;
 use crate::combatants::CombatantID;
+use crate::effects::EffectSource;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct EffectContext {
-    pub source_id: CombatantID,
+    pub source: EffectSource,
     pub target_id: CombatantID,
     pub had_advantage: bool,
     pub is_critical_hit: bool,
@@ -10,9 +12,23 @@ pub struct EffectContext {
 }
 
 impl EffectContext {
-    pub fn without_attack_roll(source_id: CombatantID, target_id: CombatantID) -> EffectContext {
+    pub fn without_attack_roll(
+        combatant_id: CombatantID,
+        action_option: ActionOption,
+        target_id: CombatantID,
+    ) -> EffectContext {
+        EffectContext::from_source(
+            EffectSource {
+                combatant_id,
+                action_option,
+            },
+            target_id,
+        )
+    }
+
+    pub fn from_source(source: EffectSource, target_id: CombatantID) -> EffectContext {
         EffectContext {
-            source_id,
+            source,
             target_id,
             had_advantage: false,
             is_critical_hit: false,

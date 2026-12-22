@@ -1,0 +1,10 @@
+{
+    "id": "longbow",
+    "display_name": "Longbow",
+    "category": "martial",
+    "damage": "1d8",
+    "damage_type": "piercing",
+    "range": { "ranged": { "normal_range_in_feet": 150, "long_range_in_feet": 600 } },
+    "is_heavy": true,
+    "is_two_handed": true
+}

@@ -1,0 +1,22 @@
+{
+    "id": "divine-favor",
+    "display_name": "Divine Favor",
+    "level": 1,
+    "class_ids": ["paladin"],
+    "school": "evocation",
+    "casting_time": "bonus_action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": "self",
+    "targeting": "self",
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": [
+        {
+            "weapon_hit_effects": {
+                "effects": [{ "damage": { "dice": "1d4", "damage_type": "radiant" } }],
+                "filter": "any"
+            }
+        }
+    ],
+    "description": "Your prayer empowers you with divine radiance. Until the spell ends, your weapon attacks deal an extra 1d4 radiant damage on a hit."
+}

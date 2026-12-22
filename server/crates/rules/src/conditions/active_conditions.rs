@@ -1,9 +1,11 @@
+use serde::{Deserialize, Serialize};
+
 use crate::combatants::{Ability, CombatantID};
 use crate::conditions::{ActiveCondition, Condition, Exhaustion};
+use crate::effects::EffectSource;
 use crate::rulesets::Ruleset;
-use crate::spells::SpellSource;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ActiveConditions {
     active_conditions: Vec<ActiveCondition>,
     exhaustion: Exhaustion,
@@ -26,33 +28,33 @@ impl ActiveConditions {
     }
 
     pub fn has(&self, condition: Condition) -> bool {
-        self.find_apart_from_spells(condition).is_some()
-            || !self.spell_sources_of(condition).is_empty()
+        self.find_apart_from_effects(condition).is_some()
+            || !self.effect_sources_of(condition).is_empty()
     }
 
-    pub fn has_apart_from_spells(&self, condition: Condition) -> bool {
-        self.find_apart_from_spells(condition).is_some()
+    pub fn has_apart_from_effects(&self, condition: Condition) -> bool {
+        self.find_apart_from_effects(condition).is_some()
     }
 
-    pub fn find_apart_from_spells(&self, condition: Condition) -> Option<&ActiveCondition> {
+    pub fn find_apart_from_effects(&self, condition: Condition) -> Option<&ActiveCondition> {
         self.active_conditions
             .iter()
             .find(|active_condition: &&ActiveCondition| {
                 active_condition.condition() == condition
-                    && active_condition.spell_source().is_none()
+                    && active_condition.effect_source().is_none()
             })
     }
 
-    pub fn spell_sources_of(&self, condition: Condition) -> Vec<SpellSource> {
-        let mut spell_sources: Vec<SpellSource> = Vec::new();
+    pub fn effect_sources_of(&self, condition: Condition) -> Vec<EffectSource> {
+        let mut effect_sources: Vec<EffectSource> = Vec::new();
         for active_condition in &self.active_conditions {
             if active_condition.condition() == condition
-                && let Some(spell_source) = active_condition.spell_source()
+                && let Some(effect_source) = active_condition.effect_source()
             {
-                spell_sources.push(spell_source);
+                effect_sources.push(effect_source);
             }
         }
-        spell_sources
+        effect_sources
     }
 
     pub fn is_incapacitated(&self) -> bool {
@@ -173,7 +175,7 @@ impl ActiveConditions {
     pub(crate) fn add(&mut self, active_condition: ActiveCondition) {
         for existing_condition in &self.active_conditions {
             if existing_condition.condition() == active_condition.condition()
-                && existing_condition.spell_source() == active_condition.spell_source()
+                && existing_condition.effect_source() == active_condition.effect_source()
             {
                 return;
             }
@@ -181,18 +183,18 @@ impl ActiveConditions {
         self.active_conditions.push(active_condition);
     }
 
-    pub(crate) fn remove_apart_from_spells(&mut self, condition: Condition) {
+    pub(crate) fn remove_apart_from_effects(&mut self, condition: Condition) {
         self.active_conditions
             .retain(|active_condition: &ActiveCondition| {
                 active_condition.condition() != condition
-                    || active_condition.spell_source().is_some()
+                    || active_condition.effect_source().is_some()
             });
     }
 
-    pub(crate) fn remove_imposed_by(&mut self, spell_source: SpellSource) {
+    pub(crate) fn remove_imposed_by(&mut self, effect_source: EffectSource) {
         self.active_conditions
             .retain(|active_condition: &ActiveCondition| {
-                active_condition.spell_source() != Some(spell_source)
+                active_condition.effect_source() != Some(effect_source)
             });
     }
 

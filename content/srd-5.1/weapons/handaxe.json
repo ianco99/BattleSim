@@ -1,0 +1,10 @@
+{
+    "id": "handaxe",
+    "display_name": "Handaxe",
+    "category": "simple",
+    "damage": "1d6",
+    "damage_type": "slashing",
+    "range": { "melee": { "reach_in_feet": 5 } },
+    "thrown_range": { "ranged": { "normal_range_in_feet": 20, "long_range_in_feet": 60 } },
+    "is_light": true
+}

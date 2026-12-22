@@ -1,0 +1,25 @@
+{
+    "id": "irresistible-dance",
+    "display_name": "Irresistible Dance",
+    "level": 6,
+    "class_ids": ["bard", "wizard"],
+    "school": "enchantment",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": false },
+    "range": { "distance": { "in_feet": 30 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": [
+        "attack_disadvantage",
+        { "saving_throw_disadvantage": { "abilities": ["dexterity"] } },
+        "attackers_have_advantage"
+    ],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The target dances in place and can use its action for a Wisdom saving throw to end it: run it by hand."
+        }
+    ],
+    "description": "Choose one creature that you can see within range. The target begins a comic dance in place: shuffling, tapping its feet, and capering for the duration. Creatures that can't be charmed are immune to this spell.\nA dancing creature must use all its movement to dance without leaving its space and has disadvantage on dexterity saving throws and attack rolls. While the target is affected by this spell, other creatures have advantage on attack rolls against it. As an action, a dancing creature makes a wisdom saving throw to regain control of itself. On a successful save, the spell ends."
+}

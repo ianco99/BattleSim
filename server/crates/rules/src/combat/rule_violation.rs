@@ -82,16 +82,36 @@ pub enum RuleViolation {
         combatant_id: CombatantID,
         spell_index: usize,
     },
-    #[error("Spell {spell_index} of combatant {combatant_id} is not aimed that way")]
-    WrongSpellAim {
+    #[error("The {action_option} of combatant {combatant_id} is not aimed that way")]
+    WrongAim {
         combatant_id: CombatantID,
-        spell_index: usize,
+        action_option: ActionOption,
     },
+    #[error("Combatant {combatant_id} needs {needed_count} {resource} and has {remaining_count}")]
+    NotEnoughOfResource {
+        combatant_id: CombatantID,
+        resource: String,
+        needed_count: u32,
+        remaining_count: u32,
+    },
+    #[error("Combatant {combatant_id} has to attack first this turn")]
+    HasNotAttackedYet { combatant_id: CombatantID },
+    #[error("Combatant {combatant_id} can only do that outside its own turn")]
+    OnlyOutsideOwnTurn { combatant_id: CombatantID },
+    #[error("Combatant {combatant_id} cannot act")]
+    CannotAct { combatant_id: CombatantID },
     #[error("Spell {spell_index} of combatant {combatant_id} can only be cast as a reaction")]
     OnlyCastAsReaction {
         combatant_id: CombatantID,
         spell_index: usize,
     },
+    #[error("Spell {spell_index} of combatant {combatant_id} takes longer than a turn to cast")]
+    TakesTooLongToCast {
+        combatant_id: CombatantID,
+        spell_index: usize,
+    },
+    #[error("Combatant {combatant_id} has no reaction left")]
+    NoReactionLeft { combatant_id: CombatantID },
     #[error("Combatant {combatant_id} cannot react with spell {spell_index}")]
     SpellNotOffered {
         combatant_id: CombatantID,
@@ -99,17 +119,15 @@ pub enum RuleViolation {
     },
     #[error("Combatant {combatant_id} is not concentrating on a spell")]
     NotConcentrating { combatant_id: CombatantID },
-    #[error(
-        "The spell needs {minimum_count} to {maximum_count} targets but was given {given_count}"
-    )]
+    #[error("This needs {minimum_count} to {maximum_count} targets but was given {given_count}")]
     WrongTargetCount {
         minimum_count: u32,
         maximum_count: u32,
         given_count: u32,
     },
-    #[error("The spell cannot target combatant {target_id} more than once")]
+    #[error("This cannot target combatant {target_id} more than once")]
     RepeatedTarget { target_id: CombatantID },
-    #[error("The spell only works on a {creature_type:?}, and combatant {target_id} is not one")]
+    #[error("This only works on a {creature_type:?}, and combatant {target_id} is not one")]
     WrongCreatureType {
         target_id: CombatantID,
         creature_type: CreatureType,
@@ -120,7 +138,7 @@ pub enum RuleViolation {
         distance_in_feet: u32,
         range_in_feet: u32,
     },
-    #[error("Combatant {combatant_id} has to aim the spell away from its own space")]
+    #[error("Combatant {combatant_id} has to aim away from its own space")]
     AimedAtOwnSpace { combatant_id: CombatantID },
     #[error("Combatant {combatant_id} does not have {creature_trait}")]
     MissingTrait {

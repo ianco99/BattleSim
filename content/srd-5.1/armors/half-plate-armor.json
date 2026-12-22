@@ -1,0 +1,7 @@
+{
+    "id": "half-plate-armor",
+    "display_name": "Half Plate Armor",
+    "category": "medium",
+    "base_armor_class": 15,
+    "has_stealth_disadvantage": true
+}

@@ -1,0 +1,200 @@
+{
+    "id": "rogue",
+    "display_name": "Rogue",
+    "subclass_name": "Thief",
+    "hit_die": 8,
+    "saving_throw_proficiencies": ["dexterity", "intelligence"],
+    "skill_choices": {
+        "count": 4,
+        "skills": [
+            "acrobatics",
+            "athletics",
+            "deception",
+            "insight",
+            "intimidation",
+            "investigation",
+            "perception",
+            "performance",
+            "persuasion",
+            "sleight_of_hand",
+            "stealth"
+        ]
+    },
+    "armor_training": ["light"],
+    "weapon_training": ["simple"],
+    "trained_weapon_ids": ["longsword", "rapier", "shortsword", "crossbow-hand"],
+    "features": [
+        {
+            "id": "expertise",
+            "display_name": "Expertise",
+            "level": 1,
+            "summary": "At 1st level, choose two of your skill proficiencies, or one of your skill proficiencies and your proficiency with thieves' tools. Your proficiency bonus is doubled for any ability check you make that uses either of the chosen proficiencies.\nAt 6th level, you can choose two more of your proficiencies (in skills or with thieves' tools) to gain this benefit",
+            "grants": [{ "expertise": { "count": 2 } }]
+        },
+        {
+            "id": "sneak-attack",
+            "display_name": "Sneak Attack",
+            "level": 1,
+            "summary": "Beginning at 1st level, you know how to strike subtly and exploit a foe's distraction. Once per turn, you can deal an extra 1d6 damage to one creature you hit with an attack if you have advantage on the attack roll. The attack must use a finesse or a ranged weapon.\nYou don't need advantage on the attack roll if another enemy of the target is within 5 feet of it, that enemy isn't incapacitated, and you don't have disadvantage on the attack roll.\nThe amount of the extra damage increases as you gain levels in this class, as shown in the Sneak Attack column of the Rogue table.",
+            "grants": [{ "trait": { "sneak_attack": { "dice": "{(level + 1) / 2}d6" } } }]
+        },
+        {
+            "id": "thieves-cant",
+            "display_name": "Thieves' Cant",
+            "level": 1,
+            "summary": "During your rogue training you learned thieves' cant, a secret mix of dialect, jargon, and code that allows you to hide messages in seemingly normal conversation. Only another creature that knows thieves' cant understands such messages. It takes four times longer to convey such a message than it does to speak the same idea plainly.\nIn addition, you understand a set of secret signs and symbols used to convey short, simple messages, such as whether an area is dangerous or the territory of a thieves' guild, whether loot is nearby, or whether the people in an area are easy marks or will provide a safe house for thieves on the run."
+        },
+        {
+            "id": "cunning-action",
+            "display_name": "Cunning Action",
+            "level": 2,
+            "summary": "Starting at 2nd level, your quick thinking and agility allow you to move and act quickly. You can take a bonus action on each of your turns in combat. This action can be used only to take the Dash, Disengage, or Hide action.",
+            "grants": [
+                { "bonus_action_option": "dash" },
+                { "bonus_action_option": "disengage" },
+                { "bonus_action_option": "hide" }
+            ]
+        },
+        {
+            "id": "fast-hands",
+            "display_name": "Fast Hands",
+            "level": 3,
+            "subclass_name": "Thief",
+            "summary": "Starting at 3rd level, you can use the bonus action granted by your Cunning Action to make a Dexterity (Sleight of Hand) check, use your thieves' tools to disarm a trap or open a lock, or take the Use an Object action."
+        },
+        {
+            "id": "second-story-work",
+            "display_name": "Second-Story Work",
+            "level": 3,
+            "subclass_name": "Thief",
+            "summary": "When you choose this archetype at 3rd level, you gain the ability to climb faster than normal; climbing no longer costs you extra movement.\nIn addition, when you make a running jump, the distance you cover increases by a number of feet equal to your Dexterity modifier."
+        },
+        {
+            "id": "ability-score-improvement",
+            "display_name": "Ability Score Improvement",
+            "level": 4,
+            "summary": "When you reach 4th level, and again at 8th, 10th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "uncanny-dodge",
+            "display_name": "Uncanny Dodge",
+            "level": 5,
+            "summary": "Starting at 5th level, when an attacker that you can see hits you with an attack, you can use your reaction to halve the attack's damage against you."
+        },
+        {
+            "id": "expertise-6",
+            "display_name": "Expertise",
+            "level": 6,
+            "summary": "At 1st level, choose two of your skill proficiencies, or one of your skill proficiencies and your proficiency with thieves' tools. Your proficiency bonus is doubled for any ability check you make that uses either of the chosen proficiencies.\nAt 6th level, you can choose two more of your proficiencies (in skills or with thieves' tools) to gain this benefit",
+            "grants": [{ "expertise": { "count": 2 } }]
+        },
+        {
+            "id": "evasion",
+            "display_name": "Evasion",
+            "level": 7,
+            "summary": "Beginning at 7th level, you can nimbly dodge out of the way of certain area effects, such as a red dragon's fiery breath or an ice storm spell. When you are subjected to an effect that allows you to make a Dexterity saving throw to take only half damage, you instead take no damage if you succeed on the saving throw, and only half damage if you fail.",
+            "grants": [{ "trait": "evasion" }]
+        },
+        {
+            "id": "ability-score-improvement-8",
+            "display_name": "Ability Score Improvement",
+            "level": 8,
+            "summary": "When you reach 4th level, and again at 8th, 10th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "supreme-sneak",
+            "display_name": "Supreme Sneak",
+            "level": 9,
+            "subclass_name": "Thief",
+            "summary": "Starting at 9th level, you have advantage on a Dexterity (Stealth) check if you move no more than half your speed on the same turn."
+        },
+        {
+            "id": "ability-score-improvement-10",
+            "display_name": "Ability Score Improvement",
+            "level": 10,
+            "summary": "When you reach 4th level, and again at 8th, 10th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "reliable-talent",
+            "display_name": "Reliable Talent",
+            "level": 11,
+            "summary": "By 11th level, you have refined your chosen skills until they approach perfection. Whenever you make an ability check that lets you add your proficiency bonus, you can treat a d20 roll of 9 or lower as a 10."
+        },
+        {
+            "id": "ability-score-improvement-12",
+            "display_name": "Ability Score Improvement",
+            "level": 12,
+            "summary": "When you reach 4th level, and again at 8th, 10th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "use-magic-device",
+            "display_name": "Use Magic Device",
+            "level": 13,
+            "subclass_name": "Thief",
+            "summary": "By 13th level, you have learned enough about the workings of magic that you can improvise the use of items even when they are not intended for you. You ignore all class, race, and level requirements on the use of magic items."
+        },
+        {
+            "id": "blindsense",
+            "display_name": "Blindsense",
+            "level": 14,
+            "summary": "Starting at 14th level, if you are able to hear, you are aware of the location of any hidden or invisible creature within 10 feet of you."
+        },
+        {
+            "id": "slippery-mind",
+            "display_name": "Slippery Mind",
+            "level": 15,
+            "summary": "By 15th level, you have acquired greater mental strength. You gain proficiency in Wisdom saving throws.",
+            "grants": [{ "saving_throw_proficiencies": ["wisdom"] }]
+        },
+        {
+            "id": "ability-score-improvement-16",
+            "display_name": "Ability Score Improvement",
+            "level": 16,
+            "summary": "When you reach 4th level, and again at 8th, 10th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "thiefs-reflexes",
+            "display_name": "Thief's Reflexes",
+            "level": 17,
+            "subclass_name": "Thief",
+            "summary": "When you reach 17th level, you have become adept at laying ambushes and quickly escaping danger. You can take two turns during the first round of any combat. You take your first turn at your normal initiative and your second turn at your initiative minus 10. You can't use this feature when you are surprised."
+        },
+        {
+            "id": "elusive",
+            "display_name": "Elusive",
+            "level": 18,
+            "summary": "Beginning at 18th level, you are so evasive that attackers rarely gain the upper hand against you. No attack roll has advantage against you while you aren't incapacitated.",
+            "grants": [{ "trait": "elusive" }]
+        },
+        {
+            "id": "ability-score-improvement-19",
+            "display_name": "Ability Score Improvement",
+            "level": 19,
+            "summary": "When you reach 4th level, and again at 8th, 10th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "stroke-of-luck",
+            "display_name": "Stroke of Luck",
+            "level": 20,
+            "summary": "At 20th level, you have an uncanny knack for succeeding when you need to. If your attack misses a target within range, you can turn the miss into a hit. Alternatively, if you fail an ability check, you can treat the d20 roll as a 20.\nOnce you use this feature, you can't use it again until you finish a short or long rest.",
+            "grants": [
+                { "resource": { "name": "Stroke of Luck", "maximum": 1 } },
+                {
+                    "special_action": {
+                        "name": "Stroke of Luck",
+                        "cost": "free",
+                        "targeting": "self",
+                        "resource_cost": { "resource": "Stroke of Luck", "amount": 1 },
+                        "manual_effect": "Turn a missed attack into a hit, or a failed ability check into a 20."
+                    }
+                }
+            ]
+        }
+    ]
+}

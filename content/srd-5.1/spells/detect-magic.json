@@ -1,0 +1,21 @@
+{
+    "id": "detect-magic",
+    "display_name": "Detect Magic",
+    "level": 1,
+    "class_ids": ["bard", "cleric", "druid", "paladin", "ranger", "sorcerer", "wizard"],
+    "school": "divination",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": "self",
+    "targeting": "self",
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 100 } },
+    "outlasts_its_targets": true,
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot and keeps the concentration. The DM applies what the description says."
+        }
+    ],
+    "description": "For the duration, you sense the presence of magic within 30 feet of you. If you sense magic in this way, you can use your action to see a faint aura around any visible creature or object in the area that bears magic, and you learn its school of magic, if any.\nThe spell can penetrate most barriers, but it is blocked by 1 foot of stone, 1 inch of common metal, a thin sheet of lead, or 3 feet of wood or dirt."
+}

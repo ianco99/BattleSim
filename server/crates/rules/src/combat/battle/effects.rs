@@ -1,13 +1,18 @@
-use crate::attacks::{DamageAdjustment, DamagePart, DamageType};
+use crate::attacks::{DamageAdjustment, DamagePart, DamageType, Multiattack};
+use crate::battlefields::Position;
 use crate::combat::{Battle, BattleEvent};
-use crate::combatants::{Combatant, CombatantID, LifeState, SavingThrow};
-use crate::conditions::{Condition, ConditionDuration, ConditionKind};
+use crate::combatants::{
+    Ability, Combatant, CombatantID, CreatureTrait, HitPoints, LifeState, SavingThrow,
+    SavingThrowThreat,
+};
+use crate::conditions::{ActiveCondition, Condition, ConditionDuration, ConditionKind};
 use crate::dice::{AdvantageState, D20Roll, DiceExpression, DiceRoll};
-use crate::effects::{Effect, EffectContext};
+use crate::effects::{Effect, EffectContext, EffectEndTrigger, RollModifier, RollPurpose};
 use crate::rulesets::Ruleset;
-use crate::spells::{SpellEndTrigger, SpellRollModifier};
 
 impl Battle {
+    const PUSH_STEP_IN_FEET: u32 = 5;
+
     pub(super) fn apply_effects(&mut self, effects: &[Effect], context: EffectContext) {
         let applicable_effects: Vec<&Effect> =
             Effect::applicable_among(effects, &self.state.roster()[context.target_id], context);
@@ -41,18 +46,158 @@ impl Battle {
                         Some(healing_roll),
                     );
                 }
-                Effect::StartSpell { lasting_spell } => {
-                    self.start_spell_on(context.target_id, context.source_id, lasting_spell);
+                Effect::StartLastingEffects {
+                    lasting_effect_group,
+                } => {
+                    self.start_effects_on(context.target_id, context.source, lasting_effect_group);
+                }
+                Effect::GrantTemporaryHitPoints { dice } => {
+                    self.grant_temporary_hit_points(context.target_id, *dice);
+                }
+                Effect::IncreaseMaximumHitPoints { amount } => {
+                    let hit_points: HitPoints = self.state.roster()[context.target_id].hit_points();
+                    self.record(BattleEvent::MaximumHitPointsChanged {
+                        combatant_id: context.target_id,
+                        maximum_hit_points: hit_points.maximum().saturating_add(*amount),
+                        remaining_hit_points: hit_points.current().saturating_add(*amount),
+                    });
+                }
+                Effect::HealFromResource { resource } => {
+                    self.heal_from_resource(context, resource);
+                }
+                Effect::EndCondition { condition } => {
+                    self.end_conditions_of_kind(context.target_id, *condition);
+                }
+                Effect::GrantAction => {
+                    self.record(BattleEvent::ActionRegained {
+                        combatant_id: context.target_id,
+                    });
+                }
+                Effect::TakeBasicAction { basic_action } => {
+                    self.take_basic_action_for_free(context.target_id, *basic_action);
+                }
+                Effect::GrantAttacks { attack_name, count } => {
+                    self.grant_attacks(context.target_id, attack_name, *count);
+                }
+                Effect::MakeAttack { attack_name } => {
+                    self.make_named_attack(context, attack_name);
+                }
+                Effect::Push { distance_in_feet } => {
+                    self.push(
+                        context.target_id,
+                        context.source.combatant_id,
+                        *distance_in_feet,
+                    );
                 }
                 Effect::Damage { .. } | Effect::RolledDamage { .. } | Effect::OnlyIf { .. } => {}
             }
         }
     }
 
+    fn grant_temporary_hit_points(&mut self, combatant_id: CombatantID, dice: DiceExpression) {
+        let dice_roll: DiceRoll = self.dice_roller.roll(dice);
+        let temporary_hit_points: u32 = self.state.roster()[combatant_id]
+            .hit_points()
+            .temporary()
+            .max(dice_roll.total_at_least_zero());
+        self.record(BattleEvent::TemporaryHitPointsGained {
+            combatant_id,
+            dice_roll,
+            temporary_hit_points,
+        });
+    }
+
+    fn heal_from_resource(&mut self, context: EffectContext, resource: &str) {
+        let healer_id: CombatantID = context.source.combatant_id;
+        let amount: u32 = self.state.roster()[context.target_id]
+            .hit_points()
+            .missing()
+            .min(self.state.roster()[healer_id].resource_count(resource));
+        self.spend_resource(healer_id, resource, amount);
+        self.restore_hit_points(context.target_id, amount, None);
+    }
+
+    fn end_conditions_of_kind(&mut self, combatant_id: CombatantID, condition_kind: ConditionKind) {
+        let active_conditions: Vec<ActiveCondition> = self.state.roster()[combatant_id]
+            .conditions()
+            .all()
+            .to_vec();
+        for active_condition in active_conditions {
+            let condition: Condition = active_condition.condition();
+            if condition.kind() == condition_kind
+                && self.state.roster()[combatant_id]
+                    .conditions()
+                    .has(condition)
+            {
+                self.end_condition_and_its_effects(combatant_id, condition);
+            }
+        }
+    }
+
+    fn grant_attacks(&mut self, combatant_id: CombatantID, attack_name: &str, count: u32) {
+        let remaining_attacks: Multiattack =
+            match self.state.turn_tracker().find_active_turn(combatant_id) {
+                Some(active_turn) => active_turn
+                    .remaining_attacks()
+                    .with_additional_attacks(attack_name, count),
+                None => return,
+            };
+        self.record(BattleEvent::MultiattackProgressed {
+            combatant_id,
+            remaining_attacks,
+        });
+    }
+
+    fn make_named_attack(&mut self, context: EffectContext, attack_name: &str) {
+        let attacker_id: CombatantID = context.source.combatant_id;
+        for (attack_index, attack) in self.state.roster()[attacker_id]
+            .stat_block()
+            .attacks
+            .clone()
+            .iter()
+            .enumerate()
+        {
+            if attack.name == attack_name {
+                self.make_attack(attacker_id, context.target_id, attack_index, attack);
+                return;
+            }
+        }
+    }
+
+    fn push(&mut self, combatant_id: CombatantID, pusher_id: CombatantID, distance_in_feet: u32) {
+        let pusher_position: Position = self.state.roster()[pusher_id].position();
+        let start: Position = self.state.roster()[combatant_id].position();
+        let mut destination: Position = start;
+        for _ in 0..distance_in_feet / Battle::PUSH_STEP_IN_FEET {
+            let next_position: Position =
+                destination.pushed_away_from(pusher_position, Battle::PUSH_STEP_IN_FEET);
+            if self
+                .state
+                .check_space_is_free(next_position, Some(combatant_id))
+                .is_err()
+            {
+                break;
+            }
+            destination = next_position;
+        }
+        if destination == start {
+            return;
+        }
+
+        if self.state.is_move_interrupted(combatant_id) {
+            self.record(BattleEvent::MoveStopped { combatant_id });
+        }
+        self.record(BattleEvent::CombatantPushed {
+            combatant_id,
+            destination,
+        });
+    }
+
     pub(super) fn roll_saving_throw(
         &mut self,
         combatant_id: CombatantID,
         saving_throw: SavingThrow,
+        threat: &SavingThrowThreat,
     ) -> bool {
         let ruleset: &dyn Ruleset = self.state.ruleset();
         let combatant: &Combatant = &self.state.roster()[combatant_id];
@@ -68,14 +213,16 @@ impl Battle {
         }
 
         let saving_throw_bonus: i64 = combatant.saving_throw_bonus(saving_throw.ability)
-            - i64::from(combatant.d20_penalty(ruleset));
+            - i64::from(combatant.d20_penalty(ruleset))
+            + i64::from(self.aura_bonus_to_saving_throws_of(combatant_id));
         let advantage_state: AdvantageState =
-            combatant.saving_throw_advantage_state(saving_throw.ability, ruleset);
-        let saving_throw_roll: D20Roll = self.dice_roller.roll_d20(advantage_state);
-        let spell_modifiers: Vec<SpellRollModifier> = self.roll_spell_modifiers_for(combatant_id);
+            combatant.saving_throw_advantage_state(saving_throw.ability, threat, ruleset);
+        let saving_throw_roll: D20Roll = self.roll_d20_for(combatant_id, advantage_state);
+        let roll_modifiers: Vec<RollModifier> =
+            self.roll_modifiers_for(combatant_id, RollPurpose::SavingThrow);
         let saving_throw_total: i64 = i64::from(saving_throw_roll.kept_die_result())
             + saving_throw_bonus
-            + SpellRollModifier::total_of(&spell_modifiers);
+            + RollModifier::total_of(&roll_modifiers);
         let is_successful: bool = saving_throw_total >= i64::from(saving_throw.difficulty_class);
 
         self.record(BattleEvent::SavingThrowRolled {
@@ -83,7 +230,7 @@ impl Battle {
             saving_throw,
             saving_throw_roll,
             saving_throw_bonus,
-            spell_modifiers,
+            roll_modifiers,
             saving_throw_total,
             is_successful,
         });
@@ -97,13 +244,22 @@ impl Battle {
         is_damage_halved_on_success: bool,
         context: EffectContext,
     ) {
-        let is_successful: bool = self.roll_saving_throw(context.target_id, saving_throw);
+        let threat: SavingThrowThreat = SavingThrowThreat {
+            is_magical: context.source.is_magical(),
+            conditions: Effect::condition_kinds_in(failure_effects),
+        };
+        let is_successful: bool = self.roll_saving_throw(context.target_id, saving_throw, &threat);
+        let target: &Combatant = &self.state.roster()[context.target_id];
+        let is_evading: bool = is_damage_halved_on_success
+            && saving_throw.ability == Ability::Dexterity
+            && target.has_trait(CreatureTrait::Evasion)
+            && target.can_act();
         if !is_successful {
-            self.apply_effects(failure_effects, context.after_saving_throw(false));
+            self.apply_effects(failure_effects, context.after_saving_throw(is_evading));
             return;
         }
 
-        if is_damage_halved_on_success {
+        if is_damage_halved_on_success && !is_evading {
             let halved_context: EffectContext = context.after_saving_throw(true);
             let applicable_effects: Vec<&Effect> = Effect::applicable_among(
                 failure_effects,
@@ -120,7 +276,8 @@ impl Battle {
         duration: &ConditionDuration,
         context: EffectContext,
     ) {
-        let condition: Condition = Condition::from_kind(condition_kind, context.source_id);
+        let condition: Condition =
+            Condition::from_kind(condition_kind, context.source.combatant_id);
         if self.state.roster()[context.target_id].is_immune_to(condition) {
             self.record(BattleEvent::ConditionPrevented {
                 combatant_id: context.target_id,
@@ -162,7 +319,10 @@ impl Battle {
         let damage_amount: u32 = DamagePart::total_amount(&damage_parts);
         self.deal_damage(context.target_id, damage_parts, context.is_critical_hit);
         if damage_amount > 0 {
-            self.end_spells_when(context.source_id, SpellEndTrigger::TargetDealsDamage);
+            self.end_effects_when(
+                context.source.combatant_id,
+                EffectEndTrigger::TargetDealsDamage,
+            );
         }
     }
 

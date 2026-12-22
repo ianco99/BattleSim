@@ -1,0 +1,21 @@
+{
+    "id": "compulsion",
+    "display_name": "Compulsion",
+    "level": 4,
+    "class_ids": ["bard"],
+    "school": "enchantment",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": { "distance": { "in_feet": 30 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+    "resolution": { "saving_throw": { "ability": "wisdom", "is_damage_halved_on_success": false } },
+    "duration": { "concentration": { "rounds": 10 } },
+    "outlasts_its_targets": true,
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot, rolls the saving throw and keeps the concentration. The DM applies what the description says."
+        }
+    ],
+    "description": "Each creature of your choice that you can see within range must succeed on a Wisdom saving throw or have the Charmed condition until the spell ends.\nFor the duration, you can take a Bonus Action to designate a direction that is horizontal to you. Each Charmed target must use as much of its movement as possible to move in that direction on its next turn, taking the safest route. After moving in this way, a target repeats the save, ending the spell on itself on a success."
+}

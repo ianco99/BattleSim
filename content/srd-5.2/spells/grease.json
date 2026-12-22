@@ -1,0 +1,26 @@
+{
+    "id": "grease",
+    "display_name": "Grease",
+    "level": 1,
+    "class_ids": ["sorcerer", "wizard"],
+    "school": "conjuration",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "a bit of pork rind or butter"
+    },
+    "range": { "distance": { "in_feet": 60 } },
+    "targeting": { "area": { "shape": { "square": { "side_in_feet": 10 } } } },
+    "resolution": {
+        "saving_throw": { "ability": "dexterity", "is_damage_halved_on_success": false }
+    },
+    "effects": [{ "apply_condition": { "condition": "prone", "duration": "until_removed" } }],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The slippery ground stays for 1 minute: later saving throws are run by hand."
+        }
+    ],
+    "description": "Nonflammable grease covers the ground in a 10foot square centered on a point within range and turns it into Difficult Terrain for the duration.\nWhen the grease appears, each creature standing in its area must succeed on a Dexterity saving throw or have the Prone condition. A creature that enters the area or ends its turn there must also succeed on that save or fall Prone."
+}

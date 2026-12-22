@@ -1,0 +1,17 @@
+{
+    "id": "shatter",
+    "display_name": "Shatter",
+    "level": 2,
+    "class_ids": ["bard", "sorcerer", "wizard"],
+    "school": "evocation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "a chip of mica" },
+    "range": { "distance": { "in_feet": 60 } },
+    "targeting": { "area": { "shape": { "sphere": { "radius_in_feet": 10 } } } },
+    "resolution": {
+        "saving_throw": { "ability": "constitution", "is_damage_halved_on_success": true }
+    },
+    "effects": [{ "damage": { "dice": "3d8", "damage_type": "thunder" } }],
+    "scaling": { "additional_dice": 1 },
+    "description": "A loud noise erupts from a point of your choice within range. Each creature in a 10-foot-radius Sphere centered there makes a Constitution saving throw, taking 3d8 Thunder damage on a failed save or half as much damage on a successful one. A Construct has Disadvantage on the save.\nA nonmagical object that isn't being worn or carried also takes the damage if it's in the spell's area. Using a Higher-Level Spell Slot. The damage increases by 1d8 for each spell slot level above 2."
+}

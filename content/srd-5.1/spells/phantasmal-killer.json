@@ -1,0 +1,27 @@
+{
+    "id": "phantasmal-killer",
+    "display_name": "Phantasmal Killer",
+    "level": 4,
+    "class_ids": ["wizard"],
+    "school": "illusion",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": { "distance": { "in_feet": 120 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+    "resolution": {
+        "saving_throw": {
+            "ability": "wisdom",
+            "is_damage_halved_on_success": false,
+            "is_repeated_each_turn": true
+        }
+    },
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": [{ "impose_condition": { "condition": "frightened" } }],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The 4d10 psychic damage after each failed saving throw (1d10 more for each slot level above 4) is run by hand."
+        }
+    ],
+    "description": "You tap into the nightmares of a creature you can see within range and create an illusory manifestation of its deepest fears, visible only to that creature. The target must make a wisdom saving throw. On a failed save, the target becomes frightened for the duration. At the start of each of the target's turns before the spell ends, the target must succeed on a wisdom saving throw or take 4d10 psychic damage. On a successful save, the spell ends.\nAt Higher Levels. When you cast this spell using a spell slot of 5th level or higher, the damage increases by 1d10 for each slot level above 4th."
+}

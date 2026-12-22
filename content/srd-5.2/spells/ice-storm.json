@@ -1,0 +1,25 @@
+{
+    "id": "ice-storm",
+    "display_name": "Ice Storm",
+    "level": 4,
+    "class_ids": ["druid", "sorcerer", "wizard"],
+    "school": "evocation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "a mitten" },
+    "range": { "distance": { "in_feet": 300 } },
+    "targeting": { "area": { "shape": { "sphere": { "radius_in_feet": 20 } } } },
+    "resolution": {
+        "saving_throw": { "ability": "dexterity", "is_damage_halved_on_success": true }
+    },
+    "effects": [
+        { "damage": { "dice": "2d10", "damage_type": "bludgeoning" } },
+        { "damage": { "dice": "4d6", "damage_type": "cold" } }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "Add 1d10 bludgeoning damage by hand for each slot level above 4. The difficult terrain is run by hand."
+        }
+    ],
+    "description": "Hail falls in a 20-foot-radius, 40-foot-high Cylinder centered on a point within range. Each creature in the Cylinder makes a Dexterity saving throw. A creature takes 2d10 Bludgeoning damage and 4d6 Cold damage on a failed save or half as much damage on a successful one.\nHailstones turn ground in the Cylinder into Difficult Terrain until the end of your next turn.\nThe Bludgeoning damage increases by 1d10 for each spell slot level above 4."
+}

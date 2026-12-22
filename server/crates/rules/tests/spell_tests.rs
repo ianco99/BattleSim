@@ -1,7 +1,7 @@
 mod fixtures;
 
 use fixtures::{Showdown, SpellBuilder, StatBlockBuilder};
-use rules::actions::{ActionOption, BasicAction};
+use rules::actions::{ActionAim, ActionOption, BasicAction, CastingTime};
 use rules::attacks::AttackOutcome;
 use rules::battlefields::{GridBattlefield, Position, PositionError};
 use rules::combat::{
@@ -14,7 +14,7 @@ use rules::conditions::Condition;
 use rules::dice::{D20Roll, DiceExpression, DiceRoller};
 use rules::effects::{Effect, EffectRequirement};
 use rules::rulesets::Edition;
-use rules::spells::{CastingTime, Spell, SpellAim, SpellRange};
+use rules::spells::{Spell, SpellRange};
 
 const HIT: u32 = 15;
 const MISS: u32 = 2;
@@ -195,7 +195,7 @@ fn an_area_spell_rolls_its_damage_once_and_every_creature_saves_for_itself() {
         .cast(
             Showdown::FIRST_SPELL,
             3,
-            SpellAim::Point {
+            ActionAim::Point {
                 center: Position::new(100, 50),
             },
         )
@@ -232,7 +232,7 @@ fn a_caster_can_be_caught_in_their_own_sphere_but_not_in_their_own_cone() {
         &[],
     );
     let enemy_id: CombatantID = showdown.other_ids[0];
-    let plan = |spell_index: usize, aim: SpellAim| -> Vec<CombatantID> {
+    let plan = |spell_index: usize, aim: ActionAim| -> Vec<CombatantID> {
         let planned_spell: PlannedSpell = showdown
             .battle
             .plan_spell(showdown.caster_id, spell_index, 3, &aim)
@@ -243,7 +243,7 @@ fn a_caster_can_be_caught_in_their_own_sphere_but_not_in_their_own_cone() {
     assert_eq!(
         plan(
             Showdown::FIRST_SPELL,
-            SpellAim::Point {
+            ActionAim::Point {
                 center: Showdown::cell(11, 10)
             }
         ),
@@ -252,7 +252,7 @@ fn a_caster_can_be_caught_in_their_own_sphere_but_not_in_their_own_cone() {
     assert_eq!(
         plan(
             Showdown::SECOND_SPELL,
-            SpellAim::Direction {
+            ActionAim::Direction {
                 toward: Showdown::cell(12, 10)
             }
         ),
@@ -261,7 +261,7 @@ fn a_caster_can_be_caught_in_their_own_sphere_but_not_in_their_own_cone() {
     assert!(
         plan(
             Showdown::SECOND_SPELL,
-            SpellAim::Direction {
+            ActionAim::Direction {
                 toward: Showdown::cell(8, 10)
             }
         )
@@ -297,7 +297,7 @@ fn the_dead_are_left_out_of_an_area() {
             showdown.caster_id,
             Showdown::FIRST_SPELL,
             3,
-            &SpellAim::Point {
+            &ActionAim::Point {
                 center: Showdown::cell(20, 10),
             },
         )
@@ -757,28 +757,28 @@ fn an_area_needs_the_right_kind_of_aim() {
     for (spell_index, aim) in [
         (
             Showdown::FIRST_SPELL,
-            SpellAim::Direction {
+            ActionAim::Direction {
                 toward: Showdown::cell(12, 10),
             },
         ),
         (
             Showdown::SECOND_SPELL,
-            SpellAim::Point {
+            ActionAim::Point {
                 center: Showdown::cell(12, 10),
             },
         ),
         (
             Showdown::FIRST_SPELL,
-            SpellAim::Creatures {
+            ActionAim::Creatures {
                 target_ids: vec![enemy_id],
             },
         ),
     ] {
         assert_eq!(
             showdown.cast(spell_index, 3, aim),
-            Err(RuleViolation::WrongSpellAim {
+            Err(RuleViolation::WrongAim {
                 combatant_id: caster_id,
-                spell_index,
+                action_option: ActionOption::Spell { spell_index },
             })
         );
     }
@@ -786,7 +786,7 @@ fn an_area_needs_the_right_kind_of_aim() {
         showdown.cast(
             Showdown::SECOND_SPELL,
             3,
-            SpellAim::Direction {
+            ActionAim::Direction {
                 toward: Showdown::cell(10, 10)
             }
         ),
@@ -798,7 +798,7 @@ fn an_area_needs_the_right_kind_of_aim() {
         showdown.cast(
             Showdown::FIRST_SPELL,
             3,
-            SpellAim::Point {
+            ActionAim::Point {
                 center: Position::new(12, 10)
             }
         ),
@@ -821,7 +821,7 @@ fn the_center_of_a_sphere_has_to_be_within_range() {
             showdown.caster_id,
             Showdown::FIRST_SPELL,
             3,
-            &SpellAim::Point {
+            &ActionAim::Point {
                 center: Position::new(x_in_feet, 50),
             },
         )
@@ -1056,7 +1056,7 @@ fn exhaustion_lowers_spell_attacks_but_not_the_difficulty_class_in_2024() {
             caster_id,
             Showdown::FIRST_SPELL,
             0,
-            &SpellAim::Creatures {
+            &ActionAim::Creatures {
                 target_ids: vec![enemy_id],
             },
         )

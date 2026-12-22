@@ -1,0 +1,19 @@
+{
+    "id": "goodberry",
+    "display_name": "Goodberry",
+    "level": 1,
+    "class_ids": ["druid", "ranger"],
+    "school": "conjuration",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "a sprig of mistletoe" },
+    "range": "self",
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "Ten berries appear in your hand and are infused with magic for the duration. A creature can take a Bonus Action to eat one berry. Eating a berry restores 1 Hit Point, and the berry provides enough nourishment to sustain a creature for one day. Uneaten berries disappear when the spell ends."
+}

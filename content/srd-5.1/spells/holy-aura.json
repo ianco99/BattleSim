@@ -1,0 +1,39 @@
+{
+    "id": "holy-aura",
+    "display_name": "Holy Aura",
+    "level": 8,
+    "class_ids": ["cleric"],
+    "school": "abjuration",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "A tiny reliquary worth at least 1,000gp containing a sacred relic, such as a scrap of cloth from a saint's robe or a piece of parchment from a religious text"
+    },
+    "range": { "distance": { "in_feet": 30 } },
+    "targeting": { "creatures": { "count": 20, "is_sight_required": true } },
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": [
+        {
+            "saving_throw_advantage": {
+                "abilities": [
+                    "strength",
+                    "dexterity",
+                    "constitution",
+                    "intelligence",
+                    "wisdom",
+                    "charisma"
+                ]
+            }
+        },
+        "attackers_have_disadvantage"
+    ],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "Fiends and undead that hit a target can be blinded: run it by hand."
+        }
+    ],
+    "description": "Divine light washes out from you and coalesces in a soft radiance in a 30-foot radius around you. Creatures of your choice in that radius when you cast this spell shed dim light in a 5-foot radius and have advantage on all saving throws, and other creatures have disadvantage on attack rolls against them until the spell ends. In addition, when a fiend or an undead hits an affected creature with a melee attack, the aura flashes with brilliant light. The attacker must succeed on a constitution saving throw or be blinded until the spell ends."
+}

@@ -1,6 +1,9 @@
+use std::cmp::Ordering;
 use std::fmt;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash, Serialize, Deserialize)]
 pub struct Position {
     pub x_in_feet: u32,
     pub y_in_feet: u32,
@@ -20,6 +23,21 @@ impl Position {
 
     pub fn vertical_distance_to(&self, other: Position) -> u32 {
         self.y_in_feet.abs_diff(other.y_in_feet)
+    }
+
+    pub fn pushed_away_from(&self, origin: Position, distance_in_feet: u32) -> Position {
+        Position {
+            x_in_feet: Position::push_axis(origin.x_in_feet, self.x_in_feet, distance_in_feet),
+            y_in_feet: Position::push_axis(origin.y_in_feet, self.y_in_feet, distance_in_feet),
+        }
+    }
+
+    fn push_axis(origin: u32, start: u32, distance_in_feet: u32) -> u32 {
+        match start.cmp(&origin) {
+            Ordering::Less => start.saturating_sub(distance_in_feet),
+            Ordering::Equal => start,
+            Ordering::Greater => start.saturating_add(distance_in_feet),
+        }
     }
 
     pub fn interpolated_toward(

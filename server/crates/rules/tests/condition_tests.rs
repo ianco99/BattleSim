@@ -381,6 +381,7 @@ fn a_petrified_creature_takes_exactly_the_damage_the_dungeon_master_types() {
             }],
             amount: 15,
             remaining_hit_points: HIT_POINTS - 15,
+            remaining_temporary_hit_points: 0,
         }]
     );
 }
@@ -625,7 +626,7 @@ fn a_grapple_ends_when_the_grappler_is_incapacitated() {
     assert!(events.contains(&BattleEvent::ConditionRemoved {
         combatant_id: arena.hero_id,
         condition: grappled,
-        is_kept_up_by_a_spell: false,
+        is_kept_up_by_an_effect: false,
     }));
 }
 

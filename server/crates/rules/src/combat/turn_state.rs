@@ -1,13 +1,16 @@
+use serde::{Deserialize, Serialize};
+
 use crate::attacks::Multiattack;
 use crate::combatants::CombatantID;
 use crate::spells::SpellCastThisTurn;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct TurnState {
     combatant_id: CombatantID,
     has_used_action: bool,
     has_used_bonus_action: bool,
     has_disengaged: bool,
+    has_attacked: bool,
     remaining_movement_in_feet: u32,
     remaining_attacks: Multiattack,
     spells_cast: Vec<SpellCastThisTurn>,
@@ -20,6 +23,7 @@ impl TurnState {
             has_used_action: false,
             has_used_bonus_action: false,
             has_disengaged: false,
+            has_attacked: false,
             remaining_movement_in_feet: movement_in_feet,
             remaining_attacks: Multiattack::default(),
             spells_cast: Vec::new(),
@@ -42,6 +46,10 @@ impl TurnState {
         self.has_disengaged
     }
 
+    pub fn has_attacked(&self) -> bool {
+        self.has_attacked
+    }
+
     pub fn remaining_movement_in_feet(&self) -> u32 {
         self.remaining_movement_in_feet
     }
@@ -56,6 +64,14 @@ impl TurnState {
 
     pub(crate) fn mark_action_used(&mut self) {
         self.has_used_action = true;
+    }
+
+    pub(crate) fn regain_action(&mut self) {
+        self.has_used_action = false;
+    }
+
+    pub(crate) fn mark_attacked(&mut self) {
+        self.has_attacked = true;
     }
 
     pub(crate) fn mark_bonus_action_used(&mut self) {

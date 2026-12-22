@@ -1,0 +1,19 @@
+{
+    "id": "see-invisibility",
+    "display_name": "See Invisibility",
+    "level": 2,
+    "class_ids": ["bard", "sorcerer", "wizard"],
+    "school": "divination",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "a pinch of talc" },
+    "range": "self",
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "For the duration, you see creatures and objects that have the Invisible condition as if they were visible, and you can see into the Ethereal Plane. Creatures and objects there appear ghostly."
+}

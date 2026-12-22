@@ -1,0 +1,19 @@
+{
+    "id": "lesser-restoration",
+    "display_name": "Lesser Restoration",
+    "level": 2,
+    "class_ids": ["bard", "cleric", "druid", "paladin", "ranger"],
+    "school": "abjuration",
+    "casting_time": "bonus_action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": "touch",
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "You touch a creature and end one condition on it: Blinded, Deafened, Paralyzed, or Poisoned."
+}

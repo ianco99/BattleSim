@@ -1,0 +1,20 @@
+{
+    "id": "counterspell",
+    "display_name": "Counterspell",
+    "level": 3,
+    "class_ids": ["sorcerer", "warlock", "wizard"],
+    "school": "abjuration",
+    "casting_time": "reaction",
+    "reaction_triggers": ["judged_by_hand"],
+    "components": { "is_verbal": false, "is_somatic": true },
+    "range": { "distance": { "in_feet": 60 } },
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "You attempt to interrupt a creature in the process of casting a spell. The creature makes a Constitution saving throw. On a failed save, the spell dissipates with no effect, and the action, Bonus Action, or Reaction used to cast it is wasted. If that spell was cast with a spell slot, the slot isn't expended."
+}

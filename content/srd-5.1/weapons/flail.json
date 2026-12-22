@@ -1,0 +1,8 @@
+{
+    "id": "flail",
+    "display_name": "Flail",
+    "category": "martial",
+    "damage": "1d8",
+    "damage_type": "bludgeoning",
+    "range": { "melee": { "reach_in_feet": 5 } }
+}

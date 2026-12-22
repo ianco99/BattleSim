@@ -1,0 +1,10 @@
+{
+    "id": "shortsword",
+    "display_name": "Shortsword",
+    "category": "martial",
+    "damage": "1d6",
+    "damage_type": "piercing",
+    "range": { "melee": { "reach_in_feet": 5 } },
+    "is_finesse": true,
+    "is_light": true
+}

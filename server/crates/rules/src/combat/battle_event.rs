@@ -1,6 +1,8 @@
 use std::collections::BTreeMap;
 
-use crate::actions::{ActionOption, ReadiedAction, ReadiedResponse, Recharge};
+use serde::{Deserialize, Serialize};
+
+use crate::actions::{ActionAim, ActionOption, ReadiedAction, ReadiedResponse, Recharge};
 use crate::attacks::{AttackBonus, AttackOutcome, DamagePart, Multiattack};
 use crate::battlefields::Position;
 use crate::combat::{
@@ -13,12 +15,11 @@ use crate::combatants::{
 };
 use crate::conditions::{Condition, ConditionEnding};
 use crate::dice::{D20Roll, DiceRoll};
-use crate::spells::{
-    ActiveSpell, Concentration, LastingEffect, SpellAim, SpellCastThisTurn, SpellRollModifier,
-    SpellSource,
-};
+use crate::effects::{ActiveEffect, EffectSource, LastingEffect, RollModifier};
+use crate::spells::{Concentration, SpellCastThisTurn};
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum BattleEvent {
     CombatantJoined {
         combatant_id: CombatantID,
@@ -63,8 +64,26 @@ pub enum BattleEvent {
     },
     SpecialActionUsed {
         combatant_id: CombatantID,
-        target_id: CombatantID,
         special_action_index: usize,
+        aim: ActionAim,
+        target_ids: Vec<CombatantID>,
+    },
+    ResourceSpent {
+        combatant_id: CombatantID,
+        resource: String,
+        remaining_count: u32,
+    },
+    ResourceRegained {
+        combatant_id: CombatantID,
+        resource: String,
+        remaining_count: u32,
+    },
+    ActionRegained {
+        combatant_id: CombatantID,
+    },
+    CombatantPushed {
+        combatant_id: CombatantID,
+        destination: Position,
     },
     SpellSlotExpended {
         combatant_id: CombatantID,
@@ -76,7 +95,7 @@ pub enum BattleEvent {
         spell_index: usize,
         spell_cast: SpellCastThisTurn,
         casting_level: u32,
-        aim: SpellAim,
+        aim: ActionAim,
         target_ids: Vec<CombatantID>,
     },
     SpellBlocked {
@@ -84,13 +103,13 @@ pub enum BattleEvent {
         spell_index: usize,
         target_id: CombatantID,
     },
-    ActiveSpellStarted {
+    ActiveEffectStarted {
         target_id: CombatantID,
-        active_spell: ActiveSpell,
+        active_effect: ActiveEffect,
     },
-    ActiveSpellEnded {
+    ActiveEffectEnded {
         target_id: CombatantID,
-        source: SpellSource,
+        source: EffectSource,
     },
     ConcentrationStarted {
         combatant_id: CombatantID,
@@ -224,7 +243,7 @@ pub enum BattleEvent {
     ConditionRemoved {
         combatant_id: CombatantID,
         condition: Condition,
-        is_kept_up_by_a_spell: bool,
+        is_kept_up_by_an_effect: bool,
     },
     BreakFreeAttempted {
         combatant_id: CombatantID,
@@ -242,7 +261,7 @@ pub enum BattleEvent {
         attack_index: usize,
         attack_roll: D20Roll,
         attack_bonus: i64,
-        spell_modifiers: Vec<SpellRollModifier>,
+        roll_modifiers: Vec<RollModifier>,
         attack_total: i64,
         binding_armor_class: u32,
         outcome: AttackOutcome,
@@ -275,7 +294,7 @@ pub enum BattleEvent {
         distance_in_feet: u32,
         attack_roll: D20Roll,
         attack_bonus: i64,
-        spell_modifiers: Vec<SpellRollModifier>,
+        roll_modifiers: Vec<RollModifier>,
         attack_total: i64,
         target_armor_class: u32,
         outcome: AttackOutcome,
@@ -285,13 +304,19 @@ pub enum BattleEvent {
         damage_parts: Vec<DamagePart>,
         amount: u32,
         remaining_hit_points: u32,
+        remaining_temporary_hit_points: u32,
+    },
+    TemporaryHitPointsGained {
+        combatant_id: CombatantID,
+        dice_roll: DiceRoll,
+        temporary_hit_points: u32,
     },
     SavingThrowRolled {
         combatant_id: CombatantID,
         saving_throw: SavingThrow,
         saving_throw_roll: D20Roll,
         saving_throw_bonus: i64,
-        spell_modifiers: Vec<SpellRollModifier>,
+        roll_modifiers: Vec<RollModifier>,
         saving_throw_total: i64,
         is_successful: bool,
     },
@@ -308,7 +333,7 @@ pub enum BattleEvent {
     DeathSavingThrowRolled {
         combatant_id: CombatantID,
         death_saving_throw_roll: D20Roll,
-        spell_modifiers: Vec<SpellRollModifier>,
+        roll_modifiers: Vec<RollModifier>,
         death_saving_throw_total: i64,
         outcome: DeathSavingThrowOutcome,
     },
@@ -416,10 +441,11 @@ impl BattleEvent {
             }
             BattleEvent::SpecialActionUsed {
                 combatant_id,
-                target_id,
                 special_action_index,
+                aim,
+                target_ids,
             } => format!(
-                "{} uses {} on {}",
+                "{} uses {} {}",
                 battle.combatant_name(*combatant_id),
                 battle.action_option_name(
                     *combatant_id,
@@ -427,7 +453,34 @@ impl BattleEvent {
                         special_action_index: *special_action_index
                     }
                 ),
-                battle.combatant_name(*target_id)
+                BattleEvent::describe_aim(battle, aim, target_ids)
+            ),
+            BattleEvent::ResourceSpent {
+                combatant_id,
+                resource,
+                remaining_count,
+            } => format!(
+                "{} has {remaining_count} left of {resource}",
+                battle.combatant_name(*combatant_id)
+            ),
+            BattleEvent::ResourceRegained {
+                combatant_id,
+                resource,
+                remaining_count,
+            } => format!(
+                "{} regains {resource}: {remaining_count}",
+                battle.combatant_name(*combatant_id)
+            ),
+            BattleEvent::ActionRegained { combatant_id } => format!(
+                "{} can take another action",
+                battle.combatant_name(*combatant_id)
+            ),
+            BattleEvent::CombatantPushed {
+                combatant_id,
+                destination,
+            } => format!(
+                "{} is pushed to {destination}",
+                battle.combatant_name(*combatant_id)
             ),
             BattleEvent::SpellSlotExpended {
                 combatant_id,
@@ -443,22 +496,12 @@ impl BattleEvent {
                 aim,
                 target_ids,
                 ..
-            } => {
-                let targets: String = BattleEvent::describe_spell_targets(battle, target_ids);
-                let aim_description: String = match aim {
-                    SpellAim::Caster => String::from("on themselves"),
-                    SpellAim::Creatures { .. } => format!("on {targets}"),
-                    SpellAim::Point { center } => format!("at {center} and catches {targets}"),
-                    SpellAim::Direction { toward } => {
-                        format!("toward {toward} and catches {targets}")
-                    }
-                };
-                format!(
-                    "{} casts {} {aim_description}",
-                    battle.combatant_name(*caster_id),
-                    battle.spell_name(*caster_id, *spell_index)
-                )
-            }
+            } => format!(
+                "{} casts {} {}",
+                battle.combatant_name(*caster_id),
+                battle.spell_name(*caster_id, *spell_index),
+                BattleEvent::describe_aim(battle, aim, target_ids)
+            ),
             BattleEvent::SpellBlocked {
                 caster_id,
                 spell_index,
@@ -468,18 +511,18 @@ impl BattleEvent {
                 battle.combatant_name(*target_id),
                 battle.spell_name(*caster_id, *spell_index)
             ),
-            BattleEvent::ActiveSpellStarted {
+            BattleEvent::ActiveEffectStarted {
                 target_id,
-                active_spell,
+                active_effect,
             } => format!(
                 "{} is under {}: {}",
                 battle.combatant_name(*target_id),
-                BattleEvent::describe_spell_source(battle, active_spell.source()),
-                BattleEvent::describe_lasting_effects(battle, active_spell)
+                BattleEvent::describe_effect_source(battle, active_effect.source()),
+                BattleEvent::describe_lasting_effects(battle, active_effect)
             ),
-            BattleEvent::ActiveSpellEnded { target_id, source } => format!(
+            BattleEvent::ActiveEffectEnded { target_id, source } => format!(
                 "{} ends on {}",
-                BattleEvent::describe_spell_source(battle, *source),
+                BattleEvent::describe_effect_source(battle, *source),
                 battle.combatant_name(*target_id)
             ),
             BattleEvent::ConcentrationStarted {
@@ -738,9 +781,9 @@ impl BattleEvent {
             BattleEvent::ConditionRemoved {
                 combatant_id,
                 condition,
-                is_kept_up_by_a_spell,
+                is_kept_up_by_an_effect,
             } => {
-                let change: &str = if *is_kept_up_by_a_spell {
+                let change: &str = if *is_kept_up_by_an_effect {
                     "would no longer be"
                 } else {
                     "is no longer"
@@ -750,7 +793,7 @@ impl BattleEvent {
                     battle.combatant_name(*combatant_id),
                     BattleEvent::describe_condition(battle, *condition)
                 );
-                if *is_kept_up_by_a_spell {
+                if *is_kept_up_by_an_effect {
                     description.push_str(", but a spell keeps it up");
                 }
                 description
@@ -782,7 +825,7 @@ impl BattleEvent {
                 attack_index,
                 attack_roll,
                 attack_bonus,
-                spell_modifiers,
+                roll_modifiers,
                 attack_total,
                 binding_armor_class,
                 outcome,
@@ -791,7 +834,7 @@ impl BattleEvent {
                 battle.combatant_name(*attacker_id),
                 battle.combatant_name(*bound_combatant_id),
                 battle.attack_name(*attacker_id, *attack_index),
-                BattleEvent::describe_spell_modifiers(battle, spell_modifiers)
+                BattleEvent::describe_roll_modifiers(battle, roll_modifiers)
             ),
             BattleEvent::BindingDamaged {
                 bound_combatant_id,
@@ -834,7 +877,7 @@ impl BattleEvent {
                 distance_in_feet,
                 attack_roll,
                 attack_bonus,
-                spell_modifiers,
+                roll_modifiers,
                 attack_total,
                 target_armor_class,
                 outcome,
@@ -843,7 +886,7 @@ impl BattleEvent {
                 battle.combatant_name(*attacker_id),
                 battle.combatant_name(*target_id),
                 battle.action_option_name(*attacker_id, *action_option),
-                BattleEvent::describe_spell_modifiers(battle, spell_modifiers)
+                BattleEvent::describe_roll_modifiers(battle, roll_modifiers)
             ),
             BattleEvent::DamageDealt {
                 target_id,
@@ -855,12 +898,20 @@ impl BattleEvent {
                 battle.combatant_name(*target_id),
                 BattleEvent::describe_damage(damage_parts)
             ),
+            BattleEvent::TemporaryHitPointsGained {
+                combatant_id,
+                dice_roll,
+                temporary_hit_points,
+            } => format!(
+                "{} has {temporary_hit_points} temporary HP ({dice_roll})",
+                battle.combatant_name(*combatant_id)
+            ),
             BattleEvent::SavingThrowRolled {
                 combatant_id,
                 saving_throw,
                 saving_throw_roll,
                 saving_throw_bonus,
-                spell_modifiers,
+                roll_modifiers,
                 saving_throw_total,
                 is_successful,
             } => {
@@ -868,7 +919,7 @@ impl BattleEvent {
                 format!(
                     "{} makes a {saving_throw}: d20 {saving_throw_roll} {saving_throw_bonus:+}{} = {saving_throw_total}, {outcome}",
                     battle.combatant_name(*combatant_id),
-                    BattleEvent::describe_spell_modifiers(battle, spell_modifiers)
+                    BattleEvent::describe_roll_modifiers(battle, roll_modifiers)
                 )
             }
             BattleEvent::SavingThrowFailedAutomatically {
@@ -896,13 +947,13 @@ impl BattleEvent {
             BattleEvent::DeathSavingThrowRolled {
                 combatant_id,
                 death_saving_throw_roll,
-                spell_modifiers,
+                roll_modifiers,
                 death_saving_throw_total,
                 outcome,
             } => format!(
                 "{} makes a death saving throw: d20 {death_saving_throw_roll}{}, total {death_saving_throw_total}, {outcome}",
                 battle.combatant_name(*combatant_id),
-                BattleEvent::describe_spell_modifiers(battle, spell_modifiers)
+                BattleEvent::describe_roll_modifiers(battle, roll_modifiers)
             ),
             BattleEvent::LifeStateChanged {
                 combatant_id,
@@ -929,51 +980,51 @@ impl BattleEvent {
         }
     }
 
-    fn describe_spell_source(battle: &Battle, source: SpellSource) -> String {
+    fn describe_aim(battle: &Battle, aim: &ActionAim, target_ids: &[CombatantID]) -> String {
+        let targets: String = BattleEvent::describe_spell_targets(battle, target_ids);
+        match aim {
+            ActionAim::Oneself => String::from("on themselves"),
+            ActionAim::Creatures { .. } => format!("on {targets}"),
+            ActionAim::Point { center } => format!("at {center} and catches {targets}"),
+            ActionAim::Direction { toward } => format!("toward {toward} and catches {targets}"),
+        }
+    }
+
+    fn describe_effect_source(battle: &Battle, source: EffectSource) -> String {
         format!(
             "{}'s {}",
-            battle.combatant_name(source.caster_id),
-            battle.spell_name(source.caster_id, source.spell_index)
+            battle.combatant_name(source.combatant_id),
+            battle.action_option_name(source.combatant_id, source.action_option)
         )
     }
 
-    fn describe_spell_modifiers(battle: &Battle, spell_modifiers: &[SpellRollModifier]) -> String {
+    fn describe_roll_modifiers(battle: &Battle, roll_modifiers: &[RollModifier]) -> String {
         let mut description: String = String::new();
-        for spell_modifier in spell_modifiers {
+        for roll_modifier in roll_modifiers {
             description.push_str(&format!(
                 " {:+} ({})",
-                spell_modifier.amount,
-                battle.spell_name(
-                    spell_modifier.source.caster_id,
-                    spell_modifier.source.spell_index
+                roll_modifier.amount,
+                battle.action_option_name(
+                    roll_modifier.source.combatant_id,
+                    roll_modifier.source.action_option
                 )
             ));
         }
         description
     }
 
-    fn describe_lasting_effects(battle: &Battle, active_spell: &ActiveSpell) -> String {
+    fn describe_lasting_effects(battle: &Battle, active_effect: &ActiveEffect) -> String {
         let mut description: String = String::new();
-        for (effect_index, effect) in active_spell.effects().iter().enumerate() {
+        for (effect_index, effect) in active_effect.effects().iter().enumerate() {
             if effect_index > 0 {
                 description.push_str(BattleEvent::LASTING_EFFECT_SEPARATOR);
             }
             description.push_str(&match effect {
-                LastingEffect::RollBonus { dice } => {
-                    format!("+{dice} on attack rolls and saving throws")
-                }
-                LastingEffect::RollPenalty { dice } => {
-                    format!("-{dice} on attack rolls and saving throws")
-                }
-                LastingEffect::ArmorClassBonus { amount } => format!("+{amount} AC"),
                 LastingEffect::ImposeCondition { condition } => BattleEvent::describe_condition(
                     battle,
-                    Condition::from_kind(*condition, active_spell.source().caster_id),
+                    Condition::from_kind(*condition, active_effect.source().combatant_id),
                 ),
-                LastingEffect::AttackersHaveAdvantage => {
-                    String::from("attacks against them have advantage")
-                }
-                LastingEffect::ImmunityToSpell { spell_id } => format!("immune to {spell_id}"),
+                _ => effect.to_string(),
             });
         }
         description

@@ -1,0 +1,11 @@
+{
+    "id": "light-crossbow",
+    "display_name": "Light Crossbow",
+    "category": "simple",
+    "damage": "1d8",
+    "damage_type": "piercing",
+    "range": { "ranged": { "normal_range_in_feet": 80, "long_range_in_feet": 320 } },
+    "is_two_handed": true,
+    "has_loading": true,
+    "mastery": "slow"
+}

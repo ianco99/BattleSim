@@ -1,7 +1,8 @@
+use crate::actions::CastingTime;
 use crate::combatants::Combatant;
 use crate::conditions::Exhaustion;
 use crate::rulesets::{Edition, Ruleset};
-use crate::spells::{CastingTime, SpellCastThisTurn};
+use crate::spells::SpellCastThisTurn;
 
 pub struct Srd51Ruleset;
 

@@ -1,0 +1,10 @@
+{
+    "id": "dart",
+    "display_name": "Dart",
+    "category": "simple",
+    "damage": "1d4",
+    "damage_type": "piercing",
+    "range": { "ranged": { "normal_range_in_feet": 20, "long_range_in_feet": 60 } },
+    "thrown_range": { "ranged": { "normal_range_in_feet": 20, "long_range_in_feet": 60 } },
+    "is_finesse": true
+}

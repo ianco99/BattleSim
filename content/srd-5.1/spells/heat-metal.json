@@ -1,0 +1,27 @@
+{
+    "id": "heat-metal",
+    "display_name": "Heat Metal",
+    "level": 2,
+    "class_ids": ["bard", "druid"],
+    "school": "transmutation",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "A piece of iron and a flame"
+    },
+    "range": { "distance": { "in_feet": 60 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+    "resolution": "automatic",
+    "effects": [{ "damage": { "dice": "2d8", "damage_type": "fire" } }],
+    "duration": { "concentration": { "rounds": 10 } },
+    "scaling": { "additional_dice": 1 },
+    "outlasts_its_targets": true,
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The repeated damage as a bonus action, and dropping the hot object, are run by hand."
+        }
+    ],
+    "description": "Choose a manufactured metal object, such as a metal weapon or a suit of heavy or medium metal armor, that you can see within range. You cause the object to glow red-hot. Any creature in physical contact with the object takes 2d8 fire damage when you cast the spell. Until the spell ends, you can use a bonus action on each of your subsequent turns to cause this damage again.\nIf a creature is holding or wearing the object and takes the damage from it, the creature must succeed on a constitution saving throw or drop the object if it can. If it doesn't drop the object, it has disadvantage on attack rolls and ability checks until the start of your next turn.\nAt Higher Levels. When you cast this spell using a spell slot of 3rd level or higher, the damage increases by 1d8 for each slot level above 2nd."
+}

@@ -1,0 +1,33 @@
+{
+    "id": "dwarf",
+    "display_name": "Dwarf",
+    "size": "medium",
+    "speed_in_feet": 30,
+    "features": [
+        {
+            "id": "darkvision",
+            "display_name": "Darkvision",
+            "summary": "You have Darkvision with a range of 120 feet."
+        },
+        {
+            "id": "dwarven-resilience",
+            "display_name": "Dwarven Resilience",
+            "summary": "You have Resistance to Poison damage. You also have Advantage on saving throws you make to avoid or end the Poisoned condition.",
+            "grants": [
+                { "damage_resistances": ["poison"] },
+                { "trait": { "saving_throw_advantage_against": { "condition": "poisoned" } } }
+            ]
+        },
+        {
+            "id": "dwarven-toughness",
+            "display_name": "Dwarven Toughness",
+            "summary": "Your Hit Point maximum increases by 1, and it increases by 1 again whenever you gain a level.",
+            "grants": [{ "hit_points": { "amount": "=level" } }]
+        },
+        {
+            "id": "stonecunning",
+            "display_name": "Stonecunning",
+            "summary": "As a Bonus Action, you gain Tremorsense with a range of 60 feet for 10 minutes. You must be on a stone surface or touching a stone surface to use this Tremorsense. The stone can be natural or worked.\nYou can use this Bonus Action a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest."
+        }
+    ]
+}

@@ -1,0 +1,34 @@
+{
+    "id": "hideous-laughter",
+    "display_name": "Hideous Laughter",
+    "level": 1,
+    "class_ids": ["bard", "wizard"],
+    "school": "enchantment",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "Tiny tarts and a feather that is waved in the air"
+    },
+    "range": { "distance": { "in_feet": 30 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+    "resolution": {
+        "saving_throw": {
+            "ability": "wisdom",
+            "is_damage_halved_on_success": false,
+            "is_repeated_each_turn": true
+        }
+    },
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": [
+        { "impose_condition": { "condition": "prone" } },
+        { "impose_condition": { "condition": "incapacitated" } }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "It does nothing to a creature with an Intelligence of 4 or less. The extra saving throw after taking damage is run by hand."
+        }
+    ],
+    "description": "A creature of your choice that you can see within range perceives everything as hilariously funny and falls into fits of laughter if this spell affects it. The target must succeed on a wisdom saving throw or fall prone, becoming incapacitated and unable to stand up for the duration. A creature with an Intelligence score of 4 or less isn't affected.\nAt the end of each of its turns, and each time it takes damage, the target can make another wisdom saving throw. The target had advantage on the saving throw if it's triggered by damage. On a success, the spell ends."
+}

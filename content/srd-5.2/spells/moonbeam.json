@@ -1,0 +1,25 @@
+{
+    "id": "moonbeam",
+    "display_name": "Moonbeam",
+    "level": 2,
+    "class_ids": ["druid"],
+    "school": "evocation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "a moonseed leaf" },
+    "range": { "distance": { "in_feet": 120 } },
+    "targeting": { "area": { "shape": { "sphere": { "radius_in_feet": 5 } } } },
+    "resolution": {
+        "saving_throw": { "ability": "constitution", "is_damage_halved_on_success": true }
+    },
+    "effects": [{ "damage": { "dice": "2d10", "damage_type": "radiant" } }],
+    "duration": { "concentration": { "rounds": 10 } },
+    "scaling": { "additional_dice": 1 },
+    "outlasts_its_targets": true,
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "What the area does after the casting is run by hand."
+        }
+    ],
+    "description": "A silvery beam of pale light shines down in a 5-foot-radius, 40-foot-high Cylinder centered on a point within range. Until the spell ends, Dim Light fills the Cylinder, and you can take a Magic action on later turns to move the Cylinder up to 60 feet.\nWhen the Cylinder appears, each creature in it makes a Constitution saving throw. On a failed save, a creature takes 2d10 Radiant damage, and if the creature is shape-shifted (as a result of the Polymorph spell, for example), it reverts to its true form and can't shape-shift until it leaves the Cylinder. On a successful save, a creature takes half as much damage only. A creature also makes this save when the spell's area moves into its space and when it enters the spell's area or ends its turn there. A creature makes this save only once per turn.\nThe damage increases by 1d10 for each spell slot level above 2."
+}

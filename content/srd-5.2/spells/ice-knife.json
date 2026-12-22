@@ -1,0 +1,24 @@
+{
+    "id": "ice-knife",
+    "display_name": "Ice Knife",
+    "level": 1,
+    "class_ids": ["druid", "sorcerer", "wizard"],
+    "school": "conjuration",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": false,
+        "is_somatic": true,
+        "material": "a drop of water or a piece of ice"
+    },
+    "range": { "distance": { "in_feet": 60 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+    "resolution": { "attack_roll": { "kind": "ranged" } },
+    "effects": [{ "damage": { "dice": "1d10", "damage_type": "piercing" } }],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "Hit or miss, the shard explodes: creatures within 5 feet of the target make a Dexterity saving throw or take 2d6 cold damage (1d6 more for each slot level above 1). Run the explosion by hand."
+        }
+    ],
+    "description": "You create a shard of ice and fling it at one creature within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 Piercing damage. Hit or miss, the shard then explodes. The target and each creature within 5 feet of it must succeed on a Dexterity saving throw or take 2d6 Cold damage.\nThe Cold damage increases by 1d6 for each spell slot level above 1."
+}

@@ -1,8 +1,8 @@
 mod fixtures;
 
-use fixtures::StatBlockBuilder;
+use fixtures::{SpecialActionBuilder, StatBlockBuilder};
 use rules::actions::{
-    ActionOption, ReadiedAction, ReadiedResponse, Recharge, SpecialActionDefinition,
+    ActionAim, ActionOption, ReadiedAction, ReadiedResponse, Recharge, SpecialActionDefinition,
 };
 use rules::attacks::DamageType;
 use rules::battlefields::{GridBattlefield, Position};
@@ -26,11 +26,10 @@ fn cell(column: u32, row: u32) -> Position {
 }
 
 fn spit() -> SpecialActionDefinition {
-    SpecialActionDefinition {
-        name: String::from("Spit"),
-        range_in_feet: 30,
-        recharge: Some(Recharge { lowest_roll: 5 }),
-        effects: vec![Effect::RequireSavingThrow {
+    SpecialActionBuilder::new("Spit")
+        .range(30)
+        .recharge(5)
+        .effect(Effect::RequireSavingThrow {
             saving_throw: SavingThrow {
                 ability: Ability::Dexterity,
                 difficulty_class: 12,
@@ -40,8 +39,8 @@ fn spit() -> SpecialActionDefinition {
                 damage_type: DamageType::Acid,
             }],
             is_damage_halved_on_success: true,
-        }],
-    }
+        })
+        .build()
 }
 
 fn spitter() -> StatBlockBuilder {
@@ -86,8 +85,10 @@ impl Standoff {
     fn spit(&mut self) -> Result<Vec<BattleEvent>, RuleViolation> {
         self.battle.submit(Intent::UseSpecialAction {
             combatant_id: self.monster_id,
-            target_id: self.hero_id,
             special_action_index: 0,
+            aim: ActionAim::Creatures {
+                target_ids: vec![self.hero_id],
+            },
         })
     }
 

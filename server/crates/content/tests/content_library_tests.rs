@@ -46,7 +46,15 @@ fn load_single_entry(
 ) -> Result<ContentLibrary, ContentError> {
     let content_folder: PathBuf = Path::new(TEMPORARY_FOLDER).join(test_name);
     let edition_folder: PathBuf = content_folder.join("srd-5.1");
-    for entry_folder in ["monsters", "spells"] {
+    for entry_folder in [
+        "monsters",
+        "spells",
+        "species",
+        "classes",
+        "backgrounds",
+        "weapons",
+        "armors",
+    ] {
         fs::create_dir_all(edition_folder.join(entry_folder)).unwrap();
     }
     fs::write(edition_folder.join(folder).join(file_name), text).unwrap();
@@ -399,14 +407,15 @@ fn a_spell_that_cannot_work_is_rejected() {
 
 #[test]
 fn a_spell_file_cannot_hold_damage_that_was_already_rolled() {
-    let result: Result<ContentLibrary, ContentError> = load_single_entry(
+    let problem: ContentProblem = problem_with_spell(
         "rolled_damage",
-        "spells",
-        "spark.json",
-        &SPARK.replace("\"damage\": {", "\"rolled_damage\": {"),
+        &SPARK.replace(
+            "{ \"damage\": {",
+            "{ \"rolled_damage\": { \"damage_roll\": { \"expression\": \"1d6\", \"die_results\": [6] }, \"damage_type\": \"fire\" } }, { \"damage\": {",
+        ),
     );
 
-    assert!(matches!(result, Err(ContentError::InvalidJson { .. })));
+    assert_eq!(problem, ContentProblem::DamageAlreadyRolled);
 }
 
 fn spark_with(additional_fields: &str) -> String {
@@ -459,7 +468,7 @@ fn a_lasting_or_reaction_spell_that_cannot_work_is_rejected() {
             "caster_from_afar",
             SPARK.replace(
                 "{ \"creatures\": { \"count\": 1, \"is_sight_required\": false } }",
-                "\"caster\"",
+                "\"self\"",
             ),
             ContentProblem::SpellRangeDoesNotFitItsTargets {
                 range: SpellRange::Touch,

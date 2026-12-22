@@ -1,10 +1,13 @@
+use serde::{Deserialize, Serialize};
+
 use crate::attacks::{AttackBonus, DamageType};
 use crate::battlefields::Position;
 use crate::combat::TurnSlot;
 use crate::combatants::CombatantID;
 use crate::conditions::Condition;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum DungeonMasterCommand {
     SetTurnOrder {
         turn_order: Vec<TurnSlot>,

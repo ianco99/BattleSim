@@ -1,0 +1,28 @@
+{
+    "id": "blindness-deafness",
+    "display_name": "Blindness/Deafness",
+    "level": 2,
+    "class_ids": ["bard", "cleric", "sorcerer", "wizard"],
+    "school": "necromancy",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": false },
+    "range": { "distance": { "in_feet": 30 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+    "resolution": {
+        "saving_throw": {
+            "ability": "constitution",
+            "is_damage_halved_on_success": false,
+            "is_repeated_each_turn": true
+        }
+    },
+    "duration": { "rounds": { "count": 10 } },
+    "lasting_effects": [{ "impose_condition": { "condition": "blinded" } }],
+    "scaling": { "additional_targets": 1 },
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "It always blinds. Deafen a creature by hand instead."
+        }
+    ],
+    "description": "You can blind or deafen a foe. Choose one creature that you can see within range to make a constitution saving throw. If it fails, the target is either blinded or deafened (your choice) for the duration. At the end of each of its turns, the target can make a constitution saving throw. On a success, the spell ends.\nAt Higher Levels. When you cast this spell using a spell slot of 3rd level or higher, you can target one additional creature for each slot level above 2nd."
+}

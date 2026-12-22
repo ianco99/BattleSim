@@ -1,7 +1,7 @@
 use crate::attacks::AttackDefinition;
 use crate::battlefields::Position;
 use crate::combat::{Battle, BattleEvent, InterruptedMove, OpportunityAttackOffer, RuleViolation};
-use crate::combatants::{Combatant, CombatantID};
+use crate::combatants::{Combatant, CombatantID, CreatureTrait};
 
 impl Battle {
     pub(super) fn opportunity_attack_offers(
@@ -37,6 +37,7 @@ impl Battle {
             || reactor.conditions().is_charmed_by(mover_id)
             || !reactor.can_take_reaction()
             || !reactor.can_see(mover, self.state.ruleset())
+            || mover.has_trait(CreatureTrait::Flyby)
         {
             return None;
         }

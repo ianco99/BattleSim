@@ -1,0 +1,19 @@
+{
+    "id": "purify-food-and-drink",
+    "display_name": "Purify Food and Drink",
+    "level": 1,
+    "class_ids": ["cleric", "druid", "paladin"],
+    "school": "transmutation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": { "distance": { "in_feet": 10 } },
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "You remove poison and rot from nonmagical food and drink in a 5-foot-radius Sphere centered on a point within range."
+}

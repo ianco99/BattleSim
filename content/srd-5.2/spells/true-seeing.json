@@ -1,0 +1,23 @@
+{
+    "id": "true-seeing",
+    "display_name": "True Seeing",
+    "level": 6,
+    "class_ids": ["bard", "cleric", "sorcerer", "warlock", "wizard"],
+    "school": "divination",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "mushroom powder worth 25+, GP, which the spell consumes"
+    },
+    "range": "touch",
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "For the duration, the willing creature you touch has Truesight with a range of 120 feet."
+}

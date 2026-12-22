@@ -1,17 +1,22 @@
+use std::collections::BTreeMap;
+
 use crate::actions::{ActionOption, BasicAction, ReadiedAction, Recharge, SpecialActionDefinition};
-use crate::attacks::{AttackBonus, AttackDefinition, DamageAdjustment, DamageType};
+use crate::attacks::{
+    AttackBonus, AttackCost, AttackDefinition, AttackOutcome, DamageAdjustment, DamagePart,
+    DamageType,
+};
 use crate::battlefields::{Battlefield, Position};
 use crate::combatants::{
-    Ability, CombatantID, CreatureTrait, HitPoints, LifeState, SideID, Skill, StatBlock,
+    Ability, CombatantID, CreatureTrait, HitPoints, LifeState, SavingThrowThreat, SideID, Skill,
+    StatBlock,
 };
 use crate::conditions::{
     ActiveCondition, ActiveConditions, Condition, ConditionEnding, Exhaustion,
 };
 use crate::dice::AdvantageState;
+use crate::effects::{ActiveEffect, ActiveEffects, EffectSource, LastingEffect};
 use crate::rulesets::Ruleset;
-use crate::spells::{
-    ActiveSpell, ActiveSpells, Concentration, Spell, SpellSlots, SpellSource, Spellcasting,
-};
+use crate::spells::{Concentration, Spell, SpellSlots, Spellcasting};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Combatant {
@@ -22,6 +27,9 @@ pub struct Combatant {
     life_state: LifeState,
     position: Position,
     conditions: ActiveConditions,
+    resource_counts_by_name: BTreeMap<String, u32>,
+    traits_used_this_turn: Vec<CreatureTrait>,
+    is_regeneration_stopped: bool,
     has_used_reaction: bool,
     is_dodging: bool,
     hiding_stealth_total: Option<i64>,
@@ -30,7 +38,7 @@ pub struct Combatant {
     expended_action_options: Vec<ActionOption>,
     spell_slots: SpellSlots,
     concentration: Option<Concentration>,
-    active_spells: ActiveSpells,
+    active_effects: ActiveEffects,
 }
 
 impl Combatant {
@@ -50,6 +58,10 @@ impl Combatant {
             Some(spellcasting) => spellcasting.spell_slots.clone(),
             None => SpellSlots::default(),
         };
+        let mut resource_counts_by_name: BTreeMap<String, u32> = BTreeMap::new();
+        for resource in &stat_block.resources {
+            resource_counts_by_name.insert(resource.name.clone(), resource.maximum);
+        }
         Combatant {
             id,
             side_id,
@@ -58,6 +70,9 @@ impl Combatant {
             life_state: LifeState::Alive,
             position,
             conditions: ActiveConditions::none(),
+            resource_counts_by_name,
+            traits_used_this_turn: Vec::new(),
+            is_regeneration_stopped: false,
             has_used_reaction: false,
             is_dodging: false,
             hiding_stealth_total: None,
@@ -66,7 +81,7 @@ impl Combatant {
             expended_action_options: Vec::new(),
             spell_slots,
             concentration: None,
-            active_spells: ActiveSpells::default(),
+            active_effects: ActiveEffects::default(),
         }
     }
 
@@ -99,7 +114,19 @@ impl Combatant {
     }
 
     pub fn armor_class(&self) -> u32 {
-        self.stat_block.armor_class + self.active_spells.armor_class_bonus()
+        let mut armor_class: u32 = self.stat_block.armor_class;
+        if !self.stat_block.is_wearing_armor
+            && let Some(base_armor_class) = self.active_effects.base_armor_class_without_armor()
+        {
+            let dexterity_modifier: i64 =
+                self.stat_block.ability_scores.modifier(Ability::Dexterity);
+            armor_class = armor_class.max(
+                u32::try_from(i64::from(base_armor_class) + dexterity_modifier)
+                    .unwrap_or(armor_class),
+            );
+        }
+        (armor_class + self.active_effects.armor_class_bonus())
+            .max(self.active_effects.minimum_armor_class())
     }
 
     pub fn conditions(&self) -> &ActiveConditions {
@@ -115,7 +142,8 @@ impl Combatant {
 
     pub fn movement_per_turn_in_feet(&self, ruleset: &dyn Ruleset) -> u32 {
         ruleset.speed_after_exhaustion_in_feet(
-            self.stat_block.speed_in_feet,
+            self.active_effects
+                .changed_speed_in_feet(self.stat_block.speed_in_feet),
             self.conditions.exhaustion(),
         )
     }
@@ -134,13 +162,43 @@ impl Combatant {
     pub fn saving_throw_advantage_state(
         &self,
         ability: Ability,
+        threat: &SavingThrowThreat,
         ruleset: &dyn Ruleset,
     ) -> AdvantageState {
         AdvantageState::from_circumstances(
-            self.is_dodging && ability == Ability::Dexterity,
+            (self.is_dodging && ability == Ability::Dexterity)
+                || self.has_saving_throw_advantage_from_traits(ability, threat)
+                || self.active_effects.has_saving_throw_advantage_with(ability),
             self.conditions
-                .is_hindered_in_saving_throws_with(ability, ruleset),
+                .is_hindered_in_saving_throws_with(ability, ruleset)
+                || self
+                    .active_effects
+                    .has_saving_throw_disadvantage_with(ability),
         )
+    }
+
+    fn has_saving_throw_advantage_from_traits(
+        &self,
+        ability: Ability,
+        threat: &SavingThrowThreat,
+    ) -> bool {
+        for creature_trait in &self.stat_block.traits {
+            let is_helping: bool = match creature_trait {
+                CreatureTrait::MagicResistance => threat.is_magical,
+                CreatureTrait::SavingThrowAdvantage {
+                    ability: trait_ability,
+                    is_only_against_magic,
+                } => *trait_ability == ability && (threat.is_magical || !is_only_against_magic),
+                CreatureTrait::SavingThrowAdvantageAgainst { condition } => {
+                    threat.conditions.contains(condition)
+                }
+                _ => false,
+            };
+            if is_helping {
+                return true;
+            }
+        }
+        false
     }
 
     pub fn death_saving_throw_advantage_state(&self, ruleset: &dyn Ruleset) -> AdvantageState {
@@ -154,7 +212,8 @@ impl Combatant {
 
     pub fn initiative_advantage_state(&self, ruleset: &dyn Ruleset) -> AdvantageState {
         AdvantageState::from_circumstances(
-            ruleset.has_initiative_advantage(self),
+            ruleset.has_initiative_advantage(self)
+                || self.has_trait(CreatureTrait::InitiativeAdvantage),
             ruleset.has_initiative_disadvantage(self)
                 || self.conditions.is_hindered_in_ability_checks(ruleset),
         )
@@ -185,6 +244,7 @@ impl Combatant {
 
     pub fn is_immune_to(&self, condition: Condition) -> bool {
         self.conditions.is_immune_to(condition)
+            || self.active_effects.is_immune_to_condition(condition.kind())
             || self
                 .stat_block
                 .condition_immunities
@@ -192,9 +252,14 @@ impl Combatant {
     }
 
     pub fn damage_adjustment_for(&self, damage_type: DamageType) -> DamageAdjustment {
-        self.stat_block
-            .damage_affinities
-            .adjustment_for(damage_type, self.conditions.has_damage_resistance())
+        if self.active_effects.is_immune_to_damage(damage_type) {
+            return DamageAdjustment::Ignored;
+        }
+        self.stat_block.damage_affinities.adjustment_for(
+            damage_type,
+            self.conditions.has_damage_resistance()
+                || self.active_effects.is_resistant_to(damage_type),
+        )
     }
 
     pub fn passive_perception(&self, ruleset: &dyn Ruleset) -> i64 {
@@ -255,8 +320,8 @@ impl Combatant {
         self.concentration
     }
 
-    pub fn active_spells(&self) -> &ActiveSpells {
-        &self.active_spells
+    pub fn active_effects(&self) -> &ActiveEffects {
+        &self.active_effects
     }
 
     pub fn spell_attack_bonus(&self, spellcasting: &Spellcasting) -> i64 {
@@ -283,6 +348,36 @@ impl Combatant {
 
     pub fn has_trait(&self, creature_trait: CreatureTrait) -> bool {
         self.stat_block.traits.contains(&creature_trait)
+    }
+
+    pub fn has_used_trait_this_turn(&self, creature_trait: &CreatureTrait) -> bool {
+        self.traits_used_this_turn.contains(creature_trait)
+    }
+
+    pub fn resource_count(&self, resource: &str) -> u32 {
+        match self.resource_counts_by_name.get(resource) {
+            Some(count) => *count,
+            None => 0,
+        }
+    }
+
+    pub fn resource_counts_by_name(&self) -> &BTreeMap<String, u32> {
+        &self.resource_counts_by_name
+    }
+
+    pub fn is_regeneration_stopped(&self) -> bool {
+        self.is_regeneration_stopped
+    }
+
+    pub fn lowest_critical_roll_with(&self, action_option: ActionOption) -> u32 {
+        if let ActionOption::Attack { .. } = action_option {
+            for creature_trait in &self.stat_block.traits {
+                if let CreatureTrait::ImprovedCritical { lowest_roll } = creature_trait {
+                    return *lowest_roll;
+                }
+            }
+        }
+        AttackOutcome::USUAL_LOWEST_CRITICAL_ROLL
     }
 
     pub fn is_down(&self) -> bool {
@@ -337,7 +432,11 @@ impl Combatant {
     }
 
     pub fn can_take_reaction(&self) -> bool {
-        self.can_act() && !self.has_used_reaction
+        self.can_act()
+            && !self.has_used_reaction
+            && !self
+                .active_effects
+                .has_any(|effect: &LastingEffect| *effect == LastingEffect::NoReactions)
     }
 
     pub fn can_take_as_bonus_action(&self, basic_action: BasicAction) -> bool {
@@ -352,6 +451,7 @@ impl Combatant {
         let mut attack_indices: Vec<usize> = Vec::new();
         for (attack_index, attack) in self.stat_block.attacks.iter().enumerate() {
             if !self.has_expended(ActionOption::Attack { attack_index })
+                && attack.cost == AttackCost::Action
                 && attack
                     .range
                     .is_leaving_melee_reach(distance_before_in_feet, distance_after_in_feet)
@@ -385,11 +485,12 @@ impl Combatant {
         match self.life_state {
             LifeState::Dead => LifeState::Dead,
             LifeState::Alive => {
-                if amount < self.hit_points.current() {
+                let lasting_damage: u32 = self.hit_points.damage_beyond_temporary(amount);
+                if lasting_damage < self.hit_points.current() {
                     return LifeState::Alive;
                 }
 
-                let damage_beyond_zero: u32 = amount - self.hit_points.current();
+                let damage_beyond_zero: u32 = lasting_damage - self.hit_points.current();
                 if damage_beyond_zero >= self.hit_points.maximum()
                     || !self.stat_block.can_make_death_saving_throws
                 {
@@ -424,6 +525,39 @@ impl Combatant {
         self.hit_points = self.hit_points.with_current(current_hit_points);
     }
 
+    pub(crate) fn set_temporary_hit_points(&mut self, temporary_hit_points: u32) {
+        self.hit_points = self.hit_points.with_temporary(temporary_hit_points);
+    }
+
+    pub(crate) fn set_resource_count(&mut self, resource: &str, count: u32) {
+        self.resource_counts_by_name
+            .insert(resource.to_string(), count);
+    }
+
+    pub(crate) fn mark_trait_used(&mut self, creature_trait: CreatureTrait) {
+        self.traits_used_this_turn.push(creature_trait);
+    }
+
+    pub(crate) fn forget_traits_used_this_turn(&mut self) {
+        self.traits_used_this_turn.clear();
+    }
+
+    pub(crate) fn stop_regeneration_after(&mut self, damage_parts: &[DamagePart]) {
+        for creature_trait in &self.stat_block.traits {
+            if let CreatureTrait::Regeneration { stopped_by, .. } = creature_trait {
+                for damage_type in stopped_by {
+                    if DamagePart::includes_any(damage_parts, *damage_type) {
+                        self.is_regeneration_stopped = true;
+                    }
+                }
+            }
+        }
+    }
+
+    pub(crate) fn allow_regeneration(&mut self) {
+        self.is_regeneration_stopped = false;
+    }
+
     pub(crate) fn set_maximum_hit_points(&mut self, maximum_hit_points: u32) {
         self.hit_points = self.hit_points.with_maximum(maximum_hit_points);
     }
@@ -433,24 +567,24 @@ impl Combatant {
     }
 
     pub(crate) fn remove_condition(&mut self, condition: Condition) {
-        self.conditions.remove_apart_from_spells(condition);
+        self.conditions.remove_apart_from_effects(condition);
     }
 
-    pub(crate) fn start_spell(&mut self, active_spell: ActiveSpell) {
-        for condition in active_spell.imposed_conditions() {
+    pub(crate) fn start_effect(&mut self, active_effect: ActiveEffect) {
+        for condition in active_effect.imposed_conditions() {
             self.conditions.add(ActiveCondition::new(
                 condition,
-                ConditionEnding::WithSpell {
-                    source: active_spell.source(),
+                ConditionEnding::WithEffect {
+                    source: active_effect.source(),
                 },
             ));
         }
-        self.active_spells.add(active_spell);
+        self.active_effects.add(active_effect);
     }
 
-    pub(crate) fn end_spell(&mut self, source: SpellSource) {
+    pub(crate) fn end_effect(&mut self, source: EffectSource) {
         self.conditions.remove_imposed_by(source);
-        self.active_spells.remove(source);
+        self.active_effects.remove(source);
     }
 
     pub(crate) fn set_concentration(&mut self, concentration: Option<Concentration>) {

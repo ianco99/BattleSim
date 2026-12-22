@@ -1,9 +1,11 @@
 use std::fmt;
 
+use serde::{Deserialize, Serialize};
+
 use crate::attacks::{DamageAdjustment, DamageType};
 use crate::dice::DiceRoll;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct DamagePart {
     pub damage_type: DamageType,
     pub damage_roll: Option<DiceRoll>,

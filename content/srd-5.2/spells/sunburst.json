@@ -1,0 +1,22 @@
+{
+    "id": "sunburst",
+    "display_name": "Sunburst",
+    "level": 8,
+    "class_ids": ["cleric", "druid", "sorcerer", "wizard"],
+    "school": "evocation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "a piece of sunstone" },
+    "range": { "distance": { "in_feet": 150 } },
+    "targeting": { "area": { "shape": { "sphere": { "radius_in_feet": 60 } } } },
+    "resolution": {
+        "saving_throw": {
+            "ability": "constitution",
+            "is_damage_halved_on_success": true,
+            "is_repeated_each_turn": true
+        }
+    },
+    "effects": [{ "damage": { "dice": "12d6", "damage_type": "radiant" } }],
+    "duration": { "rounds": { "count": 10 } },
+    "lasting_effects": [{ "impose_condition": { "condition": "blinded" } }],
+    "description": "Brilliant sunlight flashes in a 60-foot-radius Sphere centered on a point you choose within range. Each creature in the Sphere makes a Constitution saving throw. On a failed save, a creature takes 12d6 Radiant damage and has the Blinded condition for 1 minute. On a successful save, it takes half as much damage only.\nA creature Blinded by this spell makes another Constitution saving throw at the end of each of its turns, ending the effect on itself on a success.\nThis spell dispels Darkness in its area that was created by any spell."
+}

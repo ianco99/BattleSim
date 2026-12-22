@@ -1,0 +1,23 @@
+{
+    "id": "revivify",
+    "display_name": "Revivify",
+    "level": 3,
+    "class_ids": ["cleric", "druid", "paladin", "ranger"],
+    "school": "necromancy",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "a diamond worth 300+ GP, which the spell consumes"
+    },
+    "range": "touch",
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "You touch a creature that has died within the last minute. That creature revives with 1 Hit Point. This spell can't revive a creature that has died of old age, nor does it restore any missing body parts."
+}

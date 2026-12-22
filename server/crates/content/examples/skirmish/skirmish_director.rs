@@ -1,4 +1,4 @@
-use rules::actions::{ActionCost, ActionOption, BasicAction};
+use rules::actions::{ActionAim, ActionCost, ActionOption, BasicAction};
 use rules::attacks::AttackDefinition;
 use rules::battlefields::Position;
 use rules::combat::{
@@ -93,8 +93,10 @@ impl SkirmishDirector {
         if let Some(special_action_index) = self.special_action_reaching(combatant_id, target_id) {
             self.submit(Intent::UseSpecialAction {
                 combatant_id,
-                target_id,
                 special_action_index,
+                aim: ActionAim::Creatures {
+                    target_ids: vec![target_id],
+                },
             });
             return;
         }

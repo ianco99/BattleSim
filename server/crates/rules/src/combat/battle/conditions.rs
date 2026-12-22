@@ -1,10 +1,10 @@
 use crate::combat::{Battle, BattleEvent, RuleViolation};
-use crate::combatants::{Combatant, CombatantID, LifeState};
+use crate::combatants::{Combatant, CombatantID, LifeState, SavingThrowThreat};
 use crate::conditions::{
     ActiveCondition, Condition, ConditionDuration, ConditionEnding, Exhaustion,
 };
+use crate::effects::EffectSource;
 use crate::rulesets::Ruleset;
-use crate::spells::SpellSource;
 
 impl Battle {
     pub(super) fn resolve_apply_condition(
@@ -50,27 +50,36 @@ impl Battle {
             return Err(RuleViolation::StillAtZeroHitPoints { combatant_id });
         }
 
-        let spell_sources: Vec<SpellSource> = combatant.conditions().spell_sources_of(condition);
-        let has_apart_from_spells: bool = combatant.conditions().has_apart_from_spells(condition);
-        for spell_source in spell_sources {
-            self.end_spell_on(combatant_id, spell_source);
-        }
-        if has_apart_from_spells {
-            self.end_condition(combatant_id, condition);
-        }
+        self.end_condition_and_its_effects(combatant_id, condition);
         self.settle_consequences();
         Ok(())
     }
 
+    pub(super) fn end_condition_and_its_effects(
+        &mut self,
+        combatant_id: CombatantID,
+        condition: Condition,
+    ) {
+        let combatant: &Combatant = &self.state.roster()[combatant_id];
+        let effect_sources: Vec<EffectSource> = combatant.conditions().effect_sources_of(condition);
+        let has_apart_from_effects: bool = combatant.conditions().has_apart_from_effects(condition);
+        for effect_source in effect_sources {
+            self.end_effect_on(combatant_id, effect_source);
+        }
+        if has_apart_from_effects {
+            self.end_condition(combatant_id, condition);
+        }
+    }
+
     pub(super) fn end_condition(&mut self, combatant_id: CombatantID, condition: Condition) {
-        let is_kept_up_by_a_spell: bool = !self.state.roster()[combatant_id]
+        let is_kept_up_by_an_effect: bool = !self.state.roster()[combatant_id]
             .conditions()
-            .spell_sources_of(condition)
+            .effect_sources_of(condition)
             .is_empty();
         self.record(BattleEvent::ConditionRemoved {
             combatant_id,
             condition,
-            is_kept_up_by_a_spell,
+            is_kept_up_by_an_effect,
         });
     }
 
@@ -160,7 +169,7 @@ impl Battle {
     ) {
         if self.state.roster()[combatant_id]
             .conditions()
-            .has_apart_from_spells(condition)
+            .has_apart_from_effects(condition)
         {
             return;
         }
@@ -195,7 +204,11 @@ impl Battle {
             let ending: &ConditionEnding = active_condition.ending();
             let mut is_over: bool = ending.is_over_after_turn_in(round);
             if !is_over && let Some(saving_throw) = ending.repeated_saving_throw() {
-                is_over = self.roll_saving_throw(combatant_id, saving_throw);
+                let threat: SavingThrowThreat = SavingThrowThreat {
+                    is_magical: false,
+                    conditions: vec![active_condition.condition().kind()],
+                };
+                is_over = self.roll_saving_throw(combatant_id, saving_throw, &threat);
             }
             if is_over {
                 self.end_condition(combatant_id, active_condition.condition());

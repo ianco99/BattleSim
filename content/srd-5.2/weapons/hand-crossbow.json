@@ -1,0 +1,11 @@
+{
+    "id": "hand-crossbow",
+    "display_name": "Hand Crossbow",
+    "category": "martial",
+    "damage": "1d6",
+    "damage_type": "piercing",
+    "range": { "ranged": { "normal_range_in_feet": 30, "long_range_in_feet": 120 } },
+    "is_light": true,
+    "has_loading": true,
+    "mastery": "vex"
+}

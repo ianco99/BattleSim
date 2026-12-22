@@ -1,0 +1,7 @@
+{
+    "id": "padded-armor",
+    "display_name": "Padded Armor",
+    "category": "light",
+    "base_armor_class": 11,
+    "has_stealth_disadvantage": true
+}

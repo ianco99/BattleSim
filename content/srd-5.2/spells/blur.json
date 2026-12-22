@@ -1,0 +1,15 @@
+{
+    "id": "blur",
+    "display_name": "Blur",
+    "level": 2,
+    "class_ids": ["sorcerer", "wizard"],
+    "school": "illusion",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": false },
+    "range": "self",
+    "targeting": "self",
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": ["attackers_have_disadvantage"],
+    "description": "Your body becomes blurred. For the duration, any creature has Disadvantage on attack rolls against you. An attacker is immune to this effect if it perceives you with Blindsight or Truesight."
+}

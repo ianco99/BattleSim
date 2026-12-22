@@ -1,8 +1,10 @@
+use serde::{Deserialize, Serialize};
+
 use crate::combatants::CombatantID;
 use crate::effects::Effect;
 use crate::spells::Spell;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PlannedSpell {
     pub spell: Spell,
     pub casting_level: u32,

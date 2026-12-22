@@ -1,8 +1,10 @@
 use std::collections::BTreeMap;
 
+use crate::actions::ActionOption;
 use crate::combat::{Battle, BattleEvent, RuleViolation};
-use crate::combatants::{Ability, Combatant, CombatantID, SavingThrow};
-use crate::spells::{Concentration, SpellSource};
+use crate::combatants::{Ability, Combatant, CombatantID, SavingThrow, SavingThrowThreat};
+use crate::effects::EffectSource;
+use crate::spells::Concentration;
 
 impl Battle {
     pub(super) fn resolve_end_concentration(
@@ -31,18 +33,25 @@ impl Battle {
             combatant_id,
             spell_index: concentration.spell_index,
         });
-        let source: SpellSource = SpellSource {
-            caster_id: combatant_id,
-            spell_index: concentration.spell_index,
+        let source: EffectSource = EffectSource {
+            combatant_id,
+            action_option: ActionOption::Spell {
+                spell_index: concentration.spell_index,
+            },
         };
         for target_id in self.state.roster().combatant_ids_under(source) {
-            self.end_spell_on(target_id, source);
+            self.end_effect_on(target_id, source);
         }
     }
 
-    pub(super) fn is_concentrating_on(&self, caster_id: CombatantID, spell_index: usize) -> bool {
-        match self.state.roster()[caster_id].concentration() {
-            Some(concentration) => concentration.spell_index == spell_index,
+    pub(super) fn is_concentrating_on(&self, source: EffectSource) -> bool {
+        match self.state.roster()[source.combatant_id].concentration() {
+            Some(concentration) => {
+                source.action_option
+                    == ActionOption::Spell {
+                        spell_index: concentration.spell_index,
+                    }
+            }
             None => false,
         }
     }
@@ -55,6 +64,13 @@ impl Battle {
         }
     }
 
+    fn outlasts_its_targets(&self, caster_id: CombatantID, spell_index: usize) -> bool {
+        match self.state.roster().require_spell(caster_id, spell_index) {
+            Ok((_, spell)) => spell.outlasts_its_targets,
+            Err(_) => false,
+        }
+    }
+
     pub(super) fn end_lost_concentrations(&mut self) {
         let is_action_unresolved: bool = self.state.interrupted_action().is_some();
         let mut combatant_ids: Vec<CombatantID> = Vec::new();
@@ -64,12 +80,15 @@ impl Battle {
                 None => continue,
             };
             let is_affecting_no_one: bool = !is_action_unresolved
+                && !self.outlasts_its_targets(combatant.id(), concentration.spell_index)
                 && self
                     .state
                     .roster()
-                    .combatant_ids_under(SpellSource {
-                        caster_id: combatant.id(),
-                        spell_index: concentration.spell_index,
+                    .combatant_ids_under(EffectSource {
+                        combatant_id: combatant.id(),
+                        action_option: ActionOption::Spell {
+                            spell_index: concentration.spell_index,
+                        },
                     })
                     .is_empty();
             if is_affecting_no_one || !combatant.can_act() {
@@ -106,7 +125,7 @@ impl Battle {
                     .ruleset()
                     .concentration_difficulty_class(damage_amount),
             };
-            if !self.roll_saving_throw(target_id, saving_throw) {
+            if !self.roll_saving_throw(target_id, saving_throw, &SavingThrowThreat::default()) {
                 self.end_concentration(target_id);
             }
         }

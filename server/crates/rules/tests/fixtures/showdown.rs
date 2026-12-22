@@ -1,4 +1,4 @@
-use rules::actions::ActionCost;
+use rules::actions::{ActionAim, ActionCost};
 use rules::attacks::{AttackOutcome, DamageType};
 use rules::battlefields::{GridBattlefield, Position};
 use rules::combat::{Battle, BattleEvent, DungeonMasterCommand, Intent, RuleViolation};
@@ -6,7 +6,7 @@ use rules::combatants::{Ability, Combatant, CombatantID, SideID, StatBlock};
 use rules::conditions::Condition;
 use rules::dice::{D20Roll, DiceRoller};
 use rules::rulesets::Edition;
-use rules::spells::{Spell, SpellAim, SpellSlots, Spellcasting};
+use rules::spells::{Spell, SpellSlots, Spellcasting};
 
 use crate::fixtures::StatBlockBuilder;
 
@@ -109,7 +109,7 @@ impl Showdown {
         &mut self,
         spell_index: usize,
         casting_level: u32,
-        aim: SpellAim,
+        aim: ActionAim,
     ) -> Result<Vec<BattleEvent>, RuleViolation> {
         self.battle.submit(Intent::CastSpell {
             caster_id: self.caster_id,
@@ -128,7 +128,7 @@ impl Showdown {
         self.cast(
             spell_index,
             casting_level,
-            SpellAim::Creatures {
+            ActionAim::Creatures {
                 target_ids: target_ids.to_vec(),
             },
         )
@@ -203,6 +203,40 @@ impl Showdown {
             .unwrap()
     }
 
+    pub fn use_special_action(
+        &mut self,
+        combatant_id: CombatantID,
+        special_action_index: usize,
+        aim: ActionAim,
+    ) -> Result<Vec<BattleEvent>, RuleViolation> {
+        self.battle.submit(Intent::UseSpecialAction {
+            combatant_id,
+            special_action_index,
+            aim,
+        })
+    }
+
+    pub fn use_on(
+        &mut self,
+        special_action_index: usize,
+        target_ids: &[CombatantID],
+    ) -> Result<Vec<BattleEvent>, RuleViolation> {
+        self.use_special_action(
+            self.caster_id,
+            special_action_index,
+            ActionAim::Creatures {
+                target_ids: target_ids.to_vec(),
+            },
+        )
+    }
+
+    pub fn use_on_oneself(
+        &mut self,
+        special_action_index: usize,
+    ) -> Result<Vec<BattleEvent>, RuleViolation> {
+        self.use_special_action(self.caster_id, special_action_index, ActionAim::Oneself)
+    }
+
     pub fn react_with(
         &mut self,
         caster_id: CombatantID,
@@ -242,8 +276,8 @@ impl Showdown {
 
     pub fn is_under(&self, combatant_id: CombatantID, spell_id: &str) -> bool {
         self.combatant(combatant_id)
-            .active_spells()
-            .has_spell(spell_id)
+            .active_effects()
+            .has_effect(spell_id)
     }
 
     pub fn assert_replay_matches(&self, edition: Edition) {

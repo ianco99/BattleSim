@@ -1,0 +1,6 @@
+{
+    "id": "hide-armor",
+    "display_name": "Hide Armor",
+    "category": "light",
+    "base_armor_class": 12
+}

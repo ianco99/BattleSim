@@ -1,0 +1,30 @@
+{
+    "id": "branding-smite",
+    "display_name": "Branding Smite",
+    "level": 2,
+    "class_ids": ["paladin"],
+    "school": "evocation",
+    "casting_time": "bonus_action",
+    "components": { "is_verbal": true, "is_somatic": false },
+    "range": "self",
+    "targeting": "self",
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": [
+        {
+            "weapon_hit_effects": {
+                "effects": [{ "damage": { "dice": "2d6", "damage_type": "radiant" } }],
+                "filter": "any"
+            }
+        }
+    ],
+    "end_triggers": ["target_hits"],
+    "scaling": { "additional_dice": 1 },
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The target cannot be invisible until the spell ends: run it by hand."
+        }
+    ],
+    "description": "The next time you hit a creature with a weapon attack before this spell ends, the weapon gleams with astral radiance as you strike. The attack deals an extra 2d6 radiant damage to the target, which becomes visible if it's invisible, and the target sheds dim light in a 5-foot radius and can't become invisible until the spell ends.\nAt Higher Levels. When you cast this spell using a spell slot of 3rd level or higher, the extra damage increases by 1d6 for each slot level above 2nd."
+}

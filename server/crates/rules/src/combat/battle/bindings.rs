@@ -4,9 +4,8 @@ use crate::combat::{Battle, BattleEvent, RuleViolation};
 use crate::combatants::{AbilityCheck, Combatant, CombatantID};
 use crate::conditions::{ActiveCondition, Binding, Condition};
 use crate::dice::{AdvantageState, D20Roll, DiceRoll};
-use crate::effects::Effect;
+use crate::effects::{Effect, EffectEndTrigger, RollModifier, RollPurpose};
 use crate::rulesets::Ruleset;
-use crate::spells::{SpellEndTrigger, SpellRollModifier};
 
 impl Battle {
     pub(super) fn resolve_break_free(
@@ -37,7 +36,7 @@ impl Battle {
         let advantage_state: AdvantageState = combatant.ability_check_advantage_state(ruleset);
 
         self.record(BattleEvent::ActionUsed { combatant_id });
-        let check_roll: D20Roll = self.dice_roller.roll_d20(advantage_state);
+        let check_roll: D20Roll = self.roll_d20_for(combatant_id, advantage_state);
         let check_total: i64 = i64::from(check_roll.kept_die_result()) + check_bonus;
         let is_successful: bool = check_total >= i64::from(escape_check.difficulty_class);
         self.record(BattleEvent::BreakFreeAttempted {
@@ -107,13 +106,18 @@ impl Battle {
         let advantage_state: AdvantageState =
             AdvantageState::from_circumstances(false, has_disadvantage);
 
-        let attack_roll: D20Roll = self.dice_roller.roll_d20(advantage_state);
-        let spell_modifiers: Vec<SpellRollModifier> = self.roll_spell_modifiers_for(attacker_id);
+        let attack_roll: D20Roll = self.roll_d20_for(attacker_id, advantage_state);
+        let roll_modifiers: Vec<RollModifier> =
+            self.roll_modifiers_for(attacker_id, RollPurpose::Attack);
         let attack_total: i64 = i64::from(attack_roll.kept_die_result())
             + attack_bonus
-            + SpellRollModifier::total_of(&spell_modifiers);
-        let outcome: AttackOutcome =
-            AttackOutcome::from_attack_roll(attack_roll, attack_total, binding.armor_class);
+            + RollModifier::total_of(&roll_modifiers);
+        let outcome: AttackOutcome = AttackOutcome::from_attack_roll(
+            attack_roll,
+            attack_total,
+            binding.armor_class,
+            AttackOutcome::USUAL_LOWEST_CRITICAL_ROLL,
+        );
         self.record(BattleEvent::BindingAttackRolled {
             attacker_id,
             bound_combatant_id,
@@ -121,7 +125,7 @@ impl Battle {
             attack_index,
             attack_roll,
             attack_bonus,
-            spell_modifiers,
+            roll_modifiers,
             attack_total,
             binding_armor_class: binding.armor_class,
             outcome,
@@ -132,7 +136,7 @@ impl Battle {
                 combatant_id: attacker_id,
             });
         }
-        self.end_spells_when(attacker_id, SpellEndTrigger::TargetAttacks);
+        self.end_effects_when(attacker_id, EffectEndTrigger::TargetAttacks);
         if outcome == AttackOutcome::Miss {
             return;
         }
@@ -193,7 +197,7 @@ impl Battle {
         condition: Condition,
     ) -> Result<&ActiveCondition, RuleViolation> {
         let combatant: &Combatant = self.state.roster().require(combatant_id)?;
-        match combatant.conditions().find_apart_from_spells(condition) {
+        match combatant.conditions().find_apart_from_effects(condition) {
             Some(active_condition) => Ok(active_condition),
             None => Err(RuleViolation::DoesNotHaveCondition {
                 combatant_id,

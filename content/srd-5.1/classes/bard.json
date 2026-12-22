@@ -1,0 +1,249 @@
+{
+    "id": "bard",
+    "display_name": "Bard",
+    "subclass_name": "College of Lore",
+    "hit_die": 8,
+    "saving_throw_proficiencies": ["dexterity", "charisma"],
+    "skill_choices": {
+        "count": 3,
+        "skills": [
+            "acrobatics",
+            "animal_handling",
+            "arcana",
+            "athletics",
+            "deception",
+            "history",
+            "insight",
+            "intimidation",
+            "investigation",
+            "medicine",
+            "nature",
+            "perception",
+            "performance",
+            "persuasion",
+            "religion",
+            "sleight_of_hand",
+            "stealth",
+            "survival"
+        ]
+    },
+    "armor_training": ["light"],
+    "weapon_training": ["simple"],
+    "trained_weapon_ids": ["longsword", "rapier", "shortsword", "crossbow-hand"],
+    "spellcasting": {
+        "ability": "charisma",
+        "cantrips_formula": "by_level(1, 2, 4, 3, 10, 4)",
+        "prepared_spells_formula": "by_level(1, 4, 2, 5, 3, 6, 4, 7, 5, 8, 6, 9, 7, 10, 8, 11, 9, 12, 10, 14, 11, 15, 13, 16, 14, 18, 15, 19, 17, 20, 18, 22)",
+        "spell_slots_by_level": [
+            [2],
+            [3],
+            [4, 2],
+            [4, 3],
+            [4, 3, 2],
+            [4, 3, 3],
+            [4, 3, 3, 1],
+            [4, 3, 3, 2],
+            [4, 3, 3, 3, 1],
+            [4, 3, 3, 3, 2],
+            [4, 3, 3, 3, 2, 1],
+            [4, 3, 3, 3, 2, 1],
+            [4, 3, 3, 3, 2, 1, 1],
+            [4, 3, 3, 3, 2, 1, 1],
+            [4, 3, 3, 3, 2, 1, 1, 1],
+            [4, 3, 3, 3, 2, 1, 1, 1],
+            [4, 3, 3, 3, 2, 1, 1, 1, 1],
+            [4, 3, 3, 3, 3, 1, 1, 1, 1],
+            [4, 3, 3, 3, 3, 2, 1, 1, 1],
+            [4, 3, 3, 3, 3, 2, 2, 1, 1]
+        ]
+    },
+    "features": [
+        {
+            "id": "spellcasting-bard",
+            "display_name": "Spellcasting: Bard",
+            "level": 1,
+            "summary": "You have learned to untangle and reshape the fabric of reality in harmony with your wishes and music. Your spells are part of your vast repertoire, magic that you can tune to different situations."
+        },
+        {
+            "id": "bardic-inspiration-d6",
+            "display_name": "Bardic Inspiration (d6)",
+            "level": 1,
+            "summary": "You can inspire others through stirring words or music. To do so, you use a bonus action on your turn to choose one creature other than yourself within 60 feet of you who can hear you. That creature gains one Bardic Inspiration die, a d6. Once within the next 10 minutes, the creature can roll the die and add the number rolled to one ability check, attack roll, or saving throw it makes. The creature can wait until after it rolls the d20 before deciding to use the Bardic Inspiration die, but must decide before the GM says whether the roll succeeds or fails. Once the Bardic Inspiration die is rolled, it is lost. A creature can have only one Bardic Inspiration die at a time.\nYou can use this feature a number of times equal to your Charisma modifier (a minimum of once). You regain any expended uses when you finish a long rest.\nYour Bardic Inspiration die changes when you reach certain levels in this class. The die becomes a d8 at 5th level, a d10 at 10th level, and a d12 at 15th level.",
+            "grants": [
+                { "resource": { "name": "Bardic Inspiration", "maximum": "=max(1, charisma)" } },
+                {
+                    "special_action": {
+                        "name": "Bardic Inspiration",
+                        "cost": "bonus_action",
+                        "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+                        "range_in_feet": 60,
+                        "resource_cost": { "resource": "Bardic Inspiration", "amount": 1 },
+                        "manual_effect": "The target gets one Bardic Inspiration die (d{by_level(1, 6, 5, 8, 10, 10, 15, 12)}) for an attack roll, an ability check or a saving throw in the next 10 minutes."
+                    }
+                }
+            ]
+        },
+        {
+            "id": "jack-of-all-trades",
+            "display_name": "Jack of All Trades",
+            "level": 2,
+            "summary": "Starting at 2nd level, you can add half your proficiency bonus, rounded down, to any ability check you make that doesn't already include your proficiency bonus."
+        },
+        {
+            "id": "song-of-rest-d6",
+            "display_name": "Song of Rest (d6)",
+            "level": 2,
+            "summary": "Beginning at 2nd level, you can use soothing music or oration to help revitalize your wounded allies during a short rest. If you or any friendly creatures who can hear your performance regain hit points at the end of the short rest by spending one or more Hit Dice, each of those creatures regains an extra 1d6 hit points.\nThe extra hit points increase when you reach certain levels in this class: to 1d8 at 9th level, to 1d10 at 13th level, and to 1d12 at 17th level."
+        },
+        {
+            "id": "bonus-proficiencies",
+            "display_name": "Bonus Proficiencies",
+            "level": 3,
+            "subclass_name": "College of Lore",
+            "summary": "When you join the College of Lore at 3rd level, you gain proficiency with three skills of your choice.",
+            "grants": [{ "skill_choices": { "count": 3 } }]
+        },
+        {
+            "id": "cutting-words",
+            "display_name": "Cutting Words",
+            "level": 3,
+            "subclass_name": "College of Lore",
+            "summary": "Also at 3rd level, you learn how to use your wit to distract, confuse, and otherwise sap the confidence and competence of others.\nWhen a creature that you can see within 60 feet of you makes an attack roll, an ability check, or a damage roll, you can use your reaction to expend one of your uses of Bardic Inspiration, rolling a Bardic Inspiration die and subtracting the number rolled from the creature's roll.\nYou can choose to use this feature after the creature makes its roll, but before the GM determines whether the attack roll or ability check succeeds or fails, or before the creature deals its damage. The creature is immune if it can't hear you or if it's immune to being charmed."
+        },
+        {
+            "id": "expertise",
+            "display_name": "Expertise",
+            "level": 3,
+            "summary": "At 3rd level, choose two of your skill proficiencies. Your proficiency bonus is doubled for any ability check you make that uses either of the chosen proficiencies. At 10th level, you can choose another two skill proficiencies to gain this benefit.",
+            "grants": [{ "expertise": { "count": 2 } }]
+        },
+        {
+            "id": "ability-score-improvement",
+            "display_name": "Ability Score Improvement",
+            "level": 4,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "bardic-inspiration-d8",
+            "display_name": "Bardic Inspiration (d8)",
+            "level": 5,
+            "summary": "You can inspire others through stirring words or music. To do so, you use a bonus action on your turn to choose one creature other than yourself within 60 feet of you who can hear you. That creature gains one Bardic Inspiration die, a d6. Once within the next 10 minutes, the creature can roll the die and add the number rolled to one ability check, attack roll, or saving throw it makes. The creature can wait until after it rolls the d20 before deciding to use the Bardic Inspiration die, but must decide before the GM says whether the roll succeeds or fails. Once the Bardic Inspiration die is rolled, it is lost. A creature can have only one Bardic Inspiration die at a time.\nYou can use this feature a number of times equal to your Charisma modifier (a minimum of once). You regain any expended uses when you finish a long rest.\nYour Bardic Inspiration die changes when you reach certain levels in this class. The die becomes a d8 at 5th level, a d10 at 10th level, and a d12 at 15th level."
+        },
+        {
+            "id": "font-of-inspiration",
+            "display_name": "Font of Inspiration",
+            "level": 5,
+            "summary": "Beginning when you reach 5th level, you regain all of your expended uses of Bardic Inspiration when you finish a short or long rest."
+        },
+        {
+            "id": "countercharm",
+            "display_name": "Countercharm",
+            "level": 6,
+            "summary": "At 6th level, you gain the ability to use musical notes or words of power to disrupt mind-influencing effects. As an action, you can start a performance that lasts until the end of your next turn. During that time, you and any friendly creatures within 30 feet of you have advantage on saving throws against being frightened or charmed. A creature must be able to hear you to gain this benefit. The performance ends early if you are incapacitated or silenced or if you voluntarily end it (no action required)."
+        },
+        {
+            "id": "additional-magical-secrets",
+            "display_name": "Additional Magical Secrets",
+            "level": 6,
+            "subclass_name": "College of Lore",
+            "summary": "At 6th level, you learn two spells of your choice from any class. A spell you choose must be of a level you can cast, as shown on the Bard table, or a cantrip. The chosen spells count as bard spells for you but don't count against the number of bard spells you know."
+        },
+        {
+            "id": "ability-score-improvement-8",
+            "display_name": "Ability Score Improvement",
+            "level": 8,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "song-of-rest-d8",
+            "display_name": "Song of Rest (d8)",
+            "level": 9,
+            "summary": "Beginning at 2nd level, you can use soothing music or oration to help revitalize your wounded allies during a short rest. If you or any friendly creatures who can hear your performance regain hit points at the end of the short rest by spending one or more Hit Dice, each of those creatures regains an extra 1d6 hit points.\nThe extra hit points increase when you reach certain levels in this class: to 1d8 at 9th level, to 1d10 at 13th level, and to 1d12 at 17th level."
+        },
+        {
+            "id": "bardic-inspiration-d10",
+            "display_name": "Bardic Inspiration (d10)",
+            "level": 10,
+            "summary": "You can inspire others through stirring words or music. To do so, you use a bonus action on your turn to choose one creature other than yourself within 60 feet of you who can hear you. That creature gains one Bardic Inspiration die, a d6. Once within the next 10 minutes, the creature can roll the die and add the number rolled to one ability check, attack roll, or saving throw it makes. The creature can wait until after it rolls the d20 before deciding to use the Bardic Inspiration die, but must decide before the GM says whether the roll succeeds or fails. Once the Bardic Inspiration die is rolled, it is lost. A creature can have only one Bardic Inspiration die at a time.\nYou can use this feature a number of times equal to your Charisma modifier (a minimum of once). You regain any expended uses when you finish a long rest.\nYour Bardic Inspiration die changes when you reach certain levels in this class. The die becomes a d8 at 5th level, a d10 at 10th level, and a d12 at 15th level."
+        },
+        {
+            "id": "expertise-10",
+            "display_name": "Expertise",
+            "level": 10,
+            "summary": "At 3rd level, choose two of your skill proficiencies. Your proficiency bonus is doubled for any ability check you make that uses either of the chosen proficiencies. At 10th level, you can choose another two skill proficiencies to gain this benefit.",
+            "grants": [{ "expertise": { "count": 2 } }]
+        },
+        {
+            "id": "magical-secrets",
+            "display_name": "Magical Secrets",
+            "level": 10,
+            "summary": "By 10th level, you have plundered magical knowledge from a wide spectrum of disciplines. Choose two spells from any class, including this one. A spell you choose must be of a level you can cast, as shown on the Bard table, or a cantrip.\nThe chosen spells count as bard spells for you and are included in the number in the Spells Known column of the Bard table.\nYou learn two additional spells from any class at 14th level and again at 18th level."
+        },
+        {
+            "id": "ability-score-improvement-12",
+            "display_name": "Ability Score Improvement",
+            "level": 12,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "song-of-rest-d10",
+            "display_name": "Song of Rest (d10)",
+            "level": 13,
+            "summary": "Beginning at 2nd level, you can use soothing music or oration to help revitalize your wounded allies during a short rest. If you or any friendly creatures who can hear your performance regain hit points at the end of the short rest by spending one or more Hit Dice, each of those creatures regains an extra 1d6 hit points.\nThe extra hit points increase when you reach certain levels in this class: to 1d8 at 9th level, to 1d10 at 13th level, and to 1d12 at 17th level."
+        },
+        {
+            "id": "magical-secrets-14",
+            "display_name": "Magical Secrets",
+            "level": 14,
+            "summary": "By 10th level, you have plundered magical knowledge from a wide spectrum of disciplines. Choose two spells from any class, including this one. A spell you choose must be of a level you can cast, as shown on the Bard table, or a cantrip.\nThe chosen spells count as bard spells for you and are included in the number in the Spells Known column of the Bard table.\nYou learn two additional spells from any class at 14th level and again at 18th level."
+        },
+        {
+            "id": "peerless-skill",
+            "display_name": "Peerless Skill",
+            "level": 14,
+            "subclass_name": "College of Lore",
+            "summary": "Starting at 14th level, when you make an ability check, you can expend one use of Bardic Inspiration. Roll a Bardic Inspiration die and add the number rolled to your ability check. You can choose to do so after you roll the die for the ability check, but before the GM tells you whether you succeed or fail."
+        },
+        {
+            "id": "bardic-inspiration-d12",
+            "display_name": "Bardic Inspiration (d12)",
+            "level": 15,
+            "summary": "You can inspire others through stirring words or music. To do so, you use a bonus action on your turn to choose one creature other than yourself within 60 feet of you who can hear you. That creature gains one Bardic Inspiration die, a d6. Once within the next 10 minutes, the creature can roll the die and add the number rolled to one ability check, attack roll, or saving throw it makes. The creature can wait until after it rolls the d20 before deciding to use the Bardic Inspiration die, but must decide before the GM says whether the roll succeeds or fails. Once the Bardic Inspiration die is rolled, it is lost. A creature can have only one Bardic Inspiration die at a time.\nYou can use this feature a number of times equal to your Charisma modifier (a minimum of once). You regain any expended uses when you finish a long rest.\nYour Bardic Inspiration die changes when you reach certain levels in this class. The die becomes a d8 at 5th level, a d10 at 10th level, and a d12 at 15th level."
+        },
+        {
+            "id": "ability-score-improvement-16",
+            "display_name": "Ability Score Improvement",
+            "level": 16,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "song-of-rest-d12",
+            "display_name": "Song of Rest (d12)",
+            "level": 17,
+            "summary": "Beginning at 2nd level, you can use soothing music or oration to help revitalize your wounded allies during a short rest. If you or any friendly creatures who can hear your performance regain hit points at the end of the short rest by spending one or more Hit Dice, each of those creatures regains an extra 1d6 hit points.\nThe extra hit points increase when you reach certain levels in this class: to 1d8 at 9th level, to 1d10 at 13th level, and to 1d12 at 17th level."
+        },
+        {
+            "id": "magical-secrets-18",
+            "display_name": "Magical Secrets",
+            "level": 18,
+            "summary": "By 10th level, you have plundered magical knowledge from a wide spectrum of disciplines. Choose two spells from any class, including this one. A spell you choose must be of a level you can cast, as shown on the Bard table, or a cantrip.\nThe chosen spells count as bard spells for you and are included in the number in the Spells Known column of the Bard table.\nYou learn two additional spells from any class at 14th level and again at 18th level."
+        },
+        {
+            "id": "ability-score-improvement-19",
+            "display_name": "Ability Score Improvement",
+            "level": 19,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "superior-inspiration",
+            "display_name": "Superior Inspiration",
+            "level": 20,
+            "summary": "At 20th level, when you roll initiative and have no uses of Bardic Inspiration left, you regain one use."
+        }
+    ]
+}

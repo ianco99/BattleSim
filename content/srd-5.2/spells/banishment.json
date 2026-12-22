@@ -1,0 +1,24 @@
+{
+    "id": "banishment",
+    "display_name": "Banishment",
+    "level": 4,
+    "class_ids": ["cleric", "paladin", "sorcerer", "warlock", "wizard"],
+    "school": "abjuration",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "a pentacle" },
+    "range": { "distance": { "in_feet": 30 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+    "resolution": {
+        "saving_throw": { "ability": "charisma", "is_damage_halved_on_success": false }
+    },
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": [{ "impose_condition": { "condition": "incapacitated" } }],
+    "scaling": { "additional_targets": 1 },
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The target is gone from the battlefield while the spell lasts: move its token out of the way."
+        }
+    ],
+    "description": "One creature that you can see within range must succeed on a Charisma saving throw or be transported to a harmless demiplane for the duration. While there, the target has the Incapacitated condition. When the spell ends, the target reappears in the space it left or in the nearest unoccupied space if that space is occupied.\nIf the target is an Aberration, a Celestial, an Elemental, a Fey, or a Fiend, the target doesn't return if the spell lasts for 1 minute. The target is instead transported to a random location on a plane (GM's choice) associated with its creature type.\nYou can target one additional creature for each spell slot level above 4."
+}

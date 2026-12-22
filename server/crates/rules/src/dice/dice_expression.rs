@@ -1,11 +1,11 @@
 use std::fmt;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::dice::DiceExpressionError;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
-#[serde(try_from = "String")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(try_from = "String", into = "String")]
 pub struct DiceExpression {
     dice_count: u32,
     die_sides: u32,
@@ -16,6 +16,22 @@ impl DiceExpression {
     const DIE_MARKER: char = 'd';
     const IMPLICIT_DICE_COUNT: u32 = 1;
     const CRITICAL_HIT_DICE_MULTIPLIER: u32 = 2;
+
+    pub fn of(dice_count: u32, die_sides: u32) -> DiceExpression {
+        DiceExpression {
+            dice_count,
+            die_sides,
+            flat_modifier: 0,
+        }
+    }
+
+    pub fn flat(amount: i64) -> DiceExpression {
+        DiceExpression {
+            dice_count: 0,
+            die_sides: 0,
+            flat_modifier: amount,
+        }
+    }
 
     pub fn parse(text: &str) -> Result<DiceExpression, DiceExpressionError> {
         let mut compact_text: String = String::new();
@@ -143,6 +159,12 @@ impl TryFrom<String> for DiceExpression {
 
     fn try_from(text: String) -> Result<DiceExpression, DiceExpressionError> {
         DiceExpression::parse(&text)
+    }
+}
+
+impl From<DiceExpression> for String {
+    fn from(dice: DiceExpression) -> String {
+        dice.to_string()
     }
 }
 

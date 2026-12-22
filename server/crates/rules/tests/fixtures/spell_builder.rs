@@ -1,26 +1,25 @@
+use rules::actions::{ActionTargeting, CastingTime, ReactionTrigger};
 use rules::attacks::DamageType;
 use rules::battlefields::AreaShape;
 use rules::combatants::{Ability, CreatureType};
 use rules::conditions::ConditionKind;
 use rules::dice::DiceExpression;
-use rules::effects::Effect;
-use rules::spells::{
-    CastingTime, LastingEffect, ReactionTrigger, Spell, SpellAttackKind, SpellDuration,
-    SpellEndTrigger, SpellRange, SpellResolution, SpellScaling, SpellTargeting,
-};
+use rules::effects::{Effect, EffectDuration, EffectEndTrigger, LastingEffect};
+use rules::spells::{Spell, SpellAttackKind, SpellRange, SpellResolution, SpellScaling};
 
 pub struct SpellBuilder {
     spell: Spell,
 }
 
 impl SpellBuilder {
-    const ONE_MINUTE_OF_CONCENTRATION: SpellDuration = SpellDuration::Concentration { rounds: 10 };
+    const ONE_MINUTE_OF_CONCENTRATION: EffectDuration =
+        EffectDuration::Concentration { rounds: 10 };
 
     fn new(
         name: &str,
         level: u32,
         range: SpellRange,
-        targeting: SpellTargeting,
+        targeting: ActionTargeting,
         resolution: SpellResolution,
         effects: Vec<Effect>,
     ) -> SpellBuilder {
@@ -37,13 +36,15 @@ impl SpellBuilder {
                 resolution,
                 effects,
                 lasting_effects: Vec::new(),
-                duration: SpellDuration::Instantaneous,
+                duration: EffectDuration::Instantaneous,
                 end_triggers: Vec::new(),
                 is_spellcasting_modifier_added: false,
                 scaling: SpellScaling {
                     additional_dice: 1,
+                    additional_amount: 0,
                     additional_targets: 0,
                 },
+                outlasts_its_targets: false,
             },
         }
     }
@@ -194,7 +195,7 @@ impl SpellBuilder {
             "Hold Person",
             2,
             SpellRange::Distance { in_feet: 60 },
-            SpellTargeting::Creatures {
+            ActionTargeting::Creatures {
                 count: 1,
                 can_repeat_targets: false,
                 is_sight_required: true,
@@ -221,16 +222,16 @@ impl SpellBuilder {
             "Shield",
             1,
             SpellRange::Caster,
-            SpellTargeting::Caster,
+            ActionTargeting::Oneself,
             SpellResolution::Automatic,
             Vec::new(),
         )
         .lasting(
-            SpellDuration::Rounds { count: 1 },
+            EffectDuration::Rounds { count: 1 },
             LastingEffect::ArmorClassBonus { amount: 5 },
         )
         .lasting(
-            SpellDuration::Rounds { count: 1 },
+            EffectDuration::Rounds { count: 1 },
             LastingEffect::ImmunityToSpell {
                 spell_id: String::from("magic-missile"),
             },
@@ -255,7 +256,7 @@ impl SpellBuilder {
             Vec::new(),
         )
         .lasting(
-            SpellDuration::Concentration { rounds: 100 },
+            EffectDuration::Concentration { rounds: 100 },
             LastingEffect::ArmorClassBonus { amount: 2 },
         )
         .casting_time(CastingTime::BonusAction)
@@ -273,10 +274,10 @@ impl SpellBuilder {
             SpellBuilder::damage("4d6", DamageType::Radiant),
         )
         .lasting(
-            SpellDuration::UntilEndOfNextTurn,
+            EffectDuration::UntilEndOfNextTurn,
             LastingEffect::AttackersHaveAdvantage,
         )
-        .end_triggers(vec![SpellEndTrigger::TargetIsAttacked])
+        .end_triggers(vec![EffectEndTrigger::TargetIsAttacked])
     }
 
     pub fn invisibility() -> SpellBuilder {
@@ -289,25 +290,25 @@ impl SpellBuilder {
             Vec::new(),
         )
         .lasting(
-            SpellDuration::Concentration { rounds: 600 },
+            EffectDuration::Concentration { rounds: 600 },
             LastingEffect::ImposeCondition {
                 condition: ConditionKind::Invisible,
             },
         )
         .end_triggers(vec![
-            SpellEndTrigger::TargetAttacks,
-            SpellEndTrigger::TargetCastsSpell,
-            SpellEndTrigger::TargetDealsDamage,
+            EffectEndTrigger::TargetAttacks,
+            EffectEndTrigger::TargetCastsSpell,
+            EffectEndTrigger::TargetDealsDamage,
         ])
         .more_targets_when_upcast()
     }
 
-    pub fn end_triggers(mut self, end_triggers: Vec<SpellEndTrigger>) -> SpellBuilder {
+    pub fn end_triggers(mut self, end_triggers: Vec<EffectEndTrigger>) -> SpellBuilder {
         self.spell.end_triggers = end_triggers;
         self
     }
 
-    pub fn duration(mut self, duration: SpellDuration) -> SpellBuilder {
+    pub fn duration(mut self, duration: EffectDuration) -> SpellBuilder {
         self.spell.duration = duration;
         self
     }
@@ -336,7 +337,7 @@ impl SpellBuilder {
             name,
             3,
             range,
-            SpellTargeting::Area { shape },
+            ActionTargeting::Area { shape },
             SpellResolution::SavingThrow {
                 ability: Ability::Dexterity,
                 is_damage_halved_on_success: true,
@@ -349,13 +350,14 @@ impl SpellBuilder {
     fn more_targets_when_upcast(mut self) -> SpellBuilder {
         self.spell.scaling = SpellScaling {
             additional_dice: 0,
+            additional_amount: 0,
             additional_targets: 1,
         };
         self
     }
 
     fn repeats_targets(mut self) -> SpellBuilder {
-        if let SpellTargeting::Creatures {
+        if let ActionTargeting::Creatures {
             can_repeat_targets, ..
         } = &mut self.spell.targeting
         {
@@ -364,14 +366,14 @@ impl SpellBuilder {
         self
     }
 
-    fn lasting(mut self, duration: SpellDuration, effect: LastingEffect) -> SpellBuilder {
+    fn lasting(mut self, duration: EffectDuration, effect: LastingEffect) -> SpellBuilder {
         self.spell.duration = duration;
         self.spell.lasting_effects.push(effect);
         self
     }
 
-    fn creatures(count: u32, is_sight_required: bool) -> SpellTargeting {
-        SpellTargeting::Creatures {
+    fn creatures(count: u32, is_sight_required: bool) -> ActionTargeting {
+        ActionTargeting::Creatures {
             count,
             can_repeat_targets: false,
             is_sight_required,

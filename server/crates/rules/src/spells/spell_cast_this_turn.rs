@@ -1,6 +1,9 @@
-use crate::spells::{CastingTime, Spell};
+use serde::{Deserialize, Serialize};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+use crate::actions::CastingTime;
+use crate::spells::Spell;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct SpellCastThisTurn {
     pub spell_level: u32,
     pub casting_time: CastingTime,

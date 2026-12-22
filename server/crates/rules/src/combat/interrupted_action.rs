@@ -1,7 +1,9 @@
+use serde::{Deserialize, Serialize};
+
 use crate::combat::{PendingAction, ReactionSpellOffer};
 use crate::combatants::CombatantID;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InterruptedAction {
     pending_action: PendingAction,
     offers: Vec<ReactionSpellOffer>,

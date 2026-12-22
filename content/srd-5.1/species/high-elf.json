@@ -1,0 +1,58 @@
+{
+    "id": "high-elf",
+    "display_name": "High Elf",
+    "size": "medium",
+    "speed_in_feet": 30,
+    "features": [
+        {
+            "id": "ability-score-increase",
+            "display_name": "Ability Score Increase",
+            "summary": "Dexterity +2 and Intelligence +1.",
+            "grants": [
+                { "ability_score_increase": { "ability": "dexterity", "amount": 2 } },
+                { "ability_score_increase": { "ability": "intelligence", "amount": 1 } }
+            ]
+        },
+        {
+            "id": "darkvision",
+            "display_name": "Darkvision",
+            "summary": "You have superior vision in dark and dim conditions. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You cannot discern color in darkness, only shades of gray."
+        },
+        {
+            "id": "keen-senses",
+            "display_name": "Keen Senses",
+            "summary": "You have proficiency in the Perception skill.",
+            "grants": [{ "skill_proficiencies": ["perception"] }]
+        },
+        {
+            "id": "fey-ancestry",
+            "display_name": "Fey Ancestry",
+            "summary": "You have advantage on saving throws against being charmed, and magic cannot put you to sleep.",
+            "grants": [
+                { "trait": { "saving_throw_advantage_against": { "condition": "charmed" } } }
+            ]
+        },
+        {
+            "id": "trance",
+            "display_name": "Trance",
+            "summary": "Elves do not need to sleep. Instead, they meditate deeply, remaining semiconscious, for 4 hours a day. (The Common word for such meditation is \"trance.\") While meditating, you can dream after a fashion; such dreams are actually mental exercises that have become reflexive through years of practice. After resting this way, you gain the same benefit that a human does from 8 hours of sleep."
+        },
+        {
+            "id": "elf-weapon-training",
+            "display_name": "Elf Weapon Training",
+            "summary": "You have proficiency with the longsword, shortsword, shortbow, and longbow.",
+            "grants": [
+                {
+                    "weapon_training": {
+                        "weapon_ids": ["longsword", "shortsword", "shortbow", "longbow"]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "high-elf-cantrip",
+            "display_name": "High Elf Cantrip",
+            "summary": "You know one cantrip of your choice form the wizard spell list. Intelligence is your spellcasting ability for it."
+        }
+    ]
+}

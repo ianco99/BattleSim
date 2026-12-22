@@ -1,0 +1,12 @@
+{
+    "id": "acolyte",
+    "display_name": "Acolyte",
+    "features": [
+        {
+            "id": "skill-proficiencies",
+            "display_name": "Skill Proficiencies",
+            "summary": "Insight and Religion.",
+            "grants": [{ "skill_proficiencies": ["insight", "religion"] }]
+        }
+    ]
+}

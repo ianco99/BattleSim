@@ -1,0 +1,47 @@
+{
+    "id": "warding-bond",
+    "display_name": "Warding Bond",
+    "level": 2,
+    "class_ids": ["cleric"],
+    "school": "abjuration",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "A pair of platinum rings worth at least 50gp each, which you and the target must wear for the duration"
+    },
+    "range": "touch",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+    "resolution": "automatic",
+    "duration": { "rounds": { "count": 600 } },
+    "lasting_effects": [
+        { "armor_class_bonus": { "amount": 1 } },
+        { "saving_throw_bonus": { "dice": "1" } },
+        {
+            "damage_resistance": {
+                "damage_types": [
+                    "acid",
+                    "bludgeoning",
+                    "cold",
+                    "fire",
+                    "force",
+                    "lightning",
+                    "necrotic",
+                    "piercing",
+                    "poison",
+                    "psychic",
+                    "radiant",
+                    "slashing",
+                    "thunder"
+                ]
+            }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The caster takes the same damage as the target: run it by hand."
+        }
+    ],
+    "description": "This spell wards a willing creature you touch and creates a mystic connection between you and the target until the spell ends. While the target is within 60 feet of you, it gains a +1 bonus to AC and saving throws, and it has resistance to all damage. Also, each time it takes damage, you take the same amount of damage.\nThe spell ends if you drop to 0 hit points or if you and the target become separated by more than 60 feet.\nIt also ends if the spell is cast again on either of the connected creatures. You can also dismiss the spell as an action."
+}

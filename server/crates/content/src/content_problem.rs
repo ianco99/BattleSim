@@ -33,8 +33,14 @@ pub enum ContentProblem {
     SpecialActionWithoutEffects { special_action_name: String },
     #[error("\"{name}\" has {recharge}, which a d6 cannot both fail and succeed")]
     ImpossibleRecharge { name: String, recharge: Recharge },
+    #[error("\"{formula}\" is not a formula that can be calculated")]
+    InvalidFormula { formula: String },
+    #[error("{grant} is not something a feature can grant: {reason}")]
+    InvalidGrant { grant: String, reason: String },
     #[error("level {level} is above the highest spell level")]
     SpellLevelTooHigh { level: u32 },
+    #[error("it holds damage that was already rolled, which only the engine can create")]
+    DamageAlreadyRolled,
     #[error("the spell does nothing")]
     SpellWithoutEffects,
     #[error("the spell targets no creatures")]

@@ -2,6 +2,7 @@
     "id": "inflict-wounds",
     "display_name": "Inflict Wounds",
     "level": 1,
+    "class_ids": ["cleric"],
     "school": "necromancy",
     "casting_time": "action",
     "components": { "is_verbal": true, "is_somatic": true },
@@ -11,5 +12,6 @@
         "saving_throw": { "ability": "constitution", "is_damage_halved_on_success": true }
     },
     "effects": [{ "damage": { "dice": "2d10", "damage_type": "necrotic" } }],
-    "scaling": { "additional_dice": 1 }
+    "scaling": { "additional_dice": 1 },
+    "description": "A creature you touch makes a Constitution saving throw, taking 2d10 Necrotic damage on a failed save or half as much damage on a successful one.\nThe damage increases by 1d10 for each spell slot level above 1."
 }

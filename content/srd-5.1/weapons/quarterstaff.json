@@ -1,0 +1,9 @@
+{
+    "id": "quarterstaff",
+    "display_name": "Quarterstaff",
+    "category": "simple",
+    "damage": "1d6",
+    "damage_type": "bludgeoning",
+    "range": { "melee": { "reach_in_feet": 5 } },
+    "two_handed_damage": "1d8"
+}

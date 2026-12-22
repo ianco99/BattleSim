@@ -1,0 +1,19 @@
+{
+    "id": "jump",
+    "display_name": "Jump",
+    "level": 1,
+    "class_ids": ["druid", "ranger", "sorcerer", "wizard"],
+    "school": "transmutation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "A grasshopper's hind leg" },
+    "range": "touch",
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "You touch a creature. The creature's jump distance is tripled until the spell ends."
+}

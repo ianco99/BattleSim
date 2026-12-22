@@ -1,0 +1,21 @@
+{
+    "id": "dominate-monster",
+    "display_name": "Dominate Monster",
+    "level": 8,
+    "class_ids": ["bard", "sorcerer", "warlock", "wizard"],
+    "school": "enchantment",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": { "distance": { "in_feet": 60 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+    "resolution": { "saving_throw": { "ability": "wisdom", "is_damage_halved_on_success": false } },
+    "duration": { "concentration": { "rounds": 600 } },
+    "lasting_effects": [{ "impose_condition": { "condition": "charmed" } }],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The caster decides what the target does. The saving throw it repeats after taking damage is run by hand."
+        }
+    ],
+    "description": "You attempt to beguile a creature that you can see within range. It must succeed on a wisdom saving throw or be charmed by you for the duration. If you or creatures that are friendly to you are fighting it, it has advantage on the saving throw.\nWhile the creature is charmed, you have a telepathic link with it as long as the two of you are on the same plane of existence. You can use this telepathic link to issue commands to the creature while you are conscious (no action required), which it does its best to obey. You can specify a simple and general course of action, such as \"Attack that creature,\" \"Run over there,\" or \"Fetch that object.\" If the creature completes the order and doesn't receive further direction from you, it defends and preserves itself to the best of its ability.\nYou can use your action to take total and precise control of the target. Until the end of your next turn, the creature takes only the actions you choose, and doesn't do anything that you don't allow it to do. During this time, you can also cause the creature to use a reaction, but this requires you to use your own reaction as well.\nEach time the target takes damage, it makes a new wisdom saving throw against the spell. If the saving throw succeeds, the spell ends.\nAt Higher Levels. When you cast this spell with a 9th-level spell slot, the duration is concentration, up to 8 hours."
+}

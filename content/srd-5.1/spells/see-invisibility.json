@@ -1,0 +1,23 @@
+{
+    "id": "see-invisibility",
+    "display_name": "See Invisibility",
+    "level": 2,
+    "class_ids": ["bard", "sorcerer", "wizard"],
+    "school": "divination",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "A dash of talc and a small amount of silver powder"
+    },
+    "range": "self",
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "For the duration of the spell, you see invisible creatures and objects as if they were visible, and you can see through Ethereal. The ethereal objects and creatures appear ghostly translucent."
+}

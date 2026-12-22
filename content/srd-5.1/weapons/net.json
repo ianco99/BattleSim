@@ -1,0 +1,8 @@
+{
+    "id": "net",
+    "display_name": "Net",
+    "category": "martial",
+    "damage_type": "bludgeoning",
+    "range": { "ranged": { "normal_range_in_feet": 5, "long_range_in_feet": 15 } },
+    "thrown_range": { "ranged": { "normal_range_in_feet": 5, "long_range_in_feet": 15 } }
+}

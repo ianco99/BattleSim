@@ -1,10 +1,12 @@
-use crate::actions::{ActionCost, ReadiedAction};
+use serde::{Deserialize, Serialize};
+
+use crate::actions::{ActionAim, ActionCost, ReadiedAction};
 use crate::battlefields::Position;
 use crate::combatants::CombatantID;
 use crate::conditions::Condition;
-use crate::spells::SpellAim;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum Intent {
     Move {
         combatant_id: CombatantID,
@@ -53,14 +55,14 @@ pub enum Intent {
     },
     UseSpecialAction {
         combatant_id: CombatantID,
-        target_id: CombatantID,
         special_action_index: usize,
+        aim: ActionAim,
     },
     CastSpell {
         caster_id: CombatantID,
         spell_index: usize,
         casting_level: u32,
-        aim: SpellAim,
+        aim: ActionAim,
     },
     CastReactionSpell {
         caster_id: CombatantID,

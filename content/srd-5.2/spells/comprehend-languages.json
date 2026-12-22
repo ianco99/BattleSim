@@ -1,0 +1,19 @@
+{
+    "id": "comprehend-languages",
+    "display_name": "Comprehend Languages",
+    "level": 1,
+    "class_ids": ["bard", "sorcerer", "warlock", "wizard"],
+    "school": "divination",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "a pinch of soot and salt" },
+    "range": "self",
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "For the duration, you understand the literal meaning of any language that you hear or see signed. You also understand any written language that you see, but you must be touching the surface on which the words are written. It takes about 1 minute to read one page of text. This spell doesn't decode symbols or secret messages."
+}

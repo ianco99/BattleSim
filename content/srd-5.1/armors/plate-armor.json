@@ -1,0 +1,8 @@
+{
+    "id": "plate-armor",
+    "display_name": "Plate Armor",
+    "category": "heavy",
+    "base_armor_class": 18,
+    "minimum_strength": 15,
+    "has_stealth_disadvantage": true
+}

@@ -1,0 +1,21 @@
+{
+    "id": "control-weather",
+    "display_name": "Control Weather",
+    "level": 8,
+    "class_ids": ["cleric", "druid", "wizard"],
+    "school": "transmutation",
+    "casting_time": "longer_than_a_turn",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "burning incense" },
+    "range": "self",
+    "targeting": "self",
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 4800 } },
+    "outlasts_its_targets": true,
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot and keeps the concentration. The DM applies what the description says."
+        }
+    ],
+    "description": "You take control of the weather within 5 miles of you for the duration. You must be outdoors to cast this spell, and it ends early if you go indoors.\nWhen you cast the spell, you change the current weather conditions, which are determined by the GM. You can change precipitation, temperature, and wind. It takes 1d4 × 10 minutes for the new"
+}

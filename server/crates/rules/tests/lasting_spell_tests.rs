@@ -1,16 +1,15 @@
 mod fixtures;
 
-use fixtures::{Showdown, SpellBuilder, StatBlockBuilder};
-use rules::actions::SpecialActionDefinition;
+use fixtures::{Showdown, SpecialActionBuilder, SpellBuilder, StatBlockBuilder};
+use rules::actions::ActionAim;
 use rules::attacks::{AttackOutcome, DamageType};
 use rules::battlefields::Position;
 use rules::combat::{BattleEvent, DungeonMasterCommand, Intent, RuleViolation};
 use rules::combatants::{CombatantID, CreatureType, LifeState, StatBlock};
 use rules::conditions::{Condition, ConditionKind};
 use rules::dice::{D20Roll, DiceExpression};
-use rules::effects::Effect;
+use rules::effects::{Effect, EffectEndTrigger};
 use rules::rulesets::Edition;
-use rules::spells::{SpellAim, SpellEndTrigger};
 
 const HIT: u32 = 15;
 const FAILED_SAVE: u32 = 3;
@@ -79,7 +78,7 @@ fn bless_from_two_casters_counts_once() {
             caster_id: second_caster_id,
             spell_index: 0,
             casting_level: 1,
-            aim: SpellAim::Creatures {
+            aim: ActionAim::Creatures {
                 target_ids: vec![ally_id],
             },
         })
@@ -88,7 +87,7 @@ fn bless_from_two_casters_counts_once() {
 
     let events: Vec<BattleEvent> = showdown.attack_with(ally_id, enemy_id);
 
-    assert_eq!(showdown.combatant(ally_id).active_spells().all().len(), 2);
+    assert_eq!(showdown.combatant(ally_id).active_effects().all().len(), 2);
     assert_eq!(
         Showdown::attack_rolls_in(&events),
         vec![(D20Roll::Normal { die_result: 8 }, 9, AttackOutcome::Miss)]
@@ -421,26 +420,25 @@ fn invisibility_ends_when_its_target_casts_a_spell() {
 #[test]
 fn a_spell_without_the_damage_trigger_survives_dealing_damage() {
     for (end_triggers, is_still_invisible) in [
-        (vec![SpellEndTrigger::TargetAttacks], true),
+        (vec![EffectEndTrigger::TargetAttacks], true),
         (
             vec![
-                SpellEndTrigger::TargetAttacks,
-                SpellEndTrigger::TargetDealsDamage,
+                EffectEndTrigger::TargetAttacks,
+                EffectEndTrigger::TargetDealsDamage,
             ],
             false,
         ),
     ] {
         let breather: StatBlock = StatBlockBuilder::new("Breather")
             .hit_points(60)
-            .special_action(SpecialActionDefinition {
-                name: String::from("Fire Breath"),
-                range_in_feet: 5,
-                recharge: None,
-                effects: vec![Effect::Damage {
-                    dice: DiceExpression::parse("1d6").unwrap(),
-                    damage_type: DamageType::Fire,
-                }],
-            })
+            .special_action(
+                SpecialActionBuilder::new("Fire Breath")
+                    .effect(Effect::Damage {
+                        dice: DiceExpression::parse("1d6").unwrap(),
+                        damage_type: DamageType::Fire,
+                    })
+                    .build(),
+            )
             .build();
         let mut showdown: Showdown = Showdown::start(
             Edition::Srd52,
@@ -467,8 +465,10 @@ fn a_spell_without_the_damage_trigger_survives_dealing_damage() {
             .battle
             .submit(Intent::UseSpecialAction {
                 combatant_id: breather_id,
-                target_id: enemy_id,
                 special_action_index: 0,
+                aim: ActionAim::Creatures {
+                    target_ids: vec![enemy_id],
+                },
             })
             .unwrap();
 
@@ -509,6 +509,12 @@ fn spells_end_on_creatures_that_die() {
     showdown.deal_damage(ally_id, 60);
 
     assert_eq!(showdown.combatant(ally_id).life_state(), LifeState::Dead);
-    assert!(showdown.combatant(ally_id).active_spells().all().is_empty());
+    assert!(
+        showdown
+            .combatant(ally_id)
+            .active_effects()
+            .all()
+            .is_empty()
+    );
     assert!(!showdown.is_concentrating(showdown.caster_id));
 }

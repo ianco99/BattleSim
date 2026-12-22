@@ -1,0 +1,21 @@
+{
+    "id": "dissonant-whispers",
+    "display_name": "Dissonant Whispers",
+    "level": 1,
+    "class_ids": ["bard"],
+    "school": "enchantment",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": false },
+    "range": { "distance": { "in_feet": 60 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+    "resolution": { "saving_throw": { "ability": "wisdom", "is_damage_halved_on_success": true } },
+    "effects": [{ "damage": { "dice": "3d6", "damage_type": "psychic" } }],
+    "scaling": { "additional_dice": 1 },
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "On a failure the target also uses its reaction to move away."
+        }
+    ],
+    "description": "One creature of your choice that you can see within range hears a discordant melody in its mind. The target makes a Wisdom saving throw. On a failed save, it takes 3d6 Psychic damage and must immediately use its Reaction, if available, to move as far away from you as it can, using the safest route. On a successful save, the target takes half as much damage only.\nThe damage increases by 1d6 for each spell slot level above 1."
+}

@@ -1,0 +1,22 @@
+{
+    "id": "protection-from-poison",
+    "display_name": "Protection from Poison",
+    "level": 2,
+    "class_ids": ["cleric", "druid", "paladin", "ranger"],
+    "school": "abjuration",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": "touch",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+    "resolution": "automatic",
+    "effects": [{ "end_condition": { "condition": "poisoned" } }],
+    "duration": { "rounds": { "count": 600 } },
+    "lasting_effects": [{ "damage_resistance": { "damage_types": ["poison"] } }],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The advantage on saving throws against poison is run by hand."
+        }
+    ],
+    "description": "You touch a creature and end the Poisoned condition on it. For the duration, the target has Advantage on saving throws to avoid or end the Poisoned condition, and it has Resistance to Poison damage."
+}

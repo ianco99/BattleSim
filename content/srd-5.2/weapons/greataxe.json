@@ -1,0 +1,11 @@
+{
+    "id": "greataxe",
+    "display_name": "Greataxe",
+    "category": "martial",
+    "damage": "1d12",
+    "damage_type": "slashing",
+    "range": { "melee": { "reach_in_feet": 5 } },
+    "is_heavy": true,
+    "is_two_handed": true,
+    "mastery": "cleave"
+}

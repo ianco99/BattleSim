@@ -2,6 +2,7 @@
     "id": "healing-word",
     "display_name": "Healing Word",
     "level": 1,
+    "class_ids": ["bard", "cleric", "druid"],
     "school": "abjuration",
     "casting_time": "bonus_action",
     "components": { "is_verbal": true, "is_somatic": false },
@@ -10,5 +11,6 @@
     "resolution": "automatic",
     "effects": [{ "heal": { "dice": "2d4" } }],
     "is_spellcasting_modifier_added": true,
-    "scaling": { "additional_dice": 2 }
+    "scaling": { "additional_dice": 2 },
+    "description": "A creature of your choice that you can see within range regains Hit Points equal to 2d4 plus your spellcasting ability modifier.\nThe healing increases by 2d4 for each spell slot level above 1."
 }

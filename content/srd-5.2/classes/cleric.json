@@ -1,0 +1,324 @@
+{
+    "id": "cleric",
+    "display_name": "Cleric",
+    "subclass_name": "Life Domain",
+    "hit_die": 8,
+    "saving_throw_proficiencies": ["wisdom", "charisma"],
+    "skill_choices": {
+        "count": 2,
+        "skills": ["history", "insight", "medicine", "persuasion", "religion"]
+    },
+    "armor_training": ["light", "medium", "shield"],
+    "weapon_training": ["simple"],
+    "spellcasting": {
+        "ability": "wisdom",
+        "cantrips_formula": "by_level(1, 3, 4, 4, 10, 5)",
+        "prepared_spells_formula": "by_level(1, 4, 2, 5, 3, 6, 4, 7, 5, 9, 6, 10, 7, 11, 8, 12, 9, 14, 10, 15, 11, 16, 13, 17, 15, 18, 17, 19, 18, 20, 19, 21, 20, 22)",
+        "spell_slots_by_level": [
+            [2],
+            [3],
+            [4, 2],
+            [4, 3],
+            [4, 3, 2],
+            [4, 3, 3],
+            [4, 3, 3, 1],
+            [4, 3, 3, 2],
+            [4, 3, 3, 3, 1],
+            [4, 3, 3, 3, 2],
+            [4, 3, 3, 3, 2, 1],
+            [4, 3, 3, 3, 2, 1],
+            [4, 3, 3, 3, 2, 1, 1],
+            [4, 3, 3, 3, 2, 1, 1],
+            [4, 3, 3, 3, 2, 1, 1, 1],
+            [4, 3, 3, 3, 2, 1, 1, 1],
+            [4, 3, 3, 3, 2, 1, 1, 1, 1],
+            [4, 3, 3, 3, 3, 1, 1, 1, 1],
+            [4, 3, 3, 3, 3, 2, 1, 1, 1],
+            [4, 3, 3, 3, 3, 2, 2, 1, 1]
+        ]
+    },
+    "features": [
+        {
+            "id": "spellcasting",
+            "display_name": "Spellcasting",
+            "level": 1,
+            "summary": "You have learned to cast spells through prayer and meditation. See \"Spells\" for the rules on spellcasting. The information below details how you use those rules with Cleric spells, which appear on the Cleric spell list later in the class's description.\nCantrips. You know three cantrips of your choice from the Cleric spell list. Guidance, Sacred Flame, and Thaumaturgy are recommended.\nWhenever you gain a Cleric level, you can replace one of your cantrips with another cantrip of your choice from the Cleric spell list.\nWhen you reach Cleric levels 4 and 10, you learn another cantrip of your choice from the Cleric spell list, as shown in the Cantrips column of the Cleric Features table.\nSpell Slots. The Cleric Features table shows how many spell slots you have to cast your level 1+ spells. You regain all expended slots when you finish a Long Rest.\nPrepared Spells of Level 1+. You prepare the list of level 1+ spells that are available for you to cast with this feature. To start, choose four level 1 spells from the Cleric spell list. Bless, Cure Wounds, Guiding Bolt, and Shield of Faith are recommended.\nThe number of spells on your list increases as you gain Cleric levels, as shown in the Prepared Spells column of the Cleric Features table. Whenever that number increases, choose additional spells from the Cleric spell list until the number of spells on your list matches the number on the table. The chosen spells must be of a level for which you have spell slots. For example, if you're a level 3 Cleric, your list of prepared spells can include six spells of levels 1 and 2 in any combination.\nIf another Cleric feature gives you spells that you always have prepared, those spells don't count against the number of spells you can prepare with this feature, but those spells otherwise count as Cleric spells for you.\nChanging Your Prepared Spells. Whenever you finish a Long Rest, you can change your list of prepared spells, replacing any of the spells there with other Cleric spells for which you have spell slots.\nSpellcasting Ability. Wisdom is your spellcasting ability for your Cleric spells.\nSpellcasting Focus. You can use a Holy Symbol as a Spellcasting Focus for your Cleric spells."
+        },
+        {
+            "id": "divine-order",
+            "display_name": "Divine Order",
+            "level": 1,
+            "summary": "You have dedicated yourself to one of the following sacred roles of your choice.\nProtector. Trained for battle, you gain proficiency with Martial weapons and training with Heavy armor.\nThaumaturge. You know one extra cantrip from the Cleric spell list. In addition, your mystical connection to the divine gives you a bonus to your Intelligence (Arcana or Religion) checks. The bonus equals your Wisdom modifier (minimum of +1).",
+            "options": {
+                "count_formula": "1",
+                "choices": [
+                    {
+                        "id": "protector",
+                        "display_name": "Protector",
+                        "summary": "Proficiency with Martial weapons and training with Heavy armor.",
+                        "grants": [
+                            { "weapon_training": { "categories": ["martial"] } },
+                            { "armor_training": { "categories": ["heavy"] } }
+                        ]
+                    },
+                    {
+                        "id": "thaumaturge",
+                        "display_name": "Thaumaturge",
+                        "summary": "One extra cantrip, and a bonus on Arcana and Religion checks equal to the Wisdom modifier.",
+                        "manual_part": "The extra cantrip and the bonus on checks are run by hand."
+                    }
+                ]
+            }
+        },
+        {
+            "id": "channel-divinity",
+            "display_name": "Channel Divinity",
+            "level": 2,
+            "summary": "You can channel divine energy directly from the Outer Planes to fuel magical effects. You start with two such effects: Divine Spark and Turn Undead, each of which is described below. Each time you use this class's Channel Divinity, choose which Channel Divinity effect from this class to create. You gain additional effect options at higher Cleric levels.\nYou can use this class's Channel Divinity twice. You regain one of its expended uses when you finish a Short Rest, and you regain all expended uses when you finish a Long Rest. You gain additional uses when you reach certain Cleric levels, as shown in the Channel Divinity column of the Cleric Features table.\nIf a Channel Divinity effect requires a saving throw, the DC equals the spell save DC from this class's Spellcasting feature.\nDivine Spark. As a Magic action, you point your Holy Symbol at another creature you can see within 30 feet of yourself and focus divine energy at it.\nRoll 1d8 and add your Wisdom modifier. You either restore Hit Points to the creature equal to that total or force the creature to make a Constitution saving throw. On a failed save, the creature takes Necrotic or Radiant damage (your choice) equal to that total. On a successful save, the creature takes half as much damage (round down).\nYou roll an additional d8 when you reach Cleric levels 7 (2d8), 13 (3d8), and 18 (4d8).\nTurn Undead. As a Magic action, you present your Holy Symbol and censure Undead creatures. Each Undead of your choice within 30 feet of you must make a Wisdom saving throw. If the creature fails its save, it has the Frightened and Incapacitated conditions for 1 minute. For that duration, it tries\nto move as far from you as it can on its turns. This effect ends early on the creature if it takes any damage, if you have the Incapacitated condition, or if you die.",
+            "grants": [
+                {
+                    "resource": {
+                        "name": "Channel Divinity",
+                        "maximum": "=by_level(2, 2, 6, 3, 18, 4)"
+                    }
+                },
+                {
+                    "special_action": {
+                        "name": "Divine Spark (heal)",
+                        "cost": "action",
+                        "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+                        "range_in_feet": 30,
+                        "resource_cost": { "resource": "Channel Divinity", "amount": 1 },
+                        "effects": [
+                            {
+                                "heal": {
+                                    "dice": "{by_level(2, 1, 7, 2, 13, 3, 18, 4)}d8+{wisdom}"
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "special_action": {
+                        "name": "Divine Spark (harm)",
+                        "cost": "action",
+                        "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+                        "range_in_feet": 30,
+                        "resource_cost": { "resource": "Channel Divinity", "amount": 1 },
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "constitution",
+                                        "difficulty_class": "=8 + proficiency + wisdom"
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "damage": {
+                                                "dice": "{by_level(2, 1, 7, 2, 13, 3, 18, 4)}d8+{wisdom}",
+                                                "damage_type": "radiant"
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": true
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "special_action": {
+                        "name": "Turn Undead",
+                        "cost": "action",
+                        "targeting": {
+                            "area": { "shape": { "emanation": { "radius_in_feet": 30 } } }
+                        },
+                        "resource_cost": { "resource": "Channel Divinity", "amount": 1 },
+                        "effects": [
+                            {
+                                "only_if": {
+                                    "requirement": {
+                                        "target_is_one_of": { "creature_types": ["undead"] }
+                                    },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "wisdom",
+                                                    "difficulty_class": "=8 + proficiency + wisdom"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "start_lasting_effects": {
+                                                            "lasting_effect_group": {
+                                                                "effect_id": "Turn Undead",
+                                                                "duration": {
+                                                                    "rounds": { "count": 10 }
+                                                                },
+                                                                "effects": [
+                                                                    {
+                                                                        "impose_condition": {
+                                                                            "condition": "frightened"
+                                                                        }
+                                                                    },
+                                                                    {
+                                                                        "impose_condition": {
+                                                                            "condition": "incapacitated"
+                                                                        }
+                                                                    }
+                                                                ],
+                                                                "end_triggers": [
+                                                                    "target_is_damaged"
+                                                                ]
+                                                            }
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": false
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "manual_part": "The necrotic version of Divine Spark is run by hand."
+        },
+        {
+            "id": "disciple-of-life",
+            "display_name": "Disciple of Life",
+            "level": 3,
+            "subclass_name": "Life Domain",
+            "summary": "When a spell you cast with a spell slot restores Hit Points to a creature, that creature regains additional Hit Points on the turn you cast the spell. The additional Hit Points equal 2 plus the spell slot's level."
+        },
+        {
+            "id": "life-domain-spells",
+            "display_name": "Life Domain Spells",
+            "level": 3,
+            "subclass_name": "Life Domain",
+            "summary": "Your connection to this divine domain ensures you always have certain spells ready. When you reach a Cleric level specified in the Life Domain Spells table, you thereafter always have the listed spells prepared.\nLife Domain Spells\nCleric Level | Prepared Spells\n3 | Aid, Bless, Cure Wounds, Lesser Restoration\n5 | Mass Healing Word, Revivify\n7 | Aura of Life, Death Ward\n9 | Greater Restoration, Mass Cure Wounds",
+            "grants": [
+                {
+                    "leveled_spells": [
+                        {
+                            "level": 3,
+                            "spell_ids": ["aid", "bless", "cure-wounds", "lesser-restoration"]
+                        },
+                        { "level": 5, "spell_ids": ["mass-healing-word", "revivify"] },
+                        { "level": 7, "spell_ids": ["aura-of-life", "death-ward"] },
+                        { "level": 9, "spell_ids": ["greater-restoration", "mass-cure-wounds"] }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "preserve-life",
+            "display_name": "Preserve Life",
+            "level": 3,
+            "subclass_name": "Life Domain",
+            "summary": "As a Magic action, you present your Holy Symbol and expend a use of your Channel Divinity to evoke healing energy that can restore a number of Hit Points equal to five times your Cleric level. Choose Bloodied creatures within 30 feet of yourself (which can include you), and divide those Hit Points among them. This feature can restore a creature to no more than half its Hit Point maximum.",
+            "grants": [
+                {
+                    "special_action": {
+                        "name": "Preserve Life",
+                        "cost": "action",
+                        "targeting": "self",
+                        "resource_cost": { "resource": "Channel Divinity", "amount": 1 },
+                        "manual_effect": "Share {5 * level} hit points of healing among bloodied creatures within 30 feet, none of them above half its maximum."
+                    }
+                }
+            ]
+        },
+        {
+            "id": "ability-score-improvement",
+            "display_name": "Ability Score Improvement",
+            "level": 4,
+            "summary": "You gain the Ability Score Improvement feat (see \"Feats\") or another feat of your choice for which you qualify. You gain this feature again at Cleric levels 8, 12, and 16.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "sear-undead",
+            "display_name": "Sear Undead",
+            "level": 5,
+            "summary": "Whenever you use Turn Undead, you can roll a number of d8s equal to your Wisdom modifier (minimum of 1d8) and add the rolls together. Each Undead that fails its saving throw against that use of Turn Undead takes Radiant damage equal to the roll's total. This damage doesn't end the turn effect."
+        },
+        {
+            "id": "blessed-healer",
+            "display_name": "Blessed Healer",
+            "level": 6,
+            "subclass_name": "Life Domain",
+            "summary": "The healing spells you cast on others heal you as well. Immediately after you cast a spell with a spell slot that restores Hit Points to one or more creatures other than yourself, you regain Hit Points equal to 2 plus the spell slot's level."
+        },
+        {
+            "id": "blessed-strikes",
+            "display_name": "Blessed Strikes",
+            "level": 7,
+            "summary": "Divine power infuses you in battle. You gain one of the following options of your choice (if you get either option from a Cleric subclass in an older book, use only the option you choose for this feature).\nDivine Strike. Once on each of your turns when you hit a creature with an attack roll using a weapon, you can cause the target to take an extra 1d8 Necrotic or Radiant damage (your choice).\nPotent Spellcasting. Add your Wisdom modifier to the damage you deal with any Cleric cantrip.",
+            "options": {
+                "count_formula": "1",
+                "choices": [
+                    {
+                        "id": "divine-strike",
+                        "display_name": "Divine Strike",
+                        "summary": "Once on each of its turns, a weapon hit deals an extra 1d8 Necrotic or Radiant damage (2d8 from level 14).",
+                        "grants": [
+                            {
+                                "trait": {
+                                    "extra_damage_once_per_turn": {
+                                        "name": "Divine Strike",
+                                        "dice": "{by_level(7, 1, 14, 2)}d8",
+                                        "damage_type": "radiant"
+                                    }
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "potent-spellcasting",
+                        "display_name": "Potent Spellcasting",
+                        "summary": "Add the Wisdom modifier to the damage of Cleric cantrips.",
+                        "grants": ["modifier_on_cantrips"]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "divine-intervention",
+            "display_name": "Divine Intervention",
+            "level": 10,
+            "summary": "You can call on your deity or pantheon to intervene on your behalf. As a Magic action, choose any Cleric spell of level 5 or lower that doesn't require a\nReaction to cast. As part of the same action, you cast that spell without expending a spell slot or needing Material components. You can't use this feature again until you finish a Long Rest."
+        },
+        {
+            "id": "improved-blessed-strikes",
+            "display_name": "Improved Blessed Strikes",
+            "level": 14,
+            "summary": "The option you chose for Blessed Strikes grows more powerful.\nDivine Strike. The extra damage of your Divine Strike increases to 2d8.\nPotent Spellcasting. When you cast a Cleric cantrip and deal damage to a creature with it, you can give vitality to yourself or another creature within 60 feet of yourself, granting a number of Temporary Hit Points equal to twice your Wisdom modifier."
+        },
+        {
+            "id": "supreme-healing",
+            "display_name": "Supreme Healing",
+            "level": 17,
+            "subclass_name": "Life Domain",
+            "summary": "When you would normally roll one or more dice to restore Hit Points to a creature with a spell or Channel Divinity, don't roll those dice for the healing; instead use the highest number possible for each die. For example, instead of restoring 2d6 Hit Points to a creature with a spell, you restore 12."
+        },
+        {
+            "id": "epic-boon",
+            "display_name": "Epic Boon",
+            "level": 19,
+            "summary": "You gain an Epic Boon feat (see \"Feats\") or another feat of your choice for which you qualify. Boon of Fate is recommended.",
+            "grants": [
+                { "ability_score_points": { "count": 1 } },
+                { "ability_score_maximum": { "maximum": 30 } }
+            ],
+            "manual_part": "The Epic Boon feat itself is run by hand. Its ability point can be spent here."
+        },
+        {
+            "id": "greater-divine-intervention",
+            "display_name": "Greater Divine Intervention",
+            "level": 20,
+            "summary": "You can call on even more powerful divine intervention. When you use your Divine Intervention feature, you can choose Wish when you select a spell.\nIf you do so, you can't use Divine Intervention again until you finish 2d4 Long Rests."
+        }
+    ]
+}

@@ -1,0 +1,25 @@
+{
+    "id": "charm-person",
+    "display_name": "Charm Person",
+    "level": 1,
+    "class_ids": ["bard", "druid", "sorcerer", "warlock", "wizard"],
+    "school": "enchantment",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": { "distance": { "in_feet": 30 } },
+    "targeting": {
+        "creatures": { "count": 1, "is_sight_required": true, "creature_type": "humanoid" }
+    },
+    "resolution": { "saving_throw": { "ability": "wisdom", "is_damage_halved_on_success": false } },
+    "duration": { "rounds": { "count": 600 } },
+    "lasting_effects": [{ "impose_condition": { "condition": "charmed" } }],
+    "end_triggers": ["target_is_damaged"],
+    "scaling": { "additional_targets": 1 },
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "A target that is being fought has advantage on the saving throw: roll it by hand if that matters."
+        }
+    ],
+    "description": "You attempt to charm a humanoid you can see within range. It must make a wisdom saving throw, and does so with advantage if you or your companions are fighting it. If it fails the saving throw, it is charmed by you until the spell ends or until you or your companions do anything harmful to it. The charmed creature regards you as a friendly acquaintance. When the spell ends, the creature knows it was charmed by you.\nAt Higher Levels. When you cast this spell using a spell slot of 2nd level or higher, you can target one additional creature for each slot level above 1st. The creatures must be within 30 feet of each other when you target them."
+}

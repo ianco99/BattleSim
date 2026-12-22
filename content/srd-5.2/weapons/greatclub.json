@@ -1,0 +1,10 @@
+{
+    "id": "greatclub",
+    "display_name": "Greatclub",
+    "category": "simple",
+    "damage": "1d8",
+    "damage_type": "bludgeoning",
+    "range": { "melee": { "reach_in_feet": 5 } },
+    "is_two_handed": true,
+    "mastery": "push"
+}

@@ -1,0 +1,8 @@
+{
+    "id": "sling",
+    "display_name": "Sling",
+    "category": "simple",
+    "damage": "1d4",
+    "damage_type": "bludgeoning",
+    "range": { "ranged": { "normal_range_in_feet": 30, "long_range_in_feet": 120 } }
+}

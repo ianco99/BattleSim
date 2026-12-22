@@ -1,0 +1,21 @@
+{
+    "id": "circle-of-death",
+    "display_name": "Circle of Death",
+    "level": 6,
+    "class_ids": ["sorcerer", "warlock", "wizard"],
+    "school": "necromancy",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "The powder of a crushed black pearl worth at least 500 gp"
+    },
+    "range": { "distance": { "in_feet": 150 } },
+    "targeting": { "area": { "shape": { "sphere": { "radius_in_feet": 60 } } } },
+    "resolution": {
+        "saving_throw": { "ability": "constitution", "is_damage_halved_on_success": true }
+    },
+    "effects": [{ "damage": { "dice": "8d6", "damage_type": "necrotic" } }],
+    "scaling": { "additional_dice": 2 },
+    "description": "A sphere of negative energy ripples out in a 60-foot radius sphere from a point within range. Each creature in that area must make a constitution saving throw. A target takes 8d6 necrotic damage on a failed save, or half as much damage on a successful one.\nAt Higher Levels. When you cast this spell using a spell slot of 7th level or higher, the damage increases by 2d6 for each slot level above 6th."
+}

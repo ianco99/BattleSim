@@ -1,0 +1,10 @@
+{
+    "id": "whip",
+    "display_name": "Whip",
+    "category": "martial",
+    "damage": "1d4",
+    "damage_type": "slashing",
+    "range": { "melee": { "reach_in_feet": 10 } },
+    "is_finesse": true,
+    "mastery": "slow"
+}

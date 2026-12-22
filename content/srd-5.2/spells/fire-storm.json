@@ -1,0 +1,22 @@
+{
+    "id": "fire-storm",
+    "display_name": "Fire Storm",
+    "level": 7,
+    "class_ids": ["cleric", "druid", "sorcerer"],
+    "school": "evocation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": { "distance": { "in_feet": 150 } },
+    "targeting": { "creatures": { "count": 20, "is_sight_required": true } },
+    "resolution": {
+        "saving_throw": { "ability": "dexterity", "is_damage_halved_on_success": true }
+    },
+    "effects": [{ "damage": { "dice": "7d10", "damage_type": "fire" } }],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "Pick the creatures inside the ten 10-foot cubes by hand."
+        }
+    ],
+    "description": "A storm of fire appears within range. The area of the storm consists of up to ten 10-foot Cubes, which you arrange as you like. Each Cube must be contiguous with at least one other Cube. Each creature in the area makes a Dexterity saving throw, taking 7d10 Fire damage on a failed save or half as much damage on a successful one.\nFlammable objects in the area that aren't being worn or carried start burning."
+}

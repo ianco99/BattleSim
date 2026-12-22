@@ -1,0 +1,27 @@
+{
+    "id": "weird",
+    "display_name": "Weird",
+    "level": 9,
+    "class_ids": ["wizard"],
+    "school": "illusion",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": { "distance": { "in_feet": 120 } },
+    "targeting": { "area": { "shape": { "sphere": { "radius_in_feet": 30 } } } },
+    "resolution": {
+        "saving_throw": {
+            "ability": "wisdom",
+            "is_damage_halved_on_success": false,
+            "is_repeated_each_turn": true
+        }
+    },
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": [{ "impose_condition": { "condition": "frightened" } }],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The 4d10 psychic damage after each failed saving throw is run by hand."
+        }
+    ],
+    "description": "Drawing on the deepest fears of a group of creatures, you create illusory creatures in their minds, visible only to them. Each creature in a 30-foot-radius sphere centered on a point of your choice within range must make a wisdom saving throw. On a failed save, a creature becomes frightened for the duration. The illusion calls on the creature's deepest fears, manifesting its worst nightmares as an implacable threat. At the start of each of the frightened creature's turns, it must succeed on a wisdom saving throw or take 4d10 psychic damage. On a successful save, the spell ends for that creature."
+}

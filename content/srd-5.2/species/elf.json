@@ -1,0 +1,62 @@
+{
+    "id": "elf",
+    "display_name": "Elf",
+    "size": "medium",
+    "speed_in_feet": 30,
+    "features": [
+        {
+            "id": "darkvision",
+            "display_name": "Darkvision",
+            "summary": "You have Darkvision with a range of 60 feet."
+        },
+        {
+            "id": "elven-lineage",
+            "display_name": "Elven Lineage",
+            "summary": "You are part of a lineage that grants you supernatural abilities. Choose a lineage from the Elven Lineages table. You gain the level 1 benefit of that lineage.\nWhen you reach character levels 3 and 5, you learn a higher-level spell, as shown on the table.\nYou always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have of the appropriate level.\nElven Lineages\nDrow\nLevel 1. The range of your Darkvision increases to 120 feet. You also know the Dancing Lights cantrip.\nLevel 3. Faerie Fire\nLevel 5. Darkness\nHigh Elf\nLevel 1. You know the Prestidigitation cantrip. Whenever you finish a Long Rest, you can replace that cantrip with a different cantrip from the Wizard spell list.\nLevel 3. Detect Magic\nLevel 5. Misty Step\nWood Elf\nLevel 1. Your Speed increases to 35 feet. You also know the Druidcraft cantrip.\nLevel 3. Longstrider\nLevel 5. Pass without Trace\nIntelligence, Wisdom, or Charisma is your spellcasting ability for the spells you cast with this trait (choose the ability when you select the lineage).",
+            "options": {
+                "count_formula": "1",
+                "choices": [
+                    {
+                        "id": "lineage-drow",
+                        "display_name": "Drow",
+                        "summary": "Darkvision of 120 feet and the Dancing Lights cantrip. Faerie Fire from level 3 and Darkness from level 5, once per Long Rest each.",
+                        "manual_part": "The spells of the lineage are run by hand."
+                    },
+                    {
+                        "id": "lineage-high-elf",
+                        "display_name": "High Elf",
+                        "summary": "The Prestidigitation cantrip. Detect Magic from level 3 and Misty Step from level 5, once per Long Rest each.",
+                        "manual_part": "The spells of the lineage are run by hand."
+                    },
+                    {
+                        "id": "lineage-wood-elf",
+                        "display_name": "Wood Elf",
+                        "summary": "A speed of 35 feet and the Druidcraft cantrip. Longstrider from level 3 and Pass without Trace from level 5, once per Long Rest each.",
+                        "grants": [{ "speed": { "in_feet": 5 } }],
+                        "manual_part": "The spells of the lineage are run by hand."
+                    }
+                ]
+            }
+        },
+        {
+            "id": "fey-ancestry",
+            "display_name": "Fey Ancestry",
+            "summary": "You have Advantage on saving throws you make to avoid or end the Charmed condition.",
+            "grants": [
+                { "trait": { "saving_throw_advantage_against": { "condition": "charmed" } } }
+            ]
+        },
+        {
+            "id": "keen-senses",
+            "display_name": "Keen Senses",
+            "summary": "You have proficiency in the Insight, Perception, or Survival skill.",
+            "grants": [{ "skill_choices": { "count": 1 } }],
+            "manual_part": "Choose Insight, Perception or Survival."
+        },
+        {
+            "id": "trance",
+            "display_name": "Trance",
+            "summary": "You don't need to sleep, and magic can't put you to sleep. You can finish a Long Rest in 4 hours if you spend those hours in a trancelike meditation, during which you retain consciousness."
+        }
+    ]
+}

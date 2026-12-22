@@ -1,0 +1,36 @@
+{
+    "id": "foresight",
+    "display_name": "Foresight",
+    "level": 9,
+    "class_ids": ["bard", "druid", "warlock", "wizard"],
+    "school": "divination",
+    "casting_time": "longer_than_a_turn",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "A hummingbird feather" },
+    "range": "touch",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+    "resolution": "automatic",
+    "duration": { "rounds": { "count": 4800 } },
+    "lasting_effects": [
+        { "attack_advantage": {} },
+        {
+            "saving_throw_advantage": {
+                "abilities": [
+                    "strength",
+                    "dexterity",
+                    "constitution",
+                    "intelligence",
+                    "wisdom",
+                    "charisma"
+                ]
+            }
+        },
+        "attackers_have_disadvantage"
+    ],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The advantage on ability checks is run by hand."
+        }
+    ],
+    "description": "You touch a willing creature and bestow a limited ability to see into the immediate future. For the duration, the target can't be surprised and has advantage on attack rolls, ability checks, and saving throws. Additionally, other creatures have disadvantage on attack rolls against the target for the duration.\nThis spell immediately ends if you cast it again before its duration ends."
+}

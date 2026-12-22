@@ -1,0 +1,16 @@
+{
+    "id": "mass-healing-word",
+    "display_name": "Mass Healing Word",
+    "level": 3,
+    "class_ids": ["cleric"],
+    "school": "evocation",
+    "casting_time": "bonus_action",
+    "components": { "is_verbal": true, "is_somatic": false },
+    "range": { "distance": { "in_feet": 60 } },
+    "targeting": { "creatures": { "count": 6, "is_sight_required": true } },
+    "resolution": "automatic",
+    "effects": [{ "heal": { "dice": "1d4" } }],
+    "is_spellcasting_modifier_added": true,
+    "scaling": { "additional_dice": 1 },
+    "description": "As you call out words of restoration, up to six creatures of your choice that you can see within range regain hit points equal to 1d4 + your spellcasting ability modifier. This spell has no effect on undead or constructs.\nAt Higher Levels. When you cast this spell using a spell slot of 4th level or higher, the healing increases by 1d4 for each slot level above 3rd."
+}

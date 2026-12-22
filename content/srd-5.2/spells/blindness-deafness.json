@@ -1,0 +1,28 @@
+{
+    "id": "blindness-deafness",
+    "display_name": "Blindness/Deafness",
+    "level": 2,
+    "class_ids": ["bard", "cleric", "sorcerer", "wizard"],
+    "school": "transmutation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": false },
+    "range": { "distance": { "in_feet": 120 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+    "resolution": {
+        "saving_throw": {
+            "ability": "constitution",
+            "is_damage_halved_on_success": false,
+            "is_repeated_each_turn": true
+        }
+    },
+    "duration": { "rounds": { "count": 10 } },
+    "lasting_effects": [{ "impose_condition": { "condition": "blinded" } }],
+    "scaling": { "additional_targets": 1 },
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "It always blinds. Deafen a creature by hand instead."
+        }
+    ],
+    "description": "One creature that you can see within range must succeed on a Constitution saving throw, or it has the Blinded or Deafened condition (your choice) for the duration. At the end of each of its turns, the target repeats the save, ending the spell on itself on a success.\nYou can target one additional creature for each spell slot level above 2."
+}

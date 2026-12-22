@@ -1,0 +1,29 @@
+{
+    "id": "insect-plague",
+    "display_name": "Insect Plague",
+    "level": 5,
+    "class_ids": ["cleric", "druid", "sorcerer"],
+    "school": "conjuration",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "A few grains of sugar, some kernels of grain, and a smear of fat"
+    },
+    "range": { "distance": { "in_feet": 300 } },
+    "targeting": { "area": { "shape": { "sphere": { "radius_in_feet": 20 } } } },
+    "resolution": {
+        "saving_throw": { "ability": "constitution", "is_damage_halved_on_success": true }
+    },
+    "effects": [{ "damage": { "dice": "4d10", "damage_type": "piercing" } }],
+    "duration": { "concentration": { "rounds": 100 } },
+    "scaling": { "additional_dice": 1 },
+    "outlasts_its_targets": true,
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "What the area does after the casting is run by hand."
+        }
+    ],
+    "description": "Swarming, biting locusts fill a 20-foot-radius sphere centered on a point you choose within range. The sphere spreads around corners. The sphere remains for the duration, and its area is lightly obscured. The sphere's area is difficult terrain.\nWhen the area appears, each creature in it must make a constitution saving throw. A creature takes 4d10 piercing damage on a failed save, or half as much damage on a successful one. A creature must also make this saving throw when it enters the spell's area for the first time on a turn or ends its turn there.\nAt Higher Levels. When you cast this spell using a spell slot of 6th level or higher, the damage increases by 1d10 for each slot level above 5th."
+}

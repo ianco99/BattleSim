@@ -1,0 +1,39 @@
+{
+    "id": "holy-aura",
+    "display_name": "Holy Aura",
+    "level": 8,
+    "class_ids": ["cleric"],
+    "school": "abjuration",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "a reliquary worth 1,000+ GP"
+    },
+    "range": { "distance": { "in_feet": 30 } },
+    "targeting": { "creatures": { "count": 20, "is_sight_required": true } },
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": [
+        {
+            "saving_throw_advantage": {
+                "abilities": [
+                    "strength",
+                    "dexterity",
+                    "constitution",
+                    "intelligence",
+                    "wisdom",
+                    "charisma"
+                ]
+            }
+        },
+        "attackers_have_disadvantage"
+    ],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "Fiends and undead that hit a target can be blinded: run it by hand."
+        }
+    ],
+    "description": "For the duration, you emit an aura in a 30-foot Emanation. While in the aura, creatures of your choice have Advantage on all saving throws, and other creatures have Disadvantage on attack rolls against them. In addition, when a Fiend or an Undead hits an affected creature with a melee attack roll, the attacker must succeed on a Constitution saving throw or have the Blinded condition until the end of its next turn."
+}

@@ -1,8 +1,10 @@
+use serde::{Deserialize, Serialize};
+
 use crate::combat::PreparedAttack;
 use crate::combatants::CombatantID;
 use crate::dice::D20Roll;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct PendingAttack {
     pub attacker_id: CombatantID,
     pub target_id: CombatantID,

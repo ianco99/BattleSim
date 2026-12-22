@@ -1,0 +1,281 @@
+{
+    "id": "barbarian",
+    "display_name": "Barbarian",
+    "subclass_name": "Path of the Berserker",
+    "hit_die": 12,
+    "saving_throw_proficiencies": ["strength", "constitution"],
+    "skill_choices": {
+        "count": 2,
+        "skills": [
+            "animal_handling",
+            "athletics",
+            "intimidation",
+            "nature",
+            "perception",
+            "survival"
+        ]
+    },
+    "armor_training": ["light", "medium", "shield"],
+    "weapon_training": ["simple", "martial"],
+    "weapon_mastery_formula": "by_level(1, 2, 4, 3, 10, 4)",
+    "features": [
+        {
+            "id": "rage",
+            "display_name": "Rage",
+            "level": 1,
+            "summary": "You can imbue yourself with a primal power called Rage, a force that grants you extraordinary might and resilience. You can enter it as a Bonus Action if you aren't wearing Heavy armor.\nYou can enter your Rage the number of times shown for your Barbarian level in the Rages column of the Barbarian Features table. You regain one expended use when you finish a Short Rest, and you regain all expended uses when you finish a Long Rest.\nWhile active, your Rage follows the rules below.\nDamage Resistance. You have Resistance to Bludgeoning, Piercing, and Slashing damage.\nRage Damage. When you make an attack using Strength-with either a weapon or an Unarmed Strike-and deal damage to the target, you gain a bonus to the damage that increases as you gain levels as a Barbarian, as shown in the Rage Damage column of the Barbarian Features table.\nStrength Advantage. You have Advantage on Strength checks and Strength saving throws.\nNo Concentration or Spells. You can't maintain Concentration, and you can't cast spells.\nDuration. The Rage lasts until the end of your next turn, and it ends early if you don Heavy armor or have the Incapacitated condition. If your Rage is still active on your next turn, you can extend the Rage for another round by doing one of the following:\n- Make an attack roll against an enemy.\n- Force an enemy to make a saving throw.\n- Take a Bonus Action to extend your Rage.\nEach time the Rage is extended, it lasts until the end of your next turn. You can maintain a Rage for up to 10 minutes.",
+            "grants": [
+                {
+                    "resource": {
+                        "name": "Rage",
+                        "maximum": "=by_level(1, 2, 3, 3, 6, 4, 12, 5, 17, 6)"
+                    }
+                },
+                {
+                    "special_action": {
+                        "name": "Rage",
+                        "cost": "bonus_action",
+                        "targeting": "self",
+                        "resource_cost": { "resource": "Rage", "amount": 1 },
+                        "lasting_effects": [
+                            {
+                                "damage_resistance": {
+                                    "damage_types": ["bludgeoning", "piercing", "slashing"]
+                                }
+                            },
+                            {
+                                "weapon_damage_bonus": {
+                                    "amount": "=by_level(1, 2, 9, 3, 16, 4)",
+                                    "filter": "strength_melee"
+                                }
+                            },
+                            { "saving_throw_advantage": { "abilities": ["strength"] } }
+                        ],
+                        "duration": { "rounds": { "count": 100 } }
+                    }
+                }
+            ],
+            "manual_part": "It ends early after a turn without attacking, forcing a saving throw or spending the bonus action, and spells cannot be cast during it. The DM ends it by hand."
+        },
+        {
+            "id": "unarmored-defense",
+            "display_name": "Unarmored Defense",
+            "level": 1,
+            "summary": "While you aren't wearing any armor, your base Armor Class equals 10 plus your Dexterity and Constitution modifiers. You can use a Shield and still gain this benefit.",
+            "grants": [
+                {
+                    "unarmored_defense": {
+                        "base": 10,
+                        "abilities": ["dexterity", "constitution"],
+                        "can_use_shield": true
+                    }
+                }
+            ]
+        },
+        {
+            "id": "weapon-mastery",
+            "display_name": "Weapon Mastery",
+            "level": 1,
+            "summary": "Your training with weapons allows you to use the mastery properties of two kinds of Simple or Martial Melee weapons of your choice, such as Greataxes and Handaxes. Whenever you finish a Long Rest, you can practice weapon drills and change one of those weapon choices.\nWhen you reach certain Barbarian levels, you gain the ability to use the mastery properties of more kinds of weapons, as shown in the Weapon Mastery column of the Barbarian Features table."
+        },
+        {
+            "id": "danger-sense",
+            "display_name": "Danger Sense",
+            "level": 2,
+            "summary": "You gain an uncanny sense of when things aren't as they should be, giving you an edge when you dodge perils. You have Advantage on Dexterity saving throws unless you have the Incapacitated condition.",
+            "grants": [{ "trait": { "saving_throw_advantage": { "ability": "dexterity" } } }],
+            "manual_part": "It does not count while incapacitated."
+        },
+        {
+            "id": "reckless-attack",
+            "display_name": "Reckless Attack",
+            "level": 2,
+            "summary": "You can throw aside all concern for defense to attack with increased ferocity. When you make your first attack roll on your turn, you can decide to attack recklessly. Doing so gives you Advantage on attack rolls using Strength until the start of your next\nturn, but attack rolls against you have Advantage during that time.",
+            "grants": [
+                {
+                    "special_action": {
+                        "name": "Reckless Attack",
+                        "cost": "free",
+                        "targeting": "self",
+                        "lasting_effects": [
+                            { "attack_advantage": { "filter": "strength_melee" } },
+                            "attackers_have_advantage"
+                        ],
+                        "duration": { "rounds": { "count": 1 } }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "primal-knowledge",
+            "display_name": "Primal Knowledge",
+            "level": 3,
+            "summary": "You gain proficiency in another skill of your choice from the skill list available to Barbarians at level 1.\nIn addition, while your Rage is active, you can channel primal power when you attempt certain tasks; whenever you make an ability check using one of the following skills, you can make it as a Strength check even if it normally uses a different ability: Acrobatics, Intimidation, Perception,\nStealth, or Survival. When you use this ability, your Strength represents primal power coursing through you, honing your agility, bearing, and senses.",
+            "grants": [{ "skill_choices": { "count": 1 } }],
+            "manual_part": "Using Strength for some skills during a rage is run by hand."
+        },
+        {
+            "id": "frenzy",
+            "display_name": "Frenzy",
+            "level": 3,
+            "subclass_name": "Path of the Berserker",
+            "summary": "If you use Reckless Attack while your Rage is active, you deal extra damage to the first target you hit on your turn with a Strength-based attack. To determine the extra damage, roll a number of d6s equal to your Rage Damage bonus, and add them together. The damage has the same type as the weapon or Unarmed Strike used for the attack."
+        },
+        {
+            "id": "ability-score-improvement",
+            "display_name": "Ability Score Improvement",
+            "level": 4,
+            "summary": "You gain the Ability Score Improvement feat (see \"Feats\") or another feat of your choice for which you qualify. You gain this feature again at Barbarian levels 8, 12, and 16.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "extra-attack",
+            "display_name": "Extra Attack",
+            "level": 5,
+            "summary": "You can attack twice instead of once whenever you take the Attack action on your turn.",
+            "grants": [{ "extra_attacks": { "count": 1 } }]
+        },
+        {
+            "id": "fast-movement",
+            "display_name": "Fast Movement",
+            "level": 5,
+            "summary": "Your speed increases by 10 feet while you aren't wearing Heavy armor.",
+            "grants": [{ "speed": { "in_feet": 10, "is_lost_in_heavy_armor": true } }]
+        },
+        {
+            "id": "mindless-rage",
+            "display_name": "Mindless Rage",
+            "level": 6,
+            "subclass_name": "Path of the Berserker",
+            "summary": "You have Immunity to the Charmed and Frightened conditions while your Rage is active. If you're Charmed or Frightened when you enter your Rage, the condition ends on you."
+        },
+        {
+            "id": "feral-instinct",
+            "display_name": "Feral Instinct",
+            "level": 7,
+            "summary": "Your instincts are so honed that you have Advantage on Initiative rolls.",
+            "grants": [{ "trait": "initiative_advantage" }]
+        },
+        {
+            "id": "instinctive-pounce",
+            "display_name": "Instinctive Pounce",
+            "level": 7,
+            "summary": "As part of the Bonus Action you take to enter your Rage, you can move up to half your Speed."
+        },
+        {
+            "id": "brutal-strike",
+            "display_name": "Brutal Strike",
+            "level": 9,
+            "summary": "If you use Reckless Attack, you can forgo any Advantage on one Strength-based attack roll of your choice on your turn. The chosen attack roll mustn't have Disadvantage. If the chosen attack roll hits, the target takes an extra 1d10 damage of the same type dealt by the weapon or Unarmed Strike, and you can cause one Brutal Strike effect of your choice. You have the following effect options.\nForceful Blow. The target is pushed 15 feet straight away from you. You can then move up to half your Speed straight toward the target without provoking Opportunity Attacks.\nHamstring Blow. The target's Speed is reduced by 15 feet until the start of your next turn. A target can be affected by only one Hamstring Blow at a timethe most recent one."
+        },
+        {
+            "id": "retaliation",
+            "display_name": "Retaliation",
+            "level": 10,
+            "subclass_name": "Path of the Berserker",
+            "summary": "When you take damage from a creature that is within 5 feet of you, you can take a Reaction to make one melee attack against that creature, using a weapon or an Unarmed Strike."
+        },
+        {
+            "id": "relentless-rage",
+            "display_name": "Relentless Rage",
+            "level": 11,
+            "summary": "Your Rage can keep you fighting despite grievous wounds. If you drop to 0 Hit Points while your Rage is active and don't die outright, you can make a DC 10 Constitution saving throw. If you succeed, your Hit Points instead change to a number equal to twice your Barbarian level.\nEach time you use this feature after the first, the DC increases by 5. When you finish a Short or Long Rest, the DC resets to 10.",
+            "manual_part": "When dropping to 0 hit points during a rage, a DC 10 Constitution saving throw (5 more each time) leaves the barbarian at twice its level instead."
+        },
+        {
+            "id": "improved-brutal-strike",
+            "display_name": "Improved Brutal Strike",
+            "level": 13,
+            "summary": "You have honed new ways to attack furiously. The following effects are now among your Brutal Strike options.\nStaggering Blow. The target has Disadvantage on the next saving throw it makes, and it can't make Opportunity Attacks until the start of your next turn.\nSundering Blow. Before the start of your next turn, the next attack roll made by another creature against the target gains a +5 bonus to the roll. An attack roll can gain only one Sundering Blow bonus."
+        },
+        {
+            "id": "intimidating-presence",
+            "display_name": "Intimidating Presence",
+            "level": 14,
+            "subclass_name": "Path of the Berserker",
+            "summary": "As a Bonus Action, you can strike terror into others with your menacing presence and primal power.\nWhen you do so, each creature of your choice in a 30-foot Emanation originating from you must make a Wisdom saving throw (DC 8 plus your Strength modifier and Proficiency Bonus). On a failed save,\na creature has the Frightened condition for 1 minute. At the end of each of the Frightened creature's turns, the creature repeats the save, ending the effect on itself on a success.\nOnce you use this feature, you can't use it again until you finish a Long Rest unless you expend a use of your Rage (no action required) to restore your use of it.",
+            "grants": [
+                { "resource": { "name": "Intimidating Presence", "maximum": 1 } },
+                {
+                    "special_action": {
+                        "name": "Intimidating Presence",
+                        "cost": "bonus_action",
+                        "targeting": {
+                            "area": { "shape": { "emanation": { "radius_in_feet": 30 } } }
+                        },
+                        "resource_cost": { "resource": "Intimidating Presence", "amount": 1 },
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "wisdom",
+                                        "difficulty_class": "=8 + proficiency + strength"
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "start_lasting_effects": {
+                                                "lasting_effect_group": {
+                                                    "effect_id": "Intimidating Presence",
+                                                    "duration": { "rounds": { "count": 10 } },
+                                                    "effects": [
+                                                        {
+                                                            "impose_condition": {
+                                                                "condition": "frightened"
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "manual_part": "Repeating the saving throw each turn and leaving allies out are run by hand."
+        },
+        {
+            "id": "persistent-rage",
+            "display_name": "Persistent Rage",
+            "level": 15,
+            "summary": "When you roll Initiative, you can regain all expended uses of Rage. After you regain uses of Rage in this way, you can't do so again until you finish a Long Rest.\nIn addition, your Rage is so fierce that it now lasts for 10 minutes without you needing to do anything to extend it from round to round. Your Rage ends early if you have the Unconscious condition (not just the Incapacitated condition) or don Heavy armor."
+        },
+        {
+            "id": "improved-brutal-strike-17",
+            "display_name": "Improved Brutal Strike",
+            "level": 17,
+            "summary": "The extra damage of your Brutal Strike increases to 2d10. In addition, you can use two different Brutal Strike effects whenever you use your Brutal Strike feature."
+        },
+        {
+            "id": "indomitable-might",
+            "display_name": "Indomitable Might",
+            "level": 18,
+            "summary": "If your total for a Strength check or Strength saving throw is less than your Strength score, you can use that score in place of the total."
+        },
+        {
+            "id": "epic-boon",
+            "display_name": "Epic Boon",
+            "level": 19,
+            "summary": "You gain an Epic Boon feat (see \"Feats\") or another feat of your choice for which you qualify. Boon of Irresistible Offense is recommended.",
+            "grants": [
+                { "ability_score_points": { "count": 1 } },
+                { "ability_score_maximum": { "maximum": 30 } }
+            ],
+            "manual_part": "The Epic Boon feat itself is run by hand. Its ability point can be spent here."
+        },
+        {
+            "id": "primal-champion",
+            "display_name": "Primal Champion",
+            "level": 20,
+            "summary": "You embody primal power. Your Strength and Constitution scores increase by 4, to a maximum of 25.",
+            "grants": [
+                { "ability_score_increase": { "ability": "strength", "amount": 4 } },
+                { "ability_score_increase": { "ability": "constitution", "amount": 4 } },
+                { "ability_score_maximum": { "maximum": 25 } }
+            ]
+        }
+    ]
+}

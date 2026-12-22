@@ -1,0 +1,21 @@
+{
+    "id": "beacon-of-hope",
+    "display_name": "Beacon of Hope",
+    "level": 3,
+    "class_ids": ["cleric"],
+    "school": "abjuration",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": { "distance": { "in_feet": 30 } },
+    "targeting": { "creatures": { "count": 20, "is_sight_required": true } },
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": [{ "saving_throw_advantage": { "abilities": ["wisdom"] } }],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "Death saving throws with advantage, and healing the maximum possible, are run by hand."
+        }
+    ],
+    "description": "This spell bestows hope and vitality. Choose any number of creatures within range. For the duration, each target has advantage on wisdom saving throws and death saving throws, and regains the maximum number of hit points possible from any healing."
+}

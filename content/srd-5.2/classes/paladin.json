@@ -1,0 +1,332 @@
+{
+    "id": "paladin",
+    "display_name": "Paladin",
+    "subclass_name": "Oath of Devotion",
+    "hit_die": 10,
+    "saving_throw_proficiencies": ["wisdom", "charisma"],
+    "skill_choices": {
+        "count": 2,
+        "skills": ["athletics", "insight", "intimidation", "medicine", "persuasion", "religion"]
+    },
+    "armor_training": ["light", "medium", "heavy", "shield"],
+    "weapon_training": ["simple", "martial"],
+    "weapon_mastery_formula": "2",
+    "spellcasting": {
+        "ability": "charisma",
+        "cantrips_formula": "by_level(1, 0)",
+        "prepared_spells_formula": "by_level(1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 7, 7, 9, 9, 11, 10, 13, 11, 15, 12, 17, 14, 19, 15)",
+        "spell_slots_by_level": [
+            [2],
+            [2],
+            [3],
+            [3],
+            [4, 2],
+            [4, 2],
+            [4, 3],
+            [4, 3],
+            [4, 3, 2],
+            [4, 3, 2],
+            [4, 3, 3],
+            [4, 3, 3],
+            [4, 3, 3, 1],
+            [4, 3, 3, 1],
+            [4, 3, 3, 2],
+            [4, 3, 3, 2],
+            [4, 3, 3, 3, 1],
+            [4, 3, 3, 3, 1],
+            [4, 3, 3, 3, 2],
+            [4, 3, 3, 3, 2]
+        ]
+    },
+    "features": [
+        {
+            "id": "lay-on-hands",
+            "display_name": "Lay On Hands",
+            "level": 1,
+            "summary": "Your blessed touch can heal wounds. You have a pool of healing power that replenishes when you finish a Long Rest. With that pool, you can restore a total number of Hit Points equal to five times your Paladin level.\nAs a Bonus Action, you can touch a creature (which could be yourself) and draw power from the pool of healing to restore a number of Hit Points to that creature, up to the maximum amount remaining in the pool.\nYou can also expend 5 Hit Points from the pool of healing power to remove the Poisoned condition from the creature; those points don't also restore Hit Points to the creature.",
+            "grants": [
+                { "resource": { "name": "Lay on Hands", "maximum": "=5 * level" } },
+                {
+                    "special_action": {
+                        "name": "Lay on Hands",
+                        "cost": "bonus_action",
+                        "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+                        "range_in_feet": 5,
+                        "effects": [{ "heal_from_resource": { "resource": "Lay on Hands" } }]
+                    }
+                }
+            ],
+            "manual_part": "It always heals as much as it can. Ending the Poisoned condition for 5 points is run by hand."
+        },
+        {
+            "id": "spellcasting",
+            "display_name": "Spellcasting",
+            "level": 1,
+            "summary": "You have learned to cast spells through prayer and meditation. See \"Spells\" for the rules on spellcasting. The information below details how you use those rules with Paladin spells, which appear in the Paladin spell list later in the class's description.\nSpell Slots. The Paladin Features table shows how many spell slots you have to cast your level 1+ spells. You regain all expended slots when you finish a Long Rest.\nPrepared Spells of Level 1+. You prepare the list of level 1+ spells that are available for you to cast with this feature. To start, choose two level 1 Paladin spells. Heroism and Searing Smite are recommended.\nThe number of spells on your list increases as you gain Paladin levels, as shown in the Prepared Spells column of the Paladin Features table. Whenever that number increases, choose additional Paladin spells until the number of spells on your list matches the number in the Paladin Features table. The chosen spells must be of a level for which you have spell slots. For example, if you're a level 5 Paladin, your list of prepared spells can include six Paladin spells of level 1 or 2 in any combination.\nIf another Paladin feature gives you spells that you always have prepared, those spells don't count against the number of spells you can prepare with this feature, but those spells otherwise count as Paladin spells for you.\nChanging Your Prepared Spells. Whenever you finish a Long Rest, you can replace one spell on your list with another Paladin spell for which you have spell slots.\nSpellcasting Ability. Charisma is your spellcasting ability for your Paladin spells.\nSpellcasting Focus. You can use a Holy Symbol as a Spellcasting Focus for your Paladin spells."
+        },
+        {
+            "id": "weapon-mastery",
+            "display_name": "Weapon Mastery",
+            "level": 1,
+            "summary": "Your training with weapons allows you to use the mastery properties of two kinds of weapons of your choice with which you have proficiency, such as Longswords and Javelins.\nWhenever you finish a Long Rest, you can change the kinds of weapons you chose. For example, you could switch to using the mastery properties of Halberds and Flails."
+        },
+        {
+            "id": "fighting-style",
+            "display_name": "Fighting Style",
+            "level": 2,
+            "summary": "You gain a Fighting Style feat of your choice (see \"Feats\" for feats). Instead of choosing one of those feats, you can choose the option below.\nBlessed Warrior. You learn two Cleric cantrips of your choice (see the Cleric class's section for a list of Cleric spells). Guidance and Sacred Flame are recommended. The chosen cantrips count as Paladin spells for you, and Charisma is your spellcasting ability for them. Whenever you gain a Paladin level, you can replace one of these cantrips with another Cleric cantrip.",
+            "options": {
+                "count_formula": "1",
+                "choices": [
+                    {
+                        "id": "fighting-style-archery",
+                        "display_name": "Archery",
+                        "summary": "You gain a +2 bonus to attack rolls you make with Ranged weapons.",
+                        "grants": [{ "attack_roll_bonus": { "amount": 2, "filter": "ranged" } }]
+                    },
+                    {
+                        "id": "fighting-style-defense",
+                        "display_name": "Defense",
+                        "summary": "While you're wearing Light, Medium, or Heavy armor, you gain a +1 bonus to Armor Class.",
+                        "grants": [{ "armor_class_with_armor": { "amount": 1 } }]
+                    },
+                    {
+                        "id": "fighting-style-great-weapon-fighting",
+                        "display_name": "Great Weapon Fighting",
+                        "summary": "When you roll damage for an attack you make with a Melee weapon that you are holding with two hands, you can treat any 1 or 2 on a damage die as a 3. The weapon must have the Two-Handed or Versatile property to gain this benefit."
+                    },
+                    {
+                        "id": "fighting-style-two-weapon-fighting",
+                        "display_name": "Two Weapon Fighting",
+                        "summary": "When you make an extra attack as a result of using a weapon that has the Light property, you can add your ability modifier to the damage of that attack if you aren't already adding it to the damage.",
+                        "grants": ["modifier_on_offhand_damage"]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "paladins-smite",
+            "display_name": "Paladin's Smite",
+            "level": 2,
+            "summary": "You always have the Divine Smite spell prepared. In addition, you can cast it without expending a spell slot, but you must finish a Long Rest before you can cast it in this way again.",
+            "grants": [{ "spells": ["divine-smite"] }],
+            "manual_part": "Casting it once without a spell slot is run by hand."
+        },
+        {
+            "id": "channel-divinity",
+            "display_name": "Channel Divinity",
+            "level": 3,
+            "summary": "You can channel divine energy directly from the Outer Planes, using it to fuel magical effects. You start with one such effect: Divine Sense, which is described below. Other Paladin features give additional Channel Divinity effect options. Each time you use this class's Channel Divinity, you choose which effect from this class to create.\nYou can use this class's Channel Divinity twice. You regain one of its expended uses when you finish a Short Rest, and you regain all expended uses when you finish a Long Rest. You gain an additional use when you reach Paladin level 11.\nIf a Channel Divinity effect requires a saving throw, the DC equals the spell save DC from this class's Spellcasting feature.\nDivine Sense. As a Bonus Action, you can open your awareness to detect Celestials, Fiends, and Undead. For the next 10 minutes or until you have the Incapacitated condition, you know the location of any creature of those types within 60 feet of yourself, and you know its creature type. Within the same radius, you also detect the presence of any place or object that has been consecrated or desecrated, as with the Hallow spell.",
+            "grants": [
+                { "resource": { "name": "Channel Divinity", "maximum": "=by_level(3, 2, 11, 3)" } }
+            ]
+        },
+        {
+            "id": "oath-of-devotion-spells",
+            "display_name": "Oath of Devotion Spells",
+            "level": 3,
+            "subclass_name": "Oath of Devotion",
+            "summary": "The magic of your oath ensures you always have certain spells ready; when you reach a Paladin level specified in the Oath of Devotion Spells table, you thereafter always have the listed spells prepared.\n\nOath of Devotion Spells\nPaladin Level / Spells\n3 / Protection from Evil and Good, Shielf of Faith\n5 / Aid, Zone of Truth\n9 / Beacon of Hope, Dispel Magic\n13 / Freedom of Movement, Guardian of Faith\n17 / Commune, Flame Strike",
+            "grants": [
+                {
+                    "leveled_spells": [
+                        {
+                            "level": 3,
+                            "spell_ids": ["protection-from-evil-and-good", "shield-of-faith"]
+                        },
+                        { "level": 5, "spell_ids": ["aid", "zone-of-truth"] },
+                        { "level": 9, "spell_ids": ["beacon-of-hope", "dispel-magic"] },
+                        { "level": 13, "spell_ids": ["freedom-of-movement", "guardian-of-faith"] },
+                        { "level": 17, "spell_ids": ["commune", "flame-strike"] }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "sacred-weapon",
+            "display_name": "Sacred Weapon",
+            "level": 3,
+            "subclass_name": "Oath of Devotion",
+            "summary": "When you take the Attack action, you can expend one use of your Channel Divinity to imbue one Melee weapon that you are holding with positive energy. For 10 minutes or until you use this feature again, you add your Charisma modifier to attack rolls you make with that weapon (minimum bonus of +1), and each time you hit with it, you cause it to deal its normal damage type or Radiant damage.\nThe weapon also emits Bright Light in a 20-foot radius and Dim Light 20 feet beyond that.\nYou can end this effect early (no action required). This effect also ends if you aren't carrying the weapon.",
+            "grants": [
+                {
+                    "special_action": {
+                        "name": "Sacred Weapon",
+                        "cost": "free",
+                        "targeting": "self",
+                        "resource_cost": { "resource": "Channel Divinity", "amount": 1 },
+                        "lasting_effects": [
+                            { "attack_roll_bonus": { "dice": "{max(1, charisma)}" } }
+                        ],
+                        "duration": { "rounds": { "count": 100 } }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "ability-score-improvement",
+            "display_name": "Ability Score Improvement",
+            "level": 4,
+            "summary": "You gain the Ability Score Improvement feat (see \"Feats\") or another feat of your choice for which you qualify. You gain this feature again at Paladin levels 8, 12, and 16.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "extra-attack",
+            "display_name": "Extra Attack",
+            "level": 5,
+            "summary": "You can attack twice instead of once whenever you take the Attack action on your turn.",
+            "grants": [{ "extra_attacks": { "count": 1 } }]
+        },
+        {
+            "id": "faithful-steed",
+            "display_name": "Faithful Steed",
+            "level": 5,
+            "summary": "You can call on the aid of an otherworldly steed. You always have the Find Steed spell prepared.\nYou can also cast the spell once without expending a spell slot, and you regain the ability to do so when you finish a Long Rest."
+        },
+        {
+            "id": "aura-of-protection",
+            "display_name": "Aura of Protection",
+            "level": 6,
+            "summary": "You radiate a protective, unseeable aura in a 10-foot Emanation that originates from you. The aura is inactive while you have the Incapacitated condition.\nYou and your allies in the aura gain a bonus to saving throws equal to your Charisma modifier (minimum bonus of +1).\nIf another Paladin is present, a creature can benefit from only one Aura of Protection at a time; the creature chooses which aura while in them.",
+            "grants": [
+                {
+                    "trait": {
+                        "aura_of_protection": {
+                            "bonus": "=max(1, charisma)",
+                            "radius_in_feet": "=by_level(6, 10, 18, 30)"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "aura-of-devotion",
+            "display_name": "Aura of Devotion",
+            "level": 7,
+            "subclass_name": "Oath of Devotion",
+            "summary": "You and your allies have Immunity to the Charmed condition while in your Aura of Protection. If a Charmed ally enters the aura, that condition has no effect on that ally while there.",
+            "grants": [{ "condition_immunities": ["charmed"] }],
+            "manual_part": "Allies inside the aura cannot be charmed either: the DM ends the condition."
+        },
+        {
+            "id": "abjure-foes",
+            "display_name": "Abjure Foes",
+            "level": 9,
+            "summary": "As a Magic action, you can expend one use of this class's Channel Divinity to overwhelm foes with awe. As you present your Holy Symbol or weapon, you can target a number of creatures equal to your Charisma modifier (minimum of one creature) that you can see within 60 feet of yourself. Each target must succeed on a Wisdom saving throw or have the Frightened condition for 1 minute or until it takes any damage. While Frightened in this way, a target can do only one of the following on its turns: move, take an action, or take a Bonus Action.",
+            "grants": [
+                {
+                    "special_action": {
+                        "name": "Abjure Foes",
+                        "cost": "action",
+                        "targeting": {
+                            "creatures": { "count": "=max(1, charisma)", "is_sight_required": true }
+                        },
+                        "range_in_feet": 60,
+                        "resource_cost": { "resource": "Channel Divinity", "amount": 1 },
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "wisdom",
+                                        "difficulty_class": "=8 + proficiency + charisma"
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "start_lasting_effects": {
+                                                "lasting_effect_group": {
+                                                    "effect_id": "Abjure Foes",
+                                                    "duration": { "rounds": { "count": 10 } },
+                                                    "effects": [
+                                                        {
+                                                            "impose_condition": {
+                                                                "condition": "frightened"
+                                                            }
+                                                        }
+                                                    ],
+                                                    "end_triggers": ["target_is_damaged"]
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "manual_part": "A frightened target can only move, act or take a bonus action, one of the three each turn."
+        },
+        {
+            "id": "aura-of-courage",
+            "display_name": "Aura of Courage",
+            "level": 10,
+            "summary": "You and your allies have Immunity to the Frightened condition while in your Aura of Protection. If a Frightened ally enters the aura, that condition has no effect on that ally while there.",
+            "grants": [{ "condition_immunities": ["frightened"] }],
+            "manual_part": "Allies inside the aura cannot be frightened either: the DM ends the condition."
+        },
+        {
+            "id": "radiant-strikes",
+            "display_name": "Radiant Strikes",
+            "level": 11,
+            "summary": "Your strikes now carry supernatural power. When you hit a target with an attack roll using a Melee weapon or an Unarmed Strike, the target takes an extra 1d8 Radiant damage.",
+            "grants": [
+                {
+                    "hit_effects": {
+                        "filter": "melee",
+                        "effects": [{ "damage": { "dice": "1d8", "damage_type": "radiant" } }]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "restoring-touch",
+            "display_name": "Restoring Touch",
+            "level": 14,
+            "summary": "When you use Lay On Hands on a creature, you can also remove one or more of the following conditions from the creature: Blinded, Charmed, Deafened, Frightened, Paralyzed, or Stunned. You must expend 5 Hit Points from the healing pool of Lay On Hands for each of these conditions you remove; those points don't also restore Hit Points to the creature."
+        },
+        {
+            "id": "smite-of-protection",
+            "display_name": "Smite of Protection",
+            "level": 15,
+            "subclass_name": "Oath of Devotion",
+            "summary": "Your magical smite now radiates protective energy. Whenever you cast Divine Smite, you and your allies have Half Cover while in your Aura of Protection.\nThe aura has this benefit until the start of your next turn."
+        },
+        {
+            "id": "aura-expansion",
+            "display_name": "Aura Expansion",
+            "level": 18,
+            "summary": "Your Aura of Protection is now a 30-foot Emanation."
+        },
+        {
+            "id": "epic-boon",
+            "display_name": "Epic Boon",
+            "level": 19,
+            "summary": "You gain an Epic Boon feat (see \"Feats\") or another feat of your choice for which you qualify. Boon of Truesight is recommended.",
+            "grants": [
+                { "ability_score_points": { "count": 1 } },
+                { "ability_score_maximum": { "maximum": 30 } }
+            ],
+            "manual_part": "The Epic Boon feat itself is run by hand. Its ability point can be spent here."
+        },
+        {
+            "id": "holy-nimbus",
+            "display_name": "Holy Nimbus",
+            "level": 20,
+            "subclass_name": "Oath of Devotion",
+            "summary": "As a Bonus Action, you can imbue your Aura of Protection with holy power, granting the benefits below for 10 minutes or until you end them (no action required). Once you use this feature, you can't use it again until you finish a Long Rest. You can also restore your use of it by expending a level 5 spell slot (no action required).\nHoly Ward. You have Advantage on any saving throw you are forced to make by a Fiend or an Undead.\nRadiant Damage. Whenever an enemy starts its turn in the aura, that creature takes Radiant damage equal to your Charisma modifier plus your Proficiency Bonus.\nSunlight. The aura is filled with Bright Light that is sunlight.",
+            "grants": [
+                { "resource": { "name": "Holy Nimbus", "maximum": 1 } },
+                {
+                    "special_action": {
+                        "name": "Holy Nimbus",
+                        "cost": "bonus_action",
+                        "targeting": "self",
+                        "resource_cost": { "resource": "Holy Nimbus", "amount": 1 },
+                        "manual_effect": "For 10 minutes, enemies that start their turn in the aura take {proficiency + charisma} radiant damage, and saving throws forced by fiends and undead have advantage."
+                    }
+                }
+            ]
+        }
+    ]
+}

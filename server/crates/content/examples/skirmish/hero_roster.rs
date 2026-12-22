@@ -1,6 +1,7 @@
 use content::ContentLibrary;
 use rules::attacks::{
-    AttackBonus, AttackDefinition, AttackRange, DamageAffinities, DamageType, Multiattack,
+    AttackBonus, AttackCost, AttackDefinition, AttackRange, DamageAffinities, DamageType,
+    Multiattack,
 };
 use rules::combatants::{Ability, AbilityScores, CreatureSize, CreatureType, StatBlock};
 use rules::dice::DiceExpression;
@@ -189,6 +190,9 @@ impl<'library> HeroRoster<'library> {
                 extra_bonus: 0,
             },
             recharge: None,
+            cost: AttackCost::Action,
+            is_finesse: false,
+            miss_effects: Vec::new(),
             hit_effects: vec![Effect::Damage {
                 dice: DiceExpression::parse(dice).expect("valid dice expression"),
                 damage_type,
@@ -213,6 +217,7 @@ impl<'library> HeroRoster<'library> {
             saving_throw_proficiencies: Vec::new(),
             skill_proficiencies: Vec::new(),
             armor_class: 10,
+            is_wearing_armor: true,
             maximum_hit_points: 10,
             speed_in_feet: 30,
             damage_affinities: DamageAffinities::default(),
@@ -220,6 +225,7 @@ impl<'library> HeroRoster<'library> {
             is_immune_to_exhaustion: false,
             can_make_death_saving_throws: true,
             traits: Vec::new(),
+            resources: Vec::new(),
             bonus_action_options: Vec::new(),
             attacks: Vec::new(),
             multiattack: Multiattack::default(),

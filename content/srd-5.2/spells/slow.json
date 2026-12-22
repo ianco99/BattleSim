@@ -1,0 +1,31 @@
+{
+    "id": "slow",
+    "display_name": "Slow",
+    "level": 3,
+    "class_ids": ["bard", "sorcerer", "wizard"],
+    "school": "transmutation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "a drop of molasses" },
+    "range": { "distance": { "in_feet": 120 } },
+    "targeting": { "creatures": { "count": 6, "is_sight_required": true } },
+    "resolution": {
+        "saving_throw": {
+            "ability": "wisdom",
+            "is_damage_halved_on_success": false,
+            "is_repeated_each_turn": true
+        }
+    },
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": [
+        "speed_halved",
+        "no_reactions",
+        { "saving_throw_disadvantage": { "abilities": ["dexterity"] } }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine gives disadvantage on Dexterity saving throws instead of -2. The -2 to AC, having either an action or a bonus action, and the single attack are run by hand."
+        }
+    ],
+    "description": "You alter time around up to six creatures of your choice in a 40-foot Cube within range. Each target must succeed on a Wisdom saving throw or be affected by this spell for the duration.\nAn affected target's Speed is halved, it takes a -2 penalty to AC and Dexterity saving throws, and it can't take Reactions. On its turns, it can take either an action or a Bonus Action, not both, and it can make only one attack if it takes the Attack action. If it casts a spell with a Somatic component, there is a 25 percent chance the spell fails as a result of the target making the spell's gestures too slowly.\nAn affected target repeats the save at the end of each of its turns, ending the spell on itself on a success."
+}

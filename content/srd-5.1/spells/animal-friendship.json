@@ -1,0 +1,22 @@
+{
+    "id": "animal-friendship",
+    "display_name": "Animal Friendship",
+    "level": 1,
+    "class_ids": ["bard", "druid", "ranger"],
+    "school": "enchantment",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "A morsel of food" },
+    "range": { "distance": { "in_feet": 30 } },
+    "targeting": {
+        "creatures": { "count": 1, "is_sight_required": true, "creature_type": "beast" }
+    },
+    "resolution": { "saving_throw": { "ability": "wisdom", "is_damage_halved_on_success": false } },
+    "duration": { "rounds": { "count": 14400 } },
+    "lasting_effects": [{ "impose_condition": { "condition": "charmed" } }],
+    "end_triggers": ["target_is_damaged"],
+    "scaling": { "additional_targets": 1 },
+    "manual_features": [
+        { "display_name": "Run by Hand", "summary": "Only beasts with an Intelligence below 4." }
+    ],
+    "description": "This spell lets you convince a beast that you mean it no harm. Choose a beast that you can see within range. It must see and hear you. If the beast's Intelligence is 4 or higher, the spell fails. Otherwise, the beast must succeed on a wisdom saving throw or be charmed by you for the spell's duration. If you or one of your companions harms the target, the spells ends."
+}

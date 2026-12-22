@@ -1,0 +1,32 @@
+{
+    "id": "halfling",
+    "display_name": "Halfling",
+    "size": "small",
+    "speed_in_feet": 30,
+    "features": [
+        {
+            "id": "brave",
+            "display_name": "Brave",
+            "summary": "You have Advantage on saving throws you make to avoid or end the Frightened condition.",
+            "grants": [
+                { "trait": { "saving_throw_advantage_against": { "condition": "frightened" } } }
+            ]
+        },
+        {
+            "id": "halfling-nimbleness",
+            "display_name": "Halfling Nimbleness",
+            "summary": "You can move through the space of any creature that is a size larger than you, but you can't stop in the same space."
+        },
+        {
+            "id": "luck",
+            "display_name": "Luck",
+            "summary": "When you roll a 1 on the d20 of a D20 Test, you can reroll the die, and you must use the new roll.",
+            "grants": [{ "trait": "lucky" }]
+        },
+        {
+            "id": "naturally-stealthy",
+            "display_name": "Naturally Stealthy",
+            "summary": "You can take the Hide action even when you are obscured only by a creature that is at least one size larger than you."
+        }
+    ]
+}

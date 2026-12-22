@@ -1,0 +1,24 @@
+{
+    "id": "criminal",
+    "display_name": "Criminal",
+    "features": [
+        {
+            "id": "ability-scores",
+            "display_name": "Ability Scores",
+            "summary": "Three points to share between Dexterity, Constitution and Intelligence, two at most on one of them.",
+            "grants": [{ "ability_score_points": { "count": 3 } }],
+            "manual_part": "The points can only go to Dexterity, Constitution and Intelligence."
+        },
+        {
+            "id": "skill-proficiencies",
+            "display_name": "Skill Proficiencies",
+            "summary": "Sleight Of Hand and Stealth.",
+            "grants": [{ "skill_proficiencies": ["sleight_of_hand", "stealth"] }]
+        },
+        {
+            "id": "alert",
+            "display_name": "Alert",
+            "summary": "You gain the following benefits.\nInitiative Proficiency. When you roll Initiative, you can add your Proficiency Bonus to the roll.\nInitiative Swap. Immediately after you roll Initiative, you can swap your Initiative with the Initiative of one willing ally in the same combat. You can't make this swap if you or the ally has the Incapacitated condition."
+        }
+    ]
+}

@@ -1,0 +1,245 @@
+{
+    "id": "fighter",
+    "display_name": "Fighter",
+    "subclass_name": "Champion",
+    "hit_die": 10,
+    "saving_throw_proficiencies": ["strength", "constitution"],
+    "skill_choices": {
+        "count": 2,
+        "skills": [
+            "acrobatics",
+            "animal_handling",
+            "athletics",
+            "history",
+            "insight",
+            "intimidation",
+            "perception",
+            "survival"
+        ]
+    },
+    "armor_training": ["light", "medium", "heavy", "shield"],
+    "weapon_training": ["simple", "martial"],
+    "weapon_mastery_formula": "by_level(1, 3, 4, 4, 10, 5, 16, 6)",
+    "features": [
+        {
+            "id": "fighting-style",
+            "display_name": "Fighting Style",
+            "level": 1,
+            "summary": "You have honed your martial prowess and gain a Fighting Style feat of your choice (see \"Feats\"). Defense is recommended.\nWhenever you gain a Fighter level, you can replace the feat you chose with a different Fighting Style feat.",
+            "options": {
+                "count_formula": "by_level(1, 1, 7, 2)",
+                "choices": [
+                    {
+                        "id": "fighting-style-archery",
+                        "display_name": "Archery",
+                        "summary": "You gain a +2 bonus to attack rolls you make with Ranged weapons.",
+                        "grants": [{ "attack_roll_bonus": { "amount": 2, "filter": "ranged" } }]
+                    },
+                    {
+                        "id": "fighting-style-defense",
+                        "display_name": "Defense",
+                        "summary": "While you're wearing Light, Medium, or Heavy armor, you gain a +1 bonus to Armor Class.",
+                        "grants": [{ "armor_class_with_armor": { "amount": 1 } }]
+                    },
+                    {
+                        "id": "fighting-style-great-weapon-fighting",
+                        "display_name": "Great Weapon Fighting",
+                        "summary": "When you roll damage for an attack you make with a Melee weapon that you are holding with two hands, you can treat any 1 or 2 on a damage die as a 3. The weapon must have the Two-Handed or Versatile property to gain this benefit."
+                    },
+                    {
+                        "id": "fighting-style-two-weapon-fighting",
+                        "display_name": "Two Weapon Fighting",
+                        "summary": "When you make an extra attack as a result of using a weapon that has the Light property, you can add your ability modifier to the damage of that attack if you aren't already adding it to the damage.",
+                        "grants": ["modifier_on_offhand_damage"]
+                    }
+                ]
+            }
+        },
+        {
+            "id": "second-wind",
+            "display_name": "Second Wind",
+            "level": 1,
+            "summary": "You have a limited well of physical and mental stamina that you can draw on. As a Bonus Action, you can use it to regain Hit Points equal to 1d10 plus your Fighter level.\nYou can use this feature twice. You regain one expended use when you finish a Short Rest, and you regain all expended uses when you finish a Long Rest.\nWhen you reach certain Fighter levels, you gain more uses of this feature, as shown in the Second Wind column of the Fighter Features table.",
+            "grants": [
+                { "resource": { "name": "Second Wind", "maximum": "=by_level(1, 2, 4, 3, 10, 4)" } },
+                {
+                    "special_action": {
+                        "name": "Second Wind",
+                        "cost": "bonus_action",
+                        "targeting": "self",
+                        "resource_cost": { "resource": "Second Wind", "amount": 1 },
+                        "effects": [{ "heal": { "dice": "1d10+{level}" } }]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "weapon-mastery",
+            "display_name": "Weapon Mastery",
+            "level": 1,
+            "summary": "Your training with weapons allows you to use the mastery properties of three kinds of Simple or Martial weapons of your choice. Whenever you finish\na Long Rest, you can practice weapon drills and change one of those weapon choices.\nWhen you reach certain Fighter levels, you gain the ability to use the mastery properties of more kinds of weapons, as shown in the Weapon Mastery column of the Fighter Features table."
+        },
+        {
+            "id": "action-surge",
+            "display_name": "Action Surge",
+            "level": 2,
+            "summary": "You can push yourself beyond your normal limits for a moment. On your turn, you can take one additional action, except the Magic action.\nOnce you use this feature, you can't do so again until you finish a Short or Long Rest. Starting at level 17, you can use it twice before a rest but only once on a turn.",
+            "grants": [
+                { "resource": { "name": "Action Surge", "maximum": "=by_level(2, 1, 17, 2)" } },
+                {
+                    "special_action": {
+                        "name": "Action Surge",
+                        "cost": "free",
+                        "targeting": "self",
+                        "resource_cost": { "resource": "Action Surge", "amount": 1 },
+                        "effects": ["grant_action"]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "tactical-mind",
+            "display_name": "Tactical Mind",
+            "level": 2,
+            "summary": "You have a mind for tactics on and off the battlefield. When you fail an ability check, you can expend a use of your Second Wind to push yourself toward success. Rather than regaining Hit Points, you roll 1d10 and add the number rolled to the ability check, potentially turning it into a success. If the check still fails, this use of Second Wind isn't expended."
+        },
+        {
+            "id": "improved-critical",
+            "display_name": "Improved Critical",
+            "level": 3,
+            "subclass_name": "Champion",
+            "summary": "Your attack rolls with weapons and Unarmed Strikes can score a Critical Hit on a roll of 19 or 20 on the d20.",
+            "grants": [
+                { "trait": { "improved_critical": { "lowest_roll": "=by_level(3, 19, 15, 18)" } } }
+            ]
+        },
+        {
+            "id": "remarkable-athlete",
+            "display_name": "Remarkable Athlete",
+            "level": 3,
+            "subclass_name": "Champion",
+            "summary": "Thanks to your athleticism, you have Advantage on Initiative rolls and Strength (Athletics) checks.\nIn addition, immediately after you score a Critical Hit, you can move up to half your Speed without provoking Opportunity Attacks.",
+            "grants": [{ "trait": "initiative_advantage" }],
+            "manual_part": "Advantage on Athletics checks and the movement after a critical hit are run by hand."
+        },
+        {
+            "id": "ability-score-improvement",
+            "display_name": "Ability Score Improvement",
+            "level": 4,
+            "summary": "You gain the Ability Score Improvement feat (see \"Feats\") or another feat of your choice for which you qualify. You gain this feature again at Fighter levels 6, 8, 12, 14, and 16.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "extra-attack",
+            "display_name": "Extra Attack",
+            "level": 5,
+            "summary": "You can attack twice instead of once whenever you take the Attack action on your turn.",
+            "grants": [{ "extra_attacks": { "count": "=by_level(5, 1, 11, 2, 20, 3)" } }]
+        },
+        {
+            "id": "tactical-shift",
+            "display_name": "Tactical Shift",
+            "level": 5,
+            "summary": "Whenever you activate your Second Wind with a Bonus Action, you can move up to half your Speed without provoking Opportunity Attacks."
+        },
+        {
+            "id": "additional-fighting-style",
+            "display_name": "Additional Fighting Style",
+            "level": 7,
+            "subclass_name": "Champion",
+            "summary": "You gain another Fighting Style feat of your choice."
+        },
+        {
+            "id": "indomitable",
+            "display_name": "Indomitable",
+            "level": 9,
+            "summary": "If you fail a saving throw, you can reroll it with a bonus equal to your Fighter level. You must use the new roll, and you can't use this feature again until you finish a Long Rest.\nYou can use this feature twice before a Long Rest starting at level 13 and three times before a Long Rest starting at level 17.",
+            "grants": [
+                {
+                    "resource": {
+                        "name": "Indomitable",
+                        "maximum": "=by_level(9, 1, 13, 2, 17, 3)"
+                    }
+                },
+                {
+                    "special_action": {
+                        "name": "Indomitable",
+                        "cost": "free",
+                        "targeting": "self",
+                        "resource_cost": { "resource": "Indomitable", "amount": 1 },
+                        "manual_effect": "Roll a failed saving throw again with a bonus of {level} and keep the new roll."
+                    }
+                }
+            ]
+        },
+        {
+            "id": "tactical-master",
+            "display_name": "Tactical Master",
+            "level": 9,
+            "summary": "When you attack with a weapon whose mastery property you can use, you can replace that property with the Push, Sap, or Slow property for that attack."
+        },
+        {
+            "id": "heroic-warrior",
+            "display_name": "Heroic Warrior",
+            "level": 10,
+            "subclass_name": "Champion",
+            "summary": "The thrill of battle drives you toward victory. During combat, you can give yourself Heroic Inspiration whenever you start your turn without it."
+        },
+        {
+            "id": "two-extra-attacks",
+            "display_name": "Two Extra Attacks",
+            "level": 11,
+            "summary": "You can attack three times instead of once whenever you take the Attack action on your turn.",
+            "manual_part": "The number of attacks is already counted by Extra Attack."
+        },
+        {
+            "id": "studied-attacks",
+            "display_name": "Studied Attacks",
+            "level": 13,
+            "summary": "You study your opponents and learn from each attack you make. If you make an attack roll against a creature and miss, you have Advantage on your next attack roll against that creature before the end of your next turn."
+        },
+        {
+            "id": "superior-critical",
+            "display_name": "Superior Critical",
+            "level": 15,
+            "subclass_name": "Champion",
+            "summary": "Your attack rolls with weapons and Unarmed Strikes can now score a Critical Hit on a roll of 18-20 on the d20."
+        },
+        {
+            "id": "survivor",
+            "display_name": "Survivor",
+            "level": 18,
+            "subclass_name": "Champion",
+            "summary": "You attain the pinnacle of resilience in battle, giving you these benefits.\nDefy Death. You have Advantage on Death Saving Throws. Moreover, when you roll 18-20 on a Death Saving Throw, you gain the benefit of rolling a 20 on it.\nHeroic Rally. At the start of each of your turns, you regain Hit Points equal to 5 plus your Constitution modifier if you are Bloodied and have at least 1 Hit Point.",
+            "grants": [
+                {
+                    "trait": {
+                        "regeneration": {
+                            "amount": "=max(0, 5 + constitution)",
+                            "is_only_below_half": true
+                        }
+                    }
+                }
+            ],
+            "manual_part": "Advantage on death saving throws, and a 18 or 19 counting as a 20 on them, are run by hand."
+        },
+        {
+            "id": "epic-boon",
+            "display_name": "Epic Boon",
+            "level": 19,
+            "summary": "You gain an Epic Boon feat (see \"Feats\") or another feat of your choice for which you qualify. Boon of Combat Prowess is recommended.",
+            "grants": [
+                { "ability_score_points": { "count": 1 } },
+                { "ability_score_maximum": { "maximum": 30 } }
+            ],
+            "manual_part": "The Epic Boon feat itself is run by hand. Its ability point can be spent here."
+        },
+        {
+            "id": "three-extra-attacks",
+            "display_name": "Three Extra Attacks",
+            "level": 20,
+            "summary": "You can attack four times instead of once whenever you take the Attack action on your turn.",
+            "manual_part": "The number of attacks is already counted by Extra Attack."
+        }
+    ]
+}

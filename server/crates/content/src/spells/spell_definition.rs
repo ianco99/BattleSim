@@ -1,8 +1,6 @@
-use rules::effects::Effect;
-use rules::spells::{
-    CastingTime, LastingEffect, ReactionTrigger, Spell, SpellDuration, SpellEndTrigger, SpellRange,
-    SpellResolution, SpellScaling, SpellTargeting,
-};
+use rules::actions::{ActionTargeting, CastingTime, ReactionTrigger};
+use rules::effects::{Effect, EffectDuration, EffectEndTrigger, LastingEffect};
+use rules::spells::{Spell, SpellRange, SpellResolution, SpellScaling};
 use serde::Deserialize;
 
 use crate::spells::{SpellComponents, SpellSchool};
@@ -14,28 +12,34 @@ pub struct SpellDefinition {
     pub id: String,
     pub display_name: String,
     pub level: u32,
+    #[serde(default)]
+    pub class_ids: Vec<String>,
     pub school: SpellSchool,
     pub casting_time: CastingTime,
     #[serde(default)]
     pub reaction_triggers: Vec<ReactionTrigger>,
     pub components: SpellComponents,
     pub range: SpellRange,
-    pub targeting: SpellTargeting,
+    pub targeting: ActionTargeting,
     pub resolution: SpellResolution,
     #[serde(default)]
     pub effects: Vec<Effect>,
     #[serde(default)]
     pub lasting_effects: Vec<LastingEffect>,
     #[serde(default)]
-    pub duration: SpellDuration,
+    pub duration: EffectDuration,
     #[serde(default)]
-    pub end_triggers: Vec<SpellEndTrigger>,
+    pub end_triggers: Vec<EffectEndTrigger>,
     #[serde(default)]
     pub is_spellcasting_modifier_added: bool,
     #[serde(default)]
     pub scaling: SpellScaling,
     #[serde(default)]
+    pub outlasts_its_targets: bool,
+    #[serde(default)]
     pub manual_features: Vec<ManualFeature>,
+    #[serde(default)]
+    pub description: String,
 }
 
 impl SpellDefinition {
@@ -56,6 +60,7 @@ impl SpellDefinition {
             end_triggers: self.end_triggers.clone(),
             is_spellcasting_modifier_added: self.is_spellcasting_modifier_added,
             scaling: self.scaling,
+            outlasts_its_targets: self.outlasts_its_targets,
         }
     }
 
@@ -74,12 +79,19 @@ impl SpellDefinition {
         mentioned_spell_ids
     }
 
+    pub fn does_nothing(&self) -> bool {
+        self.effects.is_empty() && self.lasting_effects.is_empty()
+    }
+
     fn check_reaction(&self) -> Result<(), ContentProblem> {
         let is_reaction: bool = self.casting_time == CastingTime::Reaction;
         if is_reaction == self.reaction_triggers.is_empty() {
             return Err(ContentProblem::ReactionTriggersDoNotFitCastingTime);
         }
-        if is_reaction && self.targeting != SpellTargeting::Caster {
+        let is_judged_by_hand: bool = self
+            .reaction_triggers
+            .contains(&ReactionTrigger::JudgedByHand);
+        if is_reaction && !is_judged_by_hand && self.targeting != ActionTargeting::Oneself {
             return Err(ContentProblem::ReactionSpellDoesNotTargetItsCaster);
         }
         Ok(())
@@ -87,16 +99,16 @@ impl SpellDefinition {
 
     fn check_duration(&self) -> Result<(), ContentProblem> {
         let does_last: bool = match self.duration {
-            SpellDuration::Instantaneous => false,
-            SpellDuration::UntilEndOfNextTurn => true,
-            SpellDuration::Rounds { count: rounds } | SpellDuration::Concentration { rounds } => {
+            EffectDuration::Instantaneous => false,
+            EffectDuration::UntilEndOfNextTurn => true,
+            EffectDuration::Rounds { count: rounds } | EffectDuration::Concentration { rounds } => {
                 if rounds == 0 {
                     return Err(ContentProblem::SpellLastsNoRounds);
                 }
                 true
             }
         };
-        if does_last == self.lasting_effects.is_empty() {
+        if does_last == self.lasting_effects.is_empty() && !self.outlasts_its_targets {
             return Err(ContentProblem::SpellDurationDoesNotFitItsEffects);
         }
 
@@ -116,12 +128,14 @@ impl SpellDefinition {
     fn check_targeting(&self) -> Result<(), ContentProblem> {
         let is_cast_from_the_caster: bool = self.range == SpellRange::Caster;
         let can_range_fit: bool = match self.targeting {
-            SpellTargeting::Caster => is_cast_from_the_caster,
-            SpellTargeting::Creatures { count: 0, .. } => {
+            ActionTargeting::Oneself => is_cast_from_the_caster || self.does_nothing(),
+            ActionTargeting::Creatures { count: 0, .. } => {
                 return Err(ContentProblem::SpellWithoutTargets);
             }
-            SpellTargeting::Creatures { .. } => !is_cast_from_the_caster,
-            SpellTargeting::Area { shape } => shape.has_direction() == is_cast_from_the_caster,
+            ActionTargeting::Creatures { .. } => !is_cast_from_the_caster,
+            ActionTargeting::Area { shape } => {
+                shape.starts_at_its_user() == is_cast_from_the_caster
+            }
         };
         if !can_range_fit {
             return Err(ContentProblem::SpellRangeDoesNotFitItsTargets { range: self.range });
@@ -144,8 +158,11 @@ impl ContentEntry for SpellDefinition {
         if self.level > Spell::HIGHEST_LEVEL {
             return Err(ContentProblem::SpellLevelTooHigh { level: self.level });
         }
-        if self.effects.is_empty() && self.lasting_effects.is_empty() {
+        if self.does_nothing() && self.manual_features.is_empty() {
             return Err(ContentProblem::SpellWithoutEffects);
+        }
+        if Effect::is_any_already_rolled(&self.effects) {
+            return Err(ContentProblem::DamageAlreadyRolled);
         }
         self.check_reaction()?;
         self.check_duration()?;

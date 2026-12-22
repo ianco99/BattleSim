@@ -1,10 +1,11 @@
+use rules::actions::{ActionAim, ActionTargeting};
 use rules::attacks::AttackOutcome;
 use rules::battlefields::AreaShape;
 use rules::combat::{Battle, Intent, PendingAction, PlannedSpell};
 use rules::combatants::{Combatant, CombatantID, LifeState};
 use rules::conditions::ConditionKind;
-use rules::effects::Effect;
-use rules::spells::{LastingEffect, Spell, SpellAim, SpellTargeting, Spellcasting};
+use rules::effects::{Effect, LastingEffect};
+use rules::spells::{Spell, Spellcasting};
 
 use crate::spell_purpose::SpellPurpose;
 
@@ -112,6 +113,7 @@ impl<'battle> SpellAdvisor<'battle> {
                     pending_attack.attack_roll,
                     pending_attack.attack_total,
                     armor_class,
+                    AttackOutcome::USUAL_LOWEST_CRITICAL_ROLL,
                 ) == AttackOutcome::Miss
             }
         }
@@ -134,7 +136,7 @@ impl<'battle> SpellAdvisor<'battle> {
             }
             for casting_level in spell.level..=Spell::HIGHEST_LEVEL {
                 for candidate in candidates {
-                    let aim: SpellAim =
+                    let aim: ActionAim =
                         self.aim_at(candidate, candidates, spell_index, spell, casting_level);
                     let value: i64 = match self.battle.plan_spell(
                         self.caster.id(),
@@ -170,14 +172,14 @@ impl<'battle> SpellAdvisor<'battle> {
         spell_index: usize,
         spell: &Spell,
         casting_level: u32,
-    ) -> SpellAim {
+    ) -> ActionAim {
         let caster_level: u32 = match self.caster.spellcasting() {
             Some(spellcasting) => spellcasting.caster_level,
             None => 0,
         };
         match spell.targeting {
-            SpellTargeting::Caster => SpellAim::Caster,
-            SpellTargeting::Creatures {
+            ActionTargeting::Oneself => ActionAim::Oneself,
+            ActionTargeting::Creatures {
                 count,
                 can_repeat_targets: true,
                 ..
@@ -186,17 +188,17 @@ impl<'battle> SpellAdvisor<'battle> {
                 for _ in 0..spell.target_count_when_cast(count, casting_level, caster_level) {
                     target_ids.push(candidate.id());
                 }
-                SpellAim::Creatures { target_ids }
+                ActionAim::Creatures { target_ids }
             }
-            SpellTargeting::Creatures { .. } => {
+            ActionTargeting::Creatures { .. } => {
                 self.aim_at_as_many_as_possible(candidate, candidates, spell_index, casting_level)
             }
-            SpellTargeting::Area {
+            ActionTargeting::Area {
                 shape: AreaShape::Sphere { .. },
-            } => SpellAim::Point {
+            } => ActionAim::Point {
                 center: candidate.position(),
             },
-            SpellTargeting::Area { .. } => SpellAim::Direction {
+            ActionTargeting::Area { .. } => ActionAim::Direction {
                 toward: candidate.position(),
             },
         }
@@ -208,7 +210,7 @@ impl<'battle> SpellAdvisor<'battle> {
         candidates: &[&Combatant],
         spell_index: usize,
         casting_level: u32,
-    ) -> SpellAim {
+    ) -> ActionAim {
         let mut target_ids: Vec<CombatantID> = vec![candidate.id()];
         for other_candidate in candidates {
             let mut more_target_ids: Vec<CombatantID> = target_ids.clone();
@@ -219,7 +221,7 @@ impl<'battle> SpellAdvisor<'battle> {
                     self.caster.id(),
                     spell_index,
                     casting_level,
-                    &SpellAim::Creatures {
+                    &ActionAim::Creatures {
                         target_ids: more_target_ids.clone(),
                     },
                 )
@@ -228,7 +230,7 @@ impl<'battle> SpellAdvisor<'battle> {
                 target_ids = more_target_ids;
             }
         }
-        SpellAim::Creatures { target_ids }
+        ActionAim::Creatures { target_ids }
     }
 
     fn value_of(&self, planned_spell: &PlannedSpell) -> i64 {
@@ -254,7 +256,7 @@ impl<'battle> SpellAdvisor<'battle> {
                     value += SpellAdvisor::VALUE_OF_SAVING_A_FALLEN_ALLY;
                 }
             }
-            if !target.active_spells().has_spell(&planned_spell.spell.id) {
+            if !target.active_effects().has_effect(&planned_spell.spell.id) {
                 value += lasting_value;
             }
         }
@@ -288,10 +290,10 @@ impl<'battle> SpellAdvisor<'battle> {
                 }
                 LastingEffect::ImposeCondition {
                     condition: ConditionKind::Invisible,
-                }
-                | LastingEffect::ImmunityToSpell { .. } => 0,
+                } => 0,
                 LastingEffect::ImposeCondition { .. } => SpellAdvisor::VALUE_OF_A_HARMFUL_CONDITION,
                 LastingEffect::AttackersHaveAdvantage => SpellAdvisor::VALUE_OF_ADVANTAGE,
+                _ => 0,
             };
         }
         lasting_value

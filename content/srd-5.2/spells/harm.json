@@ -1,0 +1,22 @@
+{
+    "id": "harm",
+    "display_name": "Harm",
+    "level": 6,
+    "class_ids": ["cleric"],
+    "school": "necromancy",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": { "distance": { "in_feet": 60 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+    "resolution": {
+        "saving_throw": { "ability": "constitution", "is_damage_halved_on_success": true }
+    },
+    "effects": [{ "damage": { "dice": "14d6", "damage_type": "necrotic" } }],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "It cannot take a creature below 1 hit point, and it lowers the maximum hit points: fix both by hand."
+        }
+    ],
+    "description": "You unleash virulent magic on a creature you can see within range. The target makes a Constitution saving throw. On a failed save, it takes 14d6 Necrotic damage, and its Hit Point maximum is reduced by an amount equal to the Necrotic damage it took. On a successful save, it takes half as much damage only. This spell can't reduce a target's Hit Point maximum below 1."
+}

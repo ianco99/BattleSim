@@ -1,0 +1,11 @@
+{
+    "id": "dagger",
+    "display_name": "Dagger",
+    "category": "simple",
+    "damage": "1d4",
+    "damage_type": "piercing",
+    "range": { "melee": { "reach_in_feet": 5 } },
+    "thrown_range": { "ranged": { "normal_range_in_feet": 20, "long_range_in_feet": 60 } },
+    "is_finesse": true,
+    "is_light": true
+}

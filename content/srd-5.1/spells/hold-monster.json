@@ -1,0 +1,23 @@
+{
+    "id": "hold-monster",
+    "display_name": "Hold Monster",
+    "level": 5,
+    "class_ids": ["bard", "sorcerer", "warlock", "wizard"],
+    "school": "enchantment",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "A small piece of iron" },
+    "range": { "distance": { "in_feet": 90 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+    "resolution": {
+        "saving_throw": {
+            "ability": "wisdom",
+            "is_damage_halved_on_success": false,
+            "is_repeated_each_turn": true
+        }
+    },
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": [{ "impose_condition": { "condition": "paralyzed" } }],
+    "scaling": { "additional_targets": 1 },
+    "manual_features": [{ "display_name": "Run by Hand", "summary": "It does nothing to undead." }],
+    "description": "Choose a creature you can see and reach. The target must make a saving throw of Wisdom or be paralyzed for the duration of the spell. This spell has no effect against the undead. At the end of each round, the target can make a new saving throw of Wisdom. If successful, the spell ends for the creature.\nAt Higher Levels. When you cast this spell using a level 6 or higher location, you can target an additional creature for each level of location beyond the fifth. The creatures must be within 30 feet o f each other when you target them."
+}

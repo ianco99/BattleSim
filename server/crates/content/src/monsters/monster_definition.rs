@@ -3,9 +3,11 @@ use std::collections::BTreeSet;
 use rules::actions::{BasicAction, Recharge, SpecialActionDefinition};
 use rules::attacks::{AttackDefinition, DamageAffinities, Multiattack};
 use rules::combatants::{
-    Ability, AbilityScores, CreatureSize, CreatureTrait, CreatureType, SkillProficiency, StatBlock,
+    Ability, AbilityScores, CreatureSize, CreatureTrait, CreatureType, ResourcePool,
+    SkillProficiency, StatBlock,
 };
 use rules::conditions::ConditionKind;
+use rules::effects::Effect;
 use serde::Deserialize;
 
 use crate::monsters::{ChallengeRating, HitPointDefinition};
@@ -20,6 +22,8 @@ pub struct MonsterDefinition {
     pub creature_type: CreatureType,
     pub challenge_rating: ChallengeRating,
     pub armor_class: u32,
+    #[serde(default)]
+    pub is_wearing_armor: bool,
     pub hit_points: HitPointDefinition,
     pub speed_in_feet: u32,
     pub ability_scores: AbilityScores,
@@ -35,6 +39,8 @@ pub struct MonsterDefinition {
     pub is_immune_to_exhaustion: bool,
     #[serde(default)]
     pub traits: Vec<CreatureTrait>,
+    #[serde(default)]
+    pub resources: Vec<ResourcePool>,
     #[serde(default)]
     pub bonus_action_options: Vec<BasicAction>,
     pub attacks: Vec<AttackDefinition>,
@@ -57,6 +63,7 @@ impl MonsterDefinition {
             saving_throw_proficiencies: self.saving_throw_proficiencies.clone(),
             skill_proficiencies: self.skill_proficiencies.clone(),
             armor_class: self.armor_class,
+            is_wearing_armor: self.is_wearing_armor,
             maximum_hit_points: self.hit_points.average,
             speed_in_feet: self.speed_in_feet,
             damage_affinities: self.damage_affinities.clone(),
@@ -64,6 +71,7 @@ impl MonsterDefinition {
             is_immune_to_exhaustion: self.is_immune_to_exhaustion,
             can_make_death_saving_throws: false,
             traits: self.traits.clone(),
+            resources: self.resources.clone(),
             bonus_action_options: self.bonus_action_options.clone(),
             attacks: self.attacks.clone(),
             multiattack: self.multiattack.clone(),
@@ -105,6 +113,9 @@ impl MonsterDefinition {
                     attack_name: attack.name.clone(),
                 });
             }
+            if Effect::is_any_already_rolled(&attack.hit_effects) {
+                return Err(ContentProblem::DamageAlreadyRolled);
+            }
             if !attack_names.insert(&attack.name) {
                 return Err(ContentProblem::RepeatedAttackName {
                     attack_name: attack.name.clone(),
@@ -139,10 +150,13 @@ impl MonsterDefinition {
 
     fn check_special_actions(&self) -> Result<(), ContentProblem> {
         for special_action in &self.special_actions {
-            if special_action.effects.is_empty() {
+            if special_action.does_nothing() {
                 return Err(ContentProblem::SpecialActionWithoutEffects {
                     special_action_name: special_action.name.clone(),
                 });
+            }
+            if Effect::is_any_already_rolled(&special_action.effects) {
+                return Err(ContentProblem::DamageAlreadyRolled);
             }
             MonsterDefinition::check_recharge(&special_action.name, special_action.recharge)?;
         }

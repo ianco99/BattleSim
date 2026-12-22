@@ -1,0 +1,23 @@
+{
+    "id": "locate-animals-or-plants",
+    "display_name": "Locate Animals or Plants",
+    "level": 2,
+    "class_ids": ["bard", "druid", "ranger"],
+    "school": "divination",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "A bit of fur from a bloodhound"
+    },
+    "range": "self",
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "Describe or name a specific kind of beast or plant. Concentrating on the voice of nature in your surroundings, you learn the direction and distance to the closest creature or plant of that kind within 5 miles, if any are present."
+}

@@ -1,0 +1,26 @@
+{
+    "id": "irresistible-dance",
+    "display_name": "Irresistible Dance",
+    "level": 6,
+    "class_ids": ["bard", "wizard"],
+    "school": "enchantment",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": false },
+    "range": { "distance": { "in_feet": 30 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+    "resolution": { "saving_throw": { "ability": "wisdom", "is_damage_halved_on_success": false } },
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": [
+        { "impose_condition": { "condition": "charmed" } },
+        "attack_disadvantage",
+        { "saving_throw_disadvantage": { "abilities": ["dexterity"] } },
+        "attackers_have_advantage"
+    ],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The target dances in place and can use its action for a Wisdom saving throw to end it: run it by hand."
+        }
+    ],
+    "description": "One creature that you can see within range must make a Wisdom saving throw. On a successful save, the target dances comically until the end of its next turn, during which it must spend all its movement to dance in place.\nOn a failed save, the target has the Charmed condition for the duration. While Charmed, the target dances comically, must use all its movement to dance in place, and has Disadvantage on Dexterity saving throws and attack rolls, and other creatures have Advantage on attack rolls against it. On each of its turns, the target can take an action to collect itself and repeat the save, ending the spell on itself on a success."
+}

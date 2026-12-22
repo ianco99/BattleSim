@@ -1,0 +1,25 @@
+{
+    "id": "heroism",
+    "display_name": "Heroism",
+    "level": 1,
+    "class_ids": ["bard", "paladin"],
+    "school": "enchantment",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": "touch",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": [
+        { "condition_immunity": { "condition": "frightened" } },
+        {
+            "each_turn": {
+                "moment": "start",
+                "effects": [{ "grant_temporary_hit_points": { "dice": "0" } }]
+            }
+        }
+    ],
+    "is_spellcasting_modifier_added": true,
+    "scaling": { "additional_targets": 1 },
+    "description": "A willing creature you touch is imbued with bravery. Until the spell ends, the creature is immune to being frightened and gains temporary hit points equal to your spellcasting ability modifier at the start of each of its turns. When the spell ends, the target loses any remaining temporary hit points from this spell."
+}

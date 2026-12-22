@@ -1,0 +1,49 @@
+{
+    "id": "tiefling",
+    "display_name": "Tiefling",
+    "size": "medium",
+    "speed_in_feet": 30,
+    "features": [
+        {
+            "id": "darkvision",
+            "display_name": "Darkvision",
+            "summary": "You have Darkvision with a range of 60 feet."
+        },
+        {
+            "id": "fiendish-legacy",
+            "display_name": "Fiendish Legacy",
+            "summary": "You are the recipient of a legacy that grants you supernatural abilities. Choose a legacy from the Fiendish Legacies table. You gain the level 1 benefit of the chosen legacy.\nWhen you reach character levels 3 and 5, you learn a higher-level spell, as shown on the table.\nYou always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have of the appropriate level.\nIntelligence, Wisdom, or Charisma is your spell-casting ability for the spells you cast with this trait (choose the ability when you select the legacy).\nFiendish Legacies\nAbyssal.\nLevel 1. You have Resistance to Poison damage. You also know the Poison Spray cantrip.\nLevel 3. Ray of Sickness\nLevel 5. Hold Person\nChthonic.\nLevel 1. You have Resistance to Necrotic damage. You also know the Chill Touch cantrip.\nLevel 3. False Life\nLevel 5. Ray of Enfeeblement\nInfernal.\nLevel 1. You have Resistance to Fire damage. You also know the Fire Bolt cantrip.\nLevel 3. Hellish Rebuke\nLevel 5. Darkness",
+            "options": {
+                "count_formula": "1",
+                "choices": [
+                    {
+                        "id": "legacy-abyssal",
+                        "display_name": "Abyssal",
+                        "summary": "Resistance to Poison damage and the Poison Spray cantrip. Ray of Sickness from level 3 and Hold Person from level 5, once per Long Rest each.",
+                        "grants": [{ "damage_resistances": ["poison"] }],
+                        "manual_part": "The spells of the legacy are run by hand."
+                    },
+                    {
+                        "id": "legacy-chthonic",
+                        "display_name": "Chthonic",
+                        "summary": "Resistance to Necrotic damage and the Chill Touch cantrip. False Life from level 3 and Ray of Enfeeblement from level 5, once per Long Rest each.",
+                        "grants": [{ "damage_resistances": ["necrotic"] }],
+                        "manual_part": "The spells of the legacy are run by hand."
+                    },
+                    {
+                        "id": "legacy-infernal",
+                        "display_name": "Infernal",
+                        "summary": "Resistance to Fire damage and the Fire Bolt cantrip. Hellish Rebuke from level 3 and Darkness from level 5, once per Long Rest each.",
+                        "grants": [{ "damage_resistances": ["fire"] }],
+                        "manual_part": "The spells of the legacy are run by hand."
+                    }
+                ]
+            }
+        },
+        {
+            "id": "otherworldly-presence",
+            "display_name": "Otherworldly Presence",
+            "summary": "You know the Thaumaturgy cantrip. When you cast it with this trait, the spell uses the same spellcasting ability you use for your Fiendish Legacy trait."
+        }
+    ]
+}

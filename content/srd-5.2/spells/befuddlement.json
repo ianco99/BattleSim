@@ -1,0 +1,22 @@
+{
+    "id": "befuddlement",
+    "display_name": "Befuddlement",
+    "level": 8,
+    "class_ids": ["bard", "druid", "warlock", "wizard"],
+    "school": "enchantment",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "a key ring with no keys" },
+    "range": { "distance": { "in_feet": 150 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+    "resolution": {
+        "saving_throw": { "ability": "intelligence", "is_damage_halved_on_success": true }
+    },
+    "effects": [{ "damage": { "dice": "10d12", "damage_type": "psychic" } }],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "On a failure the target cannot cast spells or take the Magic action: run it by hand."
+        }
+    ],
+    "description": "You blast the mind of a creature that you can see within range. The target makes an Intelligence saving throw.\nOn a failed save, the target takes 10d12 Psychic damage and can't cast spells or take the Magic action. At the end of every 30 days, the target repeats the save, ending the effect on a success. The effect can also be ended by the Greater Restoration, Heal, or Wish spell.\nOn a successful save, the target takes half as much damage only."
+}

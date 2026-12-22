@@ -1,0 +1,27 @@
+{
+    "id": "confusion",
+    "display_name": "Confusion",
+    "level": 4,
+    "class_ids": ["bard", "druid", "sorcerer", "wizard"],
+    "school": "enchantment",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "three nut shells" },
+    "range": { "distance": { "in_feet": 90 } },
+    "targeting": { "area": { "shape": { "sphere": { "radius_in_feet": 10 } } } },
+    "resolution": {
+        "saving_throw": {
+            "ability": "wisdom",
+            "is_damage_halved_on_success": false,
+            "is_repeated_each_turn": true
+        }
+    },
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": ["no_reactions"],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "What a confused creature does each turn is rolled by hand on the table of the spell."
+        }
+    ],
+    "description": "Each creature in a 10-foot-radius Sphere centered on a point you choose within range must succeed on a Wisdom saving throw, or that target can't take Bonus Actions or Reactions and must roll 1d10 at the start of each of its turns to determine its behavior for that turn, consulting the table below. 1d10 Behavior for the Turn 2-6 The target doesn't move or take actions. 9-10 The target chooses its behavior.\nAt the end of each of its turns, an affected target repeats the save, ending the spell on itself on a success.\nThe Sphere's radius increases by 5 feet for each spell slot level above 4."
+}

@@ -1,0 +1,23 @@
+{
+    "id": "chain-lightning",
+    "display_name": "Chain Lightning",
+    "level": 6,
+    "class_ids": ["sorcerer", "wizard"],
+    "school": "evocation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "three silver pins" },
+    "range": { "distance": { "in_feet": 150 } },
+    "targeting": { "creatures": { "count": 4, "is_sight_required": true } },
+    "resolution": {
+        "saving_throw": { "ability": "dexterity", "is_damage_halved_on_success": true }
+    },
+    "effects": [{ "damage": { "dice": "10d8", "damage_type": "lightning" } }],
+    "scaling": { "additional_targets": 1 },
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The other targets must be within 30 feet of the first."
+        }
+    ],
+    "description": "You launch a lightning bolt toward a target you can see within range. Three bolts then leap from that target to as many as three other targets of your choice, each of which must be within 30 feet of the first target. A target can be a creature or an object and can be targeted by only one of the bolts.\nEach target makes a Dexterity saving throw, taking 10d8 Lightning damage on a failed save or half as much damage on a successful one.\nOne additional bolt leaps from the first target to another target for each spell slot level above 6."
+}

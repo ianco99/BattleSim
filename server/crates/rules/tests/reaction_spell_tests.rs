@@ -1,13 +1,14 @@
 mod fixtures;
 
 use fixtures::{Showdown, SpellBuilder, StatBlockBuilder};
+use rules::actions::ActionAim;
 use rules::attacks::AttackOutcome;
 use rules::combat::{BattleEvent, Intent, RuleViolation};
 use rules::combatants::{CombatantID, StatBlock};
 use rules::conditions::Condition;
 use rules::dice::D20Roll;
 use rules::rulesets::Edition;
-use rules::spells::{Spell, SpellAim, SpellSlots};
+use rules::spells::{Spell, SpellSlots};
 
 const NARROW_HIT: u32 = 12;
 const BIG_HIT: u32 = 17;
@@ -268,7 +269,7 @@ fn a_reaction_spell_cannot_be_cast_on_a_turn_or_without_an_offer() {
     let caster_id: CombatantID = showdown.caster_id;
     let guard_id: CombatantID = showdown.other_ids[0];
     assert_eq!(
-        showdown.cast(0, 1, SpellAim::Caster),
+        showdown.cast(0, 1, ActionAim::Oneself),
         Err(RuleViolation::OnlyCastAsReaction {
             combatant_id: caster_id,
             spell_index: 0,

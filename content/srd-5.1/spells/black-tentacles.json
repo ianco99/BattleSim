@@ -1,0 +1,29 @@
+{
+    "id": "black-tentacles",
+    "display_name": "Black Tentacles",
+    "level": 4,
+    "class_ids": ["wizard"],
+    "school": "conjuration",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "A piece of tentacle from a giant octopus or a giant squid"
+    },
+    "range": { "distance": { "in_feet": 90 } },
+    "targeting": { "area": { "shape": { "square": { "side_in_feet": 20 } } } },
+    "resolution": {
+        "saving_throw": { "ability": "dexterity", "is_damage_halved_on_success": false }
+    },
+    "effects": [{ "damage": { "dice": "3d6", "damage_type": "bludgeoning" } }],
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": [{ "impose_condition": { "condition": "restrained" } }],
+    "outlasts_its_targets": true,
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "What the area does after the casting is run by hand. So is the check to break free."
+        }
+    ],
+    "description": "Squirming, ebony tentacles fill a 20-foot square on ground that you can see within range. For the duration, these tentacles turn the ground in the area into difficult terrain.\nWhen a creature enters the affected area for the first time on a turn or starts its turn there, the creature must succeed on a Dexterity saving throw or take 3d6 bludgeoning damage and be restrained by the tentacles until the spell ends. A creature that starts its turn in the area and is already restrained by the tentacles takes 3d6 bludgeoning damage.\nA creature restrained by the tentacles can use its action to make a Strength or Dexterity check (its choice) against your spell save DC. On a success, it frees itself."
+}

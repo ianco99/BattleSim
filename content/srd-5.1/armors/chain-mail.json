@@ -1,0 +1,8 @@
+{
+    "id": "chain-mail",
+    "display_name": "Chain Mail",
+    "category": "heavy",
+    "base_armor_class": 16,
+    "minimum_strength": 13,
+    "has_stealth_disadvantage": true
+}

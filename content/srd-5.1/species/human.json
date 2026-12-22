@@ -1,0 +1,21 @@
+{
+    "id": "human",
+    "display_name": "Human",
+    "size": "medium",
+    "speed_in_feet": 30,
+    "features": [
+        {
+            "id": "ability-score-increase",
+            "display_name": "Ability Score Increase",
+            "summary": "Every ability score +1.",
+            "grants": [
+                { "ability_score_increase": { "ability": "strength", "amount": 1 } },
+                { "ability_score_increase": { "ability": "dexterity", "amount": 1 } },
+                { "ability_score_increase": { "ability": "constitution", "amount": 1 } },
+                { "ability_score_increase": { "ability": "intelligence", "amount": 1 } },
+                { "ability_score_increase": { "ability": "wisdom", "amount": 1 } },
+                { "ability_score_increase": { "ability": "charisma", "amount": 1 } }
+            ]
+        }
+    ]
+}

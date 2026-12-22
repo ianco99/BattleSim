@@ -1,0 +1,23 @@
+{
+    "id": "faerie-fire",
+    "display_name": "Faerie Fire",
+    "level": 1,
+    "class_ids": ["bard", "druid"],
+    "school": "evocation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": false },
+    "range": { "distance": { "in_feet": 60 } },
+    "targeting": { "area": { "shape": { "square": { "side_in_feet": 20 } } } },
+    "resolution": {
+        "saving_throw": { "ability": "dexterity", "is_damage_halved_on_success": false }
+    },
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": ["attackers_have_advantage"],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "Affected creatures cannot be invisible: run it by hand."
+        }
+    ],
+    "description": "Objects in a 20-foot Cube within range are outlined in blue, green, or violet light (your choice). Each creature in the Cube is also outlined if it fails a Dexterity saving throw. For the duration, objects and affected creatures shed Dim Light in a 10-foot radius and can't benefit from the Invisible condition.\nAttack rolls against an affected creature or object have Advantage if the attacker can see it."
+}

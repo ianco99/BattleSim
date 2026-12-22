@@ -1,10 +1,10 @@
 use std::fmt;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::attacks::MultiattackPart;
 
-#[derive(Clone, Debug, Default, PartialEq, Eq, Deserialize)]
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(transparent)]
 pub struct Multiattack {
     parts: Vec<MultiattackPart>,
@@ -32,6 +32,15 @@ impl Multiattack {
             }
         }
         false
+    }
+
+    pub fn with_additional_attacks(&self, attack_name: &str, count: u32) -> Multiattack {
+        let mut parts: Vec<MultiattackPart> = self.parts.clone();
+        parts.push(MultiattackPart {
+            attack_names: vec![attack_name.to_string()],
+            count,
+        });
+        Multiattack::new(parts)
     }
 
     pub fn after_attack_with(&self, attack_name: &str) -> Multiattack {

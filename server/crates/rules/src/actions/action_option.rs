@@ -1,10 +1,19 @@
 use std::fmt;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+use serde::{Deserialize, Serialize};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
 pub enum ActionOption {
     Attack { attack_index: usize },
     SpecialAction { special_action_index: usize },
     Spell { spell_index: usize },
+}
+
+impl ActionOption {
+    pub fn is_spell(&self) -> bool {
+        matches!(self, ActionOption::Spell { .. })
+    }
 }
 
 impl fmt::Display for ActionOption {

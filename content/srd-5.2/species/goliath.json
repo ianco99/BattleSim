@@ -1,0 +1,181 @@
+{
+    "id": "goliath",
+    "display_name": "Goliath",
+    "size": "medium",
+    "speed_in_feet": 35,
+    "features": [
+        {
+            "id": "giant-ancestry",
+            "display_name": "Giant Ancestry",
+            "summary": "You are descended from Giants. Choose one of the following benefits-a supernatural boon from your ancestry; you can use the chosen benefit a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest:\nCloud's Jaunt (Cloud Giant). As a Bonus Action, you magically teleport up to 30 feet to an unoccupied space you can see.\nFire's Burn (Fire Giant). When you hit a target with an attack roll and deal damage to it, you can also deal 1d10 Fire damage to that target.\nFrost's Chill (Frost Giant). When you hit a target with an attack roll and deal damage to it, you can also deal 1d6 Cold damage to that target and reduce its Speed by 10 feet until the start of your next turn.\nHill's Tumble (Hill Giant). When you hit a Large or smaller creature with an attack roll and deal damage to it, you can give that target the Prone condition.\nStone's Endurance (Stone Giant). When you take damage, you can take a Reaction to roll 1d12. Add your Constitution modifier to the number rolled and reduce the damage by that total.\n- Storm's Thunder (Storm Giant). When you take damage from a creature within 60 feet of you, you can take a Reaction to deal 1d8 Thunder damage to that creature.",
+            "grants": [{ "resource": { "name": "Giant Ancestry", "maximum": "=proficiency" } }],
+            "options": {
+                "count_formula": "1",
+                "choices": [
+                    {
+                        "id": "giant-clouds-jaunt",
+                        "display_name": "Cloud's Jaunt",
+                        "summary": "As a Bonus Action, you magically teleport up to 30 feet to an unoccupied space you can see.",
+                        "grants": [
+                            {
+                                "special_action": {
+                                    "name": "Cloud's Jaunt",
+                                    "cost": "bonus_action",
+                                    "targeting": "self",
+                                    "resource_cost": { "resource": "Giant Ancestry", "amount": 1 },
+                                    "manual_effect": "Teleport up to 30 feet to a free space in sight. The DM moves the token."
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "giant-fires-burn",
+                        "display_name": "Fire's Burn",
+                        "summary": "When you hit a target with an attack roll and deal damage to it, you can also deal 1d10 Fire damage to that target.",
+                        "grants": [
+                            {
+                                "special_action": {
+                                    "name": "Fire's Burn",
+                                    "cost": "free",
+                                    "targeting": "self",
+                                    "resource_cost": { "resource": "Giant Ancestry", "amount": 1 },
+                                    "lasting_effects": [
+                                        {
+                                            "weapon_hit_effects": {
+                                                "effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "1d10",
+                                                            "damage_type": "fire"
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ],
+                                    "duration": "until_end_of_next_turn",
+                                    "end_triggers": ["target_hits"]
+                                }
+                            }
+                        ],
+                        "manual_part": "It is announced before the attack and waits for the next hit."
+                    },
+                    {
+                        "id": "giant-frosts-chill",
+                        "display_name": "Frost's Chill",
+                        "summary": "When you hit a target with an attack roll and deal damage to it, you can also deal 1d6 Cold damage to that target and reduce its Speed by 10 feet until the start of your next turn.",
+                        "grants": [
+                            {
+                                "special_action": {
+                                    "name": "Frost's Chill",
+                                    "cost": "free",
+                                    "targeting": "self",
+                                    "resource_cost": { "resource": "Giant Ancestry", "amount": 1 },
+                                    "lasting_effects": [
+                                        {
+                                            "weapon_hit_effects": {
+                                                "effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "1d6",
+                                                            "damage_type": "cold"
+                                                        }
+                                                    },
+                                                    {
+                                                        "start_lasting_effects": {
+                                                            "lasting_effect_group": {
+                                                                "effect_id": "Frost's Chill",
+                                                                "duration": {
+                                                                    "rounds": { "count": 1 }
+                                                                },
+                                                                "effects": [
+                                                                    {
+                                                                        "speed_penalty": {
+                                                                            "in_feet": 10
+                                                                        }
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ],
+                                    "duration": "until_end_of_next_turn",
+                                    "end_triggers": ["target_hits"]
+                                }
+                            }
+                        ],
+                        "manual_part": "It is announced before the attack and waits for the next hit."
+                    },
+                    {
+                        "id": "giant-hills-tumble",
+                        "display_name": "Hill's Tumble",
+                        "summary": "When you hit a Large or smaller creature with an attack roll and deal damage to it, you can give that target the Prone condition.",
+                        "grants": [
+                            {
+                                "special_action": {
+                                    "name": "Hill's Tumble",
+                                    "cost": "free",
+                                    "targeting": "self",
+                                    "resource_cost": { "resource": "Giant Ancestry", "amount": 1 },
+                                    "lasting_effects": [
+                                        {
+                                            "weapon_hit_effects": {
+                                                "effects": [
+                                                    {
+                                                        "only_if": {
+                                                            "requirement": {
+                                                                "target_is_no_larger_than": {
+                                                                    "size": "large"
+                                                                }
+                                                            },
+                                                            "effects": [
+                                                                {
+                                                                    "apply_condition": {
+                                                                        "condition": "prone",
+                                                                        "duration": "until_removed"
+                                                                    }
+                                                                }
+                                                            ]
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ],
+                                    "duration": "until_end_of_next_turn",
+                                    "end_triggers": ["target_hits"]
+                                }
+                            }
+                        ],
+                        "manual_part": "It is announced before the attack and waits for the next hit."
+                    },
+                    {
+                        "id": "giant-stones-endurance",
+                        "display_name": "Stone's Endurance",
+                        "summary": "When you take damage, you can take a Reaction to roll 1d12. Add your Constitution modifier to the number rolled and reduce the damage by that total."
+                    },
+                    {
+                        "id": "giant-storms-thunder",
+                        "display_name": "Storm's Thunder",
+                        "summary": "When you take damage from a creature within 60 feet of you, you can take a Reaction to deal 1d8 Thunder damage to that creature."
+                    }
+                ]
+            }
+        },
+        {
+            "id": "large-form",
+            "display_name": "Large Form",
+            "level": 5,
+            "summary": "Starting at character level 5, you can change your size to Large as a Bonus Action if you're in a big enough space. This transformation lasts for 10 minutes or until you end it (no action required). For that duration, you have Advantage on Strength checks, and your Speed increases by 10 feet. Once you use this trait, you can't use it again until you finish a Long Rest."
+        },
+        {
+            "id": "powerful-build",
+            "display_name": "Powerful Build",
+            "summary": "You have Advantage on any ability check you make to end the Grappled condition. You also count as one size larger when determining your carrying capacity.",
+            "manual_part": "The advantage on checks to end a grapple is run by hand."
+        }
+    ]
+}

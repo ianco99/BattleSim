@@ -1,0 +1,16 @@
+{
+    "id": "finger-of-death",
+    "display_name": "Finger of Death",
+    "level": 7,
+    "class_ids": ["sorcerer", "warlock", "wizard"],
+    "school": "necromancy",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": { "distance": { "in_feet": 60 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+    "resolution": {
+        "saving_throw": { "ability": "constitution", "is_damage_halved_on_success": true }
+    },
+    "effects": [{ "damage": { "dice": "7d8+30", "damage_type": "necrotic" } }],
+    "description": "You unleash negative energy toward a creature you can see within range. The target makes a Constitution saving throw, taking 7d8 + 30 Necrotic damage on a failed save or half as much damage on a successful one.\nA Humanoid killed by this spell rises at the start of your next turn as a Zombie (see \"Monsters\") that follows your verbal orders."
+}

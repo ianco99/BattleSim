@@ -1,6 +1,8 @@
+use serde::{Deserialize, Serialize};
+
 use crate::battlefields::{MapVector, Position};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MapPoint {
     x_in_half_feet: i64,
     y_in_half_feet: i64,

@@ -1,0 +1,28 @@
+{
+    "id": "weird",
+    "display_name": "Weird",
+    "level": 9,
+    "class_ids": ["warlock", "wizard"],
+    "school": "illusion",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": { "distance": { "in_feet": 120 } },
+    "targeting": { "area": { "shape": { "sphere": { "radius_in_feet": 30 } } } },
+    "resolution": {
+        "saving_throw": {
+            "ability": "wisdom",
+            "is_damage_halved_on_success": true,
+            "is_repeated_each_turn": true
+        }
+    },
+    "effects": [{ "damage": { "dice": "10d10", "damage_type": "psychic" } }],
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": [{ "impose_condition": { "condition": "frightened" } }],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The 5d10 psychic damage after each later failed saving throw is run by hand."
+        }
+    ],
+    "description": "You try to create illusory terrors in others' minds. Each creature of your choice in a 30-foot-radius Sphere centered on a point within range makes a Wisdom saving throw. On a failed save, a target takes 10d10 Psychic damage and has the Frightened condition for the duration. On a successful save, a target takes half as much damage only.\nA Frightened target makes a Wisdom saving throw at the end of each of its turns. On a failed save, it takes 5d10 Psychic damage. On a successful save, the spell ends on that target."
+}

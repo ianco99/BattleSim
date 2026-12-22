@@ -1,11 +1,11 @@
 use rules::actions::{BasicAction, Recharge, SpecialActionDefinition};
 use rules::attacks::{
-    AttackBonus, AttackDefinition, AttackRange, DamageAffinities, DamageType, Multiattack,
-    MultiattackPart,
+    AttackBonus, AttackCost, AttackDefinition, AttackRange, DamageAffinities, DamageType,
+    Multiattack, MultiattackPart,
 };
 use rules::combatants::{
-    Ability, AbilityScores, CreatureSize, CreatureTrait, CreatureType, Skill, SkillProficiency,
-    StatBlock,
+    Ability, AbilityScores, CreatureSize, CreatureTrait, CreatureType, ResourcePool, Skill,
+    SkillProficiency, StatBlock,
 };
 use rules::conditions::ConditionKind;
 use rules::dice::DiceExpression;
@@ -35,6 +35,7 @@ impl StatBlockBuilder {
                 saving_throw_proficiencies: Vec::new(),
                 skill_proficiencies: Vec::new(),
                 armor_class: 10,
+                is_wearing_armor: false,
                 maximum_hit_points: 10,
                 speed_in_feet: 30,
                 damage_affinities: DamageAffinities::default(),
@@ -42,12 +43,16 @@ impl StatBlockBuilder {
                 is_immune_to_exhaustion: false,
                 can_make_death_saving_throws: false,
                 traits: Vec::new(),
+                resources: Vec::new(),
                 bonus_action_options: Vec::new(),
                 attacks: vec![AttackDefinition {
                     name: String::from("Longsword"),
                     range: AttackRange::Melee { reach_in_feet: 5 },
                     attack_bonus: AttackBonus::Set { value: 0 },
                     recharge: None,
+                    cost: AttackCost::Action,
+                    is_finesse: false,
+                    miss_effects: Vec::new(),
                     hit_effects: vec![Effect::Damage {
                         dice: DiceExpression::parse("1d8+3").unwrap(),
                         damage_type: DamageType::Slashing,
@@ -212,10 +217,55 @@ impl StatBlockBuilder {
             range: attack_range,
             attack_bonus: AttackBonus::Set { value: 0 },
             recharge: None,
+            cost: AttackCost::Action,
+            is_finesse: false,
+            miss_effects: Vec::new(),
             hit_effects: vec![Effect::Damage {
                 dice: DiceExpression::parse("1d4").unwrap(),
                 damage_type: DamageType::Piercing,
             }],
+        });
+        self
+    }
+
+    pub fn attack_cost(mut self, attack_name: &str, cost: AttackCost) -> StatBlockBuilder {
+        for attack in &mut self.stat_block.attacks {
+            if attack.name == attack_name {
+                attack.cost = cost;
+            }
+        }
+        self
+    }
+
+    pub fn finesse_attack(mut self) -> StatBlockBuilder {
+        self.stat_block.attacks[0].is_finesse = true;
+        self
+    }
+
+    pub fn miss_effects(mut self, miss_effects: Vec<Effect>) -> StatBlockBuilder {
+        self.stat_block.attacks[0].miss_effects = miss_effects;
+        self
+    }
+
+    pub fn wearing_armor(mut self) -> StatBlockBuilder {
+        self.stat_block.is_wearing_armor = true;
+        self
+    }
+
+    pub fn resource(mut self, name: &str, maximum: u32) -> StatBlockBuilder {
+        self.stat_block.resources.push(ResourcePool {
+            name: String::from(name),
+            maximum,
+            is_regained_each_turn: false,
+        });
+        self
+    }
+
+    pub fn resource_each_turn(mut self, name: &str, maximum: u32) -> StatBlockBuilder {
+        self.stat_block.resources.push(ResourcePool {
+            name: String::from(name),
+            maximum,
+            is_regained_each_turn: true,
         });
         self
     }

@@ -1,0 +1,10 @@
+{
+    "id": "glaive",
+    "display_name": "Glaive",
+    "category": "martial",
+    "damage": "1d10",
+    "damage_type": "slashing",
+    "range": { "melee": { "reach_in_feet": 10 } },
+    "is_heavy": true,
+    "is_two_handed": true
+}

@@ -1,20 +1,19 @@
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
+use crate::actions::BasicAction;
 use crate::attacks::DamageType;
 use crate::combatants::{Combatant, SavingThrow};
 use crate::conditions::{ConditionDuration, ConditionKind};
 use crate::dice::{DiceExpression, DiceRoll, DiceRoller};
-use crate::effects::{EffectContext, EffectRequirement};
-use crate::spells::{LastingEffect, LastingSpell};
+use crate::effects::{EffectContext, EffectRequirement, LastingEffect, LastingEffectGroup};
 
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Effect {
     Damage {
         dice: DiceExpression,
         damage_type: DamageType,
     },
-    #[serde(skip)]
     RolledDamage {
         damage_roll: DiceRoll,
         damage_type: DamageType,
@@ -26,9 +25,34 @@ pub enum Effect {
         condition: ConditionKind,
         duration: ConditionDuration,
     },
-    #[serde(skip)]
-    StartSpell {
-        lasting_spell: LastingSpell,
+    StartLastingEffects {
+        lasting_effect_group: LastingEffectGroup,
+    },
+    GrantTemporaryHitPoints {
+        dice: DiceExpression,
+    },
+    IncreaseMaximumHitPoints {
+        amount: u32,
+    },
+    HealFromResource {
+        resource: String,
+    },
+    EndCondition {
+        condition: ConditionKind,
+    },
+    GrantAction,
+    TakeBasicAction {
+        basic_action: BasicAction,
+    },
+    GrantAttacks {
+        attack_name: String,
+        count: u32,
+    },
+    MakeAttack {
+        attack_name: String,
+    },
+    Push {
+        distance_in_feet: u32,
     },
     RequireSavingThrow {
         saving_throw: SavingThrow,
@@ -68,15 +92,24 @@ impl Effect {
     pub fn is_any_harmful(effects: &[Effect]) -> bool {
         for effect in effects {
             let is_harmful: bool = match effect {
-                Effect::Heal { .. } => false,
+                Effect::Heal { .. }
+                | Effect::GrantTemporaryHitPoints { .. }
+                | Effect::IncreaseMaximumHitPoints { .. }
+                | Effect::HealFromResource { .. }
+                | Effect::EndCondition { .. }
+                | Effect::GrantAction
+                | Effect::TakeBasicAction { .. }
+                | Effect::GrantAttacks { .. } => false,
                 Effect::OnlyIf { effects, .. } => Effect::is_any_harmful(effects),
-                Effect::StartSpell { lasting_spell } => {
-                    LastingEffect::is_any_harmful(&lasting_spell.effects)
-                }
+                Effect::StartLastingEffects {
+                    lasting_effect_group,
+                } => LastingEffect::is_any_harmful(&lasting_effect_group.effects),
                 Effect::Damage { .. }
                 | Effect::RolledDamage { .. }
                 | Effect::ApplyCondition { .. }
-                | Effect::RequireSavingThrow { .. } => true,
+                | Effect::RequireSavingThrow { .. }
+                | Effect::MakeAttack { .. }
+                | Effect::Push { .. } => true,
             };
             if is_harmful {
                 return true;
@@ -100,6 +133,12 @@ impl Effect {
                 Effect::Heal { dice } => Effect::Heal {
                     dice: dice.strengthened(additional_dice, additional_amount),
                 },
+                Effect::GrantTemporaryHitPoints { dice } => Effect::GrantTemporaryHitPoints {
+                    dice: dice.strengthened(additional_dice, additional_amount),
+                },
+                Effect::IncreaseMaximumHitPoints { amount } => Effect::IncreaseMaximumHitPoints {
+                    amount: amount.saturating_add(u32::try_from(additional_amount).unwrap_or(0)),
+                },
                 Effect::RequireSavingThrow {
                     saving_throw,
                     failure_effects,
@@ -117,12 +156,10 @@ impl Effect {
                     requirement,
                     effects,
                 } => Effect::OnlyIf {
-                    requirement: *requirement,
+                    requirement: requirement.clone(),
                     effects: Effect::strengthened(effects, additional_dice, additional_amount),
                 },
-                Effect::RolledDamage { .. }
-                | Effect::ApplyCondition { .. }
-                | Effect::StartSpell { .. } => effect.clone(),
+                _ => effect.clone(),
             });
         }
         strengthened_effects
@@ -149,15 +186,90 @@ impl Effect {
                     requirement,
                     effects,
                 } => Effect::OnlyIf {
-                    requirement: *requirement,
+                    requirement: requirement.clone(),
                     effects: Effect::with_damage_rolled(effects, dice_roller),
                 },
-                Effect::RolledDamage { .. }
-                | Effect::Heal { .. }
-                | Effect::ApplyCondition { .. }
-                | Effect::StartSpell { .. } => effect.clone(),
+                _ => effect.clone(),
             });
         }
         rolled_effects
+    }
+
+    pub fn condition_kinds_in(effects: &[Effect]) -> Vec<ConditionKind> {
+        let mut condition_kinds: Vec<ConditionKind> = Vec::new();
+        for effect in effects {
+            match effect {
+                Effect::ApplyCondition { condition, .. } => condition_kinds.push(*condition),
+                Effect::StartLastingEffects {
+                    lasting_effect_group,
+                } => condition_kinds.extend(LastingEffect::imposed_condition_kinds(
+                    &lasting_effect_group.effects,
+                )),
+                Effect::OnlyIf { effects, .. } => {
+                    condition_kinds.extend(Effect::condition_kinds_in(effects));
+                }
+                _ => {}
+            }
+        }
+        condition_kinds
+    }
+
+    pub fn first_damage_type_in(effects: &[Effect]) -> Option<DamageType> {
+        for effect in effects {
+            if let Effect::Damage { damage_type, .. } = effect {
+                return Some(*damage_type);
+            }
+        }
+        None
+    }
+
+    pub fn first_damage_die_in(effects: &[Effect]) -> Option<u32> {
+        for effect in effects {
+            if let Effect::Damage { dice, .. } = effect
+                && dice.dice_count() > 0
+            {
+                return Some(dice.die_sides());
+            }
+        }
+        None
+    }
+
+    pub fn with_first_damage_strengthened(
+        effects: &[Effect],
+        additional_dice: u32,
+        additional_amount: i64,
+    ) -> Vec<Effect> {
+        let mut is_strengthened: bool = false;
+        let mut strengthened_effects: Vec<Effect> = Vec::new();
+        for effect in effects {
+            match effect {
+                Effect::Damage { dice, damage_type } if !is_strengthened => {
+                    is_strengthened = true;
+                    strengthened_effects.push(Effect::Damage {
+                        dice: dice.strengthened(additional_dice, additional_amount),
+                        damage_type: *damage_type,
+                    });
+                }
+                _ => strengthened_effects.push(effect.clone()),
+            }
+        }
+        strengthened_effects
+    }
+
+    pub fn is_any_already_rolled(effects: &[Effect]) -> bool {
+        for effect in effects {
+            let is_already_rolled: bool = match effect {
+                Effect::RolledDamage { .. } => true,
+                Effect::OnlyIf { effects, .. } => Effect::is_any_already_rolled(effects),
+                Effect::RequireSavingThrow {
+                    failure_effects, ..
+                } => Effect::is_any_already_rolled(failure_effects),
+                _ => false,
+            };
+            if is_already_rolled {
+                return true;
+            }
+        }
+        false
     }
 }

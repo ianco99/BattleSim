@@ -1,0 +1,11 @@
+{
+    "id": "scimitar",
+    "display_name": "Scimitar",
+    "category": "martial",
+    "damage": "1d6",
+    "damage_type": "slashing",
+    "range": { "melee": { "reach_in_feet": 5 } },
+    "is_finesse": true,
+    "is_light": true,
+    "mastery": "nick"
+}

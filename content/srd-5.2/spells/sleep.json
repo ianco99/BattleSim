@@ -1,0 +1,25 @@
+{
+    "id": "sleep",
+    "display_name": "Sleep",
+    "level": 1,
+    "class_ids": ["bard", "sorcerer", "wizard"],
+    "school": "enchantment",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "a pinch of sand or rose petals"
+    },
+    "range": { "distance": { "in_feet": 60 } },
+    "targeting": { "area": { "shape": { "sphere": { "radius_in_feet": 5 } } } },
+    "resolution": { "saving_throw": { "ability": "wisdom", "is_damage_halved_on_success": false } },
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": [{ "impose_condition": { "condition": "incapacitated" } }],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "At the end of its next turn the target repeats the saving throw and falls unconscious on a failure: run it by hand."
+        }
+    ],
+    "description": "Each creature of your choice in a 5-foot-radius Sphere centered on a point within range must succeed on a Wisdom saving throw or have the Incapacitated condition until the end of its next turn, at which point it must repeat the save. If the target fails the second save, the target has the Unconscious condition for the duration. The spell ends on a target if it takes damage or someone within 5 feet of it takes an action to shake it out of the spell's effect.\nCreatures that don't sleep, such as elves, or that have Immunity to the Exhaustion condition automatically succeed on saves against this spell."
+}

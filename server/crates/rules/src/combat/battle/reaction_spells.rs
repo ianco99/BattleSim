@@ -1,10 +1,11 @@
+use crate::actions::{ActionAim, ReactionTrigger};
 use crate::attacks::AttackOutcome;
 use crate::combat::{
     Battle, BattleEvent, InterruptedAction, PendingAction, PendingAttack, PendingSpell,
     PlannedSpell, ReactionSpellOffer, RuleViolation,
 };
 use crate::combatants::{Combatant, CombatantID, LifeState};
-use crate::spells::{ReactionTrigger, Spell, SpellAim, Spellcasting};
+use crate::spells::{Spell, Spellcasting};
 
 impl Battle {
     pub(super) fn reaction_spell_offers(
@@ -64,9 +65,9 @@ impl Battle {
             self.state.roster().require_spell(caster_id, spell_index)?;
         self.require_casting_level(caster_id, spell, casting_level)?;
         let planned_spell: PlannedSpell =
-            self.prepare_spell(caster_id, spell_index, casting_level, &SpellAim::Caster)?;
+            self.prepare_spell(caster_id, spell_index, casting_level, &ActionAim::Oneself)?;
 
-        self.perform_spell(caster_id, spell_index, SpellAim::Caster, planned_spell);
+        self.perform_spell(caster_id, spell_index, ActionAim::Oneself, planned_spell);
         self.settle_consequences();
         Ok(())
     }

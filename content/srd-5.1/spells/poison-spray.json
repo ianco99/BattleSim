@@ -2,6 +2,7 @@
     "id": "poison-spray",
     "display_name": "Poison Spray",
     "level": 0,
+    "class_ids": ["druid", "sorcerer", "warlock", "wizard"],
     "school": "conjuration",
     "casting_time": "action",
     "components": { "is_verbal": true, "is_somatic": true },
@@ -11,5 +12,6 @@
         "saving_throw": { "ability": "constitution", "is_damage_halved_on_success": false }
     },
     "effects": [{ "damage": { "dice": "1d12", "damage_type": "poison" } }],
-    "scaling": { "additional_dice": 1 }
+    "scaling": { "additional_dice": 1 },
+    "description": "You extend your hand toward a creature you can see within range and project a puff of noxious gas from your palm. The creature must succeed on a constitution saving throw or take 1d12 poison damage.\nThis spell's damage increases by 1d12 when you reach 5th level (2d12), 11th level (3d12), and 17th level (4d12)."
 }

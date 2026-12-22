@@ -1,0 +1,24 @@
+{
+    "id": "human",
+    "display_name": "Human",
+    "size": "medium",
+    "speed_in_feet": 30,
+    "features": [
+        {
+            "id": "resourceful",
+            "display_name": "Resourceful",
+            "summary": "You gain Heroic Inspiration whenever you finish a Long Rest."
+        },
+        {
+            "id": "skillful",
+            "display_name": "Skillful",
+            "summary": "You gain proficiency in one skill of your choice.",
+            "grants": [{ "skill_choices": { "count": 1 } }]
+        },
+        {
+            "id": "versatile",
+            "display_name": "Versatile",
+            "summary": "You gain an Origin feat of your choice (see \"Feats\"). Skilled is recommended."
+        }
+    ]
+}

@@ -1,0 +1,7 @@
+{
+    "id": "scale-mail",
+    "display_name": "Scale Mail",
+    "category": "medium",
+    "base_armor_class": 14,
+    "has_stealth_disadvantage": true
+}

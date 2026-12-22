@@ -1,0 +1,25 @@
+{
+    "id": "insect-plague",
+    "display_name": "Insect Plague",
+    "level": 5,
+    "class_ids": ["cleric", "druid", "sorcerer"],
+    "school": "conjuration",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "a locust" },
+    "range": { "distance": { "in_feet": 300 } },
+    "targeting": { "area": { "shape": { "sphere": { "radius_in_feet": 20 } } } },
+    "resolution": {
+        "saving_throw": { "ability": "constitution", "is_damage_halved_on_success": true }
+    },
+    "effects": [{ "damage": { "dice": "4d10", "damage_type": "piercing" } }],
+    "duration": { "concentration": { "rounds": 100 } },
+    "scaling": { "additional_dice": 1 },
+    "outlasts_its_targets": true,
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "What the area does after the casting is run by hand."
+        }
+    ],
+    "description": "Swarming locusts fill a 20-foot-radius Sphere centered on a point you choose within range. The Sphere remains for the duration, and its area is Lightly Obscured and Difficult Terrain.\nWhen the swarm appears, each creature in it makes a Constitution saving throw, taking 4d10 Piercing damage on a failed save or half as much damage on a successful one. A creature also makes this save when it enters the spell's area for the first time on a turn or ends its turn there. A creature makes this save only once per turn.\nThe damage increases by 1d10 for each spell slot level above 5."
+}

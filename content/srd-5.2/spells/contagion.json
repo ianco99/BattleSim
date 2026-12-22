@@ -1,0 +1,24 @@
+{
+    "id": "contagion",
+    "display_name": "Contagion",
+    "level": 5,
+    "class_ids": ["cleric", "druid"],
+    "school": "necromancy",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": "touch",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+    "resolution": {
+        "saving_throw": { "ability": "constitution", "is_damage_halved_on_success": false }
+    },
+    "effects": [{ "damage": { "dice": "11d8", "damage_type": "necrotic" } }],
+    "duration": { "rounds": { "count": 100800 } },
+    "lasting_effects": [{ "impose_condition": { "condition": "poisoned" } }],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The saving throws it repeats, and the disadvantage on the saving throws of the chosen ability, are run by hand."
+        }
+    ],
+    "description": "Your touch inflicts a magical contagion. The target must succeed on a Constitution saving throw or take 11d8 Necrotic damage and have the Poisoned condition. Also, choose one ability when you cast the spell. While Poisoned, the target has Disadvantage on saving throws made with the chosen ability.\nThe target must repeat the saving throw at the end of each of its turns until it gets three successes or failures. If the target succeeds on three of these saves, the spell ends on the target. If the target fails three of the saves, the spell lasts for 7 days on it.\nWhenever the Poisoned target receives an effect that would end the Poisoned condition, the target must succeed on a Constitution saving throw, or the Poisoned condition doesn't end on it."
+}

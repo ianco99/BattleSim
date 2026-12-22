@@ -1,0 +1,299 @@
+{
+    "id": "cleric",
+    "display_name": "Cleric",
+    "subclass_name": "Life Domain",
+    "hit_die": 8,
+    "saving_throw_proficiencies": ["wisdom", "charisma"],
+    "skill_choices": {
+        "count": 2,
+        "skills": ["history", "insight", "medicine", "persuasion", "religion"]
+    },
+    "armor_training": ["light", "medium", "shield"],
+    "weapon_training": ["simple"],
+    "spellcasting": {
+        "ability": "wisdom",
+        "cantrips_formula": "by_level(1, 3, 4, 4, 10, 5)",
+        "prepared_spells_formula": "max(1, spellcasting + level)",
+        "spell_slots_by_level": [
+            [2],
+            [3],
+            [4, 2],
+            [4, 3],
+            [4, 3, 2],
+            [4, 3, 3],
+            [4, 3, 3, 1],
+            [4, 3, 3, 2],
+            [4, 3, 3, 3, 1],
+            [4, 3, 3, 3, 2],
+            [4, 3, 3, 3, 2, 1],
+            [4, 3, 3, 3, 2, 1],
+            [4, 3, 3, 3, 2, 1, 1],
+            [4, 3, 3, 3, 2, 1, 1],
+            [4, 3, 3, 3, 2, 1, 1, 1],
+            [4, 3, 3, 3, 2, 1, 1, 1],
+            [4, 3, 3, 3, 2, 1, 1, 1, 1],
+            [4, 3, 3, 3, 3, 1, 1, 1, 1],
+            [4, 3, 3, 3, 3, 2, 1, 1, 1],
+            [4, 3, 3, 3, 3, 2, 2, 1, 1]
+        ]
+    },
+    "features": [
+        {
+            "id": "spellcasting-cleric",
+            "display_name": "Spellcasting: Cleric",
+            "level": 1,
+            "summary": "As a conduit for divine power, you can cast cleric spells."
+        },
+        {
+            "id": "domain-spells",
+            "display_name": "Domain Spells",
+            "level": 1,
+            "summary": "Each domain has a list of spells - its domain spells - that you gain at the cleric levels noted in the domain description. Once you gain a domain spell, you always have it prepared, and it doesn't count against the number of spells you can prepare each day.\nIf you have a domain spell that doesn't appear on the cleric spell list, the spell is nonetheless a cleric spell for you.",
+            "grants": [
+                {
+                    "leveled_spells": [
+                        { "level": 1, "spell_ids": ["bless", "cure-wounds"] },
+                        { "level": 3, "spell_ids": ["lesser-restoration", "spiritual-weapon"] },
+                        { "level": 5, "spell_ids": ["beacon-of-hope", "revivify"] },
+                        { "level": 7, "spell_ids": ["death-ward", "guardian-of-faith"] },
+                        { "level": 9, "spell_ids": ["mass-cure-wounds", "raise-dead"] }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "bonus-proficiency",
+            "display_name": "Bonus Proficiency",
+            "level": 1,
+            "subclass_name": "Life Domain",
+            "summary": "When you choose this domain at 1st level, you gain proficiency with heavy armor.",
+            "grants": [{ "armor_training": { "categories": ["heavy"] } }]
+        },
+        {
+            "id": "disciple-of-life",
+            "display_name": "Disciple of Life",
+            "level": 1,
+            "subclass_name": "Life Domain",
+            "summary": "Also starting at 1st level, your healing spells are more effective. Whenever you use a spell of 1st level or higher to restore hit points to a creature, the creature regains additional hit points equal to 2 + the spell's level."
+        },
+        {
+            "id": "channel-divinity-1-rest",
+            "display_name": "Channel Divinity (1/rest)",
+            "level": 2,
+            "summary": "At 2nd level, you gain the ability to channel divine energy directly from your deity, using that energy to fuel magical effects. You start with two such effects: Turn Undead and an effect determined by your domain. Some domains grant you additional effects as you advance in levels, as noted in the domain description.\nWhen you use your Channel Divinity, you choose which effect to create. You must then finish a short or long rest to use your Channel Divinity again.\nSome Channel Divinity effects require saving throws. When you use such an effect from this class, the DC equals your cleric spell save DC.\nBeginning at 6th level, you can use your Channel Divinity twice between rests, and beginning at 18th level, you can use it three times between rests. When you finish a short or long rest, you regain your expended uses.",
+            "grants": [
+                {
+                    "resource": {
+                        "name": "Channel Divinity",
+                        "maximum": "=by_level(2, 1, 6, 2, 18, 3)"
+                    }
+                }
+            ]
+        },
+        {
+            "id": "channel-divinity-turn-undead",
+            "display_name": "Channel Divinity: Turn Undead",
+            "level": 2,
+            "summary": "As an action, you present your holy symbol and speak a prayer censuring the undead. Each undead that can see or hear you within 30 feet of you must make a Wisdom saving throw. If the creature fails its saving throw, it is turned for 1 minute or until it takes any damage.\nA turned creature must spend its turns trying to move as far away from you as it can, and it can't willingly move to a space within 30 feet of you. It also can't take reactions. For its action, it can use only the Dash action or try to escape from an effect that prevents it from moving. If there's nowhere to move, the creature can use the Dodge action.",
+            "grants": [
+                {
+                    "special_action": {
+                        "name": "Turn Undead",
+                        "cost": "action",
+                        "targeting": {
+                            "area": { "shape": { "emanation": { "radius_in_feet": 30 } } }
+                        },
+                        "resource_cost": { "resource": "Channel Divinity", "amount": 1 },
+                        "effects": [
+                            {
+                                "only_if": {
+                                    "requirement": {
+                                        "target_is_one_of": { "creature_types": ["undead"] }
+                                    },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "wisdom",
+                                                    "difficulty_class": "=8 + proficiency + wisdom"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "start_lasting_effects": {
+                                                            "lasting_effect_group": {
+                                                                "effect_id": "Turn Undead",
+                                                                "duration": {
+                                                                    "rounds": { "count": 10 }
+                                                                },
+                                                                "effects": [
+                                                                    {
+                                                                        "impose_condition": {
+                                                                            "condition": "frightened"
+                                                                        }
+                                                                    },
+                                                                    {
+                                                                        "impose_condition": {
+                                                                            "condition": "incapacitated"
+                                                                        }
+                                                                    }
+                                                                ],
+                                                                "end_triggers": [
+                                                                    "target_is_damaged"
+                                                                ]
+                                                            }
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": false
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "manual_part": "A turned creature must move away from the cleric. The engine makes it frightened and incapacitated until it is damaged."
+        },
+        {
+            "id": "channel-divinity-preserve-life",
+            "display_name": "Channel Divinity: Preserve Life",
+            "level": 2,
+            "subclass_name": "Life Domain",
+            "summary": "Starting at 2nd level, you can use your Channel Divinity to heal the badly injured.\nAs an action, you present your holy symbol and evoke healing energy that can restore a number of hit points equal to five times your cleric level.\nChoose any creatures within 30 feet of you, and divide those hit points among them. This feature can restore a creature to no more than half of its hit point maximum. You can't use this feature on an undead or a construct.",
+            "grants": [
+                {
+                    "special_action": {
+                        "name": "Preserve Life",
+                        "cost": "action",
+                        "targeting": "self",
+                        "resource_cost": { "resource": "Channel Divinity", "amount": 1 },
+                        "manual_effect": "Share {5 * level} hit points of healing among creatures within 30 feet, none of them above half its maximum."
+                    }
+                }
+            ]
+        },
+        {
+            "id": "ability-score-improvement",
+            "display_name": "Ability Score Improvement",
+            "level": 4,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "destroy-undead-cr-1-2-or-below",
+            "display_name": "Destroy Undead (CR 1/2 or below)",
+            "level": 5,
+            "summary": "Starting at 5th level, when an undead fails its saving throw against your Turn Undead feature, the creature is instantly destroyed if its challenge rating is at or below a certain threshold."
+        },
+        {
+            "id": "channel-divinity-2-rest",
+            "display_name": "Channel Divinity (2/rest)",
+            "level": 6,
+            "summary": "Beginning at 6th level, you can use your Channel Divinity twice between rests, and beginning at 18th level, you can use it three times between rests. When you finish a short or long rest, you regain your expended uses."
+        },
+        {
+            "id": "blessed-healer",
+            "display_name": "Blessed Healer",
+            "level": 6,
+            "subclass_name": "Life Domain",
+            "summary": "Beginning at 6th level, the healing spells you cast on others heal you as well. When you cast a spell of 1st level or higher that restores hit points to a creature other than you, you regain hit points equal to 2 + the spell's level."
+        },
+        {
+            "id": "ability-score-improvement-8",
+            "display_name": "Ability Score Improvement",
+            "level": 8,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "destroy-undead-cr-1-or-below",
+            "display_name": "Destroy Undead (CR 1 or below)",
+            "level": 8,
+            "summary": "Starting at 5th level, when an undead fails its saving throw against your Turn Undead feature, the creature is instantly destroyed if its challenge rating is at or below a certain threshold."
+        },
+        {
+            "id": "divine-strike",
+            "display_name": "Divine Strike",
+            "level": 8,
+            "subclass_name": "Life Domain",
+            "summary": "At 8th level, you gain the ability to infuse your weapon strikes with divine energy. Once on each of your turns when you hit a creature with a weapon attack, you can cause the attack to deal an extra 1d8 radiant damage to the target. When you reach 14th level, the extra damage increases to 2d8.",
+            "grants": [
+                {
+                    "trait": {
+                        "extra_damage_once_per_turn": {
+                            "name": "Divine Strike",
+                            "dice": "{by_level(8, 1, 14, 2)}d8",
+                            "damage_type": "radiant"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "divine-intervention",
+            "display_name": "Divine Intervention",
+            "level": 10,
+            "summary": "Beginning at 10th level, you can call on your deity to intervene on your behalf when your need is great.\nImploring your deity's aid requires you to use your action. Describe the assistance you seek, and roll percentile dice. If you roll a number equal to or lower than your cleric level, your deity intervenes. The GM chooses the nature of the intervention; the effect of any cleric spell or cleric domain spell would be appropriate.\nIf your deity intervenes, you can't use this feature again for 7 days. Otherwise, you can use it again after you finish a long rest.\nAt 20th level, your call for intervention succeeds automatically, no roll required."
+        },
+        {
+            "id": "destroy-undead-cr-2-or-below",
+            "display_name": "Destroy Undead (CR 2 or below)",
+            "level": 11,
+            "summary": "Starting at 5th level, when an undead fails its saving throw against your Turn Undead feature, the creature is instantly destroyed if its challenge rating is at or below a certain threshold."
+        },
+        {
+            "id": "ability-score-improvement-12",
+            "display_name": "Ability Score Improvement",
+            "level": 12,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "destroy-undead-cr-3-or-below",
+            "display_name": "Destroy Undead (CR 3 or below)",
+            "level": 14,
+            "summary": "Starting at 5th level, when an undead fails its saving throw against your Turn Undead feature, the creature is instantly destroyed if its challenge rating is at or below a certain threshold."
+        },
+        {
+            "id": "ability-score-improvement-16",
+            "display_name": "Ability Score Improvement",
+            "level": 16,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "destroy-undead-cr-4-or-below",
+            "display_name": "Destroy Undead (CR 4 or below)",
+            "level": 17,
+            "summary": "Starting at 5th level, when an undead fails its saving throw against your Turn Undead feature, the creature is instantly destroyed if its challenge rating is at or below a certain threshold."
+        },
+        {
+            "id": "supreme-healing",
+            "display_name": "Supreme Healing",
+            "level": 17,
+            "subclass_name": "Life Domain",
+            "summary": "Starting at 17th level, when you would normally roll one or more dice to restore hit points with a spell, you instead use the highest number possible for each die. For example, instead of restoring 2d6 hit points to a creature, you restore 12."
+        },
+        {
+            "id": "channel-divinity-3-rest",
+            "display_name": "Channel Divinity (3/rest)",
+            "level": 18,
+            "summary": "Beginning at 6th level, you can use your Channel Divinity twice between rests, and beginning at 18th level, you can use it three times between rests. When you finish a short or long rest, you regain your expended uses."
+        },
+        {
+            "id": "ability-score-improvement-19",
+            "display_name": "Ability Score Improvement",
+            "level": 19,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "divine-intervention-improvement",
+            "display_name": "Divine Intervention Improvement",
+            "level": 20,
+            "summary": "At 20th level, your call for intervention succeeds automatically, no roll required."
+        }
+    ]
+}

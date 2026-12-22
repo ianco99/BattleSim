@@ -1,6 +1,8 @@
+use serde::{Deserialize, Serialize};
+
 use crate::combatants::CombatantID;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct OpportunityAttackOffer {
     reactor_id: CombatantID,
     attack_indices: Vec<usize>,

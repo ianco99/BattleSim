@@ -1,0 +1,23 @@
+{
+    "id": "vitriolic-sphere",
+    "display_name": "Vitriolic Sphere",
+    "level": 4,
+    "class_ids": ["sorcerer", "wizard"],
+    "school": "evocation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "a drop of bile" },
+    "range": { "distance": { "in_feet": 150 } },
+    "targeting": { "area": { "shape": { "sphere": { "radius_in_feet": 20 } } } },
+    "resolution": {
+        "saving_throw": { "ability": "dexterity", "is_damage_halved_on_success": true }
+    },
+    "effects": [{ "damage": { "dice": "10d4", "damage_type": "acid" } }],
+    "scaling": { "additional_dice": 2 },
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The 5d4 acid damage at the end of the next turn of the creatures that failed is run by hand."
+        }
+    ],
+    "description": "You point at a location within range, and a glowing, 1-foot-diameter ball of acid streaks there and explodes in a 20-foot-radius Sphere. Each creature in that area makes a Dexterity saving throw. On a failed save, a creature takes 10d4 Acid damage and another 5d4 Acid damage at the end of its next turn. On a successful save, a creature takes half the initial damage only.\nThe initial damage increases by 2d4 for each spell slot level above 4."
+}

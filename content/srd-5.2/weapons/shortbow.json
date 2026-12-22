@@ -1,0 +1,10 @@
+{
+    "id": "shortbow",
+    "display_name": "Shortbow",
+    "category": "simple",
+    "damage": "1d6",
+    "damage_type": "piercing",
+    "range": { "ranged": { "normal_range_in_feet": 80, "long_range_in_feet": 320 } },
+    "is_two_handed": true,
+    "mastery": "vex"
+}

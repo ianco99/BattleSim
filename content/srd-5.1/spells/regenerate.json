@@ -1,0 +1,23 @@
+{
+    "id": "regenerate",
+    "display_name": "Regenerate",
+    "level": 7,
+    "class_ids": ["bard", "cleric", "druid"],
+    "school": "transmutation",
+    "casting_time": "longer_than_a_turn",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "A prayer wheel and holy water"
+    },
+    "range": "touch",
+    "targeting": "self",
+    "resolution": "automatic",
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot. The DM applies what the description says."
+        }
+    ],
+    "description": "You touch a creature and stimulate its natural healing ability. The target regains 4d8 + 15 hit points. For the duration of the spell, the target regains 1 hit point at the start of each of its turns (10 hit points each minute).\nThe target's severed body members (fingers, legs, tails, and so on), if any, are restored after 2 minutes. If you have the severed part and hold it to the stump, the spell instantaneously causes the limb to knit to the stump."
+}

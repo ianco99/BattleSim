@@ -1,0 +1,23 @@
+{
+    "id": "shocking-grasp",
+    "display_name": "Shocking Grasp",
+    "level": 0,
+    "class_ids": ["sorcerer", "wizard"],
+    "school": "evocation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": "touch",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+    "resolution": { "attack_roll": { "kind": "melee" } },
+    "effects": [{ "damage": { "dice": "1d8", "damage_type": "lightning" } }],
+    "duration": { "rounds": { "count": 1 } },
+    "lasting_effects": ["no_reactions"],
+    "scaling": { "additional_dice": 1 },
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine stops every reaction of the target, not only its opportunity attacks."
+        }
+    ],
+    "description": "Lightning springs from you to a creature that you try to touch. Make a melee spell attack against the target. On a hit, the target takes 1d8 Lightning damage, and it can't make Opportunity Attacks until the start of its next turn.\nCantrip Upgrade. The damage increases by 1d8 when you reach levels 5 (2d8), 11 (3d8), and 17 (4d8)."
+}

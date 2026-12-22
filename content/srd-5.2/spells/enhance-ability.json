@@ -1,0 +1,21 @@
+{
+    "id": "enhance-ability",
+    "display_name": "Enhance Ability",
+    "level": 2,
+    "class_ids": ["bard", "cleric", "druid", "ranger", "sorcerer", "wizard"],
+    "school": "transmutation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "fur or a feather" },
+    "range": "touch",
+    "targeting": "self",
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 600 } },
+    "outlasts_its_targets": true,
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot and keeps the concentration. The DM applies what the description says."
+        }
+    ],
+    "description": "You touch a creature and choose Strength, Dexterity, Intelligence, Wisdom, or Charisma. For the duration, the target has Advantage on ability checks using the chosen ability.\nYou can target one additional creature for each spell slot level above 2. You can choose a different ability for each target."
+}

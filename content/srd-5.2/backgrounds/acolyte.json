@@ -1,0 +1,24 @@
+{
+    "id": "acolyte",
+    "display_name": "Acolyte",
+    "features": [
+        {
+            "id": "ability-scores",
+            "display_name": "Ability Scores",
+            "summary": "Three points to share between Intelligence, Wisdom and Charisma, two at most on one of them.",
+            "grants": [{ "ability_score_points": { "count": 3 } }],
+            "manual_part": "The points can only go to Intelligence, Wisdom and Charisma."
+        },
+        {
+            "id": "skill-proficiencies",
+            "display_name": "Skill Proficiencies",
+            "summary": "Insight and Religion.",
+            "grants": [{ "skill_proficiencies": ["insight", "religion"] }]
+        },
+        {
+            "id": "magic-initiate",
+            "display_name": "Magic Initiate",
+            "summary": "You gain the following benefits.\nTwo Cantrips. You learn two cantrips of your choice from the Cleric, Druid, or Wizard spell list. Intelligence, Wisdom, or Charisma is your spellcasting ability for this feat's spells (choose when you select this feat).\nLevel 1 Spell. Choose a level 1 spell from the same list you selected for this feat's cantrips. You always have that spell prepared. You can cast it once without a spell slot, and you regain the ability to cast it in that way when you finish a Long Rest. You can also cast the spell using any spell slots you have.\nSpell Change. Whenever you gain a new level, you can replace one of the spells you chose for this feat with a different spell of the same level from the chosen spell list."
+        }
+    ]
+}

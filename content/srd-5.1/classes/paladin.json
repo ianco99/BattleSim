@@ -1,0 +1,593 @@
+{
+    "id": "paladin",
+    "display_name": "Paladin",
+    "subclass_name": "Oath of Devotion",
+    "hit_die": 10,
+    "saving_throw_proficiencies": ["wisdom", "charisma"],
+    "skill_choices": {
+        "count": 2,
+        "skills": ["athletics", "insight", "intimidation", "medicine", "persuasion", "religion"]
+    },
+    "armor_training": ["light", "medium", "heavy", "shield"],
+    "weapon_training": ["simple", "martial"],
+    "spellcasting": {
+        "ability": "charisma",
+        "cantrips_formula": "by_level(1, 0)",
+        "prepared_spells_formula": "by_level(1, 0, 2, 1) * max(1, spellcasting + level / 2)",
+        "spell_slots_by_level": [
+            [],
+            [2],
+            [3],
+            [3],
+            [4, 2],
+            [4, 2],
+            [4, 3],
+            [4, 3],
+            [4, 3, 2],
+            [4, 3, 2],
+            [4, 3, 3],
+            [4, 3, 3],
+            [4, 3, 3, 1],
+            [4, 3, 3, 1],
+            [4, 3, 3, 2],
+            [4, 3, 3, 2],
+            [4, 3, 3, 3, 1],
+            [4, 3, 3, 3, 1],
+            [4, 3, 3, 3, 2],
+            [4, 3, 3, 3, 2]
+        ]
+    },
+    "features": [
+        {
+            "id": "divine-sense",
+            "display_name": "Divine Sense",
+            "level": 1,
+            "summary": "The presence of strong evil registers on your senses like a noxious odor, and powerful good rings like heavenly music in your ears. As an action, you can open your awareness to detect such forces. Until the end of your next turn, you know the location of any celestial, fiend, or undead within 60 feet of you that is not behind total cover. You know the type (celestial, fiend, or undead) of any being whose presence you sense, but not its identity. Within the same radius, you also detect the presence of any place or object that has been consecrated or desecrated, as with the hallow spell.\nYou can use this feature a number of times equal to 1 + your Charisma modifier. When you finish a long rest, you regain all expended uses."
+        },
+        {
+            "id": "lay-on-hands",
+            "display_name": "Lay on Hands",
+            "level": 1,
+            "summary": "Your blessed touch can heal wounds. You have a pool of healing power that replenishes when you take a long rest. With that pool, you can restore a total number of hit points equal to your paladin level x 5.\nAs an action, you can touch a creature and draw power from the pool to restore a number of hit points to that creature, up to the maximum amount remaining in your pool.\nAlternatively, you can expend 5 hit points from your pool of healing to cure the target of one disease or neutralize one poison affecting it. You can cure multiple diseases and neutralize multiple poisons with a single use of Lay on Hands, expending hit points separately for each one.\nThis feature has no effect on undead and constructs.",
+            "grants": [
+                { "resource": { "name": "Lay on Hands", "maximum": "=5 * level" } },
+                {
+                    "special_action": {
+                        "name": "Lay on Hands",
+                        "cost": "action",
+                        "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+                        "range_in_feet": 5,
+                        "effects": [{ "heal_from_resource": { "resource": "Lay on Hands" } }]
+                    }
+                }
+            ],
+            "manual_part": "It always heals as much as it can. Curing a disease or poison for 5 points is run by hand."
+        },
+        {
+            "id": "fighting-style",
+            "display_name": "Fighting Style",
+            "level": 2,
+            "summary": "At 2nd level, you adopt a style of fighting as your specialty. Choose one of the following options. You can't take a Fighting Style option more than once, even if you later get to choose again.",
+            "options": {
+                "count_formula": "1",
+                "choices": [
+                    {
+                        "id": "fighting-style-defense",
+                        "display_name": "Defense",
+                        "summary": "While you are wearing armor, you gain a +1 bonus to AC.",
+                        "grants": [{ "armor_class_with_armor": { "amount": 1 } }]
+                    },
+                    {
+                        "id": "fighting-style-dueling",
+                        "display_name": "Dueling",
+                        "summary": "When you are wielding a melee weapon in one hand and no other weapons, you gain a +2 bonus to damage rolls with that weapon.",
+                        "grants": [{ "damage_with_one_melee_weapon": { "amount": 2 } }],
+                        "manual_part": "Take it only when no other weapon is held: the bonus is on every one-handed melee attack."
+                    },
+                    {
+                        "id": "fighting-style-great-weapon-fighting",
+                        "display_name": "Great Weapon Fighting",
+                        "summary": "When you roll a 1 or 2 on a damage die for an attack you make with a melee weapon that you are wielding with two hands, you can reroll the die and must use the new roll. The weapon must have the two-handed or versatile property for you to gain this benefit."
+                    },
+                    {
+                        "id": "fighting-style-protection",
+                        "display_name": "Protection",
+                        "summary": "When a creature you can see attacks a target other than you that is within 5 feet of you, you can use your reaction to impose disadvantage on the attack roll. You must be wielding a shield."
+                    }
+                ]
+            }
+        },
+        {
+            "id": "spellcasting-paladin",
+            "display_name": "Spellcasting: Paladin",
+            "level": 2,
+            "summary": "By 2nd level, you have learned to draw on divine magic through meditation and prayer to cast spells as a cleric does."
+        },
+        {
+            "id": "divine-smite",
+            "display_name": "Divine Smite",
+            "level": 2,
+            "summary": "Starting at 2nd level, when you hit a creature with a melee weapon attack, you can expend one spell slot to deal radiant damage to the target, in addition to the weapon's damage. The extra damage is 2d8 for a 1st-level spell slot, plus 1d8 for each spell level higher than 1st, to a maximum of 5d8. The damage increases by 1d8 if the target is an undead or a fiend.",
+            "manual_part": "It is announced before the attack and waits for the next melee hit.",
+            "grants": [
+                {
+                    "special_action": {
+                        "name": "Divine Smite (level 1 slot)",
+                        "cost": "free",
+                        "targeting": "self",
+                        "spell_slot_level": 1,
+                        "lasting_effects": [
+                            {
+                                "weapon_hit_effects": {
+                                    "filter": "melee",
+                                    "effects": [
+                                        { "damage": { "dice": "2d8", "damage_type": "radiant" } },
+                                        {
+                                            "only_if": {
+                                                "requirement": {
+                                                    "target_is_one_of": {
+                                                        "creature_types": ["fiend", "undead"]
+                                                    }
+                                                },
+                                                "effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "1d8",
+                                                            "damage_type": "radiant"
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        "duration": { "rounds": { "count": 10 } },
+                        "end_triggers": ["target_hits"]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "divine-health",
+            "display_name": "Divine Health",
+            "level": 3,
+            "summary": "By 3rd level, the divine magic flowing through you makes you immune to disease."
+        },
+        {
+            "id": "oath-spells",
+            "display_name": "Oath Spells",
+            "level": 3,
+            "summary": "Each oath has a list of associated spells. You gain access to these spells at the levels specified in the oath description. Once you gain access to an oath spell, you always have it prepared. Oath spells don't count against the number of spells you can prepare each day.\nIf you gain an oath spell that doesn't appear on the paladin spell list, the spell is nonetheless a paladin spell for you.",
+            "grants": [
+                {
+                    "leveled_spells": [
+                        { "level": 3, "spell_ids": ["protection-from-evil-and-good", "sanctuary"] },
+                        { "level": 5, "spell_ids": ["lesser-restoration", "zone-of-truth"] },
+                        { "level": 9, "spell_ids": ["beacon-of-hope", "dispel-magic"] },
+                        { "level": 13, "spell_ids": ["freedom-of-movement", "guardian-of-faith"] },
+                        { "level": 17, "spell_ids": ["commune", "flame-strike"] }
+                    ]
+                }
+            ]
+        },
+        {
+            "id": "channel-divinity",
+            "display_name": "Channel Divinity",
+            "level": 3,
+            "summary": "Your oath allows you to channel divine energy to fuel magical effects. Each Channel Divinity option provided by your oath explains how to use it.\nWhen you use your Channel Divinity, you choose which option to use. You must then finish a short or long rest to use your Channel Divinity again.\nSome Channel Divinity effects require saving throws. When you use such an effect from this class, the DC equals your paladin spell save DC.",
+            "grants": [{ "resource": { "name": "Channel Divinity", "maximum": 1 } }]
+        },
+        {
+            "id": "channel-divinity-sacred-weapon",
+            "display_name": "Channel Divinity: Sacred Weapon",
+            "level": 3,
+            "subclass_name": "Oath of Devotion",
+            "summary": "As an action, you can imbue one weapon that you are holding with positive energy, using your Channel Divinity. For 1 minute, you add your Charisma modifier to attack rolls made with that weapon (with a minimum bonus of +1). The weapon also emits bright light in a 20-foot radius and dim light 20 feet beyond that. If the weapon is not already magical, it becomes magical for the duration.\nYou can end this effect on your turn as part of any other action. If you are no longer holding or carrying this weapon, or if you fall unconscious, this effect ends.",
+            "grants": [
+                {
+                    "special_action": {
+                        "name": "Sacred Weapon",
+                        "cost": "action",
+                        "targeting": "self",
+                        "resource_cost": { "resource": "Channel Divinity", "amount": 1 },
+                        "lasting_effects": [
+                            { "attack_roll_bonus": { "dice": "{max(1, charisma)}" } }
+                        ],
+                        "duration": { "rounds": { "count": 10 } }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "channel-divinity-turn-the-unholy",
+            "display_name": "Channel Divinity: Turn the Unholy",
+            "level": 3,
+            "subclass_name": "Oath of Devotion",
+            "summary": "As an action, you present your holy symbol and speak a prayer censuring fiends and undead, using your Channel Divinity. Each fiend or undead that can see or hear you within 30 feet of you must make a Wisdom saving throw. If the creature fails its saving throw, it is turned for 1 minute or until it takes damage.\nA turned creature must spend its turns trying to move as far away from you as it can, and it can't willingly move to a space within 30 feet of you. It also can't take reactions. For its action, it can use only the Dash action or try to escape from an effect that prevents it from moving. If there's nowhere to move, the creature can use the Dodge action.",
+            "grants": [
+                {
+                    "special_action": {
+                        "name": "Turn the Unholy",
+                        "cost": "action",
+                        "targeting": {
+                            "area": { "shape": { "emanation": { "radius_in_feet": 30 } } }
+                        },
+                        "resource_cost": { "resource": "Channel Divinity", "amount": 1 },
+                        "effects": [
+                            {
+                                "only_if": {
+                                    "requirement": {
+                                        "target_is_one_of": {
+                                            "creature_types": ["fiend", "undead"]
+                                        }
+                                    },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "wisdom",
+                                                    "difficulty_class": "=8 + proficiency + charisma"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "start_lasting_effects": {
+                                                            "lasting_effect_group": {
+                                                                "effect_id": "Turn the Unholy",
+                                                                "duration": {
+                                                                    "rounds": { "count": 10 }
+                                                                },
+                                                                "effects": [
+                                                                    {
+                                                                        "impose_condition": {
+                                                                            "condition": "frightened"
+                                                                        }
+                                                                    },
+                                                                    {
+                                                                        "impose_condition": {
+                                                                            "condition": "incapacitated"
+                                                                        }
+                                                                    }
+                                                                ],
+                                                                "end_triggers": [
+                                                                    "target_is_damaged"
+                                                                ]
+                                                            }
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": false
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "manual_part": "A turned creature must move away from the paladin. The engine makes it frightened and incapacitated until it is damaged."
+        },
+        {
+            "id": "ability-score-improvement",
+            "display_name": "Ability Score Improvement",
+            "level": 4,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "divine-smite-2",
+            "display_name": "Divine Smite (level 2 slot)",
+            "level": 5,
+            "summary": "A smite with a level 2 slot deals 3d8 radiant damage, and 1d8 more to fiends and undead.",
+            "grants": [
+                {
+                    "special_action": {
+                        "name": "Divine Smite (level 2 slot)",
+                        "cost": "free",
+                        "targeting": "self",
+                        "spell_slot_level": 2,
+                        "lasting_effects": [
+                            {
+                                "weapon_hit_effects": {
+                                    "filter": "melee",
+                                    "effects": [
+                                        { "damage": { "dice": "3d8", "damage_type": "radiant" } },
+                                        {
+                                            "only_if": {
+                                                "requirement": {
+                                                    "target_is_one_of": {
+                                                        "creature_types": ["fiend", "undead"]
+                                                    }
+                                                },
+                                                "effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "1d8",
+                                                            "damage_type": "radiant"
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        "duration": { "rounds": { "count": 10 } },
+                        "end_triggers": ["target_hits"]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "extra-attack",
+            "display_name": "Extra Attack",
+            "level": 5,
+            "summary": "Beginning at 5th level, you can attack twice, instead of once, whenever you take the Attack action on your turn.",
+            "grants": [{ "extra_attacks": { "count": 1 } }]
+        },
+        {
+            "id": "aura-of-protection",
+            "display_name": "Aura of Protection",
+            "level": 6,
+            "summary": "Starting at 6th level, whenever you or a friendly creature within 10 feet of you must make a saving throw, the creature gains a bonus to the saving throw equal to your Charisma modifier (with a minimum bonus of +1). You must be conscious to grant this bonus.\nAt 18th level, the range of this aura increases to 30 feet.",
+            "grants": [
+                {
+                    "trait": {
+                        "aura_of_protection": {
+                            "bonus": "=max(1, charisma)",
+                            "radius_in_feet": "=by_level(6, 10, 18, 30)"
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "id": "aura-of-devotion",
+            "display_name": "Aura of Devotion",
+            "level": 7,
+            "subclass_name": "Oath of Devotion",
+            "summary": "Starting at 7th level, you and friendly creatures within 10 feet of you can't be charmed while you are conscious.\nAt 18th level, the range of this aura increases to 30 feet.",
+            "grants": [{ "condition_immunities": ["charmed"] }],
+            "manual_part": "Allies inside the aura cannot be charmed either: the DM ends the condition."
+        },
+        {
+            "id": "ability-score-improvement-8",
+            "display_name": "Ability Score Improvement",
+            "level": 8,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "divine-smite-3",
+            "display_name": "Divine Smite (level 3 slot)",
+            "level": 9,
+            "summary": "A smite with a level 3 slot deals 4d8 radiant damage, and 1d8 more to fiends and undead.",
+            "grants": [
+                {
+                    "special_action": {
+                        "name": "Divine Smite (level 3 slot)",
+                        "cost": "free",
+                        "targeting": "self",
+                        "spell_slot_level": 3,
+                        "lasting_effects": [
+                            {
+                                "weapon_hit_effects": {
+                                    "filter": "melee",
+                                    "effects": [
+                                        { "damage": { "dice": "4d8", "damage_type": "radiant" } },
+                                        {
+                                            "only_if": {
+                                                "requirement": {
+                                                    "target_is_one_of": {
+                                                        "creature_types": ["fiend", "undead"]
+                                                    }
+                                                },
+                                                "effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "1d8",
+                                                            "damage_type": "radiant"
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        "duration": { "rounds": { "count": 10 } },
+                        "end_triggers": ["target_hits"]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "aura-of-courage",
+            "display_name": "Aura of Courage",
+            "level": 10,
+            "summary": "Starting at 10th level, you and friendly creatures within 10 feet of you can't be frightened while you are conscious.\nAt 18th level, the range of this aura increases to 30 feet.",
+            "grants": [{ "condition_immunities": ["frightened"] }],
+            "manual_part": "Allies inside the aura cannot be frightened either: the DM ends the condition."
+        },
+        {
+            "id": "improved-divine-smite",
+            "display_name": "Improved Divine Smite",
+            "level": 11,
+            "summary": "By 11th level, you are so suffused with righteous might that all your melee weapon strikes carry divine power with them. Whenever you hit a creature with a melee weapon, the creature takes an extra 1d8 radiant damage. If you also use your Divine Smite with an attack, you add this damage to the extra damage of your Divine Smite.",
+            "grants": [
+                {
+                    "hit_effects": {
+                        "filter": "melee",
+                        "effects": [{ "damage": { "dice": "1d8", "damage_type": "radiant" } }]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "ability-score-improvement-12",
+            "display_name": "Ability Score Improvement",
+            "level": 12,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "divine-smite-4",
+            "display_name": "Divine Smite (level 4 slot)",
+            "level": 13,
+            "summary": "A smite with a level 4 slot deals 5d8 radiant damage, and 1d8 more to fiends and undead.",
+            "grants": [
+                {
+                    "special_action": {
+                        "name": "Divine Smite (level 4 slot)",
+                        "cost": "free",
+                        "targeting": "self",
+                        "spell_slot_level": 4,
+                        "lasting_effects": [
+                            {
+                                "weapon_hit_effects": {
+                                    "filter": "melee",
+                                    "effects": [
+                                        { "damage": { "dice": "5d8", "damage_type": "radiant" } },
+                                        {
+                                            "only_if": {
+                                                "requirement": {
+                                                    "target_is_one_of": {
+                                                        "creature_types": ["fiend", "undead"]
+                                                    }
+                                                },
+                                                "effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "1d8",
+                                                            "damage_type": "radiant"
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        "duration": { "rounds": { "count": 10 } },
+                        "end_triggers": ["target_hits"]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "cleansing-touch",
+            "display_name": "Cleansing Touch",
+            "level": 14,
+            "summary": "Beginning at 14th level, you can use your action to end one spell on yourself or on one willing creature that you touch.\nYou can use this feature a number of times equal to your Charisma modifier (a minimum of once). You regain expended uses when you finish a long rest.",
+            "grants": [
+                { "resource": { "name": "Cleansing Touch", "maximum": "=max(1, charisma)" } },
+                {
+                    "special_action": {
+                        "name": "Cleansing Touch",
+                        "cost": "action",
+                        "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+                        "range_in_feet": 5,
+                        "resource_cost": { "resource": "Cleansing Touch", "amount": 1 },
+                        "manual_effect": "End one spell on the creature touched."
+                    }
+                }
+            ]
+        },
+        {
+            "id": "purity-of-spirit",
+            "display_name": "Purity of Spirit",
+            "level": 15,
+            "subclass_name": "Oath of Devotion",
+            "summary": "Beginning at 15th level, you are always under the effects of a protection from evil and good spell."
+        },
+        {
+            "id": "ability-score-improvement-16",
+            "display_name": "Ability Score Improvement",
+            "level": 16,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "divine-smite-5",
+            "display_name": "Divine Smite (level 5 slot)",
+            "level": 17,
+            "summary": "A smite with a level 5 slot deals 6d8 radiant damage, and 1d8 more to fiends and undead.",
+            "grants": [
+                {
+                    "special_action": {
+                        "name": "Divine Smite (level 5 slot)",
+                        "cost": "free",
+                        "targeting": "self",
+                        "spell_slot_level": 5,
+                        "lasting_effects": [
+                            {
+                                "weapon_hit_effects": {
+                                    "filter": "melee",
+                                    "effects": [
+                                        { "damage": { "dice": "6d8", "damage_type": "radiant" } },
+                                        {
+                                            "only_if": {
+                                                "requirement": {
+                                                    "target_is_one_of": {
+                                                        "creature_types": ["fiend", "undead"]
+                                                    }
+                                                },
+                                                "effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "1d8",
+                                                            "damage_type": "radiant"
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        "duration": { "rounds": { "count": 10 } },
+                        "end_triggers": ["target_hits"]
+                    }
+                }
+            ]
+        },
+        {
+            "id": "aura-improvements",
+            "display_name": "Aura improvements",
+            "level": 18,
+            "summary": "At 18th level, the range of your auras increase to 30 feet."
+        },
+        {
+            "id": "ability-score-improvement-19",
+            "display_name": "Ability Score Improvement",
+            "level": 19,
+            "summary": "When you reach 4th level, and again at 8th, 12th, 16th, and 19th level, you can increase one ability score of your choice by 2, or you can increase two ability scores of your choice by 1. As normal, you can't increase an ability score above 20 using this feature.",
+            "grants": [{ "ability_score_points": { "count": 2 } }]
+        },
+        {
+            "id": "holy-nimbus",
+            "display_name": "Holy Nimbus",
+            "level": 20,
+            "subclass_name": "Oath of Devotion",
+            "summary": "At 20th level, as an action, you can emanate an aura of sunlight. For 1 minute, bright light shines from you in a 30-foot radius, and dim light shines 30 feet beyond that.\nWhenever an enemy creature starts its turn in the bright light, the creature takes 10 radiant damage.\nIn addition, for the duration, you have advantage on saving throws against spells cast by fiends or undead.",
+            "grants": [
+                { "resource": { "name": "Holy Nimbus", "maximum": 1 } },
+                {
+                    "special_action": {
+                        "name": "Holy Nimbus",
+                        "cost": "action",
+                        "targeting": "self",
+                        "resource_cost": { "resource": "Holy Nimbus", "amount": 1 },
+                        "manual_effect": "For 1 minute, enemies that start their turn within 30 feet take 10 radiant damage, and saving throws against spells of fiends and undead have advantage."
+                    }
+                }
+            ]
+        }
+    ]
+}

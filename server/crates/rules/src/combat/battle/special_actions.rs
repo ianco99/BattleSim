@@ -1,42 +1,189 @@
-use crate::actions::{ActionOption, Recharge, SpecialActionDefinition};
-use crate::combat::{Battle, BattleEvent, RuleViolation};
-use crate::combatants::{Combatant, CombatantID};
-use crate::effects::EffectContext;
+use crate::actions::{
+    ActionAim, ActionOption, ActionTargeting, Recharge, ResourceCost, SpecialActionCost,
+    SpecialActionDefinition,
+};
+use crate::combat::{Battle, BattleEvent, PlannedSpecialAction, RuleViolation, TargetSearch};
+use crate::combatants::{Combatant, CombatantID, ResourcePool};
+use crate::effects::{Effect, EffectContext};
 
 impl Battle {
-    //TODO: Special actions that cover an area
-    pub(super) fn resolve_use_special_action(
-        &mut self,
+    pub fn plan_special_action(
+        &self,
         combatant_id: CombatantID,
-        target_id: CombatantID,
         special_action_index: usize,
-    ) -> Result<(), RuleViolation> {
-        self.require_action(combatant_id)?;
-        let action_option: ActionOption = ActionOption::SpecialAction {
-            special_action_index,
-        };
+        aim: &ActionAim,
+    ) -> Result<PlannedSpecialAction, RuleViolation> {
         let special_action: SpecialActionDefinition = self
             .state
             .roster()
             .require_special_action(combatant_id, special_action_index)?;
+        let action_option: ActionOption = ActionOption::SpecialAction {
+            special_action_index,
+        };
+        self.require_time_for_special_action(combatant_id, special_action.cost)?;
         self.require_recharged(combatant_id, action_option)?;
-        self.require_target_open_to_harm(combatant_id, target_id)?;
+        self.require_resource(combatant_id, special_action.resource_cost.as_ref())?;
+        if let Some(slot_level) = special_action.spell_slot_level {
+            self.require_spell_slot(combatant_id, slot_level)?;
+        }
 
-        self.require_target_within(combatant_id, target_id, special_action.range_in_feet)?;
-        self.require_target_in_sight(combatant_id, target_id)?;
+        let maximum_count: u32 = match special_action.targeting {
+            ActionTargeting::Creatures { count, .. } => count,
+            _ => 1,
+        };
+        let target_ids: Vec<CombatantID> = self.find_targets(
+            TargetSearch {
+                combatant_id,
+                action_option,
+                targeting: special_action.targeting,
+                maximum_count,
+                range_in_feet: special_action.range_in_feet,
+                is_harmful: special_action.is_harmful(),
+            },
+            aim,
+        )?;
+        Ok(PlannedSpecialAction {
+            special_action,
+            target_ids,
+        })
+    }
 
-        self.record(BattleEvent::ActionUsed { combatant_id });
+    fn require_time_for_special_action(
+        &self,
+        combatant_id: CombatantID,
+        cost: SpecialActionCost,
+    ) -> Result<(), RuleViolation> {
+        match cost {
+            SpecialActionCost::Action => {
+                self.require_action(combatant_id)?;
+            }
+            SpecialActionCost::BonusAction => {
+                self.require_unused_bonus_action(combatant_id)?;
+            }
+            SpecialActionCost::Free => {
+                self.require_turn_to_act(combatant_id)?;
+            }
+            SpecialActionCost::Legendary => {
+                self.state.require_in_progress()?;
+                self.state.require_no_awaited_reaction()?;
+                if self
+                    .state
+                    .turn_tracker()
+                    .find_active_turn(combatant_id)
+                    .is_some()
+                {
+                    return Err(RuleViolation::OnlyOutsideOwnTurn { combatant_id });
+                }
+                if !self.state.roster().require(combatant_id)?.can_act() {
+                    return Err(RuleViolation::CannotAct { combatant_id });
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn require_resource(
+        &self,
+        combatant_id: CombatantID,
+        resource_cost: Option<&ResourceCost>,
+    ) -> Result<(), RuleViolation> {
+        let resource_cost: &ResourceCost = match resource_cost {
+            Some(resource_cost) => resource_cost,
+            None => return Ok(()),
+        };
+        let remaining_count: u32 =
+            self.state.roster()[combatant_id].resource_count(&resource_cost.resource);
+        if remaining_count < resource_cost.amount {
+            return Err(RuleViolation::NotEnoughOfResource {
+                combatant_id,
+                resource: resource_cost.resource.clone(),
+                needed_count: resource_cost.amount,
+                remaining_count,
+            });
+        }
+        Ok(())
+    }
+
+    pub(super) fn spend_resource(
+        &mut self,
+        combatant_id: CombatantID,
+        resource: &str,
+        amount: u32,
+    ) {
+        let remaining_count: u32 = self.state.roster()[combatant_id]
+            .resource_count(resource)
+            .saturating_sub(amount);
+        self.record(BattleEvent::ResourceSpent {
+            combatant_id,
+            resource: resource.to_string(),
+            remaining_count,
+        });
+    }
+
+    pub(super) fn regain_resources_of_the_turn(&mut self, combatant_id: CombatantID) {
+        let combatant: &Combatant = &self.state.roster()[combatant_id];
+        let mut spent_resources: Vec<ResourcePool> = Vec::new();
+        for resource in &combatant.stat_block().resources {
+            if resource.is_regained_each_turn
+                && combatant.resource_count(&resource.name) < resource.maximum
+            {
+                spent_resources.push(resource.clone());
+            }
+        }
+        for resource in spent_resources {
+            self.record(BattleEvent::ResourceRegained {
+                combatant_id,
+                resource: resource.name,
+                remaining_count: resource.maximum,
+            });
+        }
+    }
+
+    pub(super) fn resolve_use_special_action(
+        &mut self,
+        combatant_id: CombatantID,
+        special_action_index: usize,
+        aim: ActionAim,
+    ) -> Result<(), RuleViolation> {
+        let planned_special_action: PlannedSpecialAction =
+            self.plan_special_action(combatant_id, special_action_index, &aim)?;
+        let special_action: SpecialActionDefinition = planned_special_action.special_action;
+        let action_option: ActionOption = ActionOption::SpecialAction {
+            special_action_index,
+        };
+
+        match special_action.cost {
+            SpecialActionCost::Action => self.record(BattleEvent::ActionUsed { combatant_id }),
+            SpecialActionCost::BonusAction => {
+                self.record(BattleEvent::BonusActionUsed { combatant_id });
+            }
+            SpecialActionCost::Free | SpecialActionCost::Legendary => {}
+        }
         self.record(BattleEvent::SpecialActionUsed {
             combatant_id,
-            target_id,
             special_action_index,
+            aim,
+            target_ids: planned_special_action.target_ids.clone(),
         });
         self.expend_if_it_recharges(combatant_id, action_option);
+        if let Some(resource_cost) = &special_action.resource_cost {
+            self.spend_resource(combatant_id, &resource_cost.resource, resource_cost.amount);
+        }
+        if let Some(slot_level) = special_action.spell_slot_level {
+            self.expend_spell_slot(combatant_id, slot_level);
+        }
+
+        let mut effects: Vec<Effect> = special_action.all_effects();
+        if let ActionTargeting::Area { .. } = special_action.targeting {
+            effects = Effect::with_damage_rolled(&effects, &mut self.dice_roller);
+        }
         let first_new_event_index: usize = self.event_log.len();
-        self.apply_effects(
-            &special_action.effects,
-            EffectContext::without_attack_roll(combatant_id, target_id),
-        );
+        for target_id in planned_special_action.target_ids {
+            self.apply_effects(
+                &effects,
+                EffectContext::without_attack_roll(combatant_id, action_option, target_id),
+            );
+        }
         self.test_concentration_after_damage_since(first_new_event_index);
         self.settle_consequences();
         Ok(())

@@ -1,0 +1,731 @@
+{
+    "id": "dragonborn",
+    "display_name": "Dragonborn",
+    "size": "medium",
+    "speed_in_feet": 30,
+    "features": [
+        {
+            "id": "draconic-ancestry",
+            "display_name": "Draconic Ancestry",
+            "summary": "Your lineage stems from a dragon progenitor. Choose the kind of dragon from the Draconic Ancestors table. Your choice affects your Breath Weapon and Damage Resistance traits as well as your appearance.\nDraconic Ancestors\nDragon / Damage Type\nBlack / Acid\nBlue / Lightning\nBrass / Fire\nBronze / Lightning\nCopper / Acid\nGreen / Poison\nGold / Fire\nRed / Fire\nSilver / Cold\nWhite / Cold When you take the Attack action on your turn, you can replace one of your attacks with an exhalation of magical energy in either a 15-foot Cone or a 30-foot Line that is 5 feet wide (choose the shape each time). Each creature in that area must make a Dexterity saving throw (DC 8 plus your Constitution modifier and Proficiency Bonus). On a failed save, a creature takes 1d10 acid damage. On a successful save, a creature takes half as much damage. This damage increases by 1d10 when you reach character levels 5 (2d10), 11 (3d10), and 17 (4d10).\nYou can use this Breath Weapon a number of times equal to your Proficiency Bonus, and you regain all expended uses when you finish a Long Rest.",
+            "grants": [{ "resource": { "name": "Breath Weapon", "maximum": "=proficiency" } }],
+            "options": {
+                "count_formula": "1",
+                "choices": [
+                    {
+                        "id": "ancestry-black",
+                        "display_name": "Black",
+                        "summary": "Resistance to Acid damage and a breath weapon that deals it.",
+                        "grants": [
+                            { "damage_resistances": ["acid"] },
+                            {
+                                "special_action": {
+                                    "name": "Breath Weapon (cone)",
+                                    "cost": "action",
+                                    "targeting": {
+                                        "area": { "shape": { "cone": { "length_in_feet": 15 } } }
+                                    },
+                                    "resource_cost": { "resource": "Breath Weapon", "amount": 1 },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "dexterity",
+                                                    "difficulty_class": "=8 + proficiency + constitution"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "{by_level(1, 1, 5, 2, 11, 3, 17, 4)}d10",
+                                                            "damage_type": "acid"
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "special_action": {
+                                    "name": "Breath Weapon (line)",
+                                    "cost": "action",
+                                    "targeting": {
+                                        "area": {
+                                            "shape": {
+                                                "line": { "length_in_feet": 30, "width_in_feet": 5 }
+                                            }
+                                        }
+                                    },
+                                    "resource_cost": { "resource": "Breath Weapon", "amount": 1 },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "dexterity",
+                                                    "difficulty_class": "=8 + proficiency + constitution"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "{by_level(1, 1, 5, 2, 11, 3, 17, 4)}d10",
+                                                            "damage_type": "acid"
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "ancestry-blue",
+                        "display_name": "Blue",
+                        "summary": "Resistance to Lightning damage and a breath weapon that deals it.",
+                        "grants": [
+                            { "damage_resistances": ["lightning"] },
+                            {
+                                "special_action": {
+                                    "name": "Breath Weapon (cone)",
+                                    "cost": "action",
+                                    "targeting": {
+                                        "area": { "shape": { "cone": { "length_in_feet": 15 } } }
+                                    },
+                                    "resource_cost": { "resource": "Breath Weapon", "amount": 1 },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "dexterity",
+                                                    "difficulty_class": "=8 + proficiency + constitution"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "{by_level(1, 1, 5, 2, 11, 3, 17, 4)}d10",
+                                                            "damage_type": "lightning"
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "special_action": {
+                                    "name": "Breath Weapon (line)",
+                                    "cost": "action",
+                                    "targeting": {
+                                        "area": {
+                                            "shape": {
+                                                "line": { "length_in_feet": 30, "width_in_feet": 5 }
+                                            }
+                                        }
+                                    },
+                                    "resource_cost": { "resource": "Breath Weapon", "amount": 1 },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "dexterity",
+                                                    "difficulty_class": "=8 + proficiency + constitution"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "{by_level(1, 1, 5, 2, 11, 3, 17, 4)}d10",
+                                                            "damage_type": "lightning"
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "ancestry-brass",
+                        "display_name": "Brass",
+                        "summary": "Resistance to Fire damage and a breath weapon that deals it.",
+                        "grants": [
+                            { "damage_resistances": ["fire"] },
+                            {
+                                "special_action": {
+                                    "name": "Breath Weapon (cone)",
+                                    "cost": "action",
+                                    "targeting": {
+                                        "area": { "shape": { "cone": { "length_in_feet": 15 } } }
+                                    },
+                                    "resource_cost": { "resource": "Breath Weapon", "amount": 1 },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "dexterity",
+                                                    "difficulty_class": "=8 + proficiency + constitution"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "{by_level(1, 1, 5, 2, 11, 3, 17, 4)}d10",
+                                                            "damage_type": "fire"
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "special_action": {
+                                    "name": "Breath Weapon (line)",
+                                    "cost": "action",
+                                    "targeting": {
+                                        "area": {
+                                            "shape": {
+                                                "line": { "length_in_feet": 30, "width_in_feet": 5 }
+                                            }
+                                        }
+                                    },
+                                    "resource_cost": { "resource": "Breath Weapon", "amount": 1 },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "dexterity",
+                                                    "difficulty_class": "=8 + proficiency + constitution"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "{by_level(1, 1, 5, 2, 11, 3, 17, 4)}d10",
+                                                            "damage_type": "fire"
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "ancestry-bronze",
+                        "display_name": "Bronze",
+                        "summary": "Resistance to Lightning damage and a breath weapon that deals it.",
+                        "grants": [
+                            { "damage_resistances": ["lightning"] },
+                            {
+                                "special_action": {
+                                    "name": "Breath Weapon (cone)",
+                                    "cost": "action",
+                                    "targeting": {
+                                        "area": { "shape": { "cone": { "length_in_feet": 15 } } }
+                                    },
+                                    "resource_cost": { "resource": "Breath Weapon", "amount": 1 },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "dexterity",
+                                                    "difficulty_class": "=8 + proficiency + constitution"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "{by_level(1, 1, 5, 2, 11, 3, 17, 4)}d10",
+                                                            "damage_type": "lightning"
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "special_action": {
+                                    "name": "Breath Weapon (line)",
+                                    "cost": "action",
+                                    "targeting": {
+                                        "area": {
+                                            "shape": {
+                                                "line": { "length_in_feet": 30, "width_in_feet": 5 }
+                                            }
+                                        }
+                                    },
+                                    "resource_cost": { "resource": "Breath Weapon", "amount": 1 },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "dexterity",
+                                                    "difficulty_class": "=8 + proficiency + constitution"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "{by_level(1, 1, 5, 2, 11, 3, 17, 4)}d10",
+                                                            "damage_type": "lightning"
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "ancestry-copper",
+                        "display_name": "Copper",
+                        "summary": "Resistance to Acid damage and a breath weapon that deals it.",
+                        "grants": [
+                            { "damage_resistances": ["acid"] },
+                            {
+                                "special_action": {
+                                    "name": "Breath Weapon (cone)",
+                                    "cost": "action",
+                                    "targeting": {
+                                        "area": { "shape": { "cone": { "length_in_feet": 15 } } }
+                                    },
+                                    "resource_cost": { "resource": "Breath Weapon", "amount": 1 },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "dexterity",
+                                                    "difficulty_class": "=8 + proficiency + constitution"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "{by_level(1, 1, 5, 2, 11, 3, 17, 4)}d10",
+                                                            "damage_type": "acid"
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "special_action": {
+                                    "name": "Breath Weapon (line)",
+                                    "cost": "action",
+                                    "targeting": {
+                                        "area": {
+                                            "shape": {
+                                                "line": { "length_in_feet": 30, "width_in_feet": 5 }
+                                            }
+                                        }
+                                    },
+                                    "resource_cost": { "resource": "Breath Weapon", "amount": 1 },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "dexterity",
+                                                    "difficulty_class": "=8 + proficiency + constitution"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "{by_level(1, 1, 5, 2, 11, 3, 17, 4)}d10",
+                                                            "damage_type": "acid"
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "ancestry-gold",
+                        "display_name": "Gold",
+                        "summary": "Resistance to Fire damage and a breath weapon that deals it.",
+                        "grants": [
+                            { "damage_resistances": ["fire"] },
+                            {
+                                "special_action": {
+                                    "name": "Breath Weapon (cone)",
+                                    "cost": "action",
+                                    "targeting": {
+                                        "area": { "shape": { "cone": { "length_in_feet": 15 } } }
+                                    },
+                                    "resource_cost": { "resource": "Breath Weapon", "amount": 1 },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "dexterity",
+                                                    "difficulty_class": "=8 + proficiency + constitution"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "{by_level(1, 1, 5, 2, 11, 3, 17, 4)}d10",
+                                                            "damage_type": "fire"
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "special_action": {
+                                    "name": "Breath Weapon (line)",
+                                    "cost": "action",
+                                    "targeting": {
+                                        "area": {
+                                            "shape": {
+                                                "line": { "length_in_feet": 30, "width_in_feet": 5 }
+                                            }
+                                        }
+                                    },
+                                    "resource_cost": { "resource": "Breath Weapon", "amount": 1 },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "dexterity",
+                                                    "difficulty_class": "=8 + proficiency + constitution"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "{by_level(1, 1, 5, 2, 11, 3, 17, 4)}d10",
+                                                            "damage_type": "fire"
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "ancestry-green",
+                        "display_name": "Green",
+                        "summary": "Resistance to Poison damage and a breath weapon that deals it.",
+                        "grants": [
+                            { "damage_resistances": ["poison"] },
+                            {
+                                "special_action": {
+                                    "name": "Breath Weapon (cone)",
+                                    "cost": "action",
+                                    "targeting": {
+                                        "area": { "shape": { "cone": { "length_in_feet": 15 } } }
+                                    },
+                                    "resource_cost": { "resource": "Breath Weapon", "amount": 1 },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "dexterity",
+                                                    "difficulty_class": "=8 + proficiency + constitution"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "{by_level(1, 1, 5, 2, 11, 3, 17, 4)}d10",
+                                                            "damage_type": "poison"
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "special_action": {
+                                    "name": "Breath Weapon (line)",
+                                    "cost": "action",
+                                    "targeting": {
+                                        "area": {
+                                            "shape": {
+                                                "line": { "length_in_feet": 30, "width_in_feet": 5 }
+                                            }
+                                        }
+                                    },
+                                    "resource_cost": { "resource": "Breath Weapon", "amount": 1 },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "dexterity",
+                                                    "difficulty_class": "=8 + proficiency + constitution"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "{by_level(1, 1, 5, 2, 11, 3, 17, 4)}d10",
+                                                            "damage_type": "poison"
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "ancestry-red",
+                        "display_name": "Red",
+                        "summary": "Resistance to Fire damage and a breath weapon that deals it.",
+                        "grants": [
+                            { "damage_resistances": ["fire"] },
+                            {
+                                "special_action": {
+                                    "name": "Breath Weapon (cone)",
+                                    "cost": "action",
+                                    "targeting": {
+                                        "area": { "shape": { "cone": { "length_in_feet": 15 } } }
+                                    },
+                                    "resource_cost": { "resource": "Breath Weapon", "amount": 1 },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "dexterity",
+                                                    "difficulty_class": "=8 + proficiency + constitution"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "{by_level(1, 1, 5, 2, 11, 3, 17, 4)}d10",
+                                                            "damage_type": "fire"
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "special_action": {
+                                    "name": "Breath Weapon (line)",
+                                    "cost": "action",
+                                    "targeting": {
+                                        "area": {
+                                            "shape": {
+                                                "line": { "length_in_feet": 30, "width_in_feet": 5 }
+                                            }
+                                        }
+                                    },
+                                    "resource_cost": { "resource": "Breath Weapon", "amount": 1 },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "dexterity",
+                                                    "difficulty_class": "=8 + proficiency + constitution"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "{by_level(1, 1, 5, 2, 11, 3, 17, 4)}d10",
+                                                            "damage_type": "fire"
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "ancestry-silver",
+                        "display_name": "Silver",
+                        "summary": "Resistance to Cold damage and a breath weapon that deals it.",
+                        "grants": [
+                            { "damage_resistances": ["cold"] },
+                            {
+                                "special_action": {
+                                    "name": "Breath Weapon (cone)",
+                                    "cost": "action",
+                                    "targeting": {
+                                        "area": { "shape": { "cone": { "length_in_feet": 15 } } }
+                                    },
+                                    "resource_cost": { "resource": "Breath Weapon", "amount": 1 },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "dexterity",
+                                                    "difficulty_class": "=8 + proficiency + constitution"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "{by_level(1, 1, 5, 2, 11, 3, 17, 4)}d10",
+                                                            "damage_type": "cold"
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "special_action": {
+                                    "name": "Breath Weapon (line)",
+                                    "cost": "action",
+                                    "targeting": {
+                                        "area": {
+                                            "shape": {
+                                                "line": { "length_in_feet": 30, "width_in_feet": 5 }
+                                            }
+                                        }
+                                    },
+                                    "resource_cost": { "resource": "Breath Weapon", "amount": 1 },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "dexterity",
+                                                    "difficulty_class": "=8 + proficiency + constitution"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "{by_level(1, 1, 5, 2, 11, 3, 17, 4)}d10",
+                                                            "damage_type": "cold"
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    },
+                    {
+                        "id": "ancestry-white",
+                        "display_name": "White",
+                        "summary": "Resistance to Cold damage and a breath weapon that deals it.",
+                        "grants": [
+                            { "damage_resistances": ["cold"] },
+                            {
+                                "special_action": {
+                                    "name": "Breath Weapon (cone)",
+                                    "cost": "action",
+                                    "targeting": {
+                                        "area": { "shape": { "cone": { "length_in_feet": 15 } } }
+                                    },
+                                    "resource_cost": { "resource": "Breath Weapon", "amount": 1 },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "dexterity",
+                                                    "difficulty_class": "=8 + proficiency + constitution"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "{by_level(1, 1, 5, 2, 11, 3, 17, 4)}d10",
+                                                            "damage_type": "cold"
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "special_action": {
+                                    "name": "Breath Weapon (line)",
+                                    "cost": "action",
+                                    "targeting": {
+                                        "area": {
+                                            "shape": {
+                                                "line": { "length_in_feet": 30, "width_in_feet": 5 }
+                                            }
+                                        }
+                                    },
+                                    "resource_cost": { "resource": "Breath Weapon", "amount": 1 },
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "dexterity",
+                                                    "difficulty_class": "=8 + proficiency + constitution"
+                                                },
+                                                "failure_effects": [
+                                                    {
+                                                        "damage": {
+                                                            "dice": "{by_level(1, 1, 5, 2, 11, 3, 17, 4)}d10",
+                                                            "damage_type": "cold"
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": true
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                ]
+            },
+            "manual_part": "The breath replaces one attack of the Attack action. The engine uses the whole action."
+        },
+        {
+            "id": "darkvision",
+            "display_name": "Darkvision",
+            "summary": "You have Darkvision with a range of 60 feet."
+        },
+        {
+            "id": "draconic-flight",
+            "display_name": "Draconic Flight",
+            "level": 5,
+            "summary": "When you reach character level 5, you can channel draconic magic to give yourself temporary flight. As a Bonus Action, you sprout spectral wings on your back that last for 10 minutes or until you retract the wings (no action required) or have the Incapacitated condition. During that time, you have a Fly Speed equal to your Speed. Your wings appear to be made of the same energy as your Breath Weapon. Once you use this trait, you can't use it again until you finish a Long Rest."
+        }
+    ]
+}

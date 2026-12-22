@@ -1,0 +1,7 @@
+{
+    "id": "ring-mail",
+    "display_name": "Ring Mail",
+    "category": "heavy",
+    "base_armor_class": 14,
+    "has_stealth_disadvantage": true
+}

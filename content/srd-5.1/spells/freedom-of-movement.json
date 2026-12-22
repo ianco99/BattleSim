@@ -1,0 +1,28 @@
+{
+    "id": "freedom-of-movement",
+    "display_name": "Freedom of Movement",
+    "level": 4,
+    "class_ids": ["bard", "cleric", "druid", "ranger"],
+    "school": "abjuration",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "A leather strap, bound around the arm or a similar appendage"
+    },
+    "range": "touch",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+    "resolution": "automatic",
+    "duration": { "rounds": { "count": 600 } },
+    "lasting_effects": [
+        { "condition_immunity": { "condition": "paralyzed" } },
+        { "condition_immunity": { "condition": "restrained" } }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine stops every cause of those conditions, not only magic. Difficult terrain is run by hand."
+        }
+    ],
+    "description": "You touch a willing creature. For the duration, the target's movement is unaffected by difficult terrain, and spells and other magical effects can neither reduce the target's speed nor cause the target to be paralyzed or restrained.\nThe target can also spend 5 feet of movement to automatically escape from nonmagical restraints, such as manacles or a creature that has it grappled. Finally, being underwater imposes no penalties on the target's movement or attacks."
+}

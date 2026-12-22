@@ -1,0 +1,19 @@
+{
+    "id": "false-life",
+    "display_name": "False Life",
+    "level": 1,
+    "class_ids": ["sorcerer", "wizard"],
+    "school": "necromancy",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "A small amount of alcohol or distilled spirits"
+    },
+    "range": "self",
+    "targeting": "self",
+    "resolution": "automatic",
+    "effects": [{ "grant_temporary_hit_points": { "dice": "1d4+4" } }],
+    "scaling": { "additional_amount": 5 },
+    "description": "Bolstering yourself with a necromantic facsimile of life, you gain 1d4 + 4 temporary hit points for the duration.\nAt Higher Levels. When you cast this spell using a spell slot of 2nd level or higher, you gain 5 additional temporary hit points for each slot level above 1st."
+}

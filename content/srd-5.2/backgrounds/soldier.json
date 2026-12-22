@@ -1,0 +1,24 @@
+{
+    "id": "soldier",
+    "display_name": "Soldier",
+    "features": [
+        {
+            "id": "ability-scores",
+            "display_name": "Ability Scores",
+            "summary": "Three points to share between Strength, Dexterity and Constitution, two at most on one of them.",
+            "grants": [{ "ability_score_points": { "count": 3 } }],
+            "manual_part": "The points can only go to Strength, Dexterity and Constitution."
+        },
+        {
+            "id": "skill-proficiencies",
+            "display_name": "Skill Proficiencies",
+            "summary": "Athletics and Intimidation.",
+            "grants": [{ "skill_proficiencies": ["athletics", "intimidation"] }]
+        },
+        {
+            "id": "savage-attacker",
+            "display_name": "Savage Attacker",
+            "summary": "You've trained to deal particularly damaging strikes. Once per turn when you hit a target with a weapon, you can roll the weapon's damage dice twice and use either roll against the target."
+        }
+    ]
+}

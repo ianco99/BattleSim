@@ -1,0 +1,37 @@
+{
+    "id": "half-elf",
+    "display_name": "Half-Elf",
+    "size": "medium",
+    "speed_in_feet": 30,
+    "features": [
+        {
+            "id": "ability-score-increase",
+            "display_name": "Ability Score Increase",
+            "summary": "Charisma +2, and two other ability scores +1.",
+            "grants": [
+                { "ability_score_increase": { "ability": "charisma", "amount": 2 } },
+                { "ability_score_points": { "count": 2 } }
+            ],
+            "manual_part": "Spend the two points on two different abilities other than Charisma."
+        },
+        {
+            "id": "darkvision",
+            "display_name": "Darkvision",
+            "summary": "You have superior vision in dark and dim conditions. You can see in dim light within 60 feet of you as if it were bright light, and in darkness as if it were dim light. You cannot discern color in darkness, only shades of gray."
+        },
+        {
+            "id": "fey-ancestry",
+            "display_name": "Fey Ancestry",
+            "summary": "You have advantage on saving throws against being charmed, and magic cannot put you to sleep.",
+            "grants": [
+                { "trait": { "saving_throw_advantage_against": { "condition": "charmed" } } }
+            ]
+        },
+        {
+            "id": "skill-versatility",
+            "display_name": "Skill Versatility",
+            "summary": "You gain proficiency in two skills of your choice.",
+            "grants": [{ "skill_choices": { "count": 2 } }]
+        }
+    ]
+}

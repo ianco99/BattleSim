@@ -1,0 +1,16 @@
+{
+    "id": "true-strike",
+    "display_name": "True Strike",
+    "level": 0,
+    "class_ids": ["bard", "sorcerer", "warlock", "wizard"],
+    "school": "divination",
+    "casting_time": "action",
+    "components": { "is_verbal": false, "is_somatic": true },
+    "range": { "distance": { "in_feet": 30 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 1 } },
+    "lasting_effects": ["source_has_advantage"],
+    "end_triggers": ["target_is_attacked_by_source"],
+    "description": "You extend your hand and point a finger at a target in range. Your magic grants you a brief insight into the target's defenses. On your next turn, you gain advantage on your first attack roll against the target, provided that this spell hasn't ended."
+}

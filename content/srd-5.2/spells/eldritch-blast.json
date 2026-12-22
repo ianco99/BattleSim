@@ -1,0 +1,17 @@
+{
+    "id": "eldritch-blast",
+    "display_name": "Eldritch Blast",
+    "level": 0,
+    "class_ids": ["warlock"],
+    "school": "evocation",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": { "distance": { "in_feet": 120 } },
+    "targeting": {
+        "creatures": { "count": 1, "can_repeat_targets": true, "is_sight_required": false }
+    },
+    "resolution": { "attack_roll": { "kind": "ranged" } },
+    "effects": [{ "damage": { "dice": "1d10", "damage_type": "force" } }],
+    "scaling": { "additional_targets": 1 },
+    "description": "You hurl a beam of crackling energy. Make a ranged spell attack against one creature or object in range. On a hit, the target takes 1d10 Force damage.\nCantrip Upgrade. The spell creates two beams at level 5, three beams at level 11, and four beams at level 17. You can direct the beams at the same target or at different ones. Make a separate attack roll for each beam."
+}

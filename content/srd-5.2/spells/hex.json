@@ -1,0 +1,27 @@
+{
+    "id": "hex",
+    "display_name": "Hex",
+    "level": 1,
+    "class_ids": ["warlock"],
+    "school": "enchantment",
+    "casting_time": "bonus_action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "the petrified eye of a newt"
+    },
+    "range": { "distance": { "in_feet": 90 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 600 } },
+    "lasting_effects": [
+        { "extra_damage_from_source": { "dice": "1d6", "damage_type": "necrotic" } }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The disadvantage on ability checks, and moving the curse to a new target, are run by hand."
+        }
+    ],
+    "description": "You place a curse on a creature that you can see within range. Until the spell ends, you deal an extra 1d6 Necrotic damage to the target whenever you hit it with an attack roll. Also, choose one ability when you cast the spell. The target has Disadvantage on ability checks made with the chosen ability.\nIf the target drops to 0 Hit Points before this spell ends, you can take a Bonus Action on a later turn to curse a new creature.\nYour Concentration can last longer with a spell slot of level 2 (up to 4 hours), 3-4 (up to 8 hours), or 5+ (24 hours)."
+}

@@ -1,10 +1,10 @@
 use std::fmt;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::combatants::{Ability, AbilityScores};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum AttackBonus {
     Calculated {
@@ -19,6 +19,13 @@ pub enum AttackBonus {
 }
 
 impl AttackBonus {
+    pub fn is_from_strength(&self) -> bool {
+        match self {
+            AttackBonus::Calculated { ability, .. } => *ability == Ability::Strength,
+            AttackBonus::Set { .. } => true,
+        }
+    }
+
     pub fn value(&self, ability_scores: &AbilityScores, proficiency_bonus: u32) -> i64 {
         match *self {
             AttackBonus::Set { value } => value,

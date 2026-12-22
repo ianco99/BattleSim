@@ -1,0 +1,11 @@
+{
+    "id": "musket",
+    "display_name": "Musket",
+    "category": "martial",
+    "damage": "1d12",
+    "damage_type": "piercing",
+    "range": { "ranged": { "normal_range_in_feet": 40, "long_range_in_feet": 120 } },
+    "is_two_handed": true,
+    "has_loading": true,
+    "mastery": "slow"
+}

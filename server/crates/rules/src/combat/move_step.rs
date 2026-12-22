@@ -1,6 +1,8 @@
+use serde::{Deserialize, Serialize};
+
 use crate::battlefields::Position;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct MoveStep {
     position: Position,
     movement_cost_in_feet: u32,

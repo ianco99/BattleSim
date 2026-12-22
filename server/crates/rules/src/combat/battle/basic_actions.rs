@@ -12,20 +12,44 @@ impl Battle {
         combatant_id: CombatantID,
         action_cost: ActionCost,
     ) -> Result<(), RuleViolation> {
-        let remaining_movement_in_feet: u32 = self
-            .require_basic_action(combatant_id, BasicAction::Dash, action_cost)?
-            .remaining_movement_in_feet();
-        let extra_movement_in_feet: u32 =
-            self.state.roster()[combatant_id].speed_in_feet(self.state.ruleset());
+        self.require_basic_action(combatant_id, BasicAction::Dash, action_cost)?;
 
         self.record_action_cost(combatant_id, action_cost);
+        self.dash(combatant_id);
+        Ok(())
+    }
+
+    fn dash(&mut self, combatant_id: CombatantID) {
+        let remaining_movement_in_feet: u32 =
+            match self.state.turn_tracker().find_active_turn(combatant_id) {
+                Some(active_turn) => active_turn.remaining_movement_in_feet(),
+                None => return,
+            };
+        let extra_movement_in_feet: u32 =
+            self.state.roster()[combatant_id].speed_in_feet(self.state.ruleset());
         self.record(BattleEvent::Dashed {
             combatant_id,
             extra_movement_in_feet,
             remaining_movement_in_feet: remaining_movement_in_feet
                 .saturating_add(extra_movement_in_feet),
         });
-        Ok(())
+    }
+
+    pub(super) fn take_basic_action_for_free(
+        &mut self,
+        combatant_id: CombatantID,
+        basic_action: BasicAction,
+    ) {
+        match basic_action {
+            BasicAction::Dash => self.dash(combatant_id),
+            BasicAction::Disengage => self.record(BattleEvent::Disengaged { combatant_id }),
+            BasicAction::Dodge => {
+                self.record(BattleEvent::DodgeStarted { combatant_id });
+                self.end_lost_dodges();
+            }
+            BasicAction::Hide => self.attempt_to_hide(combatant_id),
+            BasicAction::Help => {}
+        }
     }
 
     pub(super) fn resolve_disengage(
@@ -93,14 +117,18 @@ impl Battle {
             });
         }
 
+        self.record_action_cost(combatant_id, action_cost);
+        self.attempt_to_hide(combatant_id);
+        Ok(())
+    }
+
+    fn attempt_to_hide(&mut self, combatant_id: CombatantID) {
         let ruleset: &dyn Ruleset = self.state.ruleset();
         let combatant: &Combatant = &self.state.roster()[combatant_id];
         let stealth_bonus: i64 =
             combatant.skill_bonus(Skill::Stealth) - i64::from(combatant.d20_penalty(ruleset));
         let advantage_state: AdvantageState = combatant.ability_check_advantage_state(ruleset);
-
-        self.record_action_cost(combatant_id, action_cost);
-        let stealth_roll: D20Roll = self.dice_roller.roll_d20(advantage_state);
+        let stealth_roll: D20Roll = self.roll_d20_for(combatant_id, advantage_state);
         let stealth_total: i64 = i64::from(stealth_roll.kept_die_result()) + stealth_bonus;
         let is_hidden: bool = self.state.can_fool_an_enemy(combatant_id, stealth_total);
         self.record(BattleEvent::HideAttempted {
@@ -110,7 +138,6 @@ impl Battle {
             stealth_total,
             is_hidden,
         });
-        Ok(())
     }
 
     pub(super) fn require_living_enemy(

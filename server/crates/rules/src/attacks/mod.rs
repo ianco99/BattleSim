@@ -1,5 +1,7 @@
 mod attack_bonus;
+mod attack_cost;
 mod attack_definition;
+mod attack_filter;
 mod attack_outcome;
 mod attack_range;
 mod damage_adjustment;
@@ -10,7 +12,9 @@ mod multiattack;
 mod multiattack_part;
 
 pub use attack_bonus::AttackBonus;
+pub use attack_cost::AttackCost;
 pub use attack_definition::AttackDefinition;
+pub use attack_filter::AttackFilter;
 pub use attack_outcome::AttackOutcome;
 pub use attack_range::AttackRange;
 pub use damage_adjustment::DamageAdjustment;

@@ -2,6 +2,7 @@
     "id": "fire-bolt",
     "display_name": "Fire Bolt",
     "level": 0,
+    "class_ids": ["sorcerer", "wizard"],
     "school": "evocation",
     "casting_time": "action",
     "components": { "is_verbal": true, "is_somatic": true },
@@ -15,5 +16,6 @@
             "display_name": "Ignites Objects",
             "summary": "A flammable object it hits catches fire if no one is wearing or carrying it."
         }
-    ]
+    ],
+    "description": "You hurl a mote of fire at a creature or object within range. Make a ranged spell attack against the target. On a hit, the target takes 1d10 fire damage. A flammable object hit by this spell ignites if it isn't being worn or carried.\nThis spell's damage increases by 1d10 when you reach 5th level (2d10), 11th level (3d10), and 17th level (4d10)."
 }

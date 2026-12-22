@@ -2,6 +2,7 @@
     "id": "guiding-bolt",
     "display_name": "Guiding Bolt",
     "level": 1,
+    "class_ids": ["cleric"],
     "school": "evocation",
     "casting_time": "action",
     "components": { "is_verbal": true, "is_somatic": true },
@@ -12,5 +13,6 @@
     "duration": "until_end_of_next_turn",
     "lasting_effects": ["attackers_have_advantage"],
     "end_triggers": ["target_is_attacked"],
-    "scaling": { "additional_dice": 1 }
+    "scaling": { "additional_dice": 1 },
+    "description": "A flash of light streaks toward a creature of your choice within range. Make a ranged spell attack against the target. On a hit, the target takes 4d6 radiant damage, and the next attack roll made against this target before the end of your next turn has advantage, thanks to the mystical dim light glittering on the target until then.\nAt Higher Levels. When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d6 for each slot level above 1st."
 }

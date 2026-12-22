@@ -1,0 +1,18 @@
+{
+    "id": "vicious-mockery",
+    "display_name": "Vicious Mockery",
+    "level": 0,
+    "class_ids": ["bard"],
+    "school": "enchantment",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": false },
+    "range": { "distance": { "in_feet": 60 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
+    "resolution": { "saving_throw": { "ability": "wisdom", "is_damage_halved_on_success": false } },
+    "effects": [{ "damage": { "dice": "1d6", "damage_type": "psychic" } }],
+    "duration": "until_end_of_next_turn",
+    "lasting_effects": ["attack_disadvantage"],
+    "end_triggers": ["target_attacks"],
+    "scaling": { "additional_dice": 1 },
+    "description": "You unleash a string of insults laced with subtle enchantments at one creature you can see or hear within range. The target must succeed on a Wisdom saving throw or take 1d6 Psychic damage and have Disadvantage on the next attack roll it makes before the end of its next turn.\nCantrip Upgrade. The damage increases by 1d6 when you reach levels 5 (2d6), 11 (3d6), and 17 (4d6)."
+}

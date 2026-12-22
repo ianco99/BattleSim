@@ -1,0 +1,21 @@
+{
+    "id": "resistance",
+    "display_name": "Resistance",
+    "level": 0,
+    "class_ids": ["cleric", "druid"],
+    "school": "abjuration",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true, "material": "A miniature cloak" },
+    "range": "touch",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": [{ "saving_throw_bonus": { "dice": "1d4" } }],
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "It only helps one saving throw: end the concentration after it."
+        }
+    ],
+    "description": "You touch one willing creature. Once before the spell ends, the target can roll a d4 and add the number rolled to one saving throw of its choice. It can roll the die before or after making the saving throw. The spell then ends."
+}

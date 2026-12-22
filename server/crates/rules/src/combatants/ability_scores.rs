@@ -1,8 +1,8 @@
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::combatants::Ability;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct AbilityScores {
     pub strength: u32,
@@ -28,6 +28,20 @@ impl AbilityScores {
             Ability::Wisdom => self.wisdom,
             Ability::Charisma => self.charisma,
         }
+    }
+
+    pub fn increased(&self, ability: Ability, amount: u32) -> AbilityScores {
+        let mut increased_scores: AbilityScores = *self;
+        let score: &mut u32 = match ability {
+            Ability::Strength => &mut increased_scores.strength,
+            Ability::Dexterity => &mut increased_scores.dexterity,
+            Ability::Constitution => &mut increased_scores.constitution,
+            Ability::Intelligence => &mut increased_scores.intelligence,
+            Ability::Wisdom => &mut increased_scores.wisdom,
+            Ability::Charisma => &mut increased_scores.charisma,
+        };
+        *score = score.saturating_add(amount);
+        increased_scores
     }
 
     pub fn modifier(&self, ability: Ability) -> i64 {

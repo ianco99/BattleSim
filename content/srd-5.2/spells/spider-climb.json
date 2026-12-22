@@ -1,0 +1,25 @@
+{
+    "id": "spider-climb",
+    "display_name": "Spider Climb",
+    "level": 2,
+    "class_ids": ["sorcerer", "warlock", "wizard"],
+    "school": "transmutation",
+    "casting_time": "action",
+    "components": {
+        "is_verbal": true,
+        "is_somatic": true,
+        "material": "a drop of bitumen and a spider"
+    },
+    "range": "touch",
+    "targeting": "self",
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 600 } },
+    "outlasts_its_targets": true,
+    "manual_features": [
+        {
+            "display_name": "Run by Hand",
+            "summary": "The engine spends the spell slot and keeps the concentration. The DM applies what the description says."
+        }
+    ],
+    "description": "Until the spell ends, one willing creature you touch gains the ability to move up, down, and across vertical surfaces and along ceilings, while leaving its hands free. The target also gains a Climb Speed equal to its Speed.\nYou can target one additional creature for each spell slot level above 2."
+}

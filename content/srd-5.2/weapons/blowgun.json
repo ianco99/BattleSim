@@ -1,0 +1,10 @@
+{
+    "id": "blowgun",
+    "display_name": "Blowgun",
+    "category": "martial",
+    "damage": "1",
+    "damage_type": "piercing",
+    "range": { "ranged": { "normal_range_in_feet": 25, "long_range_in_feet": 100 } },
+    "has_loading": true,
+    "mastery": "vex"
+}

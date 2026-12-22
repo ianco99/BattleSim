@@ -2,6 +2,7 @@
     "id": "inflict-wounds",
     "display_name": "Inflict Wounds",
     "level": 1,
+    "class_ids": ["cleric"],
     "school": "necromancy",
     "casting_time": "action",
     "components": { "is_verbal": true, "is_somatic": true },
@@ -9,5 +10,6 @@
     "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
     "resolution": { "attack_roll": { "kind": "melee" } },
     "effects": [{ "damage": { "dice": "3d10", "damage_type": "necrotic" } }],
-    "scaling": { "additional_dice": 1 }
+    "scaling": { "additional_dice": 1 },
+    "description": "Make a melee spell attack against a creature you can reach. On a hit, the target takes 3d10 necrotic damage.\nAt Higher Levels. When you cast this spell using a spell slot of 2nd level or higher, the damage increases by 1d10 for each slot level above 1st."
 }
