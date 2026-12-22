@@ -1,3 +1,4 @@
+use crate::actions::ActionCost;
 use crate::battlefields::Position;
 use crate::combatants::CombatantID;
 
@@ -9,11 +10,23 @@ pub enum Intent {
     },
     Dash {
         combatant_id: CombatantID,
+        action_cost: ActionCost,
+    },
+    Disengage {
+        combatant_id: CombatantID,
+        action_cost: ActionCost,
     },
     Attack {
         attacker_id: CombatantID,
         target_id: CombatantID,
         attack_index: usize,
+    },
+    TakeOpportunityAttack {
+        combatant_id: CombatantID,
+        attack_index: usize,
+    },
+    DeclineReaction {
+        combatant_id: CombatantID,
     },
     EndTurn {
         combatant_id: CombatantID,

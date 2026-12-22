@@ -28,6 +28,16 @@ impl AttackRange {
         }
     }
 
+    pub fn is_leaving_melee_reach(
+        &self,
+        distance_before_in_feet: u32,
+        distance_after_in_feet: u32,
+    ) -> bool {
+        !self.is_ranged()
+            && self.can_reach(distance_before_in_feet)
+            && !self.can_reach(distance_after_in_feet)
+    }
+
     pub fn is_beyond_normal_range(&self, distance_in_feet: u32) -> bool {
         match *self {
             AttackRange::Melee { .. } => false,

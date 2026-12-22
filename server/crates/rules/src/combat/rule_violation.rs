@@ -1,5 +1,6 @@
 use thiserror::Error;
 
+use crate::actions::BasicAction;
 use crate::attacks::AttackRange;
 use crate::battlefields::{Position, PositionError};
 use crate::combatants::CombatantID;
@@ -20,6 +21,24 @@ pub enum RuleViolation {
     NotThisCombatantsTurn { combatant_id: CombatantID },
     #[error("Combatant {combatant_id} has already used its action this turn")]
     ActionAlreadyUsed { combatant_id: CombatantID },
+    #[error("Combatant {combatant_id} has already used its bonus action this turn")]
+    BonusActionAlreadyUsed { combatant_id: CombatantID },
+    #[error("Combatant {combatant_id} cannot {basic_action} as a bonus action")]
+    NotABonusAction {
+        combatant_id: CombatantID,
+        basic_action: BasicAction,
+    },
+    #[error("The battle is waiting for combatant {reactor_id} to take or decline a reaction")]
+    WaitingForReaction { reactor_id: CombatantID },
+    #[error("Combatant {combatant_id} has no reaction to take or decline")]
+    NoReactionOffered { combatant_id: CombatantID },
+    #[error(
+        "Combatant {combatant_id} cannot make an opportunity attack with attack {attack_index}"
+    )]
+    AttackNotOffered {
+        combatant_id: CombatantID,
+        attack_index: usize,
+    },
     #[error("Combatant {combatant_id} has no attack {attack_index}")]
     UnknownAttack {
         combatant_id: CombatantID,

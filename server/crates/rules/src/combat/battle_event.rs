@@ -1,6 +1,6 @@
 use crate::attacks::{AttackBonus, AttackOutcome, DamageType};
 use crate::battlefields::Position;
-use crate::combat::{Battle, TurnSlot};
+use crate::combat::{Battle, MoveStep, OpportunityAttackOffer, TurnSlot};
 use crate::combatants::{CombatantID, DeathSavingThrowOutcome, LifeState, SideID, StatBlock};
 use crate::dice::{D20Roll, DiceRoll};
 
@@ -40,12 +40,41 @@ pub enum BattleEvent {
     ActionUsed {
         combatant_id: CombatantID,
     },
+    BonusActionUsed {
+        combatant_id: CombatantID,
+    },
+    ReactionUsed {
+        combatant_id: CombatantID,
+    },
+    ReactionDeclined {
+        combatant_id: CombatantID,
+    },
+    ReactionOfferWithdrawn {
+        combatant_id: CombatantID,
+    },
+    ReactionRegained {
+        combatant_id: CombatantID,
+    },
     CombatantMoved {
         combatant_id: CombatantID,
         path: Vec<Position>,
         destination: Position,
         movement_cost_in_feet: u32,
         remaining_movement_in_feet: u32,
+    },
+    MoveInterrupted {
+        combatant_id: CombatantID,
+        remaining_steps: Vec<MoveStep>,
+        offers: Vec<OpportunityAttackOffer>,
+    },
+    MoveResumed {
+        combatant_id: CombatantID,
+    },
+    MoveStopped {
+        combatant_id: CombatantID,
+    },
+    Disengaged {
+        combatant_id: CombatantID,
     },
     Dashed {
         combatant_id: CombatantID,
@@ -155,6 +184,33 @@ impl BattleEvent {
             BattleEvent::ActionUsed { combatant_id } => {
                 format!("{} takes an action", battle.combatant_name(*combatant_id))
             }
+            BattleEvent::BonusActionUsed { combatant_id } => {
+                format!(
+                    "{} takes a bonus action",
+                    battle.combatant_name(*combatant_id)
+                )
+            }
+            BattleEvent::ReactionUsed { combatant_id } => {
+                format!(
+                    "{} uses their reaction",
+                    battle.combatant_name(*combatant_id)
+                )
+            }
+            BattleEvent::ReactionDeclined { combatant_id } => {
+                format!(
+                    "{} lets the chance to react pass",
+                    battle.combatant_name(*combatant_id)
+                )
+            }
+            BattleEvent::ReactionOfferWithdrawn { combatant_id } => {
+                format!(
+                    "{} can no longer react",
+                    battle.combatant_name(*combatant_id)
+                )
+            }
+            BattleEvent::ReactionRegained { combatant_id } => {
+                format!("{} can react again", battle.combatant_name(*combatant_id))
+            }
             BattleEvent::CombatantMoved {
                 combatant_id,
                 destination,
@@ -163,6 +219,31 @@ impl BattleEvent {
                 ..
             } => format!(
                 "{} moves to {destination} for {movement_cost_in_feet} ft, {remaining_movement_in_feet} ft of movement left",
+                battle.combatant_name(*combatant_id)
+            ),
+            BattleEvent::MoveInterrupted {
+                combatant_id,
+                offers,
+                ..
+            } => {
+                let mut reactor_ids: Vec<CombatantID> = Vec::new();
+                for offer in offers {
+                    reactor_ids.push(offer.reactor_id());
+                }
+                format!(
+                    "{} is about to leave the reach of {}",
+                    battle.combatant_name(*combatant_id),
+                    BattleEvent::describe_combatant_group(battle, &reactor_ids)
+                )
+            }
+            BattleEvent::MoveResumed { combatant_id } => {
+                format!("{} keeps moving", battle.combatant_name(*combatant_id))
+            }
+            BattleEvent::MoveStopped { combatant_id } => {
+                format!("{} stops moving", battle.combatant_name(*combatant_id))
+            }
+            BattleEvent::Disengaged { combatant_id } => format!(
+                "{} disengages and provokes no opportunity attacks this turn",
                 battle.combatant_name(*combatant_id)
             ),
             BattleEvent::Dashed {

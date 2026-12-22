@@ -1,3 +1,4 @@
+use rules::actions::BasicAction;
 use rules::attacks::{AttackBonus, AttackDefinition, AttackRange, DamageType};
 use rules::combatants::{AbilityScores, StatBlock};
 use rules::dice::DiceExpression;
@@ -24,6 +25,7 @@ impl StatBlockBuilder {
                 maximum_hit_points: 10,
                 speed_in_feet: 30,
                 can_make_death_saving_throws: false,
+                bonus_action_options: Vec::new(),
                 attacks: vec![AttackDefinition {
                     name: String::from("Longsword"),
                     range: AttackRange::Melee { reach_in_feet: 5 },
@@ -81,6 +83,22 @@ impl StatBlockBuilder {
 
     pub fn makes_death_saving_throws(mut self) -> StatBlockBuilder {
         self.stat_block.can_make_death_saving_throws = true;
+        self
+    }
+
+    pub fn bonus_action_option(mut self, basic_action: BasicAction) -> StatBlockBuilder {
+        self.stat_block.bonus_action_options.push(basic_action);
+        self
+    }
+
+    pub fn additional_attack(mut self, name: &str, attack_range: AttackRange) -> StatBlockBuilder {
+        self.stat_block.attacks.push(AttackDefinition {
+            name: String::from(name),
+            range: attack_range,
+            attack_bonus: AttackBonus::Set { value: 0 },
+            damage: DiceExpression::parse("1d4").unwrap(),
+            damage_type: DamageType::Piercing,
+        });
         self
     }
 

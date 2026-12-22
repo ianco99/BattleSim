@@ -4,6 +4,7 @@ mod skirmish_director;
 use std::env;
 
 use event_printer::EventPrinter;
+use rules::actions::BasicAction;
 use rules::attacks::{AttackBonus, AttackDefinition, AttackRange, DamageType};
 use rules::battlefields::GridBattlefield;
 use rules::combat::{Battle, DungeonMasterCommand, TurnSlot};
@@ -63,6 +64,7 @@ fn main() {
                 maximum_hit_points: 22,
                 speed_in_feet: 30,
                 can_make_death_saving_throws: true,
+                bonus_action_options: Vec::new(),
                 attacks: vec![AttackDefinition {
                     name: String::from("Longsword"),
                     range: AttackRange::Melee { reach_in_feet: 5 },
@@ -97,6 +99,7 @@ fn main() {
                 maximum_hit_points: 20,
                 speed_in_feet: 25,
                 can_make_death_saving_throws: true,
+                bonus_action_options: Vec::new(),
                 attacks: vec![AttackDefinition {
                     name: String::from("Warhammer"),
                     range: AttackRange::Melee { reach_in_feet: 5 },
@@ -131,6 +134,7 @@ fn main() {
                 maximum_hit_points: 34,
                 speed_in_feet: 30,
                 can_make_death_saving_throws: false,
+                bonus_action_options: Vec::new(),
                 attacks: vec![AttackDefinition {
                     name: String::from("Greataxe"),
                     range: AttackRange::Melee { reach_in_feet: 5 },
@@ -161,6 +165,7 @@ fn main() {
                 maximum_hit_points: 7,
                 speed_in_feet: 30,
                 can_make_death_saving_throws: false,
+                bonus_action_options: vec![BasicAction::Disengage],
                 attacks: vec![AttackDefinition {
                     name: String::from("Shortbow"),
                     range: AttackRange::Ranged {

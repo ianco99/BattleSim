@@ -1,3 +1,4 @@
+use crate::actions::BasicAction;
 use crate::attacks::{AttackBonus, AttackDefinition};
 use crate::battlefields::{Battlefield, Position};
 use crate::combatants::{Ability, CombatantID, HitPoints, LifeState, SideID, StatBlock};
@@ -11,6 +12,7 @@ pub struct Combatant {
     hit_points: HitPoints,
     life_state: LifeState,
     position: Position,
+    has_used_reaction: bool,
 }
 
 impl Combatant {
@@ -31,6 +33,7 @@ impl Combatant {
             hit_points,
             life_state: LifeState::Conscious,
             position,
+            has_used_reaction: false,
         }
     }
 
@@ -89,6 +92,35 @@ impl Combatant {
         self.life_state.is_conscious()
     }
 
+    pub fn has_used_reaction(&self) -> bool {
+        self.has_used_reaction
+    }
+
+    pub fn can_take_reaction(&self) -> bool {
+        self.is_conscious() && !self.has_used_reaction
+    }
+
+    pub fn can_take_as_bonus_action(&self, basic_action: BasicAction) -> bool {
+        self.stat_block.bonus_action_options.contains(&basic_action)
+    }
+
+    pub fn melee_attacks_losing_reach(
+        &self,
+        distance_before_in_feet: u32,
+        distance_after_in_feet: u32,
+    ) -> Vec<usize> {
+        let mut attack_indices: Vec<usize> = Vec::new();
+        for (attack_index, attack) in self.stat_block.attacks.iter().enumerate() {
+            if attack
+                .range
+                .is_leaving_melee_reach(distance_before_in_feet, distance_after_in_feet)
+            {
+                attack_indices.push(attack_index);
+            }
+        }
+        attack_indices
+    }
+
     pub fn occupies_space_at(&self, position: Position, battlefield: &dyn Battlefield) -> bool {
         self.life_state != LifeState::Dead
             && battlefield.distance_in_feet(self.position, position) < Combatant::SPACE_IN_FEET
@@ -103,6 +135,13 @@ impl Combatant {
         match ruleset {
             Ruleset::Srd51 => false,
             Ruleset::Srd52 => !occupant.is_conscious(),
+        }
+    }
+
+    pub fn is_slowed_by_space_of(&self, occupant: &Combatant, ruleset: Ruleset) -> bool {
+        match ruleset {
+            Ruleset::Srd51 => true,
+            Ruleset::Srd52 => occupant.side_id != self.side_id,
         }
     }
 
@@ -159,6 +198,10 @@ impl Combatant {
 
     pub(crate) fn set_position(&mut self, position: Position) {
         self.position = position;
+    }
+
+    pub(crate) fn set_has_used_reaction(&mut self, has_used_reaction: bool) {
+        self.has_used_reaction = has_used_reaction;
     }
 
     pub(crate) fn set_attack_bonus(&mut self, attack_index: usize, attack_bonus: AttackBonus) {

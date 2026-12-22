@@ -42,6 +42,7 @@ CI (`.github/workflows`) runs fmt, clippy and tests for `server/`, and builds an
 - Content is data. A spell or feature is composed from effect primitives in JSON. A new spell is new data; a new primitive is a new enum variant.
 - The ruleset (`Srd51` or `Srd52`) belongs to the room. Mechanics that differ between editions branch on it.
 - Positions are in feet. The rules ask the battlefield for distances and never check whether it is a grid or a sketch.
+- A move that would leave an enemy's reach pauses the battle (`Battle::interrupted_move`). Until every offered reaction is taken or declined, only reaction intents and DM commands are accepted. The pause is recorded as events, so replays and reconnects restore it.
 - Each room is an actor: a tokio task that owns its battle, takes commands on an `mpsc` channel and publishes events on a `broadcast` channel.
 - Protocol types are Rust structs. TypeScript types are generated from them with `ts-rs` into `web/src/protocol/generated/`; never edit those by hand.
 - Composition roots are explicit and read top to bottom: `server/crates/api/src/main.rs` and `web/src/main.tsx`.

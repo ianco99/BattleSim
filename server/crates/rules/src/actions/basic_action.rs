@@ -1,0 +1,17 @@
+use std::fmt;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum BasicAction {
+    Dash,
+    Disengage,
+}
+
+impl fmt::Display for BasicAction {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let name: &str = match self {
+            BasicAction::Dash => "Dash",
+            BasicAction::Disengage => "Disengage",
+        };
+        write!(formatter, "{name}")
+    }
+}

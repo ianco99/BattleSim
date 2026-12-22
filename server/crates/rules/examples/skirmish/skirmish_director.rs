@@ -1,6 +1,9 @@
+use rules::actions::{ActionCost, BasicAction};
 use rules::attacks::AttackRange;
 use rules::battlefields::Position;
-use rules::combat::{Battle, BattlePhase, Intent, RuleViolation, TurnState};
+use rules::combat::{
+    Battle, Intent, InterruptedMove, OpportunityAttackOffer, RuleViolation, TurnState,
+};
 use rules::combatants::{Combatant, CombatantID};
 
 use crate::event_printer::EventPrinter;
@@ -41,13 +44,18 @@ impl SkirmishDirector {
     }
 
     fn take_turn(&mut self, combatant_id: CombatantID) {
-        if let Some(target_id) = self.nearest_conscious_enemy_of(combatant_id) {
+        self.slip_out_of_melee(combatant_id);
+
+        if let Some(target_id) = self.choose_target_for(combatant_id) {
             if !self.can_reach(combatant_id, target_id) {
                 self.approach(combatant_id, target_id);
             }
 
-            if !self.can_reach(combatant_id, target_id) {
-                self.submit(Intent::Dash { combatant_id });
+            if self.has_turn(combatant_id) && !self.can_reach(combatant_id, target_id) {
+                self.submit(Intent::Dash {
+                    combatant_id,
+                    action_cost: ActionCost::Action,
+                });
                 self.approach(combatant_id, target_id);
             }
 
@@ -60,9 +68,83 @@ impl SkirmishDirector {
             }
         }
 
-        if self.battle.phase() == BattlePhase::InProgress && self.has_turn(combatant_id) {
+        if self.has_turn(combatant_id) {
             self.submit(Intent::EndTurn { combatant_id });
         }
+    }
+
+    fn slip_out_of_melee(&mut self, combatant_id: CombatantID) {
+        let combatant: &Combatant = self.combatant(combatant_id);
+        let is_nimble_archer: bool = combatant.can_take_as_bonus_action(BasicAction::Disengage)
+            && self.attack_range_of(combatant_id).is_ranged();
+        let distance_to_nearest_enemy_in_feet: u32 =
+            self.distance_to_nearest_enemy_in_feet(combatant_id, combatant.position());
+        if !is_nimble_archer
+            || distance_to_nearest_enemy_in_feet > SkirmishDirector::SPOT_SPACING_IN_FEET
+        {
+            return;
+        }
+
+        if let Some(destination) = self.safest_spot_for(combatant_id) {
+            self.submit(Intent::Disengage {
+                combatant_id,
+                action_cost: ActionCost::BonusAction,
+            });
+            self.submit(Intent::Move {
+                combatant_id,
+                waypoints: vec![destination],
+            });
+        }
+    }
+
+    fn safest_spot_for(&self, combatant_id: CombatantID) -> Option<Position> {
+        let combatant: &Combatant = self.combatant(combatant_id);
+        let start: Position = combatant.position();
+        let spots_per_direction: u32 =
+            combatant.speed_in_feet() / SkirmishDirector::SPOT_SPACING_IN_FEET;
+        let leftmost_in_feet: u32 = start.x_in_feet.saturating_sub(combatant.speed_in_feet());
+        let topmost_in_feet: u32 = start.y_in_feet.saturating_sub(combatant.speed_in_feet());
+
+        let mut safest_spot: Option<Position> = None;
+        let mut greatest_distance_in_feet: u32 =
+            self.distance_to_nearest_enemy_in_feet(combatant_id, start);
+        for column in 0..=spots_per_direction * 2 {
+            for row in 0..=spots_per_direction * 2 {
+                let spot: Position = Position::new(
+                    leftmost_in_feet + column * SkirmishDirector::SPOT_SPACING_IN_FEET,
+                    topmost_in_feet + row * SkirmishDirector::SPOT_SPACING_IN_FEET,
+                );
+                let distance_in_feet: u32 =
+                    self.distance_to_nearest_enemy_in_feet(combatant_id, spot);
+                if distance_in_feet > greatest_distance_in_feet
+                    && self.battle.plan_move(combatant_id, &[spot]).is_ok()
+                {
+                    safest_spot = Some(spot);
+                    greatest_distance_in_feet = distance_in_feet;
+                }
+            }
+        }
+        safest_spot
+    }
+
+    fn choose_target_for(&self, combatant_id: CombatantID) -> Option<CombatantID> {
+        let mut weakest_enemy_id: Option<CombatantID> = None;
+        let mut lowest_hit_points: u32 = u32::MAX;
+        for enemy in self.conscious_enemies_of(combatant_id) {
+            let can_attack_this_turn: bool = self.can_reach(combatant_id, enemy.id())
+                || self
+                    .cheapest_spot_next_to(combatant_id, enemy.id())
+                    .is_some();
+            if can_attack_this_turn && enemy.hit_points().current() < lowest_hit_points {
+                weakest_enemy_id = Some(enemy.id());
+                lowest_hit_points = enemy.hit_points().current();
+            }
+        }
+
+        if weakest_enemy_id.is_some() {
+            return weakest_enemy_id;
+        }
+        self.nearest_enemy_of(combatant_id)
     }
 
     fn approach(&mut self, combatant_id: CombatantID, target_id: CombatantID) {
@@ -157,26 +239,48 @@ impl SkirmishDirector {
         spots
     }
 
-    fn nearest_conscious_enemy_of(&self, combatant_id: CombatantID) -> Option<CombatantID> {
+    fn conscious_enemies_of(&self, combatant_id: CombatantID) -> Vec<&Combatant> {
         let combatant: &Combatant = self.combatant(combatant_id);
+        let mut conscious_enemies: Vec<&Combatant> = Vec::new();
+        for other_combatant in self.battle.combatants() {
+            if other_combatant.side_id() != combatant.side_id() && other_combatant.is_conscious() {
+                conscious_enemies.push(other_combatant);
+            }
+        }
+        conscious_enemies
+    }
 
+    fn nearest_enemy_of(&self, combatant_id: CombatantID) -> Option<CombatantID> {
+        let position: Position = self.combatant(combatant_id).position();
         let mut nearest_enemy_id: Option<CombatantID> = None;
         let mut nearest_distance_in_feet: u32 = u32::MAX;
-        for other_combatant in self.battle.combatants() {
-            if other_combatant.side_id() == combatant.side_id() || !other_combatant.is_conscious() {
-                continue;
-            }
-
+        for enemy in self.conscious_enemies_of(combatant_id) {
             let distance_in_feet: u32 = self
                 .battle
                 .battlefield()
-                .distance_in_feet(combatant.position(), other_combatant.position());
+                .distance_in_feet(position, enemy.position());
             if distance_in_feet < nearest_distance_in_feet {
-                nearest_enemy_id = Some(other_combatant.id());
+                nearest_enemy_id = Some(enemy.id());
                 nearest_distance_in_feet = distance_in_feet;
             }
         }
         nearest_enemy_id
+    }
+
+    fn distance_to_nearest_enemy_in_feet(
+        &self,
+        combatant_id: CombatantID,
+        position: Position,
+    ) -> u32 {
+        let mut nearest_distance_in_feet: u32 = u32::MAX;
+        for enemy in self.conscious_enemies_of(combatant_id) {
+            let distance_in_feet: u32 = self
+                .battle
+                .battlefield()
+                .distance_in_feet(position, enemy.position());
+            nearest_distance_in_feet = nearest_distance_in_feet.min(distance_in_feet);
+        }
+        nearest_distance_in_feet
     }
 
     fn can_reach(&self, combatant_id: CombatantID, target_id: CombatantID) -> bool {
@@ -225,5 +329,24 @@ impl SkirmishDirector {
         self.battle
             .submit(intent)
             .expect("the director only submits intents the rules allow");
+        self.take_every_opportunity_attack();
+    }
+
+    fn take_every_opportunity_attack(&mut self) {
+        while let Some((combatant_id, attack_index)) = self.next_opportunity_attack() {
+            self.battle
+                .submit(Intent::TakeOpportunityAttack {
+                    combatant_id,
+                    attack_index,
+                })
+                .expect("an offered opportunity attack can be taken");
+        }
+    }
+
+    fn next_opportunity_attack(&self) -> Option<(CombatantID, usize)> {
+        let interrupted_move: &InterruptedMove = self.battle.interrupted_move()?;
+        let offer: &OpportunityAttackOffer = interrupted_move.offers().first()?;
+        let attack_index: usize = *offer.attack_indices().first()?;
+        Some((offer.reactor_id(), attack_index))
     }
 }

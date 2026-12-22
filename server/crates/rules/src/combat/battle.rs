@@ -1,11 +1,12 @@
 use std::collections::btree_map::Values;
 use std::collections::{BTreeMap, BTreeSet};
 
+use crate::actions::{ActionCost, BasicAction};
 use crate::attacks::{AttackBonus, AttackDefinition, AttackOutcome, DamageType};
 use crate::battlefields::{Battlefield, Position};
 use crate::combat::{
-    BattleEvent, BattlePhase, DungeonMasterCommand, InitiativeEntry, Intent, PlannedMove,
-    RuleViolation, TurnSlot, TurnState,
+    BattleEvent, BattlePhase, DungeonMasterCommand, InitiativeEntry, Intent, InterruptedMove,
+    MoveStep, OpportunityAttackOffer, PlannedMove, RuleViolation, TurnSlot, TurnState,
 };
 use crate::combatants::{
     Combatant, CombatantID, DeathSavingThrowOutcome, HitPoints, LifeState, SideID, StatBlock,
@@ -26,6 +27,7 @@ pub struct Battle {
     round: u32,
     active_turns: Vec<TurnState>,
     combatants_with_a_turn_this_round: BTreeSet<CombatantID>,
+    interrupted_move: Option<InterruptedMove>,
     event_log: Vec<BattleEvent>,
 }
 
@@ -56,6 +58,7 @@ impl Battle {
             round: 0,
             active_turns: Vec::new(),
             combatants_with_a_turn_this_round: BTreeSet::new(),
+            interrupted_move: None,
             event_log: Vec::new(),
         }
     }
@@ -91,6 +94,10 @@ impl Battle {
 
     pub fn active_turns(&self) -> &[TurnState] {
         &self.active_turns
+    }
+
+    pub fn interrupted_move(&self) -> Option<&InterruptedMove> {
+        self.interrupted_move.as_ref()
     }
 
     pub fn turn_order(&self) -> &[TurnSlot] {
@@ -216,12 +223,26 @@ impl Battle {
                 combatant_id,
                 waypoints,
             } => self.resolve_move(combatant_id, &waypoints)?,
-            Intent::Dash { combatant_id } => self.resolve_dash(combatant_id)?,
+            Intent::Dash {
+                combatant_id,
+                action_cost,
+            } => self.resolve_dash(combatant_id, action_cost)?,
+            Intent::Disengage {
+                combatant_id,
+                action_cost,
+            } => self.resolve_disengage(combatant_id, action_cost)?,
             Intent::Attack {
                 attacker_id,
                 target_id,
                 attack_index,
             } => self.resolve_attack(attacker_id, target_id, attack_index)?,
+            Intent::TakeOpportunityAttack {
+                combatant_id,
+                attack_index,
+            } => self.resolve_opportunity_attack(combatant_id, attack_index)?,
+            Intent::DeclineReaction { combatant_id } => {
+                self.resolve_decline_reaction(combatant_id)?
+            }
             Intent::EndTurn { combatant_id } => self.resolve_end_turn(combatant_id)?,
         }
 
@@ -273,12 +294,7 @@ impl Battle {
         let active_turn: TurnState = self.require_turn_of(combatant_id)?;
         let mover: &Combatant = &self.combatants_by_id[&combatant_id];
 
-        let mut other_combatants: Vec<&Combatant> = Vec::new();
-        for combatant in self.combatants_by_id.values() {
-            if combatant.id() != combatant_id {
-                other_combatants.push(combatant);
-            }
-        }
+        let other_combatants: Vec<&Combatant> = self.combatants_other_than(combatant_id);
 
         let planned_move: PlannedMove = PlannedMove::through(
             mover,
@@ -306,29 +322,211 @@ impl Battle {
         waypoints: &[Position],
     ) -> Result<(), RuleViolation> {
         let planned_move: PlannedMove = self.plan_move(combatant_id, waypoints)?;
-        let active_turn: TurnState = self.require_turn_of(combatant_id)?;
-
-        self.record(BattleEvent::CombatantMoved {
-            combatant_id,
-            path: planned_move.path().to_vec(),
-            destination: planned_move.destination(),
-            movement_cost_in_feet: planned_move.movement_cost_in_feet(),
-            remaining_movement_in_feet: active_turn
-                .remaining_movement_in_feet()
-                .saturating_sub(planned_move.movement_cost_in_feet()),
-        });
+        self.walk(combatant_id, planned_move.steps(), 0);
         Ok(())
     }
 
-    fn resolve_dash(&mut self, combatant_id: CombatantID) -> Result<(), RuleViolation> {
-        let active_turn: TurnState = self.require_turn_of(combatant_id)?;
-        if active_turn.has_used_action() {
-            return Err(RuleViolation::ActionAlreadyUsed { combatant_id });
+    fn walk(&mut self, combatant_id: CombatantID, steps: &[MoveStep], answered_step_count: usize) {
+        let mut position: Position = self.combatants_by_id[&combatant_id].position();
+        for (step_index, step) in steps.iter().enumerate() {
+            if step_index >= answered_step_count {
+                let offers: Vec<OpportunityAttackOffer> =
+                    self.opportunity_attack_offers(combatant_id, position, step.position());
+                if !offers.is_empty() {
+                    self.record_walked_steps(combatant_id, &steps[..step_index]);
+                    self.record(BattleEvent::MoveInterrupted {
+                        combatant_id,
+                        remaining_steps: steps[step_index..].to_vec(),
+                        offers,
+                    });
+                    return;
+                }
+            }
+
+            position = step.position();
         }
 
+        self.record_walked_steps(combatant_id, steps);
+    }
+
+    fn record_walked_steps(&mut self, combatant_id: CombatantID, steps: &[MoveStep]) {
+        let (Some(last_step), Some(active_turn)) =
+            (steps.last(), self.find_active_turn(combatant_id))
+        else {
+            return;
+        };
+
+        let mut path: Vec<Position> = Vec::new();
+        let mut movement_cost_in_feet: u32 = 0;
+        for step in steps {
+            path.push(step.position());
+            movement_cost_in_feet =
+                movement_cost_in_feet.saturating_add(step.movement_cost_in_feet());
+        }
+
+        self.record(BattleEvent::CombatantMoved {
+            combatant_id,
+            path,
+            destination: last_step.position(),
+            movement_cost_in_feet,
+            remaining_movement_in_feet: active_turn
+                .remaining_movement_in_feet()
+                .saturating_sub(movement_cost_in_feet),
+        });
+    }
+
+    fn opportunity_attack_offers(
+        &self,
+        mover_id: CombatantID,
+        from: Position,
+        to: Position,
+    ) -> Vec<OpportunityAttackOffer> {
+        let mut offers: Vec<OpportunityAttackOffer> = Vec::new();
+        for reactor in self.combatants_other_than(mover_id) {
+            if let Some(offer) = self.opportunity_attack_offer(reactor.id(), mover_id, from, to) {
+                offers.push(offer);
+            }
+        }
+        offers
+    }
+
+    fn opportunity_attack_offer(
+        &self,
+        reactor_id: CombatantID,
+        mover_id: CombatantID,
+        from: Position,
+        to: Position,
+    ) -> Option<OpportunityAttackOffer> {
+        let active_turn: TurnState = self.find_active_turn(mover_id)?;
+        let mover: &Combatant = &self.combatants_by_id[&mover_id];
+        let reactor: &Combatant = &self.combatants_by_id[&reactor_id];
+        if active_turn.has_disengaged()
+            || reactor.side_id() == mover.side_id()
+            || !reactor.can_take_reaction()
+        {
+            return None;
+        }
+
+        let attack_indices: Vec<usize> = reactor.melee_attacks_losing_reach(
+            self.battlefield.distance_in_feet(reactor.position(), from),
+            self.battlefield.distance_in_feet(reactor.position(), to),
+        );
+        if attack_indices.is_empty() {
+            return None;
+        }
+
+        Some(OpportunityAttackOffer::new(reactor_id, attack_indices))
+    }
+
+    fn settle_interrupted_move(&mut self) {
+        let interrupted_move: InterruptedMove = match &self.interrupted_move {
+            Some(interrupted_move) => interrupted_move.clone(),
+            None => return,
+        };
+        let combatant_id: CombatantID = interrupted_move.combatant_id();
+
+        if !self.is_conscious(combatant_id) {
+            self.record(BattleEvent::MoveStopped { combatant_id });
+            return;
+        }
+
+        let position: Position = self.combatants_by_id[&combatant_id].position();
+        let next_position: Position = interrupted_move.remaining_steps()[0].position();
+        let mut is_waiting_for_reaction: bool = false;
+        for offer in interrupted_move.offers() {
+            let reactor_id: CombatantID = offer.reactor_id();
+            let can_still_react: bool = self
+                .opportunity_attack_offer(reactor_id, combatant_id, position, next_position)
+                .is_some();
+            if can_still_react {
+                is_waiting_for_reaction = true;
+            } else {
+                self.record(BattleEvent::ReactionOfferWithdrawn {
+                    combatant_id: reactor_id,
+                });
+            }
+        }
+        if is_waiting_for_reaction {
+            return;
+        }
+
+        if !self.is_path_clear(combatant_id, interrupted_move.remaining_steps()) {
+            self.record(BattleEvent::MoveStopped { combatant_id });
+            return;
+        }
+
+        self.record(BattleEvent::MoveResumed { combatant_id });
+        self.walk(combatant_id, interrupted_move.remaining_steps(), 1);
+    }
+
+    fn is_path_clear(&self, combatant_id: CombatantID, steps: &[MoveStep]) -> bool {
+        let mover: &Combatant = &self.combatants_by_id[&combatant_id];
+        let other_combatants: Vec<&Combatant> = self.combatants_other_than(combatant_id);
+        for step in steps {
+            let is_passable: bool = PlannedMove::check_is_passable(
+                step.position(),
+                mover,
+                &other_combatants,
+                self.battlefield.as_ref(),
+                self.ruleset,
+            )
+            .is_ok();
+            if !is_passable {
+                return false;
+            }
+        }
+
+        match steps.last() {
+            Some(last_step) => self
+                .check_space_is_free(last_step.position(), Some(combatant_id))
+                .is_ok(),
+            None => true,
+        }
+    }
+
+    fn resolve_opportunity_attack(
+        &mut self,
+        combatant_id: CombatantID,
+        attack_index: usize,
+    ) -> Result<(), RuleViolation> {
+        let interrupted_move: &InterruptedMove = self.require_reaction_offer(combatant_id)?;
+        let target_id: CombatantID = interrupted_move.combatant_id();
+        let is_attack_offered: bool = match interrupted_move.offer_to(combatant_id) {
+            Some(offer) => offer.includes_attack(attack_index),
+            None => false,
+        };
+        if !is_attack_offered {
+            return Err(RuleViolation::AttackNotOffered {
+                combatant_id,
+                attack_index,
+            });
+        }
+        let attack: AttackDefinition = self.require_attack(combatant_id, attack_index)?;
+
+        self.record(BattleEvent::ReactionUsed { combatant_id });
+        self.make_attack(combatant_id, target_id, attack_index, &attack);
+        self.settle_after_hit_point_changes();
+        Ok(())
+    }
+
+    fn resolve_decline_reaction(&mut self, combatant_id: CombatantID) -> Result<(), RuleViolation> {
+        self.require_reaction_offer(combatant_id)?;
+
+        self.record(BattleEvent::ReactionDeclined { combatant_id });
+        self.settle_interrupted_move();
+        Ok(())
+    }
+
+    fn resolve_dash(
+        &mut self,
+        combatant_id: CombatantID,
+        action_cost: ActionCost,
+    ) -> Result<(), RuleViolation> {
+        let active_turn: TurnState =
+            self.require_basic_action(combatant_id, BasicAction::Dash, action_cost)?;
         let extra_movement_in_feet: u32 = self.combatants_by_id[&combatant_id].speed_in_feet();
 
-        self.record(BattleEvent::ActionUsed { combatant_id });
+        self.record_action_cost(combatant_id, action_cost);
         self.record(BattleEvent::Dashed {
             combatant_id,
             extra_movement_in_feet,
@@ -337,6 +535,25 @@ impl Battle {
                 .saturating_add(extra_movement_in_feet),
         });
         Ok(())
+    }
+
+    fn resolve_disengage(
+        &mut self,
+        combatant_id: CombatantID,
+        action_cost: ActionCost,
+    ) -> Result<(), RuleViolation> {
+        self.require_basic_action(combatant_id, BasicAction::Disengage, action_cost)?;
+
+        self.record_action_cost(combatant_id, action_cost);
+        self.record(BattleEvent::Disengaged { combatant_id });
+        Ok(())
+    }
+
+    fn record_action_cost(&mut self, combatant_id: CombatantID, action_cost: ActionCost) {
+        match action_cost {
+            ActionCost::Action => self.record(BattleEvent::ActionUsed { combatant_id }),
+            ActionCost::BonusAction => self.record(BattleEvent::BonusActionUsed { combatant_id }),
+        }
     }
 
     fn resolve_attack(
@@ -353,19 +570,12 @@ impl Battle {
         }
 
         let attack: AttackDefinition = self.require_attack(attacker_id, attack_index)?;
-        let attacker: &Combatant = &self.combatants_by_id[&attacker_id];
-        let attack_bonus: i64 = attacker.attack_bonus_for(&attack);
-        let attacker_position: Position = attacker.position();
-
         let target: &Combatant = self.require_combatant(target_id)?;
         if target.life_state() == LifeState::Dead {
             return Err(RuleViolation::TargetIsDead { target_id });
         }
-        let target_armor_class: u32 = target.armor_class();
 
-        let distance_in_feet: u32 = self
-            .battlefield
-            .distance_in_feet(attacker_position, target.position());
+        let distance_in_feet: u32 = self.distance_between(attacker_id, target_id);
         if !attack.range.can_reach(distance_in_feet) {
             return Err(RuleViolation::TargetOutOfRange {
                 target_id,
@@ -373,6 +583,25 @@ impl Battle {
                 attack_range: attack.range,
             });
         }
+
+        self.record(BattleEvent::ActionUsed {
+            combatant_id: attacker_id,
+        });
+        self.make_attack(attacker_id, target_id, attack_index, &attack);
+        self.settle_after_hit_point_changes();
+        Ok(())
+    }
+
+    fn make_attack(
+        &mut self,
+        attacker_id: CombatantID,
+        target_id: CombatantID,
+        attack_index: usize,
+        attack: &AttackDefinition,
+    ) {
+        let attack_bonus: i64 = self.combatants_by_id[&attacker_id].attack_bonus_for(attack);
+        let target_armor_class: u32 = self.combatants_by_id[&target_id].armor_class();
+        let distance_in_feet: u32 = self.distance_between(attacker_id, target_id);
 
         let is_ranged_attack_with_enemy_nearby: bool = attack.range.is_ranged()
             && self.has_conscious_enemy_within(
@@ -383,10 +612,6 @@ impl Battle {
             || is_ranged_attack_with_enemy_nearby;
         let advantage_state: AdvantageState =
             AdvantageState::from_circumstances(false, has_disadvantage);
-
-        self.record(BattleEvent::ActionUsed {
-            combatant_id: attacker_id,
-        });
 
         let attack_roll: D20Roll = self.dice_roller.roll_d20(advantage_state);
         let attack_total: i64 = i64::from(attack_roll.kept_die_result()) + attack_bonus;
@@ -405,7 +630,7 @@ impl Battle {
         });
 
         let damage_expression: DiceExpression = match outcome {
-            AttackOutcome::Miss => return Ok(()),
+            AttackOutcome::Miss => return,
             AttackOutcome::Hit => attack.damage,
             AttackOutcome::CriticalHit => attack.damage.with_doubled_dice(),
         };
@@ -419,9 +644,6 @@ impl Battle {
             attack.damage_type,
             outcome == AttackOutcome::CriticalHit,
         );
-
-        self.settle_after_hit_point_changes();
-        Ok(())
     }
 
     fn resolve_end_turn(&mut self, combatant_id: CombatantID) -> Result<(), RuleViolation> {
@@ -495,10 +717,14 @@ impl Battle {
         self.require_combatant(combatant_id)?;
         self.check_space_is_free(position, Some(combatant_id))?;
 
+        if self.is_move_interrupted(combatant_id) {
+            self.record(BattleEvent::MoveStopped { combatant_id });
+        }
         self.record(BattleEvent::CombatantPlaced {
             combatant_id,
             position,
         });
+        self.settle_interrupted_move();
         Ok(())
     }
 
@@ -633,6 +859,8 @@ impl Battle {
             return;
         }
 
+        self.settle_interrupted_move();
+
         let mut combatant_ids_that_can_no_longer_act: Vec<CombatantID> = Vec::new();
         for active_turn in &self.active_turns {
             if !self.is_conscious(active_turn.combatant_id()) {
@@ -685,11 +913,16 @@ impl Battle {
     }
 
     fn begin_turn(&mut self, combatant_id: CombatantID) {
-        let (life_state, movement_in_feet): (LifeState, u32) =
-            match self.combatants_by_id.get(&combatant_id) {
-                Some(combatant) => (combatant.life_state(), combatant.speed_in_feet()),
-                None => return,
-            };
+        let combatant: &Combatant = match self.combatants_by_id.get(&combatant_id) {
+            Some(combatant) => combatant,
+            None => return,
+        };
+        let life_state: LifeState = combatant.life_state();
+        let movement_in_feet: u32 = combatant.speed_in_feet();
+
+        if combatant.has_used_reaction() && life_state != LifeState::Dead {
+            self.record(BattleEvent::ReactionRegained { combatant_id });
+        }
 
         match life_state {
             LifeState::Conscious => self.record(BattleEvent::TurnStarted {
@@ -734,18 +967,76 @@ impl Battle {
         self.record(BattleEvent::BattleEnded { winning_side_id });
     }
 
-    fn require_turn_of(&self, combatant_id: CombatantID) -> Result<TurnState, RuleViolation> {
+    fn require_battle_in_progress(&self) -> Result<(), RuleViolation> {
         match self.phase {
-            BattlePhase::Setup => return Err(RuleViolation::BattleNotStarted),
-            BattlePhase::Ended { .. } => return Err(RuleViolation::BattleIsOver),
-            BattlePhase::InProgress => {}
+            BattlePhase::Setup => Err(RuleViolation::BattleNotStarted),
+            BattlePhase::Ended { .. } => Err(RuleViolation::BattleIsOver),
+            BattlePhase::InProgress => Ok(()),
         }
+    }
 
+    fn require_turn_of(&self, combatant_id: CombatantID) -> Result<TurnState, RuleViolation> {
+        self.require_battle_in_progress()?;
         self.require_combatant(combatant_id)?;
 
-        match self.find_active_turn(combatant_id) {
-            Some(active_turn) => Ok(active_turn),
-            None => Err(RuleViolation::NotThisCombatantsTurn { combatant_id }),
+        let active_turn: TurnState = match self.find_active_turn(combatant_id) {
+            Some(active_turn) => active_turn,
+            None => return Err(RuleViolation::NotThisCombatantsTurn { combatant_id }),
+        };
+
+        if let Some(interrupted_move) = &self.interrupted_move
+            && let Some(offer) = interrupted_move.offers().first()
+        {
+            return Err(RuleViolation::WaitingForReaction {
+                reactor_id: offer.reactor_id(),
+            });
+        }
+
+        Ok(active_turn)
+    }
+
+    fn require_basic_action(
+        &self,
+        combatant_id: CombatantID,
+        basic_action: BasicAction,
+        action_cost: ActionCost,
+    ) -> Result<TurnState, RuleViolation> {
+        let active_turn: TurnState = self.require_turn_of(combatant_id)?;
+
+        match action_cost {
+            ActionCost::Action => {
+                if active_turn.has_used_action() {
+                    return Err(RuleViolation::ActionAlreadyUsed { combatant_id });
+                }
+            }
+            ActionCost::BonusAction => {
+                if !self.combatants_by_id[&combatant_id].can_take_as_bonus_action(basic_action) {
+                    return Err(RuleViolation::NotABonusAction {
+                        combatant_id,
+                        basic_action,
+                    });
+                }
+                if active_turn.has_used_bonus_action() {
+                    return Err(RuleViolation::BonusActionAlreadyUsed { combatant_id });
+                }
+            }
+        }
+
+        Ok(active_turn)
+    }
+
+    fn require_reaction_offer(
+        &self,
+        combatant_id: CombatantID,
+    ) -> Result<&InterruptedMove, RuleViolation> {
+        self.require_battle_in_progress()?;
+        self.require_combatant(combatant_id)?;
+
+        match &self.interrupted_move {
+            Some(interrupted_move) if interrupted_move.offer_to(combatant_id).is_some() => {
+                Ok(interrupted_move)
+            }
+            _ => Err(RuleViolation::NoReactionOffered { combatant_id }),
         }
     }
 
@@ -792,6 +1083,30 @@ impl Battle {
         }
 
         Ok(())
+    }
+
+    fn distance_between(&self, combatant_id: CombatantID, other_combatant_id: CombatantID) -> u32 {
+        self.battlefield.distance_in_feet(
+            self.combatants_by_id[&combatant_id].position(),
+            self.combatants_by_id[&other_combatant_id].position(),
+        )
+    }
+
+    fn combatants_other_than(&self, combatant_id: CombatantID) -> Vec<&Combatant> {
+        let mut other_combatants: Vec<&Combatant> = Vec::new();
+        for combatant in self.combatants_by_id.values() {
+            if combatant.id() != combatant_id {
+                other_combatants.push(combatant);
+            }
+        }
+        other_combatants
+    }
+
+    fn is_move_interrupted(&self, combatant_id: CombatantID) -> bool {
+        match &self.interrupted_move {
+            Some(interrupted_move) => interrupted_move.combatant_id() == combatant_id,
+            None => false,
+        }
     }
 
     fn has_conscious_enemy_within(&self, combatant_id: CombatantID, distance_in_feet: u32) -> bool {
@@ -917,6 +1232,30 @@ impl Battle {
                     active_turn.mark_action_used();
                 }
             }
+            BattleEvent::BonusActionUsed { combatant_id } => {
+                if let Some(active_turn) = self.find_active_turn_mut(*combatant_id) {
+                    active_turn.mark_bonus_action_used();
+                }
+            }
+            BattleEvent::ReactionUsed { combatant_id } => {
+                if let Some(combatant) = self.combatants_by_id.get_mut(combatant_id) {
+                    combatant.set_has_used_reaction(true);
+                }
+                if let Some(interrupted_move) = &mut self.interrupted_move {
+                    interrupted_move.remove_offer_to(*combatant_id);
+                }
+            }
+            BattleEvent::ReactionDeclined { combatant_id }
+            | BattleEvent::ReactionOfferWithdrawn { combatant_id } => {
+                if let Some(interrupted_move) = &mut self.interrupted_move {
+                    interrupted_move.remove_offer_to(*combatant_id);
+                }
+            }
+            BattleEvent::ReactionRegained { combatant_id } => {
+                if let Some(combatant) = self.combatants_by_id.get_mut(combatant_id) {
+                    combatant.set_has_used_reaction(false);
+                }
+            }
             BattleEvent::CombatantMoved {
                 combatant_id,
                 destination,
@@ -928,6 +1267,25 @@ impl Battle {
                 }
                 if let Some(active_turn) = self.find_active_turn_mut(*combatant_id) {
                     active_turn.set_remaining_movement(*remaining_movement_in_feet);
+                }
+            }
+            BattleEvent::MoveInterrupted {
+                combatant_id,
+                remaining_steps,
+                offers,
+            } => {
+                self.interrupted_move = Some(InterruptedMove::new(
+                    *combatant_id,
+                    remaining_steps.clone(),
+                    offers.clone(),
+                ));
+            }
+            BattleEvent::MoveResumed { .. } | BattleEvent::MoveStopped { .. } => {
+                self.interrupted_move = None;
+            }
+            BattleEvent::Disengaged { combatant_id } => {
+                if let Some(active_turn) = self.find_active_turn_mut(*combatant_id) {
+                    active_turn.mark_disengaged();
                 }
             }
             BattleEvent::Dashed {
@@ -985,6 +1343,7 @@ impl Battle {
                     winning_side_id: *winning_side_id,
                 };
                 self.active_turns.clear();
+                self.interrupted_move = None;
             }
         }
     }

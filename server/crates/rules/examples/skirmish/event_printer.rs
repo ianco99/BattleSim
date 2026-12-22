@@ -15,7 +15,9 @@ impl EventPrinter {
         let event_log: &[BattleEvent] = battle.event_log();
         for event in &event_log[self.printed_event_count..] {
             match event {
-                BattleEvent::ActionUsed { .. } => continue,
+                BattleEvent::ActionUsed { .. }
+                | BattleEvent::BonusActionUsed { .. }
+                | BattleEvent::MoveResumed { .. } => continue,
                 BattleEvent::TurnSlotStarted { combatant_ids, .. } if combatant_ids.len() == 1 => {
                     continue;
                 }

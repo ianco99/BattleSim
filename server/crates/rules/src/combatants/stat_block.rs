@@ -1,3 +1,4 @@
+use crate::actions::BasicAction;
 use crate::attacks::AttackDefinition;
 use crate::combatants::AbilityScores;
 
@@ -10,5 +11,6 @@ pub struct StatBlock {
     pub maximum_hit_points: u32,
     pub speed_in_feet: u32,
     pub can_make_death_saving_throws: bool,
+    pub bonus_action_options: Vec<BasicAction>,
     pub attacks: Vec<AttackDefinition>,
 }

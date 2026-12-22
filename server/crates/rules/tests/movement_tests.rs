@@ -1,7 +1,8 @@
 mod fixtures;
 
 use fixtures::StatBlockBuilder;
-use rules::attacks::DamageType;
+use rules::actions::ActionCost;
+use rules::attacks::{AttackRange, DamageType};
 use rules::battlefields::{GridBattlefield, Position, PositionError, SketchBattlefield};
 use rules::combat::{Battle, BattleEvent, DungeonMasterCommand, Intent, RuleViolation};
 use rules::combatants::{CombatantID, LifeState, SideID};
@@ -55,6 +56,10 @@ impl Clearing {
                 SideID::new(MONSTERS),
                 StatBlockBuilder::new("Goblin")
                     .hit_points(GOBLIN_MAXIMUM_HIT_POINTS)
+                    .attack_range(AttackRange::Ranged {
+                        normal_range_in_feet: 80,
+                        long_range_in_feet: 320,
+                    })
                     .makes_death_saving_throws()
                     .build(),
                 cell(0, 2),
@@ -201,6 +206,7 @@ fn dashing_adds_speed_to_the_movement_and_uses_the_action() {
         .battle
         .submit(Intent::Dash {
             combatant_id: clearing.scout_id,
+            action_cost: ActionCost::Action,
         })
         .unwrap();
 
@@ -220,7 +226,8 @@ fn dashing_adds_speed_to_the_movement_and_uses_the_action() {
     clearing.move_scout(vec![cell(12, 6)]).unwrap();
     assert_eq!(
         clearing.battle.submit(Intent::Dash {
-            combatant_id: clearing.scout_id
+            combatant_id: clearing.scout_id,
+            action_cost: ActionCost::Action
         }),
         Err(RuleViolation::ActionAlreadyUsed {
             combatant_id: clearing.scout_id
@@ -271,13 +278,23 @@ fn a_move_cannot_end_in_another_creatures_space() {
 }
 
 #[test]
-fn moving_through_an_allys_space_costs_extra_movement() {
-    let mut clearing: Clearing = Clearing::start(Ruleset::Srd52);
+fn in_2014_rules_moving_through_an_allys_space_costs_extra_movement() {
+    let mut clearing: Clearing = Clearing::start(Ruleset::Srd51);
 
     clearing.move_scout(vec![cell(4, 0)]).unwrap();
 
     assert_eq!(clearing.position_of(clearing.scout_id), cell(4, 0));
     assert_eq!(clearing.scout_remaining_movement(), 30 - 20 - 5);
+}
+
+#[test]
+fn in_2024_rules_moving_through_an_allys_space_costs_nothing_extra() {
+    let mut clearing: Clearing = Clearing::start(Ruleset::Srd52);
+
+    clearing.move_scout(vec![cell(4, 0)]).unwrap();
+
+    assert_eq!(clearing.position_of(clearing.scout_id), cell(4, 0));
+    assert_eq!(clearing.scout_remaining_movement(), 30 - 20);
 }
 
 #[test]
