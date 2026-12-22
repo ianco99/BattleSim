@@ -284,6 +284,7 @@ dependencies = [
  "rules",
  "serde",
  "serde_json",
+ "tactics",
  "thiserror",
  "ts-rs",
 ]
@@ -1783,6 +1784,14 @@ dependencies = [
  "proc-macro2",
  "quote",
  "syn 3.0.10",
+]
+
+[[package]]
+name = "tactics"
+version = "0.1.0"
+dependencies = [
+ "content",
+ "rules",
 ]
 
 [[package]]

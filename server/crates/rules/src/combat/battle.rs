@@ -12,6 +12,7 @@ mod movement;
 mod reaction_spells;
 mod reactions;
 mod readied_actions;
+mod roster_changes;
 mod special_actions;
 mod spells;
 mod targeting;
@@ -20,13 +21,13 @@ mod turns;
 use std::collections::btree_map::Values;
 
 use crate::actions::ActionOption;
-use crate::battlefields::{Battlefield, Position};
+use crate::battlefields::Battlefield;
 use crate::combat::{
     BattleEvent, BattlePhase, BattleState, DungeonMasterCommand, InitiativeEntry, Intent,
     InterruptedAction, InterruptedMove, RuleViolation, TurnSlot, TurnState, TurnTracker,
 };
-use crate::combatants::{Combatant, CombatantID, SideID, StatBlock};
-use crate::dice::{AdvantageState, D20Roll, DiceRoller};
+use crate::combatants::{Combatant, CombatantID};
+use crate::dice::DiceRoller;
 use crate::rulesets::Ruleset;
 
 pub struct Battle {
@@ -85,6 +86,21 @@ impl Battle {
 
     pub fn active_turns(&self) -> &[TurnState] {
         self.state.turn_tracker().active_turns()
+    }
+
+    pub fn awaited_combatant_ids(&self) -> Vec<CombatantID> {
+        if !self.state.is_in_progress() {
+            return Vec::new();
+        }
+        if let Some(reactor_id) = self.state.awaited_reactor_id() {
+            return vec![reactor_id];
+        }
+
+        let mut awaited_combatant_ids: Vec<CombatantID> = Vec::new();
+        for active_turn in self.active_turns() {
+            awaited_combatant_ids.push(active_turn.combatant_id());
+        }
+        awaited_combatant_ids
     }
 
     pub fn interrupted_action(&self) -> Option<&InterruptedAction> {
@@ -180,28 +196,6 @@ impl Battle {
         }
     }
 
-    pub fn add_combatant(
-        &mut self,
-        side_id: SideID,
-        stat_block: StatBlock,
-        position: Position,
-    ) -> Result<CombatantID, RuleViolation> {
-        if self.state.phase() != BattlePhase::Setup {
-            return Err(RuleViolation::BattleAlreadyStarted);
-        }
-
-        self.state.check_space_is_free(position, None)?;
-
-        let combatant_id: CombatantID = self.state.roster().next_combatant_id();
-        self.record(BattleEvent::CombatantJoined {
-            combatant_id,
-            side_id,
-            stat_block: Box::new(stat_block),
-            position,
-        });
-        Ok(combatant_id)
-    }
-
     pub fn start(&mut self) -> Result<Vec<BattleEvent>, RuleViolation> {
         if self.state.phase() != BattlePhase::Setup {
             return Err(RuleViolation::BattleAlreadyStarted);
@@ -215,25 +209,7 @@ impl Battle {
 
         let mut initiative_entries: Vec<InitiativeEntry> = Vec::new();
         for combatant_id in self.state.roster().combatant_ids() {
-            let ruleset: &dyn Ruleset = self.state.ruleset();
-            let combatant: &Combatant = &self.state.roster()[combatant_id];
-            let initiative_bonus: i64 =
-                combatant.initiative_bonus() - i64::from(combatant.d20_penalty(ruleset));
-            let advantage_state: AdvantageState = combatant.initiative_advantage_state(ruleset);
-            let initiative_roll: D20Roll = self.roll_d20_for(combatant_id, advantage_state);
-            let initiative_total: i64 =
-                i64::from(initiative_roll.kept_die_result()) + initiative_bonus;
-            self.record(BattleEvent::InitiativeRolled {
-                combatant_id,
-                initiative_roll,
-                initiative_bonus,
-                initiative_total,
-            });
-            initiative_entries.push(InitiativeEntry {
-                combatant_id,
-                total: initiative_total,
-                initiative_bonus,
-            });
+            initiative_entries.push(self.roll_initiative_for(combatant_id));
         }
 
         initiative_entries.sort_by(InitiativeEntry::compare_turn_order);
@@ -372,6 +348,10 @@ impl Battle {
                 combatant_id,
                 position,
             } => self.resolve_place_combatant(combatant_id, position)?,
+            DungeonMasterCommand::RemoveCombatant { combatant_id } => {
+                self.resolve_remove_combatant(combatant_id)?
+            }
+            DungeonMasterCommand::EndBattle => self.resolve_end_battle()?,
             DungeonMasterCommand::DealDamage {
                 combatant_id,
                 amount,

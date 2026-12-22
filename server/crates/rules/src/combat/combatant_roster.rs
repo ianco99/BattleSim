@@ -31,6 +31,10 @@ impl CombatantRoster {
         self.combatants_by_id.insert(combatant.id(), combatant);
     }
 
+    pub fn remove(&mut self, combatant_id: CombatantID) {
+        self.combatants_by_id.remove(&combatant_id);
+    }
+
     pub fn find(&self, combatant_id: CombatantID) -> Option<&Combatant> {
         self.combatants_by_id.get(&combatant_id)
     }
@@ -113,8 +117,10 @@ impl CombatantRoster {
 
     pub fn combatant_ids(&self) -> Vec<CombatantID> {
         let mut combatant_ids: Vec<CombatantID> = Vec::new();
-        for combatant_id in self.combatants_by_id.keys() {
-            combatant_ids.push(*combatant_id);
+        for combatant in self.combatants_by_id.values() {
+            if !combatant.has_left() {
+                combatant_ids.push(combatant.id());
+            }
         }
         combatant_ids
     }

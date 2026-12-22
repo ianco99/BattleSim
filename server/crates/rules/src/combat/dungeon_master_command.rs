@@ -17,6 +17,10 @@ pub enum DungeonMasterCommand {
         combatant_id: CombatantID,
         position: Position,
     },
+    RemoveCombatant {
+        combatant_id: CombatantID,
+    },
+    EndBattle,
     DealDamage {
         combatant_id: CombatantID,
         amount: u32,

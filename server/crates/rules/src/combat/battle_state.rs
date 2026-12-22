@@ -247,6 +247,13 @@ impl BattleState {
                     combatant.set_position(*position);
                 }
             }
+            BattleEvent::CombatantLeft { combatant_id } => {
+                if self.phase == BattlePhase::Setup {
+                    self.roster.remove(*combatant_id);
+                } else if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.leave();
+                }
+            }
             BattleEvent::InitiativeRolled {
                 combatant_id,
                 initiative_total,

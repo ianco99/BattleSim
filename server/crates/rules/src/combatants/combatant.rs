@@ -25,6 +25,7 @@ pub struct Combatant {
     stat_block: StatBlock,
     hit_points: HitPoints,
     life_state: LifeState,
+    has_left: bool,
     position: Position,
     conditions: ActiveConditions,
     resource_counts_by_name: BTreeMap<String, u32>,
@@ -68,6 +69,7 @@ impl Combatant {
             stat_block,
             hit_points,
             life_state: LifeState::Alive,
+            has_left: false,
             position,
             conditions: ActiveConditions::none(),
             resource_counts_by_name,
@@ -107,6 +109,10 @@ impl Combatant {
 
     pub fn life_state(&self) -> LifeState {
         self.life_state
+    }
+
+    pub fn has_left(&self) -> bool {
+        self.has_left
     }
 
     pub fn position(&self) -> Position {
@@ -633,6 +639,11 @@ impl Combatant {
 
     pub(crate) fn set_life_state(&mut self, life_state: LifeState) {
         self.life_state = life_state;
+    }
+
+    pub(crate) fn leave(&mut self) {
+        self.life_state = LifeState::Dead;
+        self.has_left = true;
     }
 
     pub(crate) fn set_position(&mut self, position: Position) {

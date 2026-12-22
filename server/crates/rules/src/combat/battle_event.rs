@@ -31,6 +31,9 @@ pub enum BattleEvent {
         combatant_id: CombatantID,
         position: Position,
     },
+    CombatantLeft {
+        combatant_id: CombatantID,
+    },
     InitiativeRolled {
         combatant_id: CombatantID,
         initiative_roll: D20Roll,
@@ -363,7 +366,179 @@ impl BattleEvent {
     const SPELL_TARGET_SEPARATOR: &str = ", ";
     const NO_SPELL_TARGETS: &str = "no one";
 
+    pub fn involved_combatant_ids(&self) -> Vec<CombatantID> {
+        match self {
+            BattleEvent::CombatantJoined { combatant_id, .. }
+            | BattleEvent::CombatantPlaced { combatant_id, .. }
+            | BattleEvent::CombatantLeft { combatant_id, .. }
+            | BattleEvent::InitiativeRolled { combatant_id, .. }
+            | BattleEvent::TurnStarted { combatant_id, .. }
+            | BattleEvent::ActionUsed { combatant_id, .. }
+            | BattleEvent::BonusActionUsed { combatant_id, .. }
+            | BattleEvent::MultiattackProgressed { combatant_id, .. }
+            | BattleEvent::ResourceSpent { combatant_id, .. }
+            | BattleEvent::ResourceRegained { combatant_id, .. }
+            | BattleEvent::ActionRegained { combatant_id, .. }
+            | BattleEvent::CombatantPushed { combatant_id, .. }
+            | BattleEvent::SpellSlotExpended { combatant_id, .. }
+            | BattleEvent::ConcentrationStarted { combatant_id, .. }
+            | BattleEvent::ConcentrationEnded { combatant_id, .. }
+            | BattleEvent::ActionOptionExpended { combatant_id, .. }
+            | BattleEvent::RechargeRolled { combatant_id, .. }
+            | BattleEvent::TraitUsed { combatant_id, .. }
+            | BattleEvent::ReactionUsed { combatant_id, .. }
+            | BattleEvent::ReactionDeclined { combatant_id, .. }
+            | BattleEvent::ReactionOfferWithdrawn { combatant_id, .. }
+            | BattleEvent::ReactionRegained { combatant_id, .. }
+            | BattleEvent::CombatantMoved { combatant_id, .. }
+            | BattleEvent::MoveResumed { combatant_id, .. }
+            | BattleEvent::MoveStopped { combatant_id, .. }
+            | BattleEvent::Disengaged { combatant_id, .. }
+            | BattleEvent::Dashed { combatant_id, .. }
+            | BattleEvent::DodgeStarted { combatant_id, .. }
+            | BattleEvent::DodgeEnded { combatant_id, .. }
+            | BattleEvent::HelpUsed { combatant_id, .. }
+            | BattleEvent::HelpExpired { combatant_id, .. }
+            | BattleEvent::HideAttempted { combatant_id, .. }
+            | BattleEvent::HidingEnded { combatant_id, .. }
+            | BattleEvent::ReadiedActionTriggered { combatant_id, .. }
+            | BattleEvent::ReadiedActionTaken { combatant_id, .. }
+            | BattleEvent::ReadiedActionExpired { combatant_id, .. }
+            | BattleEvent::ExhaustionLevelChanged { combatant_id, .. }
+            | BattleEvent::MaximumHitPointsChanged { combatant_id, .. }
+            | BattleEvent::StoodUp { combatant_id, .. }
+            | BattleEvent::TemporaryHitPointsGained { combatant_id, .. }
+            | BattleEvent::SavingThrowFailedAutomatically { combatant_id, .. }
+            | BattleEvent::HitPointsRestored { combatant_id, .. }
+            | BattleEvent::LifeStateChanged { combatant_id, .. }
+            | BattleEvent::AttackBonusChanged { combatant_id, .. }
+            | BattleEvent::TurnEnded { combatant_id, .. } => vec![*combatant_id],
+            BattleEvent::TurnSlotStarted { combatant_ids, .. } => combatant_ids.clone(),
+            BattleEvent::SpecialActionUsed {
+                combatant_id,
+                target_ids,
+                ..
+            } => BattleEvent::with_targets(*combatant_id, target_ids),
+            BattleEvent::SpellCast {
+                caster_id,
+                target_ids,
+                ..
+            } => BattleEvent::with_targets(*caster_id, target_ids),
+            BattleEvent::SpellBlocked {
+                caster_id,
+                target_id,
+                ..
+            } => vec![*caster_id, *target_id],
+            BattleEvent::ActiveEffectStarted {
+                target_id,
+                active_effect,
+                ..
+            } => vec![*target_id, active_effect.source().combatant_id],
+            BattleEvent::ActiveEffectEnded {
+                target_id, source, ..
+            } => vec![*target_id, source.combatant_id],
+            BattleEvent::ActionInterrupted { pending_action, .. } => {
+                vec![pending_action.actor_id()]
+            }
+            BattleEvent::AttackResumed {
+                attacker_id,
+                target_id,
+                ..
+            } => vec![*attacker_id, *target_id],
+            BattleEvent::SpellResumed { caster_id, .. } => vec![*caster_id],
+            BattleEvent::MoveInterrupted { combatant_id, .. } => vec![*combatant_id],
+            BattleEvent::HelpGiven {
+                combatant_id,
+                target_id,
+                ..
+            } => vec![*combatant_id, *target_id],
+            BattleEvent::ActionReadied { combatant_id, .. } => vec![*combatant_id],
+            BattleEvent::ConditionApplied {
+                combatant_id,
+                condition,
+                ..
+            } => BattleEvent::with_cause(*combatant_id, *condition),
+            BattleEvent::ConditionPrevented {
+                combatant_id,
+                condition,
+                ..
+            } => BattleEvent::with_cause(*combatant_id, *condition),
+            BattleEvent::ConditionRemoved {
+                combatant_id,
+                condition,
+                ..
+            } => BattleEvent::with_cause(*combatant_id, *condition),
+            BattleEvent::BreakFreeAttempted {
+                combatant_id,
+                condition,
+                ..
+            } => BattleEvent::with_cause(*combatant_id, *condition),
+            BattleEvent::BindingAttackRolled {
+                attacker_id,
+                bound_combatant_id,
+                ..
+            } => vec![*attacker_id, *bound_combatant_id],
+            BattleEvent::BindingDamaged {
+                bound_combatant_id, ..
+            } => vec![*bound_combatant_id],
+            BattleEvent::AttackRolled {
+                attacker_id,
+                target_id,
+                ..
+            } => vec![*attacker_id, *target_id],
+            BattleEvent::DamageDealt { target_id, .. } => vec![*target_id],
+            BattleEvent::SavingThrowRolled { combatant_id, .. } => vec![*combatant_id],
+            BattleEvent::DeathSavingThrowRolled { combatant_id, .. } => vec![*combatant_id],
+            BattleEvent::TurnOrderSet { .. }
+            | BattleEvent::RoundStarted { .. }
+            | BattleEvent::FieldOfViewHidingChanged { .. }
+            | BattleEvent::BattleEnded { .. } => Vec::new(),
+        }
+    }
+
+    fn with_cause(combatant_id: CombatantID, condition: Condition) -> Vec<CombatantID> {
+        let mut combatant_ids: Vec<CombatantID> = vec![combatant_id];
+        if let Some(source_id) = condition.caused_by() {
+            combatant_ids.push(source_id);
+        }
+        combatant_ids
+    }
+
+    fn with_targets(actor_id: CombatantID, target_ids: &[CombatantID]) -> Vec<CombatantID> {
+        let mut combatant_ids: Vec<CombatantID> = vec![actor_id];
+        combatant_ids.extend_from_slice(target_ids);
+        combatant_ids
+    }
+
     pub fn describe(&self, battle: &Battle) -> String {
+        match self {
+            BattleEvent::DamageDealt {
+                remaining_hit_points,
+                ..
+            } => format!(
+                "{}, {remaining_hit_points} HP left",
+                self.describe_without_hit_points(battle)
+            ),
+            BattleEvent::HitPointsRestored {
+                remaining_hit_points,
+                ..
+            } => format!(
+                "{}, {remaining_hit_points} HP now",
+                self.describe_without_hit_points(battle)
+            ),
+            BattleEvent::MaximumHitPointsChanged {
+                combatant_id,
+                maximum_hit_points,
+                remaining_hit_points,
+            } => format!(
+                "{} now has {remaining_hit_points} of at most {maximum_hit_points} HP",
+                battle.combatant_name(*combatant_id)
+            ),
+            _ => self.describe_without_hit_points(battle),
+        }
+    }
+
+    pub fn describe_without_hit_points(&self, battle: &Battle) -> String {
         match self {
             BattleEvent::CombatantJoined {
                 side_id,
@@ -377,6 +552,9 @@ impl BattleEvent {
                 stat_block.maximum_hit_points,
                 stat_block.speed_in_feet
             ),
+            BattleEvent::CombatantLeft { combatant_id } => {
+                format!("{} leaves the battle", battle.combatant_name(*combatant_id))
+            }
             BattleEvent::CombatantPlaced {
                 combatant_id,
                 position,
@@ -854,12 +1032,8 @@ impl BattleEvent {
                 "{} is at exhaustion level {exhaustion_level}",
                 battle.combatant_name(*combatant_id)
             ),
-            BattleEvent::MaximumHitPointsChanged {
-                combatant_id,
-                maximum_hit_points,
-                remaining_hit_points,
-            } => format!(
-                "{} now has {remaining_hit_points} of at most {maximum_hit_points} HP",
+            BattleEvent::MaximumHitPointsChanged { combatant_id, .. } => format!(
+                "The maximum hit points of {} change",
                 battle.combatant_name(*combatant_id)
             ),
             BattleEvent::StoodUp {
@@ -891,10 +1065,9 @@ impl BattleEvent {
             BattleEvent::DamageDealt {
                 target_id,
                 damage_parts,
-                remaining_hit_points,
                 ..
             } => format!(
-                "{} takes {}, {remaining_hit_points} HP left",
+                "{} takes {}",
                 battle.combatant_name(*target_id),
                 BattleEvent::describe_damage(damage_parts)
             ),
@@ -933,14 +1106,14 @@ impl BattleEvent {
                 combatant_id,
                 amount,
                 healing_roll,
-                remaining_hit_points,
+                ..
             } => {
                 let roll_description: String = match healing_roll {
                     Some(healing_roll) => format!(" ({healing_roll})"),
                     None => String::new(),
                 };
                 format!(
-                    "{} regains {amount} HP{roll_description}, {remaining_hit_points} HP now",
+                    "{} regains {amount} HP{roll_description}",
                     battle.combatant_name(*combatant_id)
                 )
             }

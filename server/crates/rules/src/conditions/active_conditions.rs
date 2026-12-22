@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::combatants::{Ability, CombatantID};
-use crate::conditions::{ActiveCondition, Condition, Exhaustion};
+use crate::conditions::{ActiveCondition, Condition, ConditionKind, Exhaustion};
 use crate::effects::EffectSource;
 use crate::rulesets::Ruleset;
 
@@ -30,6 +30,15 @@ impl ActiveConditions {
     pub fn has(&self, condition: Condition) -> bool {
         self.find_apart_from_effects(condition).is_some()
             || !self.effect_sources_of(condition).is_empty()
+    }
+
+    pub fn has_kind(&self, condition_kind: ConditionKind) -> bool {
+        for active_condition in &self.active_conditions {
+            if active_condition.condition().kind() == condition_kind {
+                return true;
+            }
+        }
+        false
     }
 
     pub fn has_apart_from_effects(&self, condition: Condition) -> bool {

@@ -1,0 +1,11 @@
+[package]
+name = "tactics"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+rules = { version = "0.1.0", path = "../rules" }
+
+[dev-dependencies]
+content = { version = "0.1.0", path = "../content" }

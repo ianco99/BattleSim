@@ -102,3 +102,34 @@ pub enum Intent {
         combatant_id: CombatantID,
     },
 }
+
+impl Intent {
+    pub fn actor_id(&self) -> CombatantID {
+        match self {
+            Intent::Move { combatant_id, .. }
+            | Intent::MoveAggressively { combatant_id, .. }
+            | Intent::Dash { combatant_id, .. }
+            | Intent::Disengage { combatant_id, .. }
+            | Intent::Dodge { combatant_id, .. }
+            | Intent::Help { combatant_id, .. }
+            | Intent::Hide { combatant_id, .. }
+            | Intent::Ready { combatant_id, .. }
+            | Intent::DropProne { combatant_id, .. }
+            | Intent::StandUp { combatant_id, .. }
+            | Intent::UseSpecialAction { combatant_id, .. }
+            | Intent::EndConcentration { combatant_id, .. }
+            | Intent::BreakFree { combatant_id, .. }
+            | Intent::TakeOpportunityAttack { combatant_id, .. }
+            | Intent::TakeReadiedAttack { combatant_id, .. }
+            | Intent::TakeReadiedMove { combatant_id, .. }
+            | Intent::DeclineReaction { combatant_id, .. }
+            | Intent::EndTurn { combatant_id, .. } => *combatant_id,
+            Intent::Attack { attacker_id, .. } | Intent::AttackBinding { attacker_id, .. } => {
+                *attacker_id
+            }
+            Intent::CastSpell { caster_id, .. } | Intent::CastReactionSpell { caster_id, .. } => {
+                *caster_id
+            }
+        }
+    }
+}

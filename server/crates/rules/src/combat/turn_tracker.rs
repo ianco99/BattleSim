@@ -33,6 +33,15 @@ impl TurnTracker {
             .copied()
     }
 
+    pub fn highest_initiative_total_in(&self, turn_slot: &TurnSlot) -> Option<i64> {
+        let mut highest_initiative_total: Option<i64> = None;
+        for combatant_id in turn_slot.combatant_ids() {
+            highest_initiative_total =
+                highest_initiative_total.max(self.initiative_total(*combatant_id));
+        }
+        highest_initiative_total
+    }
+
     pub fn turn_order(&self) -> &[TurnSlot] {
         &self.turn_order
     }
