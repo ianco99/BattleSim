@@ -129,7 +129,7 @@ impl Ambush {
     fn web_hit_points(&self) -> u32 {
         self.hero()
             .conditions()
-            .find(Condition::Restrained)
+            .find_apart_from_spells(Condition::Restrained)
             .unwrap()
             .ending()
             .binding()

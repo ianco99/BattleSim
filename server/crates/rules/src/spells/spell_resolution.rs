@@ -13,5 +13,7 @@ pub enum SpellResolution {
     SavingThrow {
         ability: Ability,
         is_damage_halved_on_success: bool,
+        #[serde(default)]
+        is_repeated_each_turn: bool,
     },
 }

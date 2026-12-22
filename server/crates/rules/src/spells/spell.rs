@@ -1,17 +1,25 @@
-use crate::actions::ActionCost;
+use crate::combatants::SavingThrow;
 use crate::effects::Effect;
-use crate::spells::{SpellRange, SpellResolution, SpellScaling, SpellTargeting};
+use crate::spells::{
+    CastingTime, LastingEffect, LastingSpell, ReactionTrigger, SpellDuration, SpellEndTrigger,
+    SpellRange, SpellResolution, SpellScaling, SpellTargeting,
+};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Spell {
+    pub id: String,
     pub name: String,
     pub level: u32,
-    pub casting_time: ActionCost,
+    pub casting_time: CastingTime,
+    pub reaction_triggers: Vec<ReactionTrigger>,
     pub is_verbal: bool,
     pub range: SpellRange,
     pub targeting: SpellTargeting,
     pub resolution: SpellResolution,
     pub effects: Vec<Effect>,
+    pub lasting_effects: Vec<LastingEffect>,
+    pub duration: SpellDuration,
+    pub end_triggers: Vec<SpellEndTrigger>,
     pub is_spellcasting_modifier_added: bool,
     pub scaling: SpellScaling,
 }
@@ -27,6 +35,7 @@ impl Spell {
 
     pub fn is_harmful(&self) -> bool {
         Effect::is_any_harmful(&self.effects)
+            || LastingEffect::is_any_harmful(&self.lasting_effects)
     }
 
     pub fn can_be_cast_at(&self, casting_level: u32) -> bool {
@@ -60,6 +69,32 @@ impl Spell {
             0
         };
         Effect::strengthened(&self.effects, additional_dice, additional_amount)
+    }
+
+    pub fn lasting_part(&self, spell_index: usize, difficulty_class: u32) -> Option<LastingSpell> {
+        if self.lasting_effects.is_empty() {
+            return None;
+        }
+
+        let repeated_saving_throw: Option<SavingThrow> = match self.resolution {
+            SpellResolution::SavingThrow {
+                ability,
+                is_repeated_each_turn: true,
+                ..
+            } => Some(SavingThrow {
+                ability,
+                difficulty_class,
+            }),
+            _ => None,
+        };
+        Some(LastingSpell {
+            spell_index,
+            spell_id: self.id.clone(),
+            duration: self.duration,
+            effects: self.lasting_effects.clone(),
+            repeated_saving_throw,
+            end_triggers: self.end_triggers.clone(),
+        })
     }
 
     fn upgrade_count(&self, casting_level: u32, caster_level: u32) -> u32 {

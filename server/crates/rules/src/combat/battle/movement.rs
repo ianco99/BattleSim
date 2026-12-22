@@ -194,6 +194,9 @@ impl Battle {
     }
 
     pub(super) fn settle_interrupted_move(&mut self) {
+        if self.state.interrupted_action().is_some() {
+            return;
+        }
         let interrupted_move: InterruptedMove = match self.state.interrupted_move() {
             Some(interrupted_move) => interrupted_move.clone(),
             None => return,

@@ -614,6 +614,7 @@ fn a_repeated_saving_throw_at_the_end_of_a_turn_ends_the_condition() {
     assert!(events.contains(&BattleEvent::ConditionRemoved {
         combatant_id: duel.defender_id,
         condition: Condition::Paralyzed,
+        is_kept_up_by_a_spell: false,
     }));
 }
 

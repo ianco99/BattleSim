@@ -23,6 +23,15 @@ impl SpellSlots {
         }
     }
 
+    pub fn lowest_level_left_for(&self, spell_level: u32) -> Option<u32> {
+        for (slot_level, count) in &self.counts_by_level {
+            if *slot_level >= spell_level && *count > 0 {
+                return Some(*slot_level);
+            }
+        }
+        None
+    }
+
     pub(crate) fn set_count_at(&mut self, slot_level: u32, count: u32) {
         self.counts_by_level.insert(slot_level, count);
     }

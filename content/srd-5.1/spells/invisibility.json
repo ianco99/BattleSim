@@ -1,0 +1,15 @@
+{
+    "id": "invisibility",
+    "display_name": "Invisibility",
+    "level": 2,
+    "school": "illusion",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": "touch",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 600 } },
+    "lasting_effects": [{ "impose_condition": { "condition": "invisible" } }],
+    "end_triggers": ["target_attacks", "target_casts_spell"],
+    "scaling": { "additional_targets": 1 }
+}

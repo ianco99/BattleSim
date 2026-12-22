@@ -1,0 +1,14 @@
+{
+    "id": "bless",
+    "display_name": "Bless",
+    "level": 1,
+    "school": "enchantment",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": { "distance": { "in_feet": 30 } },
+    "targeting": { "creatures": { "count": 3, "is_sight_required": false } },
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": [{ "roll_bonus": { "dice": "1d4" } }],
+    "scaling": { "additional_targets": 1 }
+}

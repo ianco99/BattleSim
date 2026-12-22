@@ -3,6 +3,7 @@ mod hero_roster;
 mod skirmish_director;
 mod skirmish_settings;
 mod spell_advisor;
+mod spell_purpose;
 
 use std::env;
 use std::path::Path;

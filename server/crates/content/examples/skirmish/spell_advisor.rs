@@ -1,8 +1,12 @@
+use rules::attacks::AttackOutcome;
 use rules::battlefields::AreaShape;
-use rules::combat::{Battle, Intent, PlannedSpell};
+use rules::combat::{Battle, Intent, PendingAction, PlannedSpell};
 use rules::combatants::{Combatant, CombatantID, LifeState};
+use rules::conditions::ConditionKind;
 use rules::effects::Effect;
-use rules::spells::{Spell, SpellAim, SpellTargeting, Spellcasting};
+use rules::spells::{LastingEffect, Spell, SpellAim, SpellTargeting, Spellcasting};
+
+use crate::spell_purpose::SpellPurpose;
 
 pub struct SpellAdvisor<'battle> {
     battle: &'battle Battle,
@@ -12,20 +16,47 @@ pub struct SpellAdvisor<'battle> {
 impl<'battle> SpellAdvisor<'battle> {
     const VALUE_OF_HITTING_AN_ALLY: i64 = -2;
     const VALUE_OF_SAVING_A_FALLEN_ALLY: i64 = 100;
+    const VALUE_OF_A_BONUS_DIE: i64 = 10;
+    const VALUE_OF_A_PENALTY_DIE: i64 = 8;
+    const VALUE_OF_AN_ARMOR_CLASS_POINT: i64 = 2;
+    const VALUE_OF_A_HARMFUL_CONDITION: i64 = 35;
+    const VALUE_OF_ADVANTAGE: i64 = 4;
     const HIT_POINT_DIVISOR_FOR_BADLY_HURT: u32 = 2;
 
     pub fn new(battle: &'battle Battle, caster: &'battle Combatant) -> SpellAdvisor<'battle> {
         SpellAdvisor { battle, caster }
     }
 
-    pub fn best_harmful_spell(&self) -> Option<Intent> {
+    pub fn best_fighting_spell(&self) -> Option<Intent> {
         let mut enemies: Vec<&Combatant> = Vec::new();
+        let mut allies: Vec<&Combatant> = Vec::new();
         for combatant in self.battle.combatants() {
-            if combatant.side_id() != self.caster.side_id() && !combatant.is_down() {
+            if combatant.is_down() {
+                continue;
+            }
+            if combatant.side_id() == self.caster.side_id() {
+                allies.push(combatant);
+            } else {
                 enemies.push(combatant);
             }
         }
-        self.best_spell(true, &enemies)
+
+        let harmful_spell: Option<(i64, Intent)> = self.best_spell(SpellPurpose::Harm, &enemies);
+        let supporting_spell: Option<(i64, Intent)> =
+            self.best_spell(SpellPurpose::Support, &allies);
+        match (harmful_spell, supporting_spell) {
+            (
+                Some((harmful_value, harmful_intent)),
+                Some((supporting_value, supporting_intent)),
+            ) => {
+                if supporting_value > harmful_value {
+                    return Some(supporting_intent);
+                }
+                Some(harmful_intent)
+            }
+            (Some((_, intent)), None) | (None, Some((_, intent))) => Some(intent),
+            (None, None) => None,
+        }
     }
 
     pub fn best_healing_spell(&self) -> Option<Intent> {
@@ -40,21 +71,71 @@ impl<'battle> SpellAdvisor<'battle> {
                 hurt_allies.push(combatant);
             }
         }
-        self.best_spell(false, &hurt_allies)
+        let (_, intent): (i64, Intent) = self.best_spell(SpellPurpose::Heal, &hurt_allies)?;
+        Some(intent)
     }
 
-    fn best_spell(&self, is_harmful: bool, candidates: &[&Combatant]) -> Option<Intent> {
+    pub fn answer_to_offered_spells(&self, spell_indices: &[usize]) -> Intent {
+        for spell_index in spell_indices {
+            if let Some(spell) = self.caster.spell(*spell_index)
+                && self.is_reaction_worth_it(spell)
+                && let Some(casting_level) =
+                    self.caster.spell_slots().lowest_level_left_for(spell.level)
+            {
+                return Intent::CastReactionSpell {
+                    caster_id: self.caster.id(),
+                    spell_index: *spell_index,
+                    casting_level,
+                };
+            }
+        }
+        Intent::DeclineReaction {
+            combatant_id: self.caster.id(),
+        }
+    }
+
+    fn is_reaction_worth_it(&self, spell: &Spell) -> bool {
+        let pending_action: &PendingAction = match self.battle.interrupted_action() {
+            Some(interrupted_action) => interrupted_action.pending_action(),
+            None => return false,
+        };
+        match pending_action {
+            PendingAction::Spell(_) => true,
+            PendingAction::Attack(pending_attack) => {
+                let mut armor_class: u32 = self.caster.armor_class();
+                for lasting_effect in &spell.lasting_effects {
+                    if let LastingEffect::ArmorClassBonus { amount } = lasting_effect {
+                        armor_class += amount;
+                    }
+                }
+                AttackOutcome::from_attack_roll(
+                    pending_attack.attack_roll,
+                    pending_attack.attack_total,
+                    armor_class,
+                ) == AttackOutcome::Miss
+            }
+        }
+    }
+
+    fn best_spell(
+        &self,
+        purpose: SpellPurpose,
+        candidates: &[&Combatant],
+    ) -> Option<(i64, Intent)> {
         let spellcasting: &Spellcasting = self.caster.spellcasting()?;
-        let mut best_intent: Option<Intent> = None;
+        let is_concentrating: bool = self.caster.concentration().is_some();
+        let mut best_spell: Option<(i64, Intent)> = None;
         let mut best_value: i64 = 0;
         for (spell_index, spell) in spellcasting.spells.iter().enumerate() {
-            if spell.is_harmful() != is_harmful {
+            if SpellPurpose::of(spell) != purpose
+                || (is_concentrating && spell.duration.is_concentration())
+            {
                 continue;
             }
             for casting_level in spell.level..=Spell::HIGHEST_LEVEL {
                 for candidate in candidates {
                     let aim: SpellAim =
-                        SpellAdvisor::aim_at(candidate, spell, casting_level, spellcasting);
+                        self.aim_at(candidate, candidates, spell_index, spell, casting_level);
                     let value: i64 = match self.battle.plan_spell(
                         self.caster.id(),
                         spell_index,
@@ -66,34 +147,49 @@ impl<'battle> SpellAdvisor<'battle> {
                     };
                     if value > best_value {
                         best_value = value;
-                        best_intent = Some(Intent::CastSpell {
-                            caster_id: self.caster.id(),
-                            spell_index,
-                            casting_level,
-                            aim,
-                        });
+                        best_spell = Some((
+                            value,
+                            Intent::CastSpell {
+                                caster_id: self.caster.id(),
+                                spell_index,
+                                casting_level,
+                                aim,
+                            },
+                        ));
                     }
                 }
             }
         }
-        best_intent
+        best_spell
     }
 
     fn aim_at(
+        &self,
         candidate: &Combatant,
+        candidates: &[&Combatant],
+        spell_index: usize,
         spell: &Spell,
         casting_level: u32,
-        spellcasting: &Spellcasting,
     ) -> SpellAim {
+        let caster_level: u32 = match self.caster.spellcasting() {
+            Some(spellcasting) => spellcasting.caster_level,
+            None => 0,
+        };
         match spell.targeting {
-            SpellTargeting::Creatures { count, .. } => {
+            SpellTargeting::Caster => SpellAim::Caster,
+            SpellTargeting::Creatures {
+                count,
+                can_repeat_targets: true,
+                ..
+            } => {
                 let mut target_ids: Vec<CombatantID> = Vec::new();
-                for _ in
-                    0..spell.target_count_when_cast(count, casting_level, spellcasting.caster_level)
-                {
+                for _ in 0..spell.target_count_when_cast(count, casting_level, caster_level) {
                     target_ids.push(candidate.id());
                 }
                 SpellAim::Creatures { target_ids }
+            }
+            SpellTargeting::Creatures { .. } => {
+                self.aim_at_as_many_as_possible(candidate, candidates, spell_index, casting_level)
             }
             SpellTargeting::Area {
                 shape: AreaShape::Sphere { .. },
@@ -106,8 +202,38 @@ impl<'battle> SpellAdvisor<'battle> {
         }
     }
 
+    fn aim_at_as_many_as_possible(
+        &self,
+        candidate: &Combatant,
+        candidates: &[&Combatant],
+        spell_index: usize,
+        casting_level: u32,
+    ) -> SpellAim {
+        let mut target_ids: Vec<CombatantID> = vec![candidate.id()];
+        for other_candidate in candidates {
+            let mut more_target_ids: Vec<CombatantID> = target_ids.clone();
+            more_target_ids.push(other_candidate.id());
+            let is_possible: bool = self
+                .battle
+                .plan_spell(
+                    self.caster.id(),
+                    spell_index,
+                    casting_level,
+                    &SpellAim::Creatures {
+                        target_ids: more_target_ids.clone(),
+                    },
+                )
+                .is_ok();
+            if is_possible {
+                target_ids = more_target_ids;
+            }
+        }
+        SpellAim::Creatures { target_ids }
+    }
+
     fn value_of(&self, planned_spell: &PlannedSpell) -> i64 {
         let average_amount: i64 = SpellAdvisor::average_amount_of(&planned_spell.effects);
+        let lasting_value: i64 = SpellAdvisor::lasting_value_of(&planned_spell.spell);
         let is_harmful: bool = planned_spell.spell.is_harmful();
         let mut value: i64 = 0;
         for target_id in &planned_spell.target_ids {
@@ -128,6 +254,9 @@ impl<'battle> SpellAdvisor<'battle> {
                     value += SpellAdvisor::VALUE_OF_SAVING_A_FALLEN_ALLY;
                 }
             }
+            if !target.active_spells().has_spell(&planned_spell.spell.id) {
+                value += lasting_value;
+            }
         }
         value
     }
@@ -146,5 +275,25 @@ impl<'battle> SpellAdvisor<'battle> {
             }
         }
         average_amount
+    }
+
+    fn lasting_value_of(spell: &Spell) -> i64 {
+        let mut lasting_value: i64 = 0;
+        for lasting_effect in &spell.lasting_effects {
+            lasting_value += match lasting_effect {
+                LastingEffect::RollBonus { .. } => SpellAdvisor::VALUE_OF_A_BONUS_DIE,
+                LastingEffect::RollPenalty { .. } => SpellAdvisor::VALUE_OF_A_PENALTY_DIE,
+                LastingEffect::ArmorClassBonus { amount } => {
+                    i64::from(*amount) * SpellAdvisor::VALUE_OF_AN_ARMOR_CLASS_POINT
+                }
+                LastingEffect::ImposeCondition {
+                    condition: ConditionKind::Invisible,
+                }
+                | LastingEffect::ImmunityToSpell { .. } => 0,
+                LastingEffect::ImposeCondition { .. } => SpellAdvisor::VALUE_OF_A_HARMFUL_CONDITION,
+                LastingEffect::AttackersHaveAdvantage => SpellAdvisor::VALUE_OF_ADVANTAGE,
+            };
+        }
+        lasting_value
     }
 }

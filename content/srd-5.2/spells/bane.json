@@ -1,0 +1,16 @@
+{
+    "id": "bane",
+    "display_name": "Bane",
+    "level": 1,
+    "school": "enchantment",
+    "casting_time": "action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": { "distance": { "in_feet": 30 } },
+    "targeting": { "creatures": { "count": 3, "is_sight_required": true } },
+    "resolution": {
+        "saving_throw": { "ability": "charisma", "is_damage_halved_on_success": false }
+    },
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_effects": [{ "roll_penalty": { "dice": "1d4" } }],
+    "scaling": { "additional_targets": 1 }
+}

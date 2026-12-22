@@ -51,6 +51,11 @@ CI (`.github/workflows`) runs fmt, clippy and tests for `server/`, and builds an
 - `ActionOption` names one attack, special action or spell of a stat block. Options with a `Recharge` are expended on use and roll a d6 at the start of each of the creature's turns.
 - A special action has effects and a target but no attack roll.
 - A `Spell` says who it can target (`SpellTargeting`), how it is resolved (`SpellResolution`: automatic, attack roll or saving throw), its effects, and what it gains per upgrade (`SpellScaling`: one upgrade per slot level above its own, or at caster levels 5, 11 and 17 for a cantrip). `SpellDefinition` in `content` is the JSON file and creates the `Spell`.
+- A spell that lasts has `lasting_effects` and a `SpellDuration`. On each creature it affects it becomes an `ActiveSpell`, which knows its `SpellSource` (caster and spell) and its `SpellEnding`. When the same spell affects a creature twice, only the latest casting counts (`ActiveSpells::effects_that_count`).
+- A condition imposed by a spell belongs to that spell and ends with it. The same condition from another cause is stored separately and stays.
+- Bonus dice from spells are `SpellRollModifier`s and are recorded with the roll they changed.
+- A caster holds one `Concentration`. It is tested once per attack or spell, on the total damage, after every target is resolved. It ends by itself when the spell no longer affects anyone.
+- A reaction spell (Shield) pauses the battle in the middle of an attack or a spell: `ActionInterrupted` stores the `PendingAction` with its dice already rolled, `Intent::CastReactionSpell` or `DeclineReaction` answers it, and `Battle::settle_interrupted_action` finishes it. This pause can happen inside the pause for opportunity attacks and is settled first.
 - `Battle::plan_spell` checks a casting and lists who it would affect without changing anything. `Intent::CastSpell` runs the same check. Clients and the AI use it to preview areas.
 - Weapon and spell attacks share `Battle::roll_attack`, which takes a `PreparedAttack`.
 - Damage shared by several creatures is rolled once: `Effect::with_damage_rolled` turns `Damage` into `RolledDamage`, which exists only in the engine and never in JSON.

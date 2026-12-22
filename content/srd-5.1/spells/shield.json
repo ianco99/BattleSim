@@ -1,0 +1,20 @@
+{
+    "id": "shield",
+    "display_name": "Shield",
+    "level": 1,
+    "school": "abjuration",
+    "casting_time": "reaction",
+    "reaction_triggers": [
+        "hit_by_attack",
+        { "targeted_by_spell": { "spell_id": "magic-missile" } }
+    ],
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": "self",
+    "targeting": "caster",
+    "resolution": "automatic",
+    "duration": { "rounds": { "count": 1 } },
+    "lasting_effects": [
+        { "armor_class_bonus": { "amount": 5 } },
+        { "immunity_to_spell": { "spell_id": "magic-missile" } }
+    ]
+}

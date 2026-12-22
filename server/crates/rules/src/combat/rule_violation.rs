@@ -3,7 +3,7 @@ use thiserror::Error;
 use crate::actions::{ActionOption, BasicAction};
 use crate::attacks::AttackRange;
 use crate::battlefields::{Position, PositionError};
-use crate::combatants::{CombatantID, CreatureTrait};
+use crate::combatants::{CombatantID, CreatureTrait, CreatureType};
 use crate::conditions::Condition;
 
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -87,10 +87,32 @@ pub enum RuleViolation {
         combatant_id: CombatantID,
         spell_index: usize,
     },
-    #[error("The spell needs {expected_count} targets but was given {given_count}")]
+    #[error("Spell {spell_index} of combatant {combatant_id} can only be cast as a reaction")]
+    OnlyCastAsReaction {
+        combatant_id: CombatantID,
+        spell_index: usize,
+    },
+    #[error("Combatant {combatant_id} cannot react with spell {spell_index}")]
+    SpellNotOffered {
+        combatant_id: CombatantID,
+        spell_index: usize,
+    },
+    #[error("Combatant {combatant_id} is not concentrating on a spell")]
+    NotConcentrating { combatant_id: CombatantID },
+    #[error(
+        "The spell needs {minimum_count} to {maximum_count} targets but was given {given_count}"
+    )]
     WrongTargetCount {
-        expected_count: u32,
+        minimum_count: u32,
+        maximum_count: u32,
         given_count: u32,
+    },
+    #[error("The spell cannot target combatant {target_id} more than once")]
+    RepeatedTarget { target_id: CombatantID },
+    #[error("The spell only works on a {creature_type:?}, and combatant {target_id} is not one")]
+    WrongCreatureType {
+        target_id: CombatantID,
+        creature_type: CreatureType,
     },
     #[error("The point {point} is {distance_in_feet} ft away, beyond {range_in_feet} ft")]
     PointBeyondRange {

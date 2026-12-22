@@ -2,6 +2,7 @@ use std::collections::BTreeSet;
 
 use crate::combat::{Battle, BattleEvent, RuleViolation, TurnTracker};
 use crate::combatants::{Combatant, CombatantID, LifeState, SideID};
+use crate::spells::TurnMoment;
 
 impl Battle {
     pub(super) fn resolve_end_turn(
@@ -18,6 +19,8 @@ impl Battle {
     }
 
     pub(super) fn settle_consequences(&mut self) {
+        self.end_spells_on_the_dead();
+        self.end_lost_concentrations();
         self.release_grapples_of_the_incapacitated();
         self.end_lost_dodges();
         self.reveal_the_hidden_in_view();
@@ -27,6 +30,11 @@ impl Battle {
 
         self.end_battle_if_one_side_remains();
         if !self.state.is_in_progress() {
+            return;
+        }
+
+        if self.state.interrupted_action().is_some() {
+            self.settle_interrupted_action();
             return;
         }
 
@@ -55,6 +63,10 @@ impl Battle {
 
     fn end_turn(&mut self, combatant_id: CombatantID) {
         self.end_conditions_after_turn_of(combatant_id);
+        self.repeat_saving_throws_against_spells(combatant_id);
+        self.end_spells_running_out_at(combatant_id, TurnMoment::End);
+        self.end_lost_concentrations();
+        self.reveal_the_hidden_in_view();
         self.record(BattleEvent::TurnEnded { combatant_id });
     }
 
@@ -111,6 +123,10 @@ impl Battle {
         let movement_in_feet: u32 = combatant.movement_per_turn_in_feet(self.state.ruleset());
 
         self.end_effects_lasting_until_the_turn_of(combatant_id);
+        self.end_spells_running_out_at(combatant_id, TurnMoment::Start);
+        self.end_concentration_that_ran_out(combatant_id);
+        self.end_lost_concentrations();
+        self.reveal_the_hidden_in_view();
 
         match life_state {
             LifeState::Alive => {
@@ -130,7 +146,9 @@ impl Battle {
                     self.end_turn(combatant_id);
                 }
             }
-            LifeState::Stable | LifeState::Dead => {}
+            LifeState::Stable | LifeState::Dead => {
+                self.end_spells_running_out_at(combatant_id, TurnMoment::End);
+            }
         }
     }
 

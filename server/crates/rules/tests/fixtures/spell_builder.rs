@@ -1,11 +1,12 @@
-use rules::actions::ActionCost;
 use rules::attacks::DamageType;
 use rules::battlefields::AreaShape;
-use rules::combatants::Ability;
+use rules::combatants::{Ability, CreatureType};
+use rules::conditions::ConditionKind;
 use rules::dice::DiceExpression;
 use rules::effects::Effect;
 use rules::spells::{
-    Spell, SpellAttackKind, SpellRange, SpellResolution, SpellScaling, SpellTargeting,
+    CastingTime, LastingEffect, ReactionTrigger, Spell, SpellAttackKind, SpellDuration,
+    SpellEndTrigger, SpellRange, SpellResolution, SpellScaling, SpellTargeting,
 };
 
 pub struct SpellBuilder {
@@ -13,24 +14,31 @@ pub struct SpellBuilder {
 }
 
 impl SpellBuilder {
+    const ONE_MINUTE_OF_CONCENTRATION: SpellDuration = SpellDuration::Concentration { rounds: 10 };
+
     fn new(
         name: &str,
         level: u32,
         range: SpellRange,
         targeting: SpellTargeting,
         resolution: SpellResolution,
-        effect: Effect,
+        effects: Vec<Effect>,
     ) -> SpellBuilder {
         SpellBuilder {
             spell: Spell {
+                id: name.to_lowercase().replace(' ', "-"),
                 name: String::from(name),
                 level,
-                casting_time: ActionCost::Action,
+                casting_time: CastingTime::Action,
+                reaction_triggers: Vec::new(),
                 is_verbal: true,
                 range,
                 targeting,
                 resolution,
-                effects: vec![effect],
+                effects,
+                lasting_effects: Vec::new(),
+                duration: SpellDuration::Instantaneous,
+                end_triggers: Vec::new(),
                 is_spellcasting_modifier_added: false,
                 scaling: SpellScaling {
                     additional_dice: 1,
@@ -62,6 +70,7 @@ impl SpellBuilder {
             SpellResolution::SavingThrow {
                 ability: Ability::Dexterity,
                 is_damage_halved_on_success: false,
+                is_repeated_each_turn: false,
             },
             SpellBuilder::damage("1d8", DamageType::Radiant),
         )
@@ -77,6 +86,7 @@ impl SpellBuilder {
             SpellBuilder::damage("1d4+1", DamageType::Force),
         )
         .more_targets_when_upcast()
+        .repeats_targets()
     }
 
     pub fn inflict_wounds() -> SpellBuilder {
@@ -99,11 +109,11 @@ impl SpellBuilder {
             SpellRange::Distance { in_feet: 60 },
             SpellBuilder::creatures(1, true),
             SpellResolution::Automatic,
-            Effect::Heal {
+            vec![Effect::Heal {
                 dice: DiceExpression::parse("1d4").unwrap(),
-            },
+            }],
         );
-        builder.spell.casting_time = ActionCost::BonusAction;
+        builder.spell.casting_time = CastingTime::BonusAction;
         builder.spell.is_spellcasting_modifier_added = true;
         builder
     }
@@ -120,6 +130,7 @@ impl SpellBuilder {
             SpellBuilder::damage("2d6", DamageType::Fire),
         )
         .more_targets_when_upcast()
+        .repeats_targets()
     }
 
     pub fn fireball() -> SpellBuilder {
@@ -138,7 +149,170 @@ impl SpellBuilder {
         )
     }
 
-    pub fn casting_time(mut self, casting_time: ActionCost) -> SpellBuilder {
+    pub fn bless() -> SpellBuilder {
+        SpellBuilder::new(
+            "Bless",
+            1,
+            SpellRange::Distance { in_feet: 30 },
+            SpellBuilder::creatures(3, false),
+            SpellResolution::Automatic,
+            Vec::new(),
+        )
+        .lasting(
+            SpellBuilder::ONE_MINUTE_OF_CONCENTRATION,
+            LastingEffect::RollBonus {
+                dice: DiceExpression::parse("1d4").unwrap(),
+            },
+        )
+        .more_targets_when_upcast()
+    }
+
+    pub fn bane() -> SpellBuilder {
+        SpellBuilder::new(
+            "Bane",
+            1,
+            SpellRange::Distance { in_feet: 30 },
+            SpellBuilder::creatures(3, true),
+            SpellResolution::SavingThrow {
+                ability: Ability::Charisma,
+                is_damage_halved_on_success: false,
+                is_repeated_each_turn: false,
+            },
+            Vec::new(),
+        )
+        .lasting(
+            SpellBuilder::ONE_MINUTE_OF_CONCENTRATION,
+            LastingEffect::RollPenalty {
+                dice: DiceExpression::parse("1d4").unwrap(),
+            },
+        )
+        .more_targets_when_upcast()
+    }
+
+    pub fn hold_person() -> SpellBuilder {
+        SpellBuilder::new(
+            "Hold Person",
+            2,
+            SpellRange::Distance { in_feet: 60 },
+            SpellTargeting::Creatures {
+                count: 1,
+                can_repeat_targets: false,
+                is_sight_required: true,
+                creature_type: Some(CreatureType::Humanoid),
+            },
+            SpellResolution::SavingThrow {
+                ability: Ability::Wisdom,
+                is_damage_halved_on_success: false,
+                is_repeated_each_turn: true,
+            },
+            Vec::new(),
+        )
+        .lasting(
+            SpellBuilder::ONE_MINUTE_OF_CONCENTRATION,
+            LastingEffect::ImposeCondition {
+                condition: ConditionKind::Paralyzed,
+            },
+        )
+        .more_targets_when_upcast()
+    }
+
+    pub fn shield() -> SpellBuilder {
+        let mut builder: SpellBuilder = SpellBuilder::new(
+            "Shield",
+            1,
+            SpellRange::Caster,
+            SpellTargeting::Caster,
+            SpellResolution::Automatic,
+            Vec::new(),
+        )
+        .lasting(
+            SpellDuration::Rounds { count: 1 },
+            LastingEffect::ArmorClassBonus { amount: 5 },
+        )
+        .lasting(
+            SpellDuration::Rounds { count: 1 },
+            LastingEffect::ImmunityToSpell {
+                spell_id: String::from("magic-missile"),
+            },
+        );
+        builder.spell.casting_time = CastingTime::Reaction;
+        builder.spell.reaction_triggers = vec![
+            ReactionTrigger::HitByAttack,
+            ReactionTrigger::TargetedBySpell {
+                spell_id: String::from("magic-missile"),
+            },
+        ];
+        builder
+    }
+
+    pub fn shield_of_faith() -> SpellBuilder {
+        SpellBuilder::new(
+            "Shield of Faith",
+            1,
+            SpellRange::Distance { in_feet: 60 },
+            SpellBuilder::creatures(1, false),
+            SpellResolution::Automatic,
+            Vec::new(),
+        )
+        .lasting(
+            SpellDuration::Concentration { rounds: 100 },
+            LastingEffect::ArmorClassBonus { amount: 2 },
+        )
+        .casting_time(CastingTime::BonusAction)
+    }
+
+    pub fn guiding_bolt() -> SpellBuilder {
+        SpellBuilder::new(
+            "Guiding Bolt",
+            1,
+            SpellRange::Distance { in_feet: 120 },
+            SpellBuilder::creatures(1, false),
+            SpellResolution::AttackRoll {
+                kind: SpellAttackKind::Ranged,
+            },
+            SpellBuilder::damage("4d6", DamageType::Radiant),
+        )
+        .lasting(
+            SpellDuration::UntilEndOfNextTurn,
+            LastingEffect::AttackersHaveAdvantage,
+        )
+        .end_triggers(vec![SpellEndTrigger::TargetIsAttacked])
+    }
+
+    pub fn invisibility() -> SpellBuilder {
+        SpellBuilder::new(
+            "Invisibility",
+            2,
+            SpellRange::Touch,
+            SpellBuilder::creatures(1, false),
+            SpellResolution::Automatic,
+            Vec::new(),
+        )
+        .lasting(
+            SpellDuration::Concentration { rounds: 600 },
+            LastingEffect::ImposeCondition {
+                condition: ConditionKind::Invisible,
+            },
+        )
+        .end_triggers(vec![
+            SpellEndTrigger::TargetAttacks,
+            SpellEndTrigger::TargetCastsSpell,
+            SpellEndTrigger::TargetDealsDamage,
+        ])
+        .more_targets_when_upcast()
+    }
+
+    pub fn end_triggers(mut self, end_triggers: Vec<SpellEndTrigger>) -> SpellBuilder {
+        self.spell.end_triggers = end_triggers;
+        self
+    }
+
+    pub fn duration(mut self, duration: SpellDuration) -> SpellBuilder {
+        self.spell.duration = duration;
+        self
+    }
+
+    pub fn casting_time(mut self, casting_time: CastingTime) -> SpellBuilder {
         self.spell.casting_time = casting_time;
         self
     }
@@ -166,6 +340,7 @@ impl SpellBuilder {
             SpellResolution::SavingThrow {
                 ability: Ability::Dexterity,
                 is_damage_halved_on_success: true,
+                is_repeated_each_turn: false,
             },
             SpellBuilder::damage("2d6", DamageType::Fire),
         )
@@ -179,17 +354,35 @@ impl SpellBuilder {
         self
     }
 
+    fn repeats_targets(mut self) -> SpellBuilder {
+        if let SpellTargeting::Creatures {
+            can_repeat_targets, ..
+        } = &mut self.spell.targeting
+        {
+            *can_repeat_targets = true;
+        }
+        self
+    }
+
+    fn lasting(mut self, duration: SpellDuration, effect: LastingEffect) -> SpellBuilder {
+        self.spell.duration = duration;
+        self.spell.lasting_effects.push(effect);
+        self
+    }
+
     fn creatures(count: u32, is_sight_required: bool) -> SpellTargeting {
         SpellTargeting::Creatures {
             count,
+            can_repeat_targets: false,
             is_sight_required,
+            creature_type: None,
         }
     }
 
-    fn damage(dice: &str, damage_type: DamageType) -> Effect {
-        Effect::Damage {
+    fn damage(dice: &str, damage_type: DamageType) -> Vec<Effect> {
+        vec![Effect::Damage {
             dice: DiceExpression::parse(dice).unwrap(),
             damage_type,
-        }
+        }]
     }
 }

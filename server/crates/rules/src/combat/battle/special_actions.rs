@@ -32,10 +32,12 @@ impl Battle {
             special_action_index,
         });
         self.expend_if_it_recharges(combatant_id, action_option);
+        let first_new_event_index: usize = self.event_log.len();
         self.apply_effects(
             &special_action.effects,
             EffectContext::without_attack_roll(combatant_id, target_id),
         );
+        self.test_concentration_after_damage_since(first_new_event_index);
         self.settle_consequences();
         Ok(())
     }

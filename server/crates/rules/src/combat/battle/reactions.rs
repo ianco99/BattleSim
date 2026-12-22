@@ -85,12 +85,14 @@ impl Battle {
         &mut self,
         combatant_id: CombatantID,
     ) -> Result<(), RuleViolation> {
-        if self.state.triggered_combatant_id() != Some(combatant_id) {
+        if self.spell_offer_to(combatant_id).is_none()
+            && self.state.triggered_combatant_id() != Some(combatant_id)
+        {
             self.require_reaction_offer(combatant_id)?;
         }
 
         self.record(BattleEvent::ReactionDeclined { combatant_id });
-        self.settle_interrupted_move();
+        self.settle_consequences();
         Ok(())
     }
 
@@ -100,6 +102,9 @@ impl Battle {
     ) -> Result<&InterruptedMove, RuleViolation> {
         self.state.require_in_progress()?;
         self.state.roster().require(combatant_id)?;
+        if self.state.interrupted_action().is_some() {
+            self.state.require_no_awaited_reaction()?;
+        }
 
         match self.state.interrupted_move() {
             Some(interrupted_move) if interrupted_move.offer_to(combatant_id).is_some() => {

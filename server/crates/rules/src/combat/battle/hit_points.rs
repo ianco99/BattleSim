@@ -4,6 +4,7 @@ use crate::combatants::{Combatant, CombatantID, DeathSavingThrowOutcome, HitPoin
 use crate::conditions::{Condition, ConditionDuration};
 use crate::dice::{AdvantageState, D20Roll, DiceRoll};
 use crate::rulesets::Ruleset;
+use crate::spells::SpellRollModifier;
 
 impl Battle {
     const HIT_POINTS_REGAINED_ON_NATURAL_TWENTY: u32 = 1;
@@ -67,8 +68,10 @@ impl Battle {
         if combatant.life_state() == life_state {
             return;
         }
-        let is_waking_up: bool =
-            life_state == LifeState::Alive && combatant.conditions().has(Condition::Unconscious);
+        let is_waking_up: bool = life_state == LifeState::Alive
+            && combatant
+                .conditions()
+                .has_apart_from_spells(Condition::Unconscious);
         let is_passing_out: bool = !combatant.is_down() && life_state != LifeState::Dead;
 
         self.record(BattleEvent::LifeStateChanged {
@@ -76,10 +79,7 @@ impl Battle {
             life_state,
         });
         if is_waking_up {
-            self.record(BattleEvent::ConditionRemoved {
-                combatant_id,
-                condition: Condition::Unconscious,
-            });
+            self.end_condition(combatant_id, Condition::Unconscious);
         } else if is_passing_out {
             self.apply_condition(
                 combatant_id,
@@ -96,14 +96,16 @@ impl Battle {
         let advantage_state: AdvantageState = combatant.death_saving_throw_advantage_state(ruleset);
 
         let death_saving_throw_roll: D20Roll = self.dice_roller.roll_d20(advantage_state);
-        let death_saving_throw_total: u32 = death_saving_throw_roll
-            .kept_die_result()
-            .saturating_sub(d20_penalty);
+        let spell_modifiers: Vec<SpellRollModifier> = self.roll_spell_modifiers_for(combatant_id);
+        let death_saving_throw_total: i64 = i64::from(death_saving_throw_roll.kept_die_result())
+            - i64::from(d20_penalty)
+            + SpellRollModifier::total_of(&spell_modifiers);
         let outcome: DeathSavingThrowOutcome =
             DeathSavingThrowOutcome::from_roll(death_saving_throw_roll, death_saving_throw_total);
         self.record(BattleEvent::DeathSavingThrowRolled {
             combatant_id,
             death_saving_throw_roll,
+            spell_modifiers,
             death_saving_throw_total,
             outcome,
         });

@@ -41,4 +41,16 @@ pub enum ContentProblem {
     SpellWithoutTargets,
     #[error("a range of {range} does not fit what the spell targets")]
     SpellRangeDoesNotFitItsTargets { range: SpellRange },
+    #[error("a spell needs reaction triggers exactly when its casting time is a reaction")]
+    ReactionTriggersDoNotFitCastingTime,
+    #[error("the engine only knows reaction spells that target their caster")]
+    ReactionSpellDoesNotTargetItsCaster,
+    #[error("a spell needs lasting effects exactly when it has a duration")]
+    SpellDurationDoesNotFitItsEffects,
+    #[error("the spell lasts no rounds")]
+    SpellLastsNoRounds,
+    #[error("the spell repeats a saving throw or ends early, but it does not last")]
+    NothingLeftToEnd,
+    #[error("it mentions the spell \"{spell_id}\", which does not exist")]
+    UnknownSpell { spell_id: String },
 }

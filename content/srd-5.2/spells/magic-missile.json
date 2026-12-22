@@ -6,7 +6,7 @@
     "casting_time": "action",
     "components": { "is_verbal": true, "is_somatic": true },
     "range": { "distance": { "in_feet": 120 } },
-    "targeting": { "creatures": { "count": 3, "is_sight_required": true } },
+    "targeting": { "creatures": { "count": 3, "can_repeat_targets": true, "is_sight_required": true } },
     "resolution": "automatic",
     "effects": [{ "damage": { "dice": "1d4+1", "damage_type": "force" } }],
     "scaling": { "additional_targets": 1 }

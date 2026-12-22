@@ -26,6 +26,7 @@ impl ContentLibrary {
             ContentLibrary::load_entries::<MonsterDefinition>(&edition_folder)?;
         let spells_by_id: BTreeMap<String, SpellDefinition> =
             ContentLibrary::load_entries::<SpellDefinition>(&edition_folder)?;
+        ContentLibrary::check_mentioned_spells(&edition_folder, &spells_by_id)?;
 
         Ok(ContentLibrary {
             edition,
@@ -52,6 +53,35 @@ impl ContentLibrary {
 
     pub fn find_spell(&self, spell_id: &str) -> Option<&SpellDefinition> {
         self.spells_by_id.get(spell_id)
+    }
+
+    fn check_mentioned_spells(
+        edition_folder: &Path,
+        spells_by_id: &BTreeMap<String, SpellDefinition>,
+    ) -> Result<(), ContentError> {
+        for spell in spells_by_id.values() {
+            for spell_id in spell.mentioned_spell_ids() {
+                if !spells_by_id.contains_key(spell_id) {
+                    return Err(ContentError::InvalidEntry {
+                        path: ContentLibrary::entry_path::<SpellDefinition>(
+                            edition_folder,
+                            spell.id(),
+                        ),
+                        source: ContentProblem::UnknownSpell {
+                            spell_id: spell_id.to_string(),
+                        },
+                    });
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn entry_path<TEntry: ContentEntry>(edition_folder: &Path, entry_id: &str) -> PathBuf {
+        edition_folder
+            .join(TEntry::FOLDER_NAME)
+            .join(entry_id)
+            .with_extension(ContentLibrary::FILE_EXTENSION)
     }
 
     fn load_entries<TEntry: ContentEntry>(

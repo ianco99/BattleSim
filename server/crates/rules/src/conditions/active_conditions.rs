@@ -1,6 +1,7 @@
 use crate::combatants::{Ability, CombatantID};
 use crate::conditions::{ActiveCondition, Condition, Exhaustion};
 use crate::rulesets::Ruleset;
+use crate::spells::SpellSource;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ActiveConditions {
@@ -24,14 +25,34 @@ impl ActiveConditions {
         self.exhaustion
     }
 
-    pub fn find(&self, condition: Condition) -> Option<&ActiveCondition> {
-        self.active_conditions
-            .iter()
-            .find(|active_condition: &&ActiveCondition| active_condition.condition() == condition)
+    pub fn has(&self, condition: Condition) -> bool {
+        self.find_apart_from_spells(condition).is_some()
+            || !self.spell_sources_of(condition).is_empty()
     }
 
-    pub fn has(&self, condition: Condition) -> bool {
-        self.find(condition).is_some()
+    pub fn has_apart_from_spells(&self, condition: Condition) -> bool {
+        self.find_apart_from_spells(condition).is_some()
+    }
+
+    pub fn find_apart_from_spells(&self, condition: Condition) -> Option<&ActiveCondition> {
+        self.active_conditions
+            .iter()
+            .find(|active_condition: &&ActiveCondition| {
+                active_condition.condition() == condition
+                    && active_condition.spell_source().is_none()
+            })
+    }
+
+    pub fn spell_sources_of(&self, condition: Condition) -> Vec<SpellSource> {
+        let mut spell_sources: Vec<SpellSource> = Vec::new();
+        for active_condition in &self.active_conditions {
+            if active_condition.condition() == condition
+                && let Some(spell_source) = active_condition.spell_source()
+            {
+                spell_sources.push(spell_source);
+            }
+        }
+        spell_sources
     }
 
     pub fn is_incapacitated(&self) -> bool {
@@ -150,14 +171,29 @@ impl ActiveConditions {
     }
 
     pub(crate) fn add(&mut self, active_condition: ActiveCondition) {
-        if !self.has(active_condition.condition()) {
-            self.active_conditions.push(active_condition);
+        for existing_condition in &self.active_conditions {
+            if existing_condition.condition() == active_condition.condition()
+                && existing_condition.spell_source() == active_condition.spell_source()
+            {
+                return;
+            }
         }
+        self.active_conditions.push(active_condition);
     }
 
-    pub(crate) fn remove(&mut self, condition: Condition) {
+    pub(crate) fn remove_apart_from_spells(&mut self, condition: Condition) {
         self.active_conditions
-            .retain(|active_condition: &ActiveCondition| active_condition.condition() != condition);
+            .retain(|active_condition: &ActiveCondition| {
+                active_condition.condition() != condition
+                    || active_condition.spell_source().is_some()
+            });
+    }
+
+    pub(crate) fn remove_imposed_by(&mut self, spell_source: SpellSource) {
+        self.active_conditions
+            .retain(|active_condition: &ActiveCondition| {
+                active_condition.spell_source() != Some(spell_source)
+            });
     }
 
     pub(crate) fn set_binding_hit_points(&mut self, condition: Condition, hit_points: u32) {

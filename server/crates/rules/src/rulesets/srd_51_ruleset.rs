@@ -1,12 +1,12 @@
-use crate::actions::ActionCost;
 use crate::combatants::Combatant;
 use crate::conditions::Exhaustion;
 use crate::rulesets::{Edition, Ruleset};
-use crate::spells::SpellCastThisTurn;
+use crate::spells::{CastingTime, SpellCastThisTurn};
 
 pub struct Srd51Ruleset;
 
 impl Srd51Ruleset {
+    const LOWEST_CONCENTRATION_DIFFICULTY_CLASS: u32 = 10;
     const EXHAUSTED_ABILITY_CHECKS_LEVEL: u32 = 1;
     const EXHAUSTED_HALF_SPEED_LEVEL: u32 = 2;
     const EXHAUSTED_ATTACKS_AND_SAVING_THROWS_LEVEL: u32 = 3;
@@ -56,16 +56,19 @@ impl Ruleset for Srd51Ruleset {
         earlier_spell: SpellCastThisTurn,
         next_spell: SpellCastThisTurn,
     ) -> bool {
-        match (earlier_spell.casting_time, next_spell.casting_time) {
-            (ActionCost::Action, ActionCost::Action) => true,
-            (ActionCost::Action, ActionCost::BonusAction) => earlier_spell.is_cantrip(),
-            (ActionCost::BonusAction, ActionCost::Action) => next_spell.is_cantrip(),
-            (ActionCost::BonusAction, ActionCost::BonusAction) => false,
-        }
+        let is_earlier_spell_fine: bool = next_spell.casting_time != CastingTime::BonusAction
+            || earlier_spell.is_action_cantrip();
+        let is_next_spell_fine: bool = earlier_spell.casting_time != CastingTime::BonusAction
+            || next_spell.is_action_cantrip();
+        is_earlier_spell_fine && is_next_spell_fine
     }
 
     fn is_simultaneous_damage_rolled_once(&self) -> bool {
         true
+    }
+
+    fn concentration_difficulty_class(&self, damage_amount: u32) -> u32 {
+        (damage_amount / 2).max(Srd51Ruleset::LOWEST_CONCENTRATION_DIFFICULTY_CLASS)
     }
 
     fn exhaustion_d20_penalty(&self, _exhaustion: Exhaustion) -> u32 {

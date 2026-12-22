@@ -624,7 +624,8 @@ fn a_grapple_ends_when_the_grappler_is_incapacitated() {
 
     assert!(events.contains(&BattleEvent::ConditionRemoved {
         combatant_id: arena.hero_id,
-        condition: grappled
+        condition: grappled,
+        is_kept_up_by_a_spell: false,
     }));
 }
 

@@ -2,6 +2,7 @@ use std::fmt;
 
 use crate::combatants::{AbilityCheck, SavingThrow};
 use crate::conditions::Binding;
+use crate::spells::SpellSource;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ConditionEnding {
@@ -17,6 +18,9 @@ pub enum ConditionEnding {
         escape_check: Option<AbilityCheck>,
         binding: Binding,
     },
+    WithSpell {
+        source: SpellSource,
+    },
 }
 
 impl ConditionEnding {
@@ -24,7 +28,9 @@ impl ConditionEnding {
         match *self {
             ConditionEnding::AfterTurnInRound { last_round }
             | ConditionEnding::WhenSaved { last_round, .. } => round >= last_round,
-            ConditionEnding::WhenRemoved | ConditionEnding::WhenFreed { .. } => false,
+            ConditionEnding::WhenRemoved
+            | ConditionEnding::WhenFreed { .. }
+            | ConditionEnding::WithSpell { .. } => false,
         }
     }
 
@@ -45,6 +51,13 @@ impl ConditionEnding {
     pub fn binding(&self) -> Option<&Binding> {
         match self {
             ConditionEnding::WhenFreed { binding, .. } => Some(binding),
+            _ => None,
+        }
+    }
+
+    pub fn spell_source(&self) -> Option<SpellSource> {
+        match *self {
+            ConditionEnding::WithSpell { source } => Some(source),
             _ => None,
         }
     }
@@ -81,6 +94,7 @@ impl fmt::Display for ConditionEnding {
                 escape_check: None,
                 binding,
             } => write!(formatter, "until an attack destroys the {binding}"),
+            ConditionEnding::WithSpell { .. } => write!(formatter, "until the spell ends"),
         }
     }
 }

@@ -1,4 +1,5 @@
 use crate::conditions::{Condition, ConditionEnding};
+use crate::spells::SpellSource;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ActiveCondition {
@@ -17,6 +18,10 @@ impl ActiveCondition {
 
     pub fn ending(&self) -> &ConditionEnding {
         &self.ending
+    }
+
+    pub fn spell_source(&self) -> Option<SpellSource> {
+        self.ending.spell_source()
     }
 
     pub(crate) fn set_binding_hit_points(&mut self, hit_points: u32) {

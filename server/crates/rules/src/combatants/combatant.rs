@@ -4,10 +4,14 @@ use crate::battlefields::{Battlefield, Position};
 use crate::combatants::{
     Ability, CombatantID, CreatureTrait, HitPoints, LifeState, SideID, Skill, StatBlock,
 };
-use crate::conditions::{ActiveCondition, ActiveConditions, Condition, Exhaustion};
+use crate::conditions::{
+    ActiveCondition, ActiveConditions, Condition, ConditionEnding, Exhaustion,
+};
 use crate::dice::AdvantageState;
 use crate::rulesets::Ruleset;
-use crate::spells::{Spell, SpellSlots, Spellcasting};
+use crate::spells::{
+    ActiveSpell, ActiveSpells, Concentration, Spell, SpellSlots, SpellSource, Spellcasting,
+};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Combatant {
@@ -25,6 +29,8 @@ pub struct Combatant {
     readied_action: Option<ReadiedAction>,
     expended_action_options: Vec<ActionOption>,
     spell_slots: SpellSlots,
+    concentration: Option<Concentration>,
+    active_spells: ActiveSpells,
 }
 
 impl Combatant {
@@ -59,6 +65,8 @@ impl Combatant {
             readied_action: None,
             expended_action_options: Vec::new(),
             spell_slots,
+            concentration: None,
+            active_spells: ActiveSpells::default(),
         }
     }
 
@@ -91,7 +99,7 @@ impl Combatant {
     }
 
     pub fn armor_class(&self) -> u32 {
-        self.stat_block.armor_class
+        self.stat_block.armor_class + self.active_spells.armor_class_bonus()
     }
 
     pub fn conditions(&self) -> &ActiveConditions {
@@ -241,6 +249,14 @@ impl Combatant {
 
     pub fn spell_slots(&self) -> &SpellSlots {
         &self.spell_slots
+    }
+
+    pub fn concentration(&self) -> Option<Concentration> {
+        self.concentration
+    }
+
+    pub fn active_spells(&self) -> &ActiveSpells {
+        &self.active_spells
     }
 
     pub fn spell_attack_bonus(&self, spellcasting: &Spellcasting) -> i64 {
@@ -417,7 +433,28 @@ impl Combatant {
     }
 
     pub(crate) fn remove_condition(&mut self, condition: Condition) {
-        self.conditions.remove(condition);
+        self.conditions.remove_apart_from_spells(condition);
+    }
+
+    pub(crate) fn start_spell(&mut self, active_spell: ActiveSpell) {
+        for condition in active_spell.imposed_conditions() {
+            self.conditions.add(ActiveCondition::new(
+                condition,
+                ConditionEnding::WithSpell {
+                    source: active_spell.source(),
+                },
+            ));
+        }
+        self.active_spells.add(active_spell);
+    }
+
+    pub(crate) fn end_spell(&mut self, source: SpellSource) {
+        self.conditions.remove_imposed_by(source);
+        self.active_spells.remove(source);
+    }
+
+    pub(crate) fn set_concentration(&mut self, concentration: Option<Concentration>) {
+        self.concentration = concentration;
     }
 
     pub(crate) fn set_binding_hit_points(&mut self, condition: Condition, hit_points: u32) {

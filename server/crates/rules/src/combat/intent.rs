@@ -62,6 +62,14 @@ pub enum Intent {
         casting_level: u32,
         aim: SpellAim,
     },
+    CastReactionSpell {
+        caster_id: CombatantID,
+        spell_index: usize,
+        casting_level: u32,
+    },
+    EndConcentration {
+        combatant_id: CombatantID,
+    },
     BreakFree {
         combatant_id: CombatantID,
         condition: Condition,

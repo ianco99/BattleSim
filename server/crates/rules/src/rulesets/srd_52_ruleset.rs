@@ -7,6 +7,8 @@ pub struct Srd52Ruleset;
 
 impl Srd52Ruleset {
     const HIDE_DIFFICULTY_CLASS: i64 = 15;
+    const LOWEST_CONCENTRATION_DIFFICULTY_CLASS: u32 = 10;
+    const HIGHEST_CONCENTRATION_DIFFICULTY_CLASS: u32 = 30;
     const D20_PENALTY_PER_EXHAUSTION_LEVEL: u32 = 2;
     const SPEED_PENALTY_PER_EXHAUSTION_LEVEL_IN_FEET: u32 = 5;
 }
@@ -58,6 +60,13 @@ impl Ruleset for Srd52Ruleset {
 
     fn is_simultaneous_damage_rolled_once(&self) -> bool {
         false
+    }
+
+    fn concentration_difficulty_class(&self, damage_amount: u32) -> u32 {
+        (damage_amount / 2).clamp(
+            Srd52Ruleset::LOWEST_CONCENTRATION_DIFFICULTY_CLASS,
+            Srd52Ruleset::HIGHEST_CONCENTRATION_DIFFICULTY_CLASS,
+        )
     }
 
     fn exhaustion_d20_penalty(&self, exhaustion: Exhaustion) -> u32 {

@@ -6,6 +6,7 @@ use crate::conditions::{ActiveCondition, Binding, Condition};
 use crate::dice::{AdvantageState, D20Roll, DiceRoll};
 use crate::effects::Effect;
 use crate::rulesets::Ruleset;
+use crate::spells::{SpellEndTrigger, SpellRollModifier};
 
 impl Battle {
     pub(super) fn resolve_break_free(
@@ -49,10 +50,7 @@ impl Battle {
             is_successful,
         });
         if is_successful {
-            self.record(BattleEvent::ConditionRemoved {
-                combatant_id,
-                condition,
-            });
+            self.end_condition(combatant_id, condition);
         }
         Ok(())
     }
@@ -110,7 +108,10 @@ impl Battle {
             AdvantageState::from_circumstances(false, has_disadvantage);
 
         let attack_roll: D20Roll = self.dice_roller.roll_d20(advantage_state);
-        let attack_total: i64 = i64::from(attack_roll.kept_die_result()) + attack_bonus;
+        let spell_modifiers: Vec<SpellRollModifier> = self.roll_spell_modifiers_for(attacker_id);
+        let attack_total: i64 = i64::from(attack_roll.kept_die_result())
+            + attack_bonus
+            + SpellRollModifier::total_of(&spell_modifiers);
         let outcome: AttackOutcome =
             AttackOutcome::from_attack_roll(attack_roll, attack_total, binding.armor_class);
         self.record(BattleEvent::BindingAttackRolled {
@@ -120,6 +121,7 @@ impl Battle {
             attack_index,
             attack_roll,
             attack_bonus,
+            spell_modifiers,
             attack_total,
             binding_armor_class: binding.armor_class,
             outcome,
@@ -130,6 +132,7 @@ impl Battle {
                 combatant_id: attacker_id,
             });
         }
+        self.end_spells_when(attacker_id, SpellEndTrigger::TargetAttacks);
         if outcome == AttackOutcome::Miss {
             return;
         }
@@ -180,10 +183,7 @@ impl Battle {
             remaining_hit_points,
         });
         if remaining_hit_points == 0 {
-            self.record(BattleEvent::ConditionRemoved {
-                combatant_id: bound_combatant_id,
-                condition,
-            });
+            self.end_condition(bound_combatant_id, condition);
         }
     }
 
@@ -193,7 +193,7 @@ impl Battle {
         condition: Condition,
     ) -> Result<&ActiveCondition, RuleViolation> {
         let combatant: &Combatant = self.state.roster().require(combatant_id)?;
-        match combatant.conditions().find(condition) {
+        match combatant.conditions().find_apart_from_spells(condition) {
             Some(active_condition) => Ok(active_condition),
             None => Err(RuleViolation::DoesNotHaveCondition {
                 combatant_id,

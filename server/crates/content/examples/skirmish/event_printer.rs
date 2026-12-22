@@ -17,7 +17,8 @@ impl EventPrinter {
             match event {
                 BattleEvent::ActionUsed { .. }
                 | BattleEvent::BonusActionUsed { .. }
-                | BattleEvent::MoveResumed { .. } => continue,
+                | BattleEvent::MoveResumed { .. }
+                | BattleEvent::SpellResumed { .. } => continue,
                 BattleEvent::TurnSlotStarted { combatant_ids, .. } if combatant_ids.len() == 1 => {
                     continue;
                 }

@@ -5,6 +5,7 @@ use crate::conditions::{Condition, ConditionDuration, ConditionKind};
 use crate::dice::{AdvantageState, D20Roll, DiceExpression, DiceRoll};
 use crate::effects::{Effect, EffectContext};
 use crate::rulesets::Ruleset;
+use crate::spells::{SpellEndTrigger, SpellRollModifier};
 
 impl Battle {
     pub(super) fn apply_effects(&mut self, effects: &[Effect], context: EffectContext) {
@@ -40,6 +41,9 @@ impl Battle {
                         Some(healing_roll),
                     );
                 }
+                Effect::StartSpell { lasting_spell } => {
+                    self.start_spell_on(context.target_id, context.source_id, lasting_spell);
+                }
                 Effect::Damage { .. } | Effect::RolledDamage { .. } | Effect::OnlyIf { .. } => {}
             }
         }
@@ -68,8 +72,10 @@ impl Battle {
         let advantage_state: AdvantageState =
             combatant.saving_throw_advantage_state(saving_throw.ability, ruleset);
         let saving_throw_roll: D20Roll = self.dice_roller.roll_d20(advantage_state);
-        let saving_throw_total: i64 =
-            i64::from(saving_throw_roll.kept_die_result()) + saving_throw_bonus;
+        let spell_modifiers: Vec<SpellRollModifier> = self.roll_spell_modifiers_for(combatant_id);
+        let saving_throw_total: i64 = i64::from(saving_throw_roll.kept_die_result())
+            + saving_throw_bonus
+            + SpellRollModifier::total_of(&spell_modifiers);
         let is_successful: bool = saving_throw_total >= i64::from(saving_throw.difficulty_class);
 
         self.record(BattleEvent::SavingThrowRolled {
@@ -77,6 +83,7 @@ impl Battle {
             saving_throw,
             saving_throw_roll,
             saving_throw_bonus,
+            spell_modifiers,
             saving_throw_total,
             is_successful,
         });
@@ -148,8 +155,14 @@ impl Battle {
             ));
         }
 
-        if !damage_parts.is_empty() {
-            self.deal_damage(context.target_id, damage_parts, context.is_critical_hit);
+        if damage_parts.is_empty() {
+            return;
+        }
+
+        let damage_amount: u32 = DamagePart::total_amount(&damage_parts);
+        self.deal_damage(context.target_id, damage_parts, context.is_critical_hit);
+        if damage_amount > 0 {
+            self.end_spells_when(context.source_id, SpellEndTrigger::TargetDealsDamage);
         }
     }
 

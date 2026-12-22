@@ -65,6 +65,7 @@ impl Battle {
             });
         }
 
+        let first_new_event_index: usize = self.event_log.len();
         self.deal_damage(
             combatant_id,
             vec![DamagePart {
@@ -76,6 +77,7 @@ impl Battle {
             }],
             false,
         );
+        self.test_concentration_after_damage_since(first_new_event_index);
         self.settle_consequences();
         Ok(())
     }

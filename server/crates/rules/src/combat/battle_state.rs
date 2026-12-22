@@ -1,7 +1,7 @@
 use crate::battlefields::{Battlefield, Position};
 use crate::combat::{
-    BattleEvent, BattlePhase, CombatantRoster, InterruptedMove, RuleViolation, TurnState,
-    TurnTracker,
+    BattleEvent, BattlePhase, CombatantRoster, InterruptedAction, InterruptedMove, RuleViolation,
+    TurnState, TurnTracker,
 };
 use crate::combatants::{Combatant, CombatantID};
 use crate::conditions::{ActiveCondition, Condition, Exhaustion};
@@ -13,6 +13,7 @@ pub struct BattleState {
     phase: BattlePhase,
     roster: CombatantRoster,
     turn_tracker: TurnTracker,
+    interrupted_action: Option<InterruptedAction>,
     interrupted_move: Option<InterruptedMove>,
     triggered_combatant_id: Option<CombatantID>,
     is_field_of_view_hiding_enabled: bool,
@@ -26,6 +27,7 @@ impl BattleState {
             phase: BattlePhase::Setup,
             roster: CombatantRoster::new(),
             turn_tracker: TurnTracker::new(),
+            interrupted_action: None,
             interrupted_move: None,
             triggered_combatant_id: None,
             is_field_of_view_hiding_enabled: false,
@@ -52,6 +54,10 @@ impl BattleState {
         &self.turn_tracker
     }
 
+    pub fn interrupted_action(&self) -> Option<&InterruptedAction> {
+        self.interrupted_action.as_ref()
+    }
+
     pub fn interrupted_move(&self) -> Option<&InterruptedMove> {
         self.interrupted_move.as_ref()
     }
@@ -61,6 +67,11 @@ impl BattleState {
     }
 
     pub fn awaited_reactor_id(&self) -> Option<CombatantID> {
+        if let Some(interrupted_action) = &self.interrupted_action
+            && let Some(offer) = interrupted_action.offers().first()
+        {
+            return Some(offer.reactor_id());
+        }
         if let Some(interrupted_move) = &self.interrupted_move
             && let Some(offer) = interrupted_move.offers().first()
         {
@@ -318,6 +329,44 @@ impl BattleState {
                     active_turn.add_spell_cast(*spell_cast);
                 }
             }
+            BattleEvent::ActiveSpellStarted {
+                target_id,
+                active_spell,
+            } => {
+                if let Some(target) = self.roster.find_mut(*target_id) {
+                    target.start_spell(active_spell.clone());
+                }
+            }
+            BattleEvent::ActiveSpellEnded { target_id, source } => {
+                if let Some(target) = self.roster.find_mut(*target_id) {
+                    target.end_spell(*source);
+                }
+            }
+            BattleEvent::ConcentrationStarted {
+                combatant_id,
+                concentration,
+            } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_concentration(Some(*concentration));
+                }
+            }
+            BattleEvent::ConcentrationEnded { combatant_id, .. } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_concentration(None);
+                }
+            }
+            BattleEvent::ActionInterrupted {
+                pending_action,
+                offers,
+            } => {
+                self.interrupted_action = Some(InterruptedAction::new(
+                    pending_action.as_ref().clone(),
+                    offers.clone(),
+                ));
+            }
+            BattleEvent::AttackResumed { .. } | BattleEvent::SpellResumed { .. } => {
+                self.interrupted_action = None;
+            }
             BattleEvent::ReactionUsed { combatant_id } => {
                 if let Some(combatant) = self.roster.find_mut(*combatant_id) {
                     combatant.set_has_used_reaction(true);
@@ -463,6 +512,7 @@ impl BattleState {
             BattleEvent::ConditionRemoved {
                 combatant_id,
                 condition,
+                ..
             } => {
                 if let Some(combatant) = self.roster.find_mut(*combatant_id) {
                     combatant.remove_condition(*condition);
@@ -502,6 +552,7 @@ impl BattleState {
             | BattleEvent::BindingAttackRolled { .. }
             | BattleEvent::BreakFreeAttempted { .. }
             | BattleEvent::SpecialActionUsed { .. }
+            | BattleEvent::SpellBlocked { .. }
             | BattleEvent::TraitUsed { .. }
             | BattleEvent::SavingThrowRolled { .. }
             | BattleEvent::SavingThrowFailedAutomatically { .. } => {}
@@ -549,6 +600,7 @@ impl BattleState {
                     winning_side_id: *winning_side_id,
                 };
                 self.turn_tracker.end_every_turn();
+                self.interrupted_action = None;
                 self.interrupted_move = None;
                 self.triggered_combatant_id = None;
             }
@@ -556,6 +608,9 @@ impl BattleState {
     }
 
     fn stop_awaiting_reaction_of(&mut self, combatant_id: CombatantID) {
+        if let Some(interrupted_action) = &mut self.interrupted_action {
+            interrupted_action.remove_offer_to(combatant_id);
+        }
         if let Some(interrupted_move) = &mut self.interrupted_move {
             interrupted_move.remove_offer_to(combatant_id);
         }

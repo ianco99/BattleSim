@@ -2,10 +2,12 @@ use std::path::Path;
 
 use content::ContentLibrary;
 use content::spells::SpellDefinition;
-use rules::actions::ActionCost;
 use rules::effects::{Effect, EffectRequirement};
 use rules::rulesets::Edition;
-use rules::spells::{Spell, SpellAttackKind, SpellResolution, SpellTargeting};
+use rules::spells::{
+    CastingTime, LastingEffect, ReactionTrigger, Spell, SpellAttackKind, SpellDuration,
+    SpellEndTrigger, SpellResolution, SpellTargeting,
+};
 
 const CONTENT_FOLDER: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../content");
 const SPELLCASTING_MODIFIER: i64 = 3;
@@ -30,36 +32,82 @@ fn describe_effects(effects: &[Effect]) -> String {
 
 fn describe_targets(spell: &Spell, casting_level: u32, caster_level: u32) -> String {
     match spell.targeting {
+        SpellTargeting::Caster => String::from("the caster"),
         SpellTargeting::Area { shape } => shape.to_string(),
         SpellTargeting::Creatures {
             count,
+            can_repeat_targets,
             is_sight_required,
+            creature_type,
         } => {
             let target_count: u32 =
                 spell.target_count_when_cast(count, casting_level, caster_level);
             let sight: &str = if is_sight_required { " in sight" } else { "" };
-            format!("{target_count} target(s){sight}")
+            let repeats: &str = if can_repeat_targets {
+                ", repeats allowed"
+            } else {
+                ""
+            };
+            let only: String = match creature_type {
+                Some(creature_type) => format!(" ({creature_type:?} only)"),
+                None => String::new(),
+            };
+            format!("{target_count} target(s){sight}{only}{repeats}")
         }
     }
 }
 
+fn describe_lasting_part(spell: &Spell) -> String {
+    let duration: String = match spell.duration {
+        SpellDuration::Instantaneous => return String::new(),
+        SpellDuration::Rounds { count } => format!("{count} round(s)"),
+        SpellDuration::UntilEndOfNextTurn => String::from("until the next turn ends"),
+        SpellDuration::Concentration { rounds } => format!("concentration, {rounds} rounds"),
+    };
+    let mut descriptions: Vec<String> = Vec::new();
+    for lasting_effect in &spell.lasting_effects {
+        descriptions.push(match lasting_effect {
+            LastingEffect::RollBonus { dice } => format!("+{dice} to rolls"),
+            LastingEffect::RollPenalty { dice } => format!("-{dice} to rolls"),
+            LastingEffect::ArmorClassBonus { amount } => format!("+{amount} AC"),
+            LastingEffect::ImposeCondition { condition } => format!("{condition:?}"),
+            LastingEffect::AttackersHaveAdvantage => String::from("advantage against it"),
+            LastingEffect::ImmunityToSpell { spell_id } => format!("immune to {spell_id}"),
+        });
+    }
+    for end_trigger in &spell.end_triggers {
+        descriptions.push(String::from(match end_trigger {
+            SpellEndTrigger::TargetAttacks => "ends on attacking",
+            SpellEndTrigger::TargetCastsSpell => "ends on casting",
+            SpellEndTrigger::TargetDealsDamage => "ends on dealing damage",
+            SpellEndTrigger::TargetIsAttacked => "ends on being attacked",
+        }));
+    }
+    for reaction_trigger in &spell.reaction_triggers {
+        descriptions.push(match reaction_trigger {
+            ReactionTrigger::HitByAttack => String::from("when hit"),
+            ReactionTrigger::TargetedBySpell { spell_id } => format!("against {spell_id}"),
+        });
+    }
+    format!("; {duration}: {}", descriptions.join(", "))
+}
+
 fn describe_power(spell: &Spell, casting_level: u32, caster_level: u32) -> String {
-    format!(
-        "{}, {}",
-        describe_targets(spell, casting_level, caster_level),
-        describe_effects(&spell.effects_when_cast(
-            casting_level,
-            caster_level,
-            SPELLCASTING_MODIFIER
-        ))
-    )
+    let targets: String = describe_targets(spell, casting_level, caster_level);
+    let effects: Vec<Effect> =
+        spell.effects_when_cast(casting_level, caster_level, SPELLCASTING_MODIFIER);
+    if effects.is_empty() {
+        return targets;
+    }
+    format!("{targets}, {}", describe_effects(&effects))
 }
 
 fn describe(definition: &SpellDefinition) -> String {
     let spell: Spell = definition.create_spell();
     let casting_time: &str = match spell.casting_time {
-        ActionCost::Action => "action",
-        ActionCost::BonusAction => "bonus action",
+        CastingTime::Action => "action",
+        CastingTime::BonusAction => "bonus action",
+        CastingTime::Reaction => "reaction",
     };
     let resolution: String = match spell.resolution {
         SpellResolution::Automatic => String::from("automatic"),
@@ -72,13 +120,19 @@ fn describe(definition: &SpellDefinition) -> String {
         SpellResolution::SavingThrow {
             ability,
             is_damage_halved_on_success,
+            is_repeated_each_turn,
         } => {
             let success: &str = if is_damage_halved_on_success {
                 "half"
             } else {
                 "none"
             };
-            format!("{ability} save for {success}")
+            let repeated: &str = if is_repeated_each_turn {
+                ", repeated each turn"
+            } else {
+                ""
+            };
+            format!("{ability} save for {success}{repeated}")
         }
     };
     let stronger_power: String = if spell.is_cantrip() {
@@ -87,11 +141,12 @@ fn describe(definition: &SpellDefinition) -> String {
         describe_power(&spell, spell.level + 1, FIRST_CASTER_LEVEL)
     };
     format!(
-        "level {} {:?}, {casting_time}, {}, {resolution}: {}; stronger: {stronger_power}",
+        "level {} {:?}, {casting_time}, {}, {resolution}: {}; stronger: {stronger_power}{}",
         spell.level,
         definition.school,
         spell.range,
-        describe_power(&spell, spell.level, FIRST_CASTER_LEVEL)
+        describe_power(&spell, spell.level, FIRST_CASTER_LEVEL),
+        describe_lasting_part(&spell)
     )
 }
 
@@ -125,7 +180,7 @@ fn the_2014_spells_have_the_numbers_printed_in_the_srd() {
             ),
             (
                 "magic-missile",
-                "level 1 Evocation, action, 120 ft, automatic: 3 target(s) in sight, 1d4+1 force; stronger: 4 target(s) in sight, 1d4+1 force",
+                "level 1 Evocation, action, 120 ft, automatic: 3 target(s) in sight, repeats allowed, 1d4+1 force; stronger: 4 target(s) in sight, repeats allowed, 1d4+1 force",
             ),
             (
                 "burning-hands",
@@ -145,7 +200,7 @@ fn the_2014_spells_have_the_numbers_printed_in_the_srd() {
             ),
             (
                 "scorching-ray",
-                "level 2 Evocation, action, 120 ft, ranged attack: 3 target(s), 2d6 fire; stronger: 4 target(s), 2d6 fire",
+                "level 2 Evocation, action, 120 ft, ranged attack: 3 target(s), repeats allowed, 2d6 fire; stronger: 4 target(s), repeats allowed, 2d6 fire",
             ),
             (
                 "fireball",
@@ -154,6 +209,34 @@ fn the_2014_spells_have_the_numbers_printed_in_the_srd() {
             (
                 "lightning-bolt",
                 "level 3 Evocation, action, self, Dexterity save for half: 100-ft line, 5 ft wide, 8d6 lightning; stronger: 100-ft line, 5 ft wide, 9d6 lightning",
+            ),
+            (
+                "bless",
+                "level 1 Enchantment, action, 30 ft, automatic: 3 target(s); stronger: 4 target(s); concentration, 10 rounds: +1d4 to rolls",
+            ),
+            (
+                "bane",
+                "level 1 Enchantment, action, 30 ft, Charisma save for none: 3 target(s) in sight; stronger: 4 target(s) in sight; concentration, 10 rounds: -1d4 to rolls",
+            ),
+            (
+                "hold-person",
+                "level 2 Enchantment, action, 60 ft, Wisdom save for none, repeated each turn: 1 target(s) in sight (Humanoid only); stronger: 2 target(s) in sight (Humanoid only); concentration, 10 rounds: Paralyzed",
+            ),
+            (
+                "shield",
+                "level 1 Abjuration, reaction, self, automatic: the caster; stronger: the caster; 1 round(s): +5 AC, immune to magic-missile, when hit, against magic-missile",
+            ),
+            (
+                "shield-of-faith",
+                "level 1 Abjuration, bonus action, 60 ft, automatic: 1 target(s); stronger: 1 target(s); concentration, 100 rounds: +2 AC",
+            ),
+            (
+                "guiding-bolt",
+                "level 1 Evocation, action, 120 ft, ranged attack: 1 target(s), 4d6 radiant; stronger: 1 target(s), 5d6 radiant; until the next turn ends: advantage against it, ends on being attacked",
+            ),
+            (
+                "invisibility",
+                "level 2 Illusion, action, touch, automatic: 1 target(s); stronger: 2 target(s); concentration, 600 rounds: Invisible, ends on attacking, ends on casting",
             ),
         ],
     );
@@ -178,7 +261,7 @@ fn the_2024_spells_have_the_numbers_printed_in_the_srd() {
             ),
             (
                 "magic-missile",
-                "level 1 Evocation, action, 120 ft, automatic: 3 target(s) in sight, 1d4+1 force; stronger: 4 target(s) in sight, 1d4+1 force",
+                "level 1 Evocation, action, 120 ft, automatic: 3 target(s) in sight, repeats allowed, 1d4+1 force; stronger: 4 target(s) in sight, repeats allowed, 1d4+1 force",
             ),
             (
                 "burning-hands",
@@ -198,7 +281,7 @@ fn the_2024_spells_have_the_numbers_printed_in_the_srd() {
             ),
             (
                 "scorching-ray",
-                "level 2 Evocation, action, 120 ft, ranged attack: 3 target(s), 2d6 fire; stronger: 4 target(s), 2d6 fire",
+                "level 2 Evocation, action, 120 ft, ranged attack: 3 target(s), repeats allowed, 2d6 fire; stronger: 4 target(s), repeats allowed, 2d6 fire",
             ),
             (
                 "fireball",
@@ -207,6 +290,34 @@ fn the_2024_spells_have_the_numbers_printed_in_the_srd() {
             (
                 "lightning-bolt",
                 "level 3 Evocation, action, self, Dexterity save for half: 100-ft line, 5 ft wide, 8d6 lightning; stronger: 100-ft line, 5 ft wide, 9d6 lightning",
+            ),
+            (
+                "bless",
+                "level 1 Enchantment, action, 30 ft, automatic: 3 target(s); stronger: 4 target(s); concentration, 10 rounds: +1d4 to rolls",
+            ),
+            (
+                "bane",
+                "level 1 Enchantment, action, 30 ft, Charisma save for none: 3 target(s) in sight; stronger: 4 target(s) in sight; concentration, 10 rounds: -1d4 to rolls",
+            ),
+            (
+                "hold-person",
+                "level 2 Enchantment, action, 60 ft, Wisdom save for none, repeated each turn: 1 target(s) in sight (Humanoid only); stronger: 2 target(s) in sight (Humanoid only); concentration, 10 rounds: Paralyzed",
+            ),
+            (
+                "shield",
+                "level 1 Abjuration, reaction, self, automatic: the caster; stronger: the caster; 1 round(s): +5 AC, immune to magic-missile, when hit, against magic-missile",
+            ),
+            (
+                "shield-of-faith",
+                "level 1 Abjuration, bonus action, 60 ft, automatic: 1 target(s); stronger: 1 target(s); concentration, 100 rounds: +2 AC",
+            ),
+            (
+                "guiding-bolt",
+                "level 1 Evocation, action, 120 ft, ranged attack: 1 target(s), 4d6 radiant; stronger: 1 target(s), 5d6 radiant; until the next turn ends: advantage against it, ends on being attacked",
+            ),
+            (
+                "invisibility",
+                "level 2 Illusion, action, touch, automatic: 1 target(s); stronger: 2 target(s); concentration, 600 rounds: Invisible, ends on attacking, ends on casting, ends on dealing damage",
             ),
         ],
     );

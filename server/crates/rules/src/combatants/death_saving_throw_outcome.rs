@@ -11,11 +11,11 @@ pub enum DeathSavingThrowOutcome {
 }
 
 impl DeathSavingThrowOutcome {
-    const DIFFICULTY_CLASS: u32 = 10;
+    const DIFFICULTY_CLASS: i64 = 10;
 
     pub fn from_roll(
         death_saving_throw_roll: D20Roll,
-        death_saving_throw_total: u32,
+        death_saving_throw_total: i64,
     ) -> DeathSavingThrowOutcome {
         if death_saving_throw_roll.is_natural_twenty() {
             return DeathSavingThrowOutcome::RegainOneHitPoint;

@@ -408,3 +408,77 @@ fn a_spell_file_cannot_hold_damage_that_was_already_rolled() {
 
     assert!(matches!(result, Err(ContentError::InvalidJson { .. })));
 }
+
+fn spark_with(additional_fields: &str) -> String {
+    SPARK.replacen('{', &format!("{{ {additional_fields},"), 1)
+}
+
+#[test]
+fn a_lasting_or_reaction_spell_that_cannot_work_is_rejected() {
+    let armor_bonus: &str = "\"lasting_effects\": [{ \"armor_class_bonus\": { \"amount\": 1 } }]";
+    for (test_name, text, expected_problem) in [
+        (
+            "effects_without_duration",
+            spark_with(armor_bonus),
+            ContentProblem::SpellDurationDoesNotFitItsEffects,
+        ),
+        (
+            "duration_without_effects",
+            spark_with("\"duration\": \"until_end_of_next_turn\""),
+            ContentProblem::SpellDurationDoesNotFitItsEffects,
+        ),
+        (
+            "no_rounds",
+            spark_with(&format!(
+                "{armor_bonus}, \"duration\": {{ \"concentration\": {{ \"rounds\": 0 }} }}"
+            )),
+            ContentProblem::SpellLastsNoRounds,
+        ),
+        (
+            "nothing_to_end",
+            spark_with("\"end_triggers\": [\"target_attacks\"]"),
+            ContentProblem::NothingLeftToEnd,
+        ),
+        (
+            "reaction_without_trigger",
+            SPARK.replace("\"action\"", "\"reaction\""),
+            ContentProblem::ReactionTriggersDoNotFitCastingTime,
+        ),
+        (
+            "trigger_without_reaction",
+            spark_with("\"reaction_triggers\": [\"hit_by_attack\"]"),
+            ContentProblem::ReactionTriggersDoNotFitCastingTime,
+        ),
+        (
+            "reaction_on_others",
+            spark_with("\"reaction_triggers\": [\"hit_by_attack\"]")
+                .replace("\"action\"", "\"reaction\""),
+            ContentProblem::ReactionSpellDoesNotTargetItsCaster,
+        ),
+        (
+            "caster_from_afar",
+            SPARK.replace(
+                "{ \"creatures\": { \"count\": 1, \"is_sight_required\": false } }",
+                "\"caster\"",
+            ),
+            ContentProblem::SpellRangeDoesNotFitItsTargets {
+                range: SpellRange::Touch,
+            },
+        ),
+        (
+            "unknown_spell",
+            spark_with(
+                "\"duration\": \"until_end_of_next_turn\", \"lasting_effects\": [{ \"immunity_to_spell\": { \"spell_id\": \"spork\" } }]",
+            ),
+            ContentProblem::UnknownSpell {
+                spell_id: String::from("spork"),
+            },
+        ),
+    ] {
+        assert_eq!(
+            problem_with_spell(test_name, &text),
+            expected_problem,
+            "{test_name}"
+        );
+    }
+}

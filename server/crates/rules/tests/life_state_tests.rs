@@ -21,7 +21,7 @@ fn death_saving_throw_outcomes_follow_the_d20() {
     for (die_result, expected_outcome) in expected_outcome_per_roll {
         let death_saving_throw_roll: D20Roll = D20Roll::Normal { die_result };
         assert_eq!(
-            DeathSavingThrowOutcome::from_roll(death_saving_throw_roll, die_result),
+            DeathSavingThrowOutcome::from_roll(death_saving_throw_roll, i64::from(die_result)),
             expected_outcome,
             "rolled {die_result}"
         );

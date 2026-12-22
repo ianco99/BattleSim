@@ -30,6 +30,8 @@ pub trait Ruleset: Send {
 
     fn is_simultaneous_damage_rolled_once(&self) -> bool;
 
+    fn concentration_difficulty_class(&self, damage_amount: u32) -> u32;
+
     fn exhaustion_d20_penalty(&self, exhaustion: Exhaustion) -> u32;
 
     fn has_exhaustion_disadvantage_on_ability_checks(&self, exhaustion: Exhaustion) -> bool;

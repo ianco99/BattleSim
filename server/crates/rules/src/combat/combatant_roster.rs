@@ -6,7 +6,7 @@ use crate::actions::SpecialActionDefinition;
 use crate::attacks::AttackDefinition;
 use crate::combat::RuleViolation;
 use crate::combatants::{Combatant, CombatantID, SideID};
-use crate::spells::{Spell, Spellcasting};
+use crate::spells::{Spell, SpellSource, Spellcasting};
 
 pub struct CombatantRoster {
     combatants_by_id: BTreeMap<CombatantID, Combatant>,
@@ -108,6 +108,16 @@ impl CombatantRoster {
         let mut combatant_ids: Vec<CombatantID> = Vec::new();
         for combatant_id in self.combatants_by_id.keys() {
             combatant_ids.push(*combatant_id);
+        }
+        combatant_ids
+    }
+
+    pub fn combatant_ids_under(&self, spell_source: SpellSource) -> Vec<CombatantID> {
+        let mut combatant_ids: Vec<CombatantID> = Vec::new();
+        for combatant in self.combatants_by_id.values() {
+            if combatant.active_spells().has(spell_source) {
+                combatant_ids.push(combatant.id());
+            }
         }
         combatant_ids
     }

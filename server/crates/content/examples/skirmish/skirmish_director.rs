@@ -2,7 +2,8 @@ use rules::actions::{ActionCost, ActionOption, BasicAction};
 use rules::attacks::AttackDefinition;
 use rules::battlefields::Position;
 use rules::combat::{
-    Battle, Intent, InterruptedMove, OpportunityAttackOffer, RuleViolation, TurnState,
+    Battle, Intent, InterruptedMove, OpportunityAttackOffer, ReactionSpellOffer, RuleViolation,
+    TurnState,
 };
 use rules::combatants::{Combatant, CombatantID, CreatureTrait};
 use rules::conditions::{ActiveCondition, Condition};
@@ -67,20 +68,20 @@ impl SkirmishDirector {
         }
     }
 
-    fn cast_a_harmful_spell(&mut self, combatant_id: CombatantID) -> bool {
-        let harmful_spell: Option<Intent> =
-            SpellAdvisor::new(&self.battle, self.combatant(combatant_id)).best_harmful_spell();
-        match harmful_spell {
-            Some(harmful_spell) => {
-                self.submit(harmful_spell);
-                true
-            }
-            None => false,
+    fn cast_fighting_spells(&mut self, combatant_id: CombatantID) {
+        while self.can_keep_acting(combatant_id)
+            && let Some(fighting_spell) =
+                SpellAdvisor::new(&self.battle, self.combatant(combatant_id)).best_fighting_spell()
+        {
+            self.submit(fighting_spell);
         }
     }
 
     fn fight(&mut self, combatant_id: CombatantID) {
-        if self.cast_a_harmful_spell(combatant_id) {
+        let had_used_action: bool = self.has_used_action(combatant_id);
+        self.cast_fighting_spells(combatant_id);
+        let has_cast_with_action: bool = !had_used_action && self.has_used_action(combatant_id);
+        if has_cast_with_action || !self.can_keep_acting(combatant_id) {
             return;
         }
 
@@ -580,18 +581,27 @@ impl SkirmishDirector {
         self.battle
             .submit(intent)
             .expect("the director only submits intents the rules allow");
-        self.take_every_opportunity_attack();
+        while let Some(reaction) = self.next_reaction() {
+            self.battle
+                .submit(reaction)
+                .expect("an offered reaction can be answered");
+        }
     }
 
-    fn take_every_opportunity_attack(&mut self) {
-        while let Some((combatant_id, attack_index)) = self.next_opportunity_attack() {
-            self.battle
-                .submit(Intent::TakeOpportunityAttack {
-                    combatant_id,
-                    attack_index,
-                })
-                .expect("an offered opportunity attack can be taken");
+    fn next_reaction(&self) -> Option<Intent> {
+        if let Some(interrupted_action) = self.battle.interrupted_action() {
+            let offer: &ReactionSpellOffer = interrupted_action.offers().first()?;
+            return Some(
+                SpellAdvisor::new(&self.battle, self.combatant(offer.reactor_id()))
+                    .answer_to_offered_spells(offer.spell_indices()),
+            );
         }
+
+        let (combatant_id, attack_index): (CombatantID, usize) = self.next_opportunity_attack()?;
+        Some(Intent::TakeOpportunityAttack {
+            combatant_id,
+            attack_index,
+        })
     }
 
     fn next_opportunity_attack(&self) -> Option<(CombatantID, usize)> {

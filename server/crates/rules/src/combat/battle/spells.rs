@@ -1,14 +1,17 @@
 use std::collections::BTreeMap;
 use std::slice;
 
-use crate::actions::{ActionCost, ActionOption};
+use crate::actions::ActionOption;
 use crate::battlefields::{AreaOfEffect, AreaShape, MapPoint, Position};
-use crate::combat::{Battle, BattleEvent, PlannedSpell, PreparedAttack, RuleViolation, TurnState};
-use crate::combatants::{Combatant, CombatantID, LifeState, SavingThrow};
+use crate::combat::{
+    Battle, BattleEvent, PendingAction, PendingSpell, PlannedSpell, PreparedAttack,
+    ReactionSpellOffer, RuleViolation,
+};
+use crate::combatants::{Combatant, CombatantID, CreatureType, LifeState, SavingThrow};
 use crate::effects::{Effect, EffectContext};
 use crate::spells::{
-    Spell, SpellAim, SpellAttackKind, SpellCastThisTurn, SpellResolution, SpellTargeting,
-    Spellcasting,
+    CastingTime, Concentration, ReactionTrigger, Spell, SpellAim, SpellAttackKind,
+    SpellCastThisTurn, SpellEndTrigger, SpellResolution, SpellTargeting, Spellcasting,
 };
 
 impl Battle {
@@ -20,24 +23,41 @@ impl Battle {
         aim: &SpellAim,
     ) -> Result<PlannedSpell, RuleViolation> {
         self.require_turn_to_act(caster_id)?;
-        let (spellcasting, spell): (&Spellcasting, &Spell) =
+        let (_, spell): (&Spellcasting, &Spell) =
             self.state.roster().require_spell(caster_id, spell_index)?;
         self.require_time_to_cast(caster_id, spell_index, spell)?;
         self.require_casting_level(caster_id, spell, casting_level)?;
+        self.prepare_spell(caster_id, spell_index, casting_level, aim)
+    }
 
+    pub(super) fn prepare_spell(
+        &self,
+        caster_id: CombatantID,
+        spell_index: usize,
+        casting_level: u32,
+        aim: &SpellAim,
+    ) -> Result<PlannedSpell, RuleViolation> {
+        let (spellcasting, spell): (&Spellcasting, &Spell) =
+            self.state.roster().require_spell(caster_id, spell_index)?;
         let caster: &Combatant = &self.state.roster()[caster_id];
+        let difficulty_class: u32 = caster.spell_difficulty_class(spellcasting);
+        let mut effects: Vec<Effect> = spell.effects_when_cast(
+            casting_level,
+            spellcasting.caster_level,
+            spellcasting.modifier(&caster.stat_block().ability_scores),
+        );
+        if let Some(lasting_spell) = spell.lasting_part(spell_index, difficulty_class) {
+            effects.push(Effect::StartSpell { lasting_spell });
+        }
+
         Ok(PlannedSpell {
             spell: spell.clone(),
             casting_level,
             target_ids: self.find_spell_targets(caster_id, spell_index, casting_level, aim)?,
-            effects: spell.effects_when_cast(
-                casting_level,
-                spellcasting.caster_level,
-                spellcasting.modifier(&caster.stat_block().ability_scores),
-            ),
+            effects,
             attack_bonus: caster.spell_attack_bonus(spellcasting)
                 - i64::from(caster.d20_penalty(self.state.ruleset())),
-            difficulty_class: caster.spell_difficulty_class(spellcasting),
+            difficulty_class,
         })
     }
 
@@ -51,8 +71,23 @@ impl Battle {
         let planned_spell: PlannedSpell =
             self.plan_spell(caster_id, spell_index, casting_level, &aim)?;
 
-        self.record_action_cost(caster_id, planned_spell.spell.casting_time);
+        self.perform_spell(caster_id, spell_index, aim, planned_spell);
+        self.settle_consequences();
+        Ok(())
+    }
+
+    pub(super) fn perform_spell(
+        &mut self,
+        caster_id: CombatantID,
+        spell_index: usize,
+        aim: SpellAim,
+        planned_spell: PlannedSpell,
+    ) {
+        self.record_casting_time(caster_id, planned_spell.spell.casting_time);
         self.expend_spell_slot(caster_id, &planned_spell);
+        if planned_spell.spell.duration.is_concentration() {
+            self.end_concentration(caster_id);
+        }
         self.record(BattleEvent::SpellCast {
             caster_id,
             spell_index,
@@ -60,20 +95,27 @@ impl Battle {
                 spell_level: planned_spell.spell.level,
                 casting_time: planned_spell.spell.casting_time,
             },
-            casting_level,
+            casting_level: planned_spell.casting_level,
             aim,
             target_ids: planned_spell.target_ids.clone(),
         });
+        self.start_concentration(caster_id, spell_index, &planned_spell);
 
         match planned_spell.spell.resolution {
-            SpellResolution::Automatic => self.apply_spell_automatically(caster_id, &planned_spell),
+            SpellResolution::Automatic => {
+                self.end_spells_when(caster_id, SpellEndTrigger::TargetCastsSpell);
+                self.resolve_automatic_spell(caster_id, spell_index, &planned_spell);
+            }
             SpellResolution::AttackRoll { kind } => {
                 self.make_spell_attacks(caster_id, spell_index, kind, &planned_spell);
+                self.end_spells_when(caster_id, SpellEndTrigger::TargetCastsSpell);
             }
             SpellResolution::SavingThrow {
                 ability,
                 is_damage_halved_on_success,
+                ..
             } => {
+                self.end_spells_when(caster_id, SpellEndTrigger::TargetCastsSpell);
                 let saving_throw: SavingThrow = SavingThrow {
                     ability,
                     difficulty_class: planned_spell.difficulty_class,
@@ -95,8 +137,36 @@ impl Battle {
                 combatant_id: caster_id,
             });
         }
-        self.settle_consequences();
-        Ok(())
+    }
+
+    fn record_casting_time(&mut self, combatant_id: CombatantID, casting_time: CastingTime) {
+        self.record(match casting_time {
+            CastingTime::Action => BattleEvent::ActionUsed { combatant_id },
+            CastingTime::BonusAction => BattleEvent::BonusActionUsed { combatant_id },
+            CastingTime::Reaction => BattleEvent::ReactionUsed { combatant_id },
+        });
+    }
+
+    fn start_concentration(
+        &mut self,
+        caster_id: CombatantID,
+        spell_index: usize,
+        planned_spell: &PlannedSpell,
+    ) {
+        let round_of_next_turn: u32 = self.state.turn_tracker().round_of_next_turn(caster_id);
+        if let Some(last_round) = planned_spell
+            .spell
+            .duration
+            .last_round_of_concentration(round_of_next_turn)
+        {
+            self.record(BattleEvent::ConcentrationStarted {
+                combatant_id: caster_id,
+                concentration: Concentration {
+                    spell_index,
+                    last_round,
+                },
+            });
+        }
     }
 
     fn require_time_to_cast(
@@ -105,31 +175,52 @@ impl Battle {
         spell_index: usize,
         spell: &Spell,
     ) -> Result<(), RuleViolation> {
-        let active_turn: &TurnState = match spell.casting_time {
-            ActionCost::Action => self.require_action(caster_id)?,
-            ActionCost::BonusAction => self.require_unused_bonus_action(caster_id)?,
+        match spell.casting_time {
+            CastingTime::Action => self.require_action(caster_id)?,
+            CastingTime::BonusAction => self.require_unused_bonus_action(caster_id)?,
+            CastingTime::Reaction => {
+                return Err(RuleViolation::OnlyCastAsReaction {
+                    combatant_id: caster_id,
+                    spell_index,
+                });
+            }
         };
+        if !self.can_cast_after_earlier_spells(caster_id, spell) {
+            return Err(RuleViolation::SpellNotAllowedThisTurn {
+                combatant_id: caster_id,
+                spell_index,
+            });
+        }
+        Ok(())
+    }
 
+    pub(super) fn can_cast_after_earlier_spells(
+        &self,
+        caster_id: CombatantID,
+        spell: &Spell,
+    ) -> bool {
+        let earlier_spells: &[SpellCastThisTurn] =
+            match self.state.turn_tracker().find_active_turn(caster_id) {
+                Some(active_turn) => active_turn.spells_cast(),
+                None => return true,
+            };
         let next_spell: SpellCastThisTurn = SpellCastThisTurn {
             spell_level: spell.level,
             casting_time: spell.casting_time,
         };
-        for earlier_spell in active_turn.spells_cast() {
+        for earlier_spell in earlier_spells {
             if !self
                 .state
                 .ruleset()
                 .can_cast_in_same_turn(*earlier_spell, next_spell)
             {
-                return Err(RuleViolation::SpellNotAllowedThisTurn {
-                    combatant_id: caster_id,
-                    spell_index,
-                });
+                return false;
             }
         }
-        Ok(())
+        true
     }
 
-    fn require_casting_level(
+    pub(super) fn require_casting_level(
         &self,
         caster_id: CombatantID,
         spell: &Spell,
@@ -164,18 +255,22 @@ impl Battle {
         let (spellcasting, spell): (&Spellcasting, &Spell) =
             self.state.roster().require_spell(caster_id, spell_index)?;
         match (spell.targeting, aim) {
+            (SpellTargeting::Caster, SpellAim::Caster) => Ok(vec![caster_id]),
             (
                 SpellTargeting::Creatures {
                     count,
+                    can_repeat_targets,
                     is_sight_required,
+                    creature_type,
                 },
                 SpellAim::Creatures { target_ids },
             ) => {
-                let expected_count: u32 =
+                let maximum_count: u32 =
                     spell.target_count_when_cast(count, casting_level, spellcasting.caster_level);
-                Battle::require_target_count(target_ids, expected_count)?;
+                Battle::require_target_count(target_ids, maximum_count, can_repeat_targets)?;
                 for target_id in target_ids {
                     self.require_spell_target(caster_id, *target_id, spell, is_sight_required)?;
+                    self.require_creature_type(*target_id, creature_type)?;
                 }
                 Ok(target_ids.clone())
             }
@@ -200,16 +295,47 @@ impl Battle {
 
     fn require_target_count(
         target_ids: &[CombatantID],
-        expected_count: u32,
+        maximum_count: u32,
+        can_repeat_targets: bool,
     ) -> Result<(), RuleViolation> {
+        let minimum_count: u32 = if can_repeat_targets { maximum_count } else { 1 };
         let given_count: u32 = u32::try_from(target_ids.len()).unwrap_or(u32::MAX);
-        if given_count != expected_count {
+        if !(minimum_count..=maximum_count).contains(&given_count) {
             return Err(RuleViolation::WrongTargetCount {
-                expected_count,
+                minimum_count,
+                maximum_count,
                 given_count,
             });
         }
+        if can_repeat_targets {
+            return Ok(());
+        }
+
+        for (target_position, target_id) in target_ids.iter().enumerate() {
+            if target_ids[..target_position].contains(target_id) {
+                return Err(RuleViolation::RepeatedTarget {
+                    target_id: *target_id,
+                });
+            }
+        }
         Ok(())
+    }
+
+    fn require_creature_type(
+        &self,
+        target_id: CombatantID,
+        required_creature_type: Option<CreatureType>,
+    ) -> Result<(), RuleViolation> {
+        let target: &Combatant = self.state.roster().require(target_id)?;
+        match required_creature_type {
+            Some(creature_type) if target.stat_block().creature_type != creature_type => {
+                Err(RuleViolation::WrongCreatureType {
+                    target_id,
+                    creature_type,
+                })
+            }
+            _ => Ok(()),
+        }
     }
 
     fn require_spell_target(
@@ -300,7 +426,39 @@ impl Battle {
         });
     }
 
-    fn apply_spell_automatically(&mut self, caster_id: CombatantID, planned_spell: &PlannedSpell) {
+    fn resolve_automatic_spell(
+        &mut self,
+        caster_id: CombatantID,
+        spell_index: usize,
+        planned_spell: &PlannedSpell,
+    ) {
+        let offers: Vec<ReactionSpellOffer> = self.reaction_spell_offers(
+            &planned_spell.target_ids,
+            &ReactionTrigger::TargetedBySpell {
+                spell_id: planned_spell.spell.id.clone(),
+            },
+        );
+        if offers.is_empty() {
+            self.apply_spell_automatically(caster_id, spell_index, planned_spell);
+            return;
+        }
+
+        self.record(BattleEvent::ActionInterrupted {
+            pending_action: Box::new(PendingAction::Spell(PendingSpell {
+                caster_id,
+                spell_index,
+                planned_spell: planned_spell.clone(),
+            })),
+            offers,
+        });
+    }
+
+    pub(super) fn apply_spell_automatically(
+        &mut self,
+        caster_id: CombatantID,
+        spell_index: usize,
+        planned_spell: &PlannedSpell,
+    ) {
         let effects: Vec<Effect> = if self.state.ruleset().is_simultaneous_damage_rolled_once() {
             Effect::with_damage_rolled(&planned_spell.effects, &mut self.dice_roller)
         } else {
@@ -314,12 +472,26 @@ impl Battle {
                 .or_default()
                 .extend_from_slice(&effects);
         }
+        let first_new_event_index: usize = self.event_log.len();
         for (target_id, target_effects) in &effects_by_target_id {
-            self.apply_effects(
-                target_effects,
-                EffectContext::without_attack_roll(caster_id, *target_id),
-            );
+            let target: &Combatant = &self.state.roster()[*target_id];
+            if target
+                .active_spells()
+                .is_immune_to_spell(&planned_spell.spell.id)
+            {
+                self.record(BattleEvent::SpellBlocked {
+                    caster_id,
+                    spell_index,
+                    target_id: *target_id,
+                });
+            } else if target.life_state() != LifeState::Dead {
+                self.apply_effects(
+                    target_effects,
+                    EffectContext::without_attack_roll(caster_id, *target_id),
+                );
+            }
         }
+        self.test_concentration_after_damage_since(first_new_event_index);
     }
 
     fn make_spell_attacks(
@@ -335,11 +507,7 @@ impl Battle {
             attack_bonus: planned_spell.attack_bonus,
             hit_effects: planned_spell.effects.clone(),
         };
-        for target_id in &planned_spell.target_ids {
-            if self.state.roster()[*target_id].life_state() != LifeState::Dead {
-                self.roll_attack(caster_id, *target_id, &prepared_attack);
-            }
-        }
+        self.make_attacks_in_a_row(caster_id, &prepared_attack, &planned_spell.target_ids);
     }
 
     fn apply_spell_after_saving_throws(
@@ -357,11 +525,13 @@ impl Battle {
             ),
             is_damage_halved_on_success,
         };
+        let first_new_event_index: usize = self.event_log.len();
         for target_id in &planned_spell.target_ids {
             self.apply_effects(
                 slice::from_ref(&effect),
                 EffectContext::without_attack_roll(caster_id, *target_id),
             );
         }
+        self.test_concentration_after_damage_since(first_new_event_index);
     }
 }

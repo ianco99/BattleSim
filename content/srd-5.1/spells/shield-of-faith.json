@@ -1,0 +1,13 @@
+{
+    "id": "shield-of-faith",
+    "display_name": "Shield of Faith",
+    "level": 1,
+    "school": "abjuration",
+    "casting_time": "bonus_action",
+    "components": { "is_verbal": true, "is_somatic": true },
+    "range": { "distance": { "in_feet": 60 } },
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+    "resolution": "automatic",
+    "duration": { "concentration": { "rounds": 100 } },
+    "lasting_effects": [{ "armor_class_bonus": { "amount": 2 } }]
+}

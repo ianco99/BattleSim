@@ -1,12 +1,15 @@
+mod active_spells;
 mod attacks;
 mod basic_actions;
 mod bindings;
+mod concentration;
 mod conditions;
 mod creature_traits;
 mod dungeon_master_commands;
 mod effects;
 mod hit_points;
 mod movement;
+mod reaction_spells;
 mod reactions;
 mod readied_actions;
 mod special_actions;
@@ -19,7 +22,7 @@ use crate::actions::ActionOption;
 use crate::battlefields::{Battlefield, Position};
 use crate::combat::{
     BattleEvent, BattlePhase, BattleState, DungeonMasterCommand, InitiativeEntry, Intent,
-    InterruptedMove, RuleViolation, TurnSlot, TurnState, TurnTracker,
+    InterruptedAction, InterruptedMove, RuleViolation, TurnSlot, TurnState, TurnTracker,
 };
 use crate::combatants::{Combatant, CombatantID, SideID, StatBlock};
 use crate::dice::{AdvantageState, D20Roll, DiceRoller};
@@ -81,6 +84,10 @@ impl Battle {
 
     pub fn active_turns(&self) -> &[TurnState] {
         self.state.turn_tracker().active_turns()
+    }
+
+    pub fn interrupted_action(&self) -> Option<&InterruptedAction> {
+        self.state.interrupted_action()
     }
 
     pub fn interrupted_move(&self) -> Option<&InterruptedMove> {
@@ -302,6 +309,14 @@ impl Battle {
                 casting_level,
                 aim,
             } => self.resolve_cast_spell(caster_id, spell_index, casting_level, aim)?,
+            Intent::CastReactionSpell {
+                caster_id,
+                spell_index,
+                casting_level,
+            } => self.resolve_cast_reaction_spell(caster_id, spell_index, casting_level)?,
+            Intent::EndConcentration { combatant_id } => {
+                self.resolve_end_concentration(combatant_id)?
+            }
             Intent::BreakFree {
                 combatant_id,
                 condition,

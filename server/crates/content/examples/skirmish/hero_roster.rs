@@ -15,20 +15,26 @@ impl<'library> HeroRoster<'library> {
     const CASTER_LEVEL: u32 = 5;
     const CASTER_PROFICIENCY_BONUS: u32 = 3;
     const CASTER_SPELL_SLOTS: [u32; 3] = [4, 3, 2];
-    const WIZARD_SPELL_IDS: [&'static str; 7] = [
+    const WIZARD_SPELL_IDS: [&'static str; 9] = [
         "fire-bolt",
         "poison-spray",
         "magic-missile",
         "burning-hands",
+        "shield",
+        "hold-person",
         "scorching-ray",
         "fireball",
         "lightning-bolt",
     ];
-    const CLERIC_SPELL_IDS: [&'static str; 4] = [
+    const CLERIC_SPELL_IDS: [&'static str; 8] = [
         "sacred-flame",
         "cure-wounds",
         "healing-word",
         "inflict-wounds",
+        "bless",
+        "bane",
+        "guiding-bolt",
+        "shield-of-faith",
     ];
 
     pub fn new(library: &'library ContentLibrary) -> HeroRoster<'library> {

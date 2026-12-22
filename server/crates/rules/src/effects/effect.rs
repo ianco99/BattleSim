@@ -5,6 +5,7 @@ use crate::combatants::{Combatant, SavingThrow};
 use crate::conditions::{ConditionDuration, ConditionKind};
 use crate::dice::{DiceExpression, DiceRoll, DiceRoller};
 use crate::effects::{EffectContext, EffectRequirement};
+use crate::spells::{LastingEffect, LastingSpell};
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
@@ -24,6 +25,10 @@ pub enum Effect {
     ApplyCondition {
         condition: ConditionKind,
         duration: ConditionDuration,
+    },
+    #[serde(skip)]
+    StartSpell {
+        lasting_spell: LastingSpell,
     },
     RequireSavingThrow {
         saving_throw: SavingThrow,
@@ -65,6 +70,9 @@ impl Effect {
             let is_harmful: bool = match effect {
                 Effect::Heal { .. } => false,
                 Effect::OnlyIf { effects, .. } => Effect::is_any_harmful(effects),
+                Effect::StartSpell { lasting_spell } => {
+                    LastingEffect::is_any_harmful(&lasting_spell.effects)
+                }
                 Effect::Damage { .. }
                 | Effect::RolledDamage { .. }
                 | Effect::ApplyCondition { .. }
@@ -112,7 +120,9 @@ impl Effect {
                     requirement: *requirement,
                     effects: Effect::strengthened(effects, additional_dice, additional_amount),
                 },
-                Effect::RolledDamage { .. } | Effect::ApplyCondition { .. } => effect.clone(),
+                Effect::RolledDamage { .. }
+                | Effect::ApplyCondition { .. }
+                | Effect::StartSpell { .. } => effect.clone(),
             });
         }
         strengthened_effects
@@ -144,7 +154,8 @@ impl Effect {
                 },
                 Effect::RolledDamage { .. }
                 | Effect::Heal { .. }
-                | Effect::ApplyCondition { .. } => effect.clone(),
+                | Effect::ApplyCondition { .. }
+                | Effect::StartSpell { .. } => effect.clone(),
             });
         }
         rolled_effects
