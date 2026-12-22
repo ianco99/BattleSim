@@ -1,3 +1,5 @@
+use std::fmt;
+
 use serde::{Deserialize, Serialize};
 
 use crate::effects::{EffectEnding, TurnMoment};
@@ -42,6 +44,19 @@ impl EffectDuration {
                 Some(round_of_next_turn + rounds.saturating_sub(1))
             }
             _ => None,
+        }
+    }
+}
+
+impl fmt::Display for EffectDuration {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            EffectDuration::Instantaneous => write!(formatter, "instantaneous"),
+            EffectDuration::Rounds { count } => write!(formatter, "{count} rounds"),
+            EffectDuration::UntilEndOfNextTurn => write!(formatter, "until the next turn ends"),
+            EffectDuration::Concentration { rounds } => {
+                write!(formatter, "concentration, {rounds} rounds")
+            }
         }
     }
 }

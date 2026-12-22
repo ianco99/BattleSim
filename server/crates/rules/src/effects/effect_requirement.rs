@@ -1,3 +1,5 @@
+use std::fmt;
+
 use serde::{Deserialize, Serialize};
 
 use crate::combatants::{Combatant, CreatureSize, CreatureType};
@@ -25,6 +27,24 @@ impl EffectRequirement {
                 creature_types.contains(&target.stat_block().creature_type)
             }
             EffectRequirement::TargetIsWounded => target.hit_points().missing() > 0,
+        }
+    }
+}
+
+impl fmt::Display for EffectRequirement {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            EffectRequirement::AttackHadAdvantage => write!(formatter, "with advantage"),
+            EffectRequirement::TargetIsNoLargerThan { size } => {
+                write!(formatter, "against {size:?} or smaller creatures")
+            }
+            EffectRequirement::TargetIsNot { creature_type } => {
+                write!(formatter, "except against {creature_type:?}")
+            }
+            EffectRequirement::TargetIsOneOf { creature_types } => {
+                write!(formatter, "only against {creature_types:?}")
+            }
+            EffectRequirement::TargetIsWounded => write!(formatter, "against wounded creatures"),
         }
     }
 }

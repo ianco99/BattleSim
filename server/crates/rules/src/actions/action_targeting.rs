@@ -4,6 +4,7 @@ use crate::battlefields::AreaShape;
 use crate::combatants::CreatureType;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum ActionTargeting {
     #[serde(rename = "self")]

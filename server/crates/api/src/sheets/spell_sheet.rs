@@ -1,0 +1,128 @@
+use rules::actions::{ActionTargeting, CastingTime};
+use rules::combatants::StatBlock;
+use rules::effects::Effect;
+use rules::spells::{Spell, SpellResolution, Spellcasting};
+use serde::Serialize;
+use ts_rs::TS;
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, TS)]
+#[ts(export)]
+pub struct SpellSheet {
+    pub spell_index: usize,
+    pub spell_id: String,
+    pub name: String,
+    pub level: u32,
+    pub casting_time: String,
+    pub range: String,
+    pub range_in_feet: u32,
+    pub targeting: ActionTargeting,
+    pub additional_targets_per_level: u32,
+    pub resolution: String,
+    pub effects: String,
+    pub is_concentration: bool,
+    pub is_castable_in_battle: bool,
+    pub is_run_by_hand: bool,
+}
+
+impl SpellSheet {
+    pub fn all_of(stat_block: &StatBlock) -> Vec<SpellSheet> {
+        let mut spell_sheets: Vec<SpellSheet> = Vec::new();
+        if let Some(spellcasting) = &stat_block.spellcasting {
+            for (spell_index, spell) in spellcasting.spells.iter().enumerate() {
+                spell_sheets.push(SpellSheet::create(
+                    spell_index,
+                    spell,
+                    spellcasting,
+                    stat_block,
+                ));
+            }
+        }
+        spell_sheets
+    }
+
+    pub fn describe_casting_time(casting_time: CastingTime) -> &'static str {
+        match casting_time {
+            CastingTime::Action => "action",
+            CastingTime::BonusAction => "bonus action",
+            CastingTime::Reaction => "reaction",
+            CastingTime::LongerThanATurn => "longer than a turn",
+        }
+    }
+
+    fn create(
+        spell_index: usize,
+        spell: &Spell,
+        spellcasting: &Spellcasting,
+        stat_block: &StatBlock,
+    ) -> SpellSheet {
+        let modifier: i64 = spellcasting.modifier(&stat_block.ability_scores);
+        let difficulty_class: u32 =
+            spellcasting.difficulty_class(&stat_block.ability_scores, stat_block.proficiency_bonus);
+        let mut effects: Vec<Effect> =
+            spell.effects_when_cast(spell.level, spellcasting.caster_level, modifier);
+        if let Some(lasting_effect_group) = spell.lasting_part_when_cast(
+            spell.level,
+            spellcasting.caster_level,
+            modifier,
+            difficulty_class,
+        ) {
+            effects.push(Effect::StartLastingEffects {
+                lasting_effect_group,
+            });
+        }
+        let targeting: ActionTargeting = match spell.targeting {
+            ActionTargeting::Creatures {
+                count,
+                can_repeat_targets,
+                is_sight_required,
+                creature_type,
+            } => ActionTargeting::Creatures {
+                count: spell.target_count_when_cast(count, spell.level, spellcasting.caster_level),
+                can_repeat_targets,
+                is_sight_required,
+                creature_type,
+            },
+            other_targeting => other_targeting,
+        };
+
+        SpellSheet {
+            spell_index,
+            spell_id: spell.id.clone(),
+            name: spell.name.clone(),
+            level: spell.level,
+            casting_time: SpellSheet::describe_casting_time(spell.casting_time).to_string(),
+            range: spell.range.to_string(),
+            range_in_feet: spell.range.in_feet(),
+            targeting,
+            additional_targets_per_level: if spell.is_cantrip() {
+                0
+            } else {
+                spell.scaling.additional_targets
+            },
+            resolution: match spell.resolution {
+                SpellResolution::Automatic => String::new(),
+                SpellResolution::AttackRoll { .. } => format!(
+                    "{:+} to hit",
+                    spellcasting
+                        .attack_bonus(&stat_block.ability_scores, stat_block.proficiency_bonus)
+                ),
+                SpellResolution::SavingThrow {
+                    ability,
+                    is_damage_halved_on_success,
+                    ..
+                } => {
+                    let half: &str = if is_damage_halved_on_success {
+                        ", half on a success"
+                    } else {
+                        ""
+                    };
+                    format!("DC {difficulty_class} {ability} save{half}")
+                }
+            },
+            effects: Effect::describe_all(&effects),
+            is_concentration: spell.duration.is_concentration(),
+            is_castable_in_battle: spell.casting_time != CastingTime::LongerThanATurn,
+            is_run_by_hand: effects.is_empty(),
+        }
+    }
+}

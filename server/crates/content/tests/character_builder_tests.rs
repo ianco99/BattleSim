@@ -356,3 +356,34 @@ fn choices_that_break_the_rules_are_refused() {
         Err(CharacterProblem::OptionNotOffered { .. })
     ));
 }
+
+#[test]
+fn a_character_cannot_have_more_options_or_spells_than_its_level_allows() {
+    let workshop: Workshop = Workshop::open(Edition::Srd51);
+    let mut fighter: CharacterChoices =
+        Workshop::choices("human", "fighter", 1, [15, 14, 13, 12, 10, 8]);
+    fighter.option_ids = ids(&["fighting-style-defense", "fighting-style-dueling"]);
+    assert!(matches!(
+        workshop.build(&fighter),
+        Err(CharacterProblem::TooManyOptions {
+            chosen_count: 2,
+            allowed_count: 1,
+            ..
+        })
+    ));
+    fighter.level = 10;
+    assert!(workshop.build(&fighter).is_ok());
+
+    let mut sorcerer: CharacterChoices =
+        Workshop::choices("human", "sorcerer", 1, [8, 14, 13, 12, 10, 15]);
+    sorcerer.spell_ids = ids(&["shield", "sleep", "magic-missile"]);
+    assert_eq!(
+        workshop.build(&sorcerer),
+        Err(CharacterProblem::TooManySpells {
+            chosen_count: 3,
+            allowed_count: 2
+        })
+    );
+    sorcerer.level = 2;
+    assert!(workshop.build(&sorcerer).is_ok());
+}

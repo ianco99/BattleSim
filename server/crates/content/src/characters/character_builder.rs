@@ -12,9 +12,10 @@ use rules::spells::{Spell, SpellSlots, Spellcasting};
 
 use crate::ContentLibrary;
 use crate::characters::{
-    BackgroundDefinition, CharacterChoices, CharacterFeature, CharacterGrants, CharacterNumbers,
-    CharacterProblem, CharacterSheet, ClassDefinition, ClassSpellcasting, FeatureDefinition,
-    FeatureOptions, Formula, Grant, GrantTemplate, SpeciesDefinition,
+    BackgroundDefinition, CharacterAllowances, CharacterChoices, CharacterFeature, CharacterGrants,
+    CharacterNumbers, CharacterProblem, CharacterSheet, ClassDefinition, ClassSpellcasting,
+    FeatureDefinition, FeatureOptions, Formula, Grant, GrantTemplate, OfferedOption, OptionGroup,
+    SpeciesDefinition,
 };
 use crate::equipment::{ArmorCategory, ArmorDefinition, WeaponDefinition, WeaponWielder};
 use crate::spells::SpellDefinition;
@@ -77,6 +78,7 @@ impl<'a> CharacterBuilder<'a> {
         let ability_scores: AbilityScores = self.ability_scores()?;
         let numbers: CharacterNumbers = self.numbers_with(ability_scores);
         let grants: CharacterGrants = self.collect_grants(&numbers)?;
+        self.check_options(&grants)?;
         let skill_proficiencies: Vec<SkillProficiency> = self.skill_proficiencies(&grants)?;
         let armor: Option<&ArmorDefinition> = self.worn_armor(&grants)?;
         let attacks: Vec<AttackDefinition> = self.create_attacks(&numbers, &grants)?;
@@ -116,6 +118,83 @@ impl<'a> CharacterBuilder<'a> {
             stat_block,
             features: grants.features,
         })
+    }
+
+    pub fn allowances(&self) -> Result<CharacterAllowances, CharacterProblem> {
+        let ability_scores: AbilityScores = self
+            .ability_scores()
+            .unwrap_or(self.choices.base_ability_scores);
+        let numbers: CharacterNumbers = self.numbers_with(ability_scores);
+        let grants: CharacterGrants = self.collect_grants(&numbers)?;
+        let mut allowances: CharacterAllowances = CharacterAllowances {
+            ability_score_points: grants.ability_score_points(),
+            ability_score_maximum: grants.ability_score_maximum(),
+            granted_skills: grants.proficient_skills(),
+            class_skills: self.class.skill_choices.skills.clone(),
+            class_skill_count: self.class.skill_choices.count,
+            free_skill_count: grants.free_skill_choice_count(),
+            expertise_count: grants.expertise_count(),
+            option_groups: grants.option_groups.clone(),
+            trained_weapon_ids: self.trained_weapon_ids(&grants),
+            trained_armor_ids: self.trained_armor_ids(&grants),
+            can_use_shield: grants.is_trained_with_armor(ArmorCategory::Shield),
+            mastered_weapon_count: self.mastered_weapon_count(&numbers)?,
+            cantrip_count: 0,
+            prepared_spell_count: 0,
+            highest_spell_level: 0,
+            offered_spell_ids: Vec::new(),
+            always_prepared_spell_ids: Vec::new(),
+        };
+        if let Some(class_spellcasting) = &self.class.spellcasting {
+            allowances.cantrip_count =
+                CharacterBuilder::evaluate_count(&class_spellcasting.cantrips_formula, &numbers)?;
+            allowances.prepared_spell_count = CharacterBuilder::evaluate_count(
+                &class_spellcasting.prepared_spells_formula,
+                &numbers,
+            )?;
+            allowances.highest_spell_level =
+                class_spellcasting.highest_spell_level_at(numbers.level);
+            allowances.offered_spell_ids =
+                self.offered_spell_ids(&grants, allowances.highest_spell_level);
+            allowances.always_prepared_spell_ids = grants.granted_spell_ids_at(numbers.level);
+        }
+        Ok(allowances)
+    }
+
+    fn trained_weapon_ids(&self, grants: &CharacterGrants) -> Vec<String> {
+        let mut trained_weapon_ids: Vec<String> = Vec::new();
+        for weapon in self.library.weapons() {
+            if grants.is_trained_with_weapon(weapon) {
+                trained_weapon_ids.push(weapon.id.clone());
+            }
+        }
+        trained_weapon_ids
+    }
+
+    fn trained_armor_ids(&self, grants: &CharacterGrants) -> Vec<String> {
+        let mut trained_armor_ids: Vec<String> = Vec::new();
+        for armor in self.library.armors() {
+            if armor.category != ArmorCategory::Shield
+                && grants.is_trained_with_armor(armor.category)
+            {
+                trained_armor_ids.push(armor.id.clone());
+            }
+        }
+        trained_armor_ids
+    }
+
+    fn offered_spell_ids(&self, grants: &CharacterGrants, highest_level: u32) -> Vec<String> {
+        let mut offered_spell_ids: Vec<String> = Vec::new();
+        for spell in self.library.spells() {
+            if spell.level <= highest_level && self.is_on_spell_list(spell, grants) {
+                offered_spell_ids.push(spell.id.clone());
+            }
+        }
+        offered_spell_ids
+    }
+
+    fn is_on_spell_list(&self, spell: &SpellDefinition, grants: &CharacterGrants) -> bool {
+        spell.class_ids.contains(&self.class.id) || grants.is_added_to_spell_list(&spell.id)
     }
 
     fn check_basics(&self) -> Result<(), CharacterProblem> {
@@ -216,7 +295,6 @@ impl<'a> CharacterBuilder<'a> {
         }
         features.extend(&self.class.features);
 
-        let mut offered_option_ids: BTreeSet<&str> = BTreeSet::new();
         for feature in features {
             if feature.level > self.choices.level {
                 continue;
@@ -230,19 +308,9 @@ impl<'a> CharacterBuilder<'a> {
             CharacterBuilder::add_grants(&mut character_grants, &feature.grants, numbers)?;
             if let Some(options) = &feature.options {
                 self.add_chosen_options(&mut character_grants, feature, options, numbers)?;
-                for choice in &options.choices {
-                    offered_option_ids.insert(&choice.id);
-                }
             }
         }
 
-        for option_id in &self.choices.option_ids {
-            if !offered_option_ids.contains(option_id.as_str()) {
-                return Err(CharacterProblem::OptionNotOffered {
-                    option_id: option_id.clone(),
-                });
-            }
-        }
         Ok(character_grants)
     }
 
@@ -266,12 +334,22 @@ impl<'a> CharacterBuilder<'a> {
         options: &FeatureOptions,
         numbers: &CharacterNumbers,
     ) -> Result<(), CharacterProblem> {
-        let mut chosen_count: u32 = 0;
+        let mut option_group: OptionGroup = OptionGroup {
+            feature_name: feature.display_name.clone(),
+            allowed_count: CharacterBuilder::evaluate_count(&options.count_formula, numbers)?,
+            chosen_count: 0,
+            choices: Vec::new(),
+        };
         for choice in &options.choices {
+            option_group.choices.push(OfferedOption {
+                id: choice.id.clone(),
+                display_name: choice.display_name.clone(),
+                summary: choice.summary.clone(),
+            });
             if !self.choices.option_ids.contains(&choice.id) {
                 continue;
             }
-            chosen_count += 1;
+            option_group.chosen_count += 1;
             character_grants.features.push(CharacterFeature {
                 display_name: choice.display_name.clone(),
                 summary: choice.summary.clone(),
@@ -280,14 +358,30 @@ impl<'a> CharacterBuilder<'a> {
             });
             CharacterBuilder::add_grants(character_grants, &choice.grants, numbers)?;
         }
+        character_grants.option_groups.push(option_group);
+        Ok(())
+    }
 
-        let allowed_count: u32 = CharacterBuilder::evaluate_count(&options.count_formula, numbers)?;
-        if chosen_count > allowed_count {
-            return Err(CharacterProblem::TooManyOptions {
-                feature_name: feature.display_name.clone(),
-                chosen_count,
-                allowed_count,
-            });
+    fn check_options(&self, grants: &CharacterGrants) -> Result<(), CharacterProblem> {
+        let mut offered_option_ids: BTreeSet<&str> = BTreeSet::new();
+        for option_group in &grants.option_groups {
+            if option_group.chosen_count > option_group.allowed_count {
+                return Err(CharacterProblem::TooManyOptions {
+                    feature_name: option_group.feature_name.clone(),
+                    chosen_count: option_group.chosen_count,
+                    allowed_count: option_group.allowed_count,
+                });
+            }
+            for choice in &option_group.choices {
+                offered_option_ids.insert(&choice.id);
+            }
+        }
+        for option_id in &self.choices.option_ids {
+            if !offered_option_ids.contains(option_id.as_str()) {
+                return Err(CharacterProblem::OptionNotOffered {
+                    option_id: option_id.clone(),
+                });
+            }
         }
         Ok(())
     }
@@ -493,11 +587,15 @@ impl<'a> CharacterBuilder<'a> {
         Ok(weapons)
     }
 
+    fn mastered_weapon_count(&self, numbers: &CharacterNumbers) -> Result<u32, CharacterProblem> {
+        match &self.class.weapon_mastery_formula {
+            Some(formula) => CharacterBuilder::evaluate_count(formula, numbers),
+            None => Ok(0),
+        }
+    }
+
     fn check_mastered_weapons(&self, numbers: &CharacterNumbers) -> Result<(), CharacterProblem> {
-        let allowed_count: u32 = match &self.class.weapon_mastery_formula {
-            Some(formula) => CharacterBuilder::evaluate_count(formula, numbers)?,
-            None => 0,
-        };
+        let allowed_count: u32 = self.mastered_weapon_count(numbers)?;
         let chosen_count: u32 =
             u32::try_from(self.choices.mastered_weapon_ids.len()).unwrap_or(u32::MAX);
         if chosen_count > allowed_count {
@@ -750,8 +848,7 @@ impl<'a> CharacterBuilder<'a> {
                 continue;
             }
             let spell: &SpellDefinition = self.require_spell(spell_id)?;
-            if !spell.class_ids.contains(&self.class.id) && !grants.is_added_to_spell_list(spell_id)
-            {
+            if !self.is_on_spell_list(spell, grants) {
                 return Err(CharacterProblem::SpellNotOnClassList {
                     spell_name: spell.display_name.clone(),
                 });

@@ -5,8 +5,8 @@ use rules::actions::{ActionAim, SpecialActionCost, SpecialActionDefinition};
 use rules::attacks::{AttackBonus, AttackFilter, AttackRange, DamageType};
 use rules::battlefields::Position;
 use rules::combat::{BattleEvent, DungeonMasterCommand, Intent, RuleViolation};
-use rules::combatants::{Ability, CombatantID, StatBlock};
-use rules::conditions::{Condition, ConditionKind};
+use rules::combatants::{Ability, CombatantID, SavingThrow, StatBlock};
+use rules::conditions::{Condition, ConditionDuration, ConditionKind};
 use rules::dice::{AdvantageState, D20Roll, DiceExpression};
 use rules::effects::{Effect, EffectDuration, EffectEndTrigger, LastingEffect, TurnMoment};
 use rules::rulesets::Edition;
@@ -460,4 +460,53 @@ fn a_ranged_filter_only_strengthens_ranged_attacks() {
     showdown.use_on_oneself(0).unwrap();
     showdown.attack_with(showdown.caster_id, showdown.other_ids[0]);
     assert_eq!(showdown.damage_taken_by(showdown.other_ids[0]), 9);
+}
+
+fn saving_throw_total_of(showdown: &mut Showdown) -> i64 {
+    let events: Vec<BattleEvent> = showdown
+        .use_special_action(showdown.caster_id, 1, ActionAim::Oneself)
+        .unwrap();
+    for event in events {
+        if let BattleEvent::SavingThrowRolled {
+            saving_throw_total, ..
+        } = event
+        {
+            return saving_throw_total;
+        }
+    }
+    panic!("no saving throw was rolled");
+}
+
+#[test]
+fn a_bonus_on_one_kind_of_roll_leaves_the_other_kind_alone() {
+    let trial: SpecialActionDefinition = SpecialActionBuilder::new("Trial")
+        .on_oneself()
+        .cost(SpecialActionCost::Free)
+        .effect(Effect::RequireSavingThrow {
+            saving_throw: SavingThrow {
+                ability: Ability::Wisdom,
+                difficulty_class: 5,
+            },
+            failure_effects: vec![Effect::ApplyCondition {
+                condition: ConditionKind::Prone,
+                duration: ConditionDuration::UntilRemoved,
+            }],
+            is_damage_halved_on_success: false,
+        })
+        .build();
+    for (lasting_effect, expected_total) in [
+        (LastingEffect::AttackRollBonus { dice: dice("7") }, 10),
+        (LastingEffect::SavingThrowBonus { dice: dice("7") }, 17),
+    ] {
+        let mut showdown: Showdown = Showdown::start(
+            EDITION,
+            hero_with(free_power(lasting_effect).on_oneself()).special_action(trial.clone()),
+            vec![enemy_at(11)],
+            &[10],
+        );
+        showdown
+            .use_special_action(showdown.caster_id, 0, ActionAim::Oneself)
+            .unwrap();
+        assert_eq!(saving_throw_total_of(&mut showdown), expected_total);
+    }
 }

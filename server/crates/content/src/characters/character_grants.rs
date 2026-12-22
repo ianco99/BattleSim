@@ -1,11 +1,12 @@
 use rules::combatants::Skill;
 
-use crate::characters::{AbilityScoreIncrease, CharacterFeature, Grant};
+use crate::characters::{AbilityScoreIncrease, CharacterFeature, Grant, OptionGroup};
 use crate::equipment::{ArmorCategory, WeaponDefinition};
 
 #[derive(Clone, Debug, Default)]
 pub struct CharacterGrants {
     pub features: Vec<CharacterFeature>,
+    pub option_groups: Vec<OptionGroup>,
     pub grants: Vec<Grant>,
 }
 

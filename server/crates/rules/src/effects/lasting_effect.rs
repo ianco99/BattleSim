@@ -93,6 +93,15 @@ pub enum LastingEffect {
 
 impl LastingEffect {
     const DAMAGE_TYPE_SEPARATOR: &str = ", ";
+    const DESCRIPTION_SEPARATOR: &str = ", ";
+
+    pub fn describe_all(lasting_effects: &[LastingEffect]) -> String {
+        let mut descriptions: Vec<String> = Vec::new();
+        for lasting_effect in lasting_effects {
+            descriptions.push(lasting_effect.to_string());
+        }
+        descriptions.join(LastingEffect::DESCRIPTION_SEPARATOR)
+    }
 
     fn describe_damage_types(damage_types: &[DamageType]) -> String {
         let mut names: Vec<String> = Vec::new();

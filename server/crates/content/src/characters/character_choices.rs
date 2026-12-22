@@ -4,6 +4,7 @@ use serde::{Deserialize, Serialize};
 use crate::characters::AbilityScoreIncrease;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS), ts(export))]
 #[serde(deny_unknown_fields)]
 pub struct CharacterChoices {
     pub name: String,

@@ -1,3 +1,5 @@
+use std::fmt;
+
 use serde::{Deserialize, Serialize};
 
 use crate::actions::BasicAction;
@@ -66,6 +68,16 @@ pub enum Effect {
 }
 
 impl Effect {
+    const DESCRIPTION_SEPARATOR: &str = ", ";
+
+    pub fn describe_all(effects: &[Effect]) -> String {
+        let mut descriptions: Vec<String> = Vec::new();
+        for effect in effects {
+            descriptions.push(effect.to_string());
+        }
+        descriptions.join(Effect::DESCRIPTION_SEPARATOR)
+    }
+
     pub fn applicable_among<'effects>(
         effects: &'effects [Effect],
         target: &Combatant,
@@ -271,5 +283,62 @@ impl Effect {
             }
         }
         false
+    }
+}
+
+impl fmt::Display for Effect {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Effect::Damage { dice, damage_type } => write!(formatter, "{dice} {damage_type}"),
+            Effect::RolledDamage {
+                damage_roll,
+                damage_type,
+            } => write!(formatter, "{damage_roll} {damage_type}"),
+            Effect::Heal { dice } => write!(formatter, "heals {dice}"),
+            Effect::ApplyCondition { condition, .. } => write!(formatter, "{condition:?}"),
+            Effect::StartLastingEffects {
+                lasting_effect_group,
+            } => write!(
+                formatter,
+                "{} ({})",
+                LastingEffect::describe_all(&lasting_effect_group.effects),
+                lasting_effect_group.duration
+            ),
+            Effect::GrantTemporaryHitPoints { dice } => {
+                write!(formatter, "{dice} temporary hit points")
+            }
+            Effect::IncreaseMaximumHitPoints { amount } => {
+                write!(formatter, "+{amount} hit points and maximum")
+            }
+            Effect::HealFromResource { resource } => write!(formatter, "heals from {resource}"),
+            Effect::EndCondition { condition } => write!(formatter, "ends {condition:?}"),
+            Effect::GrantAction => write!(formatter, "one more action"),
+            Effect::TakeBasicAction { basic_action } => write!(formatter, "{basic_action}"),
+            Effect::GrantAttacks { attack_name, count } => {
+                write!(formatter, "{count} more attacks with {attack_name}")
+            }
+            Effect::MakeAttack { attack_name } => write!(formatter, "an attack with {attack_name}"),
+            Effect::Push { distance_in_feet } => write!(formatter, "pushed {distance_in_feet} ft"),
+            Effect::RequireSavingThrow {
+                saving_throw,
+                failure_effects,
+                is_damage_halved_on_success,
+            } => {
+                let success: &str = if *is_damage_halved_on_success {
+                    " (half damage on a success)"
+                } else {
+                    ""
+                };
+                write!(
+                    formatter,
+                    "{saving_throw} or {}{success}",
+                    Effect::describe_all(failure_effects)
+                )
+            }
+            Effect::OnlyIf {
+                requirement,
+                effects,
+            } => write!(formatter, "{} {requirement}", Effect::describe_all(effects)),
+        }
     }
 }

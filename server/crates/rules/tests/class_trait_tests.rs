@@ -227,54 +227,103 @@ fn relentless_endurance_saves_its_owner_once() {
     showdown.assert_replay_matches(EDITION);
 }
 
+fn does_the_aura_save_from_a_trip(
+    aura_side: u32,
+    friend_column: u32,
+    is_owner_unconscious: bool,
+) -> bool {
+    let trip: SpecialActionBuilder =
+        SpecialActionBuilder::new("Trip")
+            .range(60)
+            .effect(Effect::RequireSavingThrow {
+                saving_throw: SavingThrow {
+                    ability: Ability::Strength,
+                    difficulty_class: 12,
+                },
+                failure_effects: vec![Effect::ApplyCondition {
+                    condition: ConditionKind::Prone,
+                    duration: ConditionDuration::UntilRemoved,
+                }],
+                is_damage_halved_on_success: false,
+            });
+    let aura_owner: StatBlock = hero()
+        .creature_trait(CreatureTrait::AuraOfProtection {
+            bonus: 3,
+            radius_in_feet: 10,
+        })
+        .build();
+    let mut showdown: Showdown = Showdown::start(
+        EDITION,
+        hero().special_action(trip.build()),
+        vec![
+            on_side(aura_side, aura_owner, 20),
+            on_side(
+                Showdown::ENEMY_SIDE,
+                Showdown::sturdy("Friend"),
+                friend_column,
+            ),
+        ],
+        &[10],
+    );
+    let aura_owner_id: CombatantID = showdown.other_ids[0];
+    let friend_id: CombatantID = showdown.other_ids[1];
+    if is_owner_unconscious {
+        showdown.apply_condition(aura_owner_id, Condition::Unconscious);
+    }
+    showdown
+        .use_special_action(
+            showdown.caster_id,
+            0,
+            ActionAim::Creatures {
+                target_ids: vec![friend_id],
+            },
+        )
+        .unwrap();
+    !showdown.has_condition(friend_id, Condition::Prone)
+}
+
 #[test]
 fn an_aura_strengthens_the_saves_of_allies_close_to_its_owner() {
-    for (friend_column, is_saved) in [(12, true), (14, false)] {
-        let trip: SpecialActionBuilder =
-            SpecialActionBuilder::new("Trip")
-                .range(60)
-                .effect(Effect::RequireSavingThrow {
-                    saving_throw: SavingThrow {
-                        ability: Ability::Strength,
-                        difficulty_class: 12,
-                    },
-                    failure_effects: vec![Effect::ApplyCondition {
-                        condition: ConditionKind::Prone,
-                        duration: ConditionDuration::UntilRemoved,
-                    }],
-                    is_damage_halved_on_success: false,
-                });
+    assert!(does_the_aura_save_from_a_trip(
+        Showdown::ENEMY_SIDE,
+        18,
+        false
+    ));
+    assert!(!does_the_aura_save_from_a_trip(
+        Showdown::ENEMY_SIDE,
+        17,
+        false
+    ));
+    assert!(!does_the_aura_save_from_a_trip(
+        Showdown::CASTER_SIDE,
+        18,
+        false
+    ));
+    assert!(!does_the_aura_save_from_a_trip(
+        Showdown::ENEMY_SIDE,
+        18,
+        true
+    ));
+}
+
+#[test]
+fn some_creatures_only_regenerate_below_half_of_their_hit_points() {
+    for (damage_amount, expected_damage) in [(20, 20), (40, 30)] {
         let mut showdown: Showdown = Showdown::start(
             EDITION,
-            hero().creature_trait(CreatureTrait::AuraOfProtection {
-                bonus: 3,
-                radius_in_feet: 10,
+            hero().creature_trait(CreatureTrait::Regeneration {
+                amount: 10,
+                stopped_by: Vec::new(),
+                is_only_below_half: true,
             }),
-            vec![
-                on_side(
-                    Showdown::ENEMY_SIDE,
-                    hero().special_action(trip.build()).build(),
-                    20,
-                ),
-                friend_at(friend_column),
-            ],
-            &[10],
+            vec![enemy_at(11)],
+            &[],
         );
-        let enemy_id: CombatantID = showdown.other_ids[0];
-        let friend_id: CombatantID = showdown.other_ids[1];
-        showdown.end_turn_of(showdown.caster_id);
-        showdown
-            .use_special_action(
-                enemy_id,
-                0,
-                ActionAim::Creatures {
-                    target_ids: vec![friend_id],
-                },
-            )
-            .unwrap();
+        showdown.deal_damage(showdown.caster_id, damage_amount);
+        showdown.end_turns_until_the_caster_acts_again();
         assert_eq!(
-            !showdown.has_condition(friend_id, Condition::Prone),
-            is_saved
+            showdown.damage_taken_by(showdown.caster_id),
+            expected_damage
         );
     }
 }

@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::combatants::DeathSavingThrowOutcome;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "snake_case")]
 pub enum LifeState {
     Alive,

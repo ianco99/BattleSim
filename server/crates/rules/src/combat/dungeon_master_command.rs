@@ -7,6 +7,7 @@ use crate::combatants::CombatantID;
 use crate::conditions::Condition;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "snake_case")]
 pub enum DungeonMasterCommand {
     SetTurnOrder {

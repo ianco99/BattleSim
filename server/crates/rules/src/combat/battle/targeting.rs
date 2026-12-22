@@ -173,9 +173,7 @@ impl Battle {
         self.state.battlefield().check_position(toward)?;
         let own_position: Position = self.state.roster()[combatant_id].position();
         if toward == own_position {
-            return Err(RuleViolation::AimedAtOwnSpace {
-                combatant_id,
-            });
+            return Err(RuleViolation::AimedAtOwnSpace { combatant_id });
         }
         Ok(AreaOfEffect::new(
             shape,
