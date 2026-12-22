@@ -1,5 +1,7 @@
 use thiserror::Error;
 
+use crate::attacks::AttackRange;
+use crate::battlefields::{Position, PositionError};
 use crate::combatants::CombatantID;
 
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -22,6 +24,34 @@ pub enum RuleViolation {
     UnknownAttack {
         combatant_id: CombatantID,
         attack_index: usize,
+    },
+    #[error(transparent)]
+    InvalidPosition(#[from] PositionError),
+    #[error("The space at {position} is taken by combatant {occupant_id}")]
+    SpaceIsOccupied {
+        position: Position,
+        occupant_id: CombatantID,
+    },
+    #[error("Combatant {combatant_id} was given a path that goes nowhere")]
+    PathGoesNowhere { combatant_id: CombatantID },
+    #[error("Combatant {blocker_id} blocks the way at {position}")]
+    MovementBlocked {
+        blocker_id: CombatantID,
+        position: Position,
+    },
+    #[error(
+        "Combatant {combatant_id} needs {movement_cost_in_feet} ft of movement but has {remaining_movement_in_feet} ft left"
+    )]
+    NotEnoughMovement {
+        combatant_id: CombatantID,
+        movement_cost_in_feet: u32,
+        remaining_movement_in_feet: u32,
+    },
+    #[error("Combatant {target_id} is {distance_in_feet} ft away, beyond {attack_range}")]
+    TargetOutOfRange {
+        target_id: CombatantID,
+        distance_in_feet: u32,
+        attack_range: AttackRange,
     },
     #[error("Combatant {target_id} is dead")]
     TargetIsDead { target_id: CombatantID },

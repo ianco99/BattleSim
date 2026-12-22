@@ -1,14 +1,21 @@
 mod fixtures;
 
 use fixtures::StatBlockBuilder;
+use rules::battlefields::{GridBattlefield, Position};
 use rules::combat::{Battle, DungeonMasterCommand, Intent, RuleViolation, TurnSlot};
 use rules::combatants::{CombatantID, SideID};
 use rules::dice::DiceRoller;
 use rules::ruleset::Ruleset;
 
+const GRID_COLUMNS: u32 = 20;
+const GRID_ROWS: u32 = 20;
 const HEROES: u32 = 0;
 const MONSTERS: u32 = 1;
 const UNKNOWN_COMBATANT: u32 = 99;
+
+fn cell(column: u32, row: u32) -> Position {
+    GridBattlefield::position_of_cell(column, row)
+}
 
 struct Party {
     battle: Battle,
@@ -22,17 +29,30 @@ impl Party {
         let mut die_results: Vec<u32> = vec![15, 15, 10];
         die_results.extend(extra_die_results);
 
-        let mut battle: Battle = Battle::new(Ruleset::Srd52, DiceRoller::preset(die_results));
+        let mut battle: Battle = Battle::new(
+            Ruleset::Srd52,
+            Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
+            DiceRoller::preset(die_results),
+        );
         let ana_id: CombatantID = battle
-            .add_combatant(SideID::new(HEROES), StatBlockBuilder::new("Ana").build())
+            .add_combatant(
+                SideID::new(HEROES),
+                StatBlockBuilder::new("Ana").build(),
+                cell(0, 0),
+            )
             .unwrap();
         let bo_id: CombatantID = battle
-            .add_combatant(SideID::new(HEROES), StatBlockBuilder::new("Bo").build())
+            .add_combatant(
+                SideID::new(HEROES),
+                StatBlockBuilder::new("Bo").build(),
+                cell(0, 1),
+            )
             .unwrap();
         let goblin_id: CombatantID = battle
             .add_combatant(
                 SideID::new(MONSTERS),
                 StatBlockBuilder::new("Goblin").hit_points(30).build(),
+                cell(1, 0),
             )
             .unwrap();
         battle.start().unwrap();
@@ -230,9 +250,17 @@ fn the_turn_order_must_list_every_combatant_exactly_once() {
 
 #[test]
 fn the_turn_order_cannot_be_set_before_the_battle_starts() {
-    let mut battle: Battle = Battle::new(Ruleset::Srd52, DiceRoller::preset(vec![]));
+    let mut battle: Battle = Battle::new(
+        Ruleset::Srd52,
+        Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
+        DiceRoller::preset(vec![]),
+    );
     let ana_id: CombatantID = battle
-        .add_combatant(SideID::new(HEROES), StatBlockBuilder::new("Ana").build())
+        .add_combatant(
+            SideID::new(HEROES),
+            StatBlockBuilder::new("Ana").build(),
+            cell(0, 0),
+        )
         .unwrap();
 
     assert_eq!(

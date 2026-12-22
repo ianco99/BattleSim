@@ -1,4 +1,5 @@
 use crate::attacks::{AttackBonus, DamageType};
+use crate::battlefields::Position;
 use crate::combat::TurnSlot;
 use crate::combatants::CombatantID;
 
@@ -6,6 +7,10 @@ use crate::combatants::CombatantID;
 pub enum DungeonMasterCommand {
     SetTurnOrder {
         turn_order: Vec<TurnSlot>,
+    },
+    PlaceCombatant {
+        combatant_id: CombatantID,
+        position: Position,
     },
     DealDamage {
         combatant_id: CombatantID,

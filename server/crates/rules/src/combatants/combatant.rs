@@ -1,5 +1,7 @@
 use crate::attacks::{AttackBonus, AttackDefinition};
+use crate::battlefields::{Battlefield, Position};
 use crate::combatants::{Ability, CombatantID, HitPoints, LifeState, SideID, StatBlock};
+use crate::ruleset::Ruleset;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Combatant {
@@ -8,10 +10,19 @@ pub struct Combatant {
     stat_block: StatBlock,
     hit_points: HitPoints,
     life_state: LifeState,
+    position: Position,
 }
 
 impl Combatant {
-    pub(crate) fn new(id: CombatantID, side_id: SideID, stat_block: StatBlock) -> Combatant {
+    //TODO: Space depends on creature size
+    pub const SPACE_IN_FEET: u32 = 5;
+
+    pub(crate) fn new(
+        id: CombatantID,
+        side_id: SideID,
+        stat_block: StatBlock,
+        position: Position,
+    ) -> Combatant {
         let hit_points: HitPoints = HitPoints::new(stat_block.maximum_hit_points);
         Combatant {
             id,
@@ -19,6 +30,7 @@ impl Combatant {
             stat_block,
             hit_points,
             life_state: LifeState::Conscious,
+            position,
         }
     }
 
@@ -46,8 +58,16 @@ impl Combatant {
         self.life_state
     }
 
+    pub fn position(&self) -> Position {
+        self.position
+    }
+
     pub fn armor_class(&self) -> u32 {
         self.stat_block.armor_class
+    }
+
+    pub fn speed_in_feet(&self) -> u32 {
+        self.stat_block.speed_in_feet
     }
 
     pub fn initiative_bonus(&self) -> i64 {
@@ -67,6 +87,23 @@ impl Combatant {
 
     pub fn is_conscious(&self) -> bool {
         self.life_state.is_conscious()
+    }
+
+    pub fn occupies_space_at(&self, position: Position, battlefield: &dyn Battlefield) -> bool {
+        self.life_state != LifeState::Dead
+            && battlefield.distance_in_feet(self.position, position) < Combatant::SPACE_IN_FEET
+    }
+
+    //TODO: Tiny creatures and creatures two sizes apart can be moved through
+    pub fn can_move_through_space_of(&self, occupant: &Combatant, ruleset: Ruleset) -> bool {
+        if occupant.side_id == self.side_id {
+            return true;
+        }
+
+        match ruleset {
+            Ruleset::Srd51 => false,
+            Ruleset::Srd52 => !occupant.is_conscious(),
+        }
     }
 
     pub fn life_state_after_damage(&self, amount: u32, is_critical_hit: bool) -> LifeState {
@@ -118,6 +155,10 @@ impl Combatant {
 
     pub(crate) fn set_life_state(&mut self, life_state: LifeState) {
         self.life_state = life_state;
+    }
+
+    pub(crate) fn set_position(&mut self, position: Position) {
+        self.position = position;
     }
 
     pub(crate) fn set_attack_bonus(&mut self, attack_index: usize, attack_bonus: AttackBonus) {

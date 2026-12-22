@@ -8,6 +8,7 @@ pub struct StatBlock {
     pub proficiency_bonus: u32,
     pub armor_class: u32,
     pub maximum_hit_points: u32,
+    pub speed_in_feet: u32,
     pub can_make_death_saving_throws: bool,
     pub attacks: Vec<AttackDefinition>,
 }

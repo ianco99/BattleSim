@@ -2,6 +2,7 @@ mod fixtures;
 
 use fixtures::StatBlockBuilder;
 use rules::attacks::DamageType;
+use rules::battlefields::{GridBattlefield, Position};
 use rules::combat::{
     Battle, BattleEvent, BattlePhase, DungeonMasterCommand, Intent, RuleViolation,
 };
@@ -9,9 +10,15 @@ use rules::combatants::{CombatantID, LifeState, SideID};
 use rules::dice::DiceRoller;
 use rules::ruleset::Ruleset;
 
+const GRID_COLUMNS: u32 = 20;
+const GRID_ROWS: u32 = 20;
 const HEROES: u32 = 0;
 const MONSTERS: u32 = 1;
 const BRANNOC_MAXIMUM_HIT_POINTS: u32 = 20;
+
+fn cell(column: u32, row: u32) -> Position {
+    GridBattlefield::position_of_cell(column, row)
+}
 
 struct Skirmish {
     battle: Battle,
@@ -25,7 +32,11 @@ impl Skirmish {
         let mut die_results: Vec<u32> = vec![10, 5, 20];
         die_results.extend(extra_die_results);
 
-        let mut battle: Battle = Battle::new(Ruleset::Srd51, DiceRoller::preset(die_results));
+        let mut battle: Battle = Battle::new(
+            Ruleset::Srd51,
+            Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
+            DiceRoller::preset(die_results),
+        );
         let brannoc_id: CombatantID = battle
             .add_combatant(
                 SideID::new(HEROES),
@@ -33,6 +44,7 @@ impl Skirmish {
                     .hit_points(BRANNOC_MAXIMUM_HIT_POINTS)
                     .makes_death_saving_throws()
                     .build(),
+                cell(0, 0),
             )
             .unwrap();
         let aldric_id: CombatantID = battle
@@ -42,12 +54,14 @@ impl Skirmish {
                     .hit_points(50)
                     .makes_death_saving_throws()
                     .build(),
+                cell(0, 1),
             )
             .unwrap();
         let grukk_id: CombatantID = battle
             .add_combatant(
                 SideID::new(MONSTERS),
                 StatBlockBuilder::new("Grukk").hit_points(50).build(),
+                cell(1, 0),
             )
             .unwrap();
         battle.start().unwrap();

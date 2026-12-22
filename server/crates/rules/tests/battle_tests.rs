@@ -2,6 +2,7 @@ mod fixtures;
 
 use fixtures::StatBlockBuilder;
 use rules::attacks::{AttackBonus, AttackOutcome};
+use rules::battlefields::{GridBattlefield, Position};
 use rules::combat::{
     Battle, BattleEvent, BattlePhase, DungeonMasterCommand, Intent, RuleViolation, TurnSlot,
 };
@@ -9,11 +10,21 @@ use rules::combatants::{Ability, CombatantID, LifeState, SideID};
 use rules::dice::DiceRoller;
 use rules::ruleset::Ruleset;
 
+const GRID_COLUMNS: u32 = 20;
+const GRID_ROWS: u32 = 20;
 const HEROES: u32 = 0;
 const MONSTERS: u32 = 1;
 
+fn cell(column: u32, row: u32) -> Position {
+    GridBattlefield::position_of_cell(column, row)
+}
+
 fn battle_with_preset_dice(die_results: Vec<u32>) -> Battle {
-    Battle::new(Ruleset::Srd52, DiceRoller::preset(die_results))
+    Battle::new(
+        Ruleset::Srd52,
+        Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
+        DiceRoller::preset(die_results),
+    )
 }
 
 fn attack_outcome_in(events: &[BattleEvent]) -> Option<AttackOutcome> {
@@ -72,10 +83,18 @@ fn attack_with_first_weapon(attacker_id: CombatantID, target_id: CombatantID) ->
 fn starting_requires_combatants_on_two_sides() {
     let mut battle: Battle = battle_with_preset_dice(vec![]);
     battle
-        .add_combatant(SideID::new(HEROES), StatBlockBuilder::new("Ana").build())
+        .add_combatant(
+            SideID::new(HEROES),
+            StatBlockBuilder::new("Ana").build(),
+            cell(0, 0),
+        )
         .unwrap();
     battle
-        .add_combatant(SideID::new(HEROES), StatBlockBuilder::new("Bo").build())
+        .add_combatant(
+            SideID::new(HEROES),
+            StatBlockBuilder::new("Bo").build(),
+            cell(0, 1),
+        )
         .unwrap();
 
     assert_eq!(battle.start(), Err(RuleViolation::NotEnoughSides));
@@ -88,18 +107,21 @@ fn initiative_orders_by_total_then_initiative_bonus_then_join_order() {
         .add_combatant(
             SideID::new(HEROES),
             StatBlockBuilder::new("Plodding").build(),
+            cell(0, 0),
         )
         .unwrap();
     let nimble_id: CombatantID = battle
         .add_combatant(
             SideID::new(MONSTERS),
             StatBlockBuilder::new("Nimble").dexterity(14).build(),
+            cell(1, 0),
         )
         .unwrap();
     let also_nimble_id: CombatantID = battle
         .add_combatant(
             SideID::new(MONSTERS),
             StatBlockBuilder::new("Also Nimble").dexterity(14).build(),
+            cell(1, 1),
         )
         .unwrap();
     battle.start().unwrap();
@@ -125,6 +147,7 @@ fn a_natural_twenty_is_a_critical_hit_that_doubles_the_damage_dice() {
         .add_combatant(
             SideID::new(HEROES),
             StatBlockBuilder::new("Attacker").build(),
+            cell(0, 0),
         )
         .unwrap();
     let defender_id: CombatantID = battle
@@ -134,6 +157,7 @@ fn a_natural_twenty_is_a_critical_hit_that_doubles_the_damage_dice() {
                 .armor_class(30)
                 .hit_points(50)
                 .build(),
+            cell(1, 0),
         )
         .unwrap();
     battle.start().unwrap();
@@ -156,12 +180,14 @@ fn a_natural_one_misses_even_when_the_total_beats_armor_class() {
             StatBlockBuilder::new("Attacker")
                 .set_attack_bonus(50)
                 .build(),
+            cell(0, 0),
         )
         .unwrap();
     let defender_id: CombatantID = battle
         .add_combatant(
             SideID::new(MONSTERS),
             StatBlockBuilder::new("Defender").hit_points(50).build(),
+            cell(1, 0),
         )
         .unwrap();
     battle.start().unwrap();
@@ -184,6 +210,7 @@ fn an_attack_total_equal_to_armor_class_hits() {
             StatBlockBuilder::new("Attacker")
                 .set_attack_bonus(5)
                 .build(),
+            cell(0, 0),
         )
         .unwrap();
     let defender_id: CombatantID = battle
@@ -193,6 +220,7 @@ fn an_attack_total_equal_to_armor_class_hits() {
                 .armor_class(15)
                 .hit_points(50)
                 .build(),
+            cell(1, 0),
         )
         .unwrap();
     battle.start().unwrap();
@@ -214,12 +242,14 @@ fn an_attack_total_below_armor_class_misses() {
             StatBlockBuilder::new("Attacker")
                 .set_attack_bonus(5)
                 .build(),
+            cell(0, 0),
         )
         .unwrap();
     let defender_id: CombatantID = battle
         .add_combatant(
             SideID::new(MONSTERS),
             StatBlockBuilder::new("Defender").armor_class(15).build(),
+            cell(1, 0),
         )
         .unwrap();
     battle.start().unwrap();
@@ -246,12 +276,14 @@ fn a_calculated_attack_bonus_adds_the_ability_modifier_and_proficiency() {
                     extra_bonus: 1,
                 })
                 .build(),
+            cell(0, 0),
         )
         .unwrap();
     let defender_id: CombatantID = battle
         .add_combatant(
             SideID::new(MONSTERS),
             StatBlockBuilder::new("Defender").hit_points(50).build(),
+            cell(1, 0),
         )
         .unwrap();
     battle.start().unwrap();
@@ -272,12 +304,14 @@ fn the_dungeon_master_can_change_an_attack_bonus() {
             StatBlockBuilder::new("Attacker")
                 .set_attack_bonus(2)
                 .build(),
+            cell(0, 0),
         )
         .unwrap();
     let defender_id: CombatantID = battle
         .add_combatant(
             SideID::new(MONSTERS),
             StatBlockBuilder::new("Defender").hit_points(50).build(),
+            cell(1, 0),
         )
         .unwrap();
 
@@ -314,12 +348,14 @@ fn a_second_attack_in_the_same_turn_is_rejected_and_records_nothing() {
         .add_combatant(
             SideID::new(HEROES),
             StatBlockBuilder::new("Attacker").build(),
+            cell(0, 0),
         )
         .unwrap();
     let defender_id: CombatantID = battle
         .add_combatant(
             SideID::new(MONSTERS),
             StatBlockBuilder::new("Defender").armor_class(15).build(),
+            cell(1, 0),
         )
         .unwrap();
     battle.start().unwrap();
@@ -347,12 +383,14 @@ fn acting_out_of_turn_is_rejected() {
         .add_combatant(
             SideID::new(HEROES),
             StatBlockBuilder::new("Attacker").build(),
+            cell(0, 0),
         )
         .unwrap();
     let defender_id: CombatantID = battle
         .add_combatant(
             SideID::new(MONSTERS),
             StatBlockBuilder::new("Defender").build(),
+            cell(1, 0),
         )
         .unwrap();
     battle.start().unwrap();
@@ -380,12 +418,14 @@ fn dropping_the_last_enemy_to_zero_hit_points_ends_the_battle() {
         .add_combatant(
             SideID::new(HEROES),
             StatBlockBuilder::new("Attacker").build(),
+            cell(0, 0),
         )
         .unwrap();
     let defender_id: CombatantID = battle
         .add_combatant(
             SideID::new(MONSTERS),
             StatBlockBuilder::new("Defender").hit_points(5).build(),
+            cell(1, 0),
         )
         .unwrap();
     battle.start().unwrap();
@@ -427,12 +467,14 @@ fn turns_skip_dead_combatants_and_a_new_round_starts_after_the_last_turn() {
         .add_combatant(
             SideID::new(HEROES),
             StatBlockBuilder::new("Hero").hit_points(50).build(),
+            cell(0, 0),
         )
         .unwrap();
     let weak_goblin_id: CombatantID = battle
         .add_combatant(
             SideID::new(MONSTERS),
             StatBlockBuilder::new("Weak Goblin").hit_points(5).build(),
+            cell(1, 0),
         )
         .unwrap();
     let strong_goblin_id: CombatantID = battle
@@ -441,6 +483,7 @@ fn turns_skip_dead_combatants_and_a_new_round_starts_after_the_last_turn() {
             StatBlockBuilder::new("Strong Goblin")
                 .hit_points(50)
                 .build(),
+            cell(1, 1),
         )
         .unwrap();
     battle.start().unwrap();
@@ -483,7 +526,11 @@ fn turns_skip_dead_combatants_and_a_new_round_starts_after_the_last_turn() {
 
 #[test]
 fn replaying_the_event_log_rebuilds_the_same_battle() {
-    let mut battle: Battle = Battle::new(Ruleset::Srd51, DiceRoller::seeded(7));
+    let mut battle: Battle = Battle::new(
+        Ruleset::Srd51,
+        Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
+        DiceRoller::seeded(7),
+    );
     let hero_id: CombatantID = battle
         .add_combatant(
             SideID::new(HEROES),
@@ -493,6 +540,7 @@ fn replaying_the_event_log_rebuilds_the_same_battle() {
                 .set_attack_bonus(5)
                 .makes_death_saving_throws()
                 .build(),
+            cell(0, 0),
         )
         .unwrap();
     let monster_id: CombatantID = battle
@@ -503,6 +551,7 @@ fn replaying_the_event_log_rebuilds_the_same_battle() {
                 .hit_points(30)
                 .set_attack_bonus(4)
                 .build(),
+            cell(1, 0),
         )
         .unwrap();
     battle.start().unwrap();
@@ -527,8 +576,12 @@ fn replaying_the_event_log_rebuilds_the_same_battle() {
             .unwrap();
     }
 
-    let replayed_battle: Battle =
-        Battle::replay(Ruleset::Srd51, DiceRoller::seeded(0), battle.event_log());
+    let replayed_battle: Battle = Battle::replay(
+        Ruleset::Srd51,
+        Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
+        DiceRoller::seeded(0),
+        battle.event_log(),
+    );
 
     assert_eq!(replayed_battle.event_log(), battle.event_log());
     assert_eq!(replayed_battle.phase(), battle.phase());

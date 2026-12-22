@@ -1,15 +1,23 @@
+mod event_printer;
+mod skirmish_director;
+
 use std::env;
 
-use rules::attacks::{AttackBonus, AttackDefinition, DamageType};
-use rules::combat::{Battle, BattleEvent, BattlePhase, DungeonMasterCommand, Intent, TurnSlot};
+use event_printer::EventPrinter;
+use rules::attacks::{AttackBonus, AttackDefinition, AttackRange, DamageType};
+use rules::battlefields::GridBattlefield;
+use rules::combat::{Battle, DungeonMasterCommand, TurnSlot};
 use rules::combatants::{Ability, AbilityScores, CombatantID, SideID, StatBlock};
 use rules::dice::{DiceExpression, DiceRoller};
 use rules::ruleset::Ruleset;
+use skirmish_director::SkirmishDirector;
 
-const DEFAULT_SEED: u64 = 7;
+const DEFAULT_SEED: u64 = 17;
 const SEED_ARGUMENT: &str = "--seed";
 const HEROES: u32 = 0;
 const MONSTERS: u32 = 1;
+const GRID_COLUMNS: u32 = 14;
+const GRID_ROWS: u32 = 7;
 
 fn main() {
     let mut seed: u64 = DEFAULT_SEED;
@@ -25,22 +33,16 @@ fn main() {
         }
     }
 
-    let print_events = |battle: &Battle, events: &[BattleEvent]| {
-        for event in events {
-            match event {
-                BattleEvent::ActionUsed { .. } => continue,
-                BattleEvent::TurnSlotStarted { combatant_ids, .. } if combatant_ids.len() == 1 => {
-                    continue;
-                }
-                BattleEvent::RoundStarted { .. } => println!(),
-                _ => {}
-            }
-            println!("{}", event.describe(battle));
-        }
-    };
-
-    let mut battle: Battle = Battle::new(Ruleset::Srd52, DiceRoller::seeded(seed));
-    println!("Skirmish with seed {seed} using {}", battle.ruleset());
+    let mut battle: Battle = Battle::new(
+        Ruleset::Srd52,
+        Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
+        DiceRoller::seeded(seed),
+    );
+    let mut event_printer: EventPrinter = EventPrinter::new();
+    println!(
+        "Skirmish with seed {seed} using {} on a {GRID_COLUMNS} by {GRID_ROWS} grid",
+        battle.ruleset()
+    );
     println!();
 
     let aldric_id: CombatantID = battle
@@ -59,9 +61,11 @@ fn main() {
                 proficiency_bonus: 2,
                 armor_class: 18,
                 maximum_hit_points: 22,
+                speed_in_feet: 30,
                 can_make_death_saving_throws: true,
                 attacks: vec![AttackDefinition {
                     name: String::from("Longsword"),
+                    range: AttackRange::Melee { reach_in_feet: 5 },
                     attack_bonus: AttackBonus::Calculated {
                         ability: Ability::Strength,
                         is_proficient: true,
@@ -71,6 +75,7 @@ fn main() {
                     damage_type: DamageType::Slashing,
                 }],
             },
+            GridBattlefield::position_of_cell(0, 2),
         )
         .expect("a battle in setup accepts combatants");
 
@@ -90,9 +95,11 @@ fn main() {
                 proficiency_bonus: 2,
                 armor_class: 16,
                 maximum_hit_points: 20,
+                speed_in_feet: 25,
                 can_make_death_saving_throws: true,
                 attacks: vec![AttackDefinition {
                     name: String::from("Warhammer"),
+                    range: AttackRange::Melee { reach_in_feet: 5 },
                     attack_bonus: AttackBonus::Calculated {
                         ability: Ability::Strength,
                         is_proficient: true,
@@ -102,6 +109,7 @@ fn main() {
                     damage_type: DamageType::Bludgeoning,
                 }],
             },
+            GridBattlefield::position_of_cell(0, 4),
         )
         .expect("a battle in setup accepts combatants");
 
@@ -121,14 +129,17 @@ fn main() {
                 proficiency_bonus: 2,
                 armor_class: 13,
                 maximum_hit_points: 34,
+                speed_in_feet: 30,
                 can_make_death_saving_throws: false,
                 attacks: vec![AttackDefinition {
                     name: String::from("Greataxe"),
+                    range: AttackRange::Melee { reach_in_feet: 5 },
                     attack_bonus: AttackBonus::Set { value: 6 },
                     damage: DiceExpression::parse("1d12+4").expect("valid dice expression"),
                     damage_type: DamageType::Slashing,
                 }],
             },
+            GridBattlefield::position_of_cell(11, 2),
         )
         .expect("a battle in setup accepts combatants");
 
@@ -148,21 +159,25 @@ fn main() {
                 proficiency_bonus: 2,
                 armor_class: 15,
                 maximum_hit_points: 7,
+                speed_in_feet: 30,
                 can_make_death_saving_throws: false,
                 attacks: vec![AttackDefinition {
-                    name: String::from("Scimitar"),
+                    name: String::from("Shortbow"),
+                    range: AttackRange::Ranged {
+                        normal_range_in_feet: 80,
+                        long_range_in_feet: 320,
+                    },
                     attack_bonus: AttackBonus::Set { value: 4 },
                     damage: DiceExpression::parse("1d6+2").expect("valid dice expression"),
-                    damage_type: DamageType::Slashing,
+                    damage_type: DamageType::Piercing,
                 }],
             },
+            GridBattlefield::position_of_cell(13, 5),
         )
         .expect("a battle in setup accepts combatants");
 
-    print_events(&battle, battle.event_log());
-
-    let start_events: Vec<BattleEvent> = battle.start().expect("both sides are present");
-    print_events(&battle, &start_events);
+    battle.start().expect("both sides are present");
+    event_printer.print_new_events(&battle);
 
     let mut turn_order_with_heroes_together: Vec<TurnSlot> = Vec::new();
     let mut has_placed_heroes: bool = false;
@@ -178,61 +193,12 @@ fn main() {
 
     println!();
     println!("The DM lets the heroes act together");
-    let turn_order_events: Vec<BattleEvent> = battle
+    battle
         .submit_dungeon_master_command(DungeonMasterCommand::SetTurnOrder {
             turn_order: turn_order_with_heroes_together,
         })
         .expect("every combatant is listed once");
-    print_events(&battle, &turn_order_events);
+    event_printer.print_new_events(&battle);
 
-    while let Some(active_turn) = battle.active_turns().first().copied() {
-        let attacker_id: CombatantID = active_turn.combatant_id();
-        let attacker_side_id: SideID = battle
-            .combatant(attacker_id)
-            .expect("the active combatant exists")
-            .side_id();
-
-        let mut target_id: Option<CombatantID> = None;
-        for combatant in battle.combatants() {
-            if combatant.side_id() != attacker_side_id && combatant.is_conscious() {
-                target_id = Some(combatant.id());
-                break;
-            }
-        }
-        let target_id: CombatantID = match target_id {
-            Some(target_id) => target_id,
-            None => break,
-        };
-
-        let attack_events: Vec<BattleEvent> = battle
-            .submit(Intent::Attack {
-                attacker_id,
-                target_id,
-                attack_index: 0,
-            })
-            .expect("the active combatant can attack");
-        print_events(&battle, &attack_events);
-
-        if battle.phase() != BattlePhase::InProgress {
-            break;
-        }
-
-        let end_turn_events: Vec<BattleEvent> = battle
-            .submit(Intent::EndTurn {
-                combatant_id: attacker_id,
-            })
-            .expect("the active combatant can end their turn");
-        print_events(&battle, &end_turn_events);
-    }
-
-    println!();
-    for combatant in battle.combatants() {
-        println!(
-            "{}: {}/{} HP, {}",
-            combatant.name(),
-            combatant.hit_points().current(),
-            combatant.hit_points().maximum(),
-            combatant.life_state()
-        );
-    }
+    SkirmishDirector::new(battle, event_printer).run();
 }

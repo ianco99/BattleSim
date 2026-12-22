@@ -1,4 +1,5 @@
 use crate::attacks::{AttackBonus, AttackOutcome, DamageType};
+use crate::battlefields::Position;
 use crate::combat::{Battle, TurnSlot};
 use crate::combatants::{CombatantID, DeathSavingThrowOutcome, LifeState, SideID, StatBlock};
 use crate::dice::{D20Roll, DiceRoll};
@@ -9,6 +10,11 @@ pub enum BattleEvent {
         combatant_id: CombatantID,
         side_id: SideID,
         stat_block: StatBlock,
+        position: Position,
+    },
+    CombatantPlaced {
+        combatant_id: CombatantID,
+        position: Position,
     },
     InitiativeRolled {
         combatant_id: CombatantID,
@@ -29,14 +35,28 @@ pub enum BattleEvent {
     },
     TurnStarted {
         combatant_id: CombatantID,
+        movement_in_feet: u32,
     },
     ActionUsed {
         combatant_id: CombatantID,
+    },
+    CombatantMoved {
+        combatant_id: CombatantID,
+        path: Vec<Position>,
+        destination: Position,
+        movement_cost_in_feet: u32,
+        remaining_movement_in_feet: u32,
+    },
+    Dashed {
+        combatant_id: CombatantID,
+        extra_movement_in_feet: u32,
+        remaining_movement_in_feet: u32,
     },
     AttackRolled {
         attacker_id: CombatantID,
         target_id: CombatantID,
         attack_index: usize,
+        distance_in_feet: u32,
         attack_roll: D20Roll,
         attack_bonus: i64,
         attack_total: i64,
@@ -86,10 +106,21 @@ impl BattleEvent {
             BattleEvent::CombatantJoined {
                 side_id,
                 stat_block,
+                position,
                 ..
             } => format!(
-                "{} joins side {side_id} (AC {}, {} HP)",
-                stat_block.name, stat_block.armor_class, stat_block.maximum_hit_points
+                "{} joins side {side_id} at {position} (AC {}, {} HP, speed {} ft)",
+                stat_block.name,
+                stat_block.armor_class,
+                stat_block.maximum_hit_points,
+                stat_block.speed_in_feet
+            ),
+            BattleEvent::CombatantPlaced {
+                combatant_id,
+                position,
+            } => format!(
+                "{} is placed at {position}",
+                battle.combatant_name(*combatant_id)
             ),
             BattleEvent::InitiativeRolled {
                 combatant_id,
@@ -118,23 +149,42 @@ impl BattleEvent {
                 "{} act together",
                 BattleEvent::describe_combatant_group(battle, combatant_ids)
             ),
-            BattleEvent::TurnStarted { combatant_id } => {
+            BattleEvent::TurnStarted { combatant_id, .. } => {
                 format!("{}'s turn", battle.combatant_name(*combatant_id))
             }
             BattleEvent::ActionUsed { combatant_id } => {
                 format!("{} takes an action", battle.combatant_name(*combatant_id))
             }
+            BattleEvent::CombatantMoved {
+                combatant_id,
+                destination,
+                movement_cost_in_feet,
+                remaining_movement_in_feet,
+                ..
+            } => format!(
+                "{} moves to {destination} for {movement_cost_in_feet} ft, {remaining_movement_in_feet} ft of movement left",
+                battle.combatant_name(*combatant_id)
+            ),
+            BattleEvent::Dashed {
+                combatant_id,
+                extra_movement_in_feet,
+                remaining_movement_in_feet,
+            } => format!(
+                "{} dashes for {extra_movement_in_feet} ft more, {remaining_movement_in_feet} ft of movement left",
+                battle.combatant_name(*combatant_id)
+            ),
             BattleEvent::AttackRolled {
                 attacker_id,
                 target_id,
                 attack_index,
+                distance_in_feet,
                 attack_roll,
                 attack_bonus,
                 attack_total,
                 target_armor_class,
                 outcome,
             } => format!(
-                "{} attacks {} with {}: d20 {attack_roll} {attack_bonus:+} = {attack_total} vs AC {target_armor_class}, {outcome}",
+                "{} attacks {} with {} from {distance_in_feet} ft: d20 {attack_roll} {attack_bonus:+} = {attack_total} vs AC {target_armor_class}, {outcome}",
                 battle.combatant_name(*attacker_id),
                 battle.combatant_name(*target_id),
                 battle.attack_name(*attacker_id, *attack_index)

@@ -1,4 +1,4 @@
-use rules::attacks::{AttackBonus, AttackDefinition, DamageType};
+use rules::attacks::{AttackBonus, AttackDefinition, AttackRange, DamageType};
 use rules::combatants::{AbilityScores, StatBlock};
 use rules::dice::DiceExpression;
 
@@ -22,9 +22,11 @@ impl StatBlockBuilder {
                 proficiency_bonus: 2,
                 armor_class: 10,
                 maximum_hit_points: 10,
+                speed_in_feet: 30,
                 can_make_death_saving_throws: false,
                 attacks: vec![AttackDefinition {
                     name: String::from("Longsword"),
+                    range: AttackRange::Melee { reach_in_feet: 5 },
                     attack_bonus: AttackBonus::Set { value: 0 },
                     damage: DiceExpression::parse("1d8+3").unwrap(),
                     damage_type: DamageType::Slashing,
@@ -40,6 +42,16 @@ impl StatBlockBuilder {
 
     pub fn hit_points(mut self, maximum_hit_points: u32) -> StatBlockBuilder {
         self.stat_block.maximum_hit_points = maximum_hit_points;
+        self
+    }
+
+    pub fn speed(mut self, speed_in_feet: u32) -> StatBlockBuilder {
+        self.stat_block.speed_in_feet = speed_in_feet;
+        self
+    }
+
+    pub fn attack_range(mut self, attack_range: AttackRange) -> StatBlockBuilder {
+        self.stat_block.attacks[0].range = attack_range;
         self
     }
 

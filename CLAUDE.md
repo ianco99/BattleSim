@@ -21,6 +21,7 @@ cargo build
 cargo test --workspace
 cargo fmt --all
 cargo clippy --workspace --all-targets -- -D warnings
+cargo run -p rules --example skirmish -- --seed 17
 cargo run -p api
 
 cd web

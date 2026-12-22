@@ -1,0 +1,55 @@
+use std::fmt;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum AttackRange {
+    Melee {
+        reach_in_feet: u32,
+    },
+    Ranged {
+        normal_range_in_feet: u32,
+        long_range_in_feet: u32,
+    },
+}
+
+impl AttackRange {
+    pub fn is_ranged(&self) -> bool {
+        match self {
+            AttackRange::Melee { .. } => false,
+            AttackRange::Ranged { .. } => true,
+        }
+    }
+
+    pub fn can_reach(&self, distance_in_feet: u32) -> bool {
+        match *self {
+            AttackRange::Melee { reach_in_feet } => distance_in_feet <= reach_in_feet,
+            AttackRange::Ranged {
+                long_range_in_feet, ..
+            } => distance_in_feet <= long_range_in_feet,
+        }
+    }
+
+    pub fn is_beyond_normal_range(&self, distance_in_feet: u32) -> bool {
+        match *self {
+            AttackRange::Melee { .. } => false,
+            AttackRange::Ranged {
+                normal_range_in_feet,
+                ..
+            } => distance_in_feet > normal_range_in_feet,
+        }
+    }
+}
+
+impl fmt::Display for AttackRange {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            AttackRange::Melee { reach_in_feet } => write!(formatter, "reach {reach_in_feet} ft"),
+            AttackRange::Ranged {
+                normal_range_in_feet,
+                long_range_in_feet,
+            } => write!(
+                formatter,
+                "range {normal_range_in_feet}/{long_range_in_feet} ft"
+            ),
+        }
+    }
+}
