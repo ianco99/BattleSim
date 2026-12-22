@@ -1,0 +1,128 @@
+use crate::attacks::{AttackBonus, AttackDefinition};
+use crate::combatants::{Ability, CombatantID, HitPoints, LifeState, SideID, StatBlock};
+
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Combatant {
+    id: CombatantID,
+    side_id: SideID,
+    stat_block: StatBlock,
+    hit_points: HitPoints,
+    life_state: LifeState,
+}
+
+impl Combatant {
+    pub(crate) fn new(id: CombatantID, side_id: SideID, stat_block: StatBlock) -> Combatant {
+        let hit_points: HitPoints = HitPoints::new(stat_block.maximum_hit_points);
+        Combatant {
+            id,
+            side_id,
+            stat_block,
+            hit_points,
+            life_state: LifeState::Conscious,
+        }
+    }
+
+    pub fn id(&self) -> CombatantID {
+        self.id
+    }
+
+    pub fn side_id(&self) -> SideID {
+        self.side_id
+    }
+
+    pub fn name(&self) -> &str {
+        &self.stat_block.name
+    }
+
+    pub fn stat_block(&self) -> &StatBlock {
+        &self.stat_block
+    }
+
+    pub fn hit_points(&self) -> HitPoints {
+        self.hit_points
+    }
+
+    pub fn life_state(&self) -> LifeState {
+        self.life_state
+    }
+
+    pub fn armor_class(&self) -> u32 {
+        self.stat_block.armor_class
+    }
+
+    pub fn initiative_bonus(&self) -> i64 {
+        self.stat_block.ability_scores.modifier(Ability::Dexterity)
+    }
+
+    pub fn attack(&self, attack_index: usize) -> Option<&AttackDefinition> {
+        self.stat_block.attacks.get(attack_index)
+    }
+
+    pub fn attack_bonus_for(&self, attack: &AttackDefinition) -> i64 {
+        attack.attack_bonus.value(
+            &self.stat_block.ability_scores,
+            self.stat_block.proficiency_bonus,
+        )
+    }
+
+    pub fn is_conscious(&self) -> bool {
+        self.life_state.is_conscious()
+    }
+
+    pub fn life_state_after_damage(&self, amount: u32, is_critical_hit: bool) -> LifeState {
+        if amount == 0 {
+            return self.life_state;
+        }
+
+        match self.life_state {
+            LifeState::Dead => LifeState::Dead,
+            LifeState::Conscious => {
+                if amount < self.hit_points.current() {
+                    return LifeState::Conscious;
+                }
+
+                let damage_beyond_zero: u32 = amount - self.hit_points.current();
+                if damage_beyond_zero >= self.hit_points.maximum()
+                    || !self.stat_block.can_make_death_saving_throws
+                {
+                    return LifeState::Dead;
+                }
+
+                LifeState::Dying {
+                    successes: 0,
+                    failures: 0,
+                }
+            }
+            LifeState::Dying { .. } | LifeState::Stable => {
+                if amount >= self.hit_points.maximum() {
+                    return LifeState::Dead;
+                }
+
+                self.life_state
+                    .after_damage_at_zero_hit_points(is_critical_hit)
+            }
+        }
+    }
+
+    pub fn life_state_after_healing(&self, amount: u32) -> LifeState {
+        if amount == 0 || self.life_state == LifeState::Dead {
+            return self.life_state;
+        }
+
+        LifeState::Conscious
+    }
+
+    pub(crate) fn set_current_hit_points(&mut self, current_hit_points: u32) {
+        self.hit_points = self.hit_points.with_current(current_hit_points);
+    }
+
+    pub(crate) fn set_life_state(&mut self, life_state: LifeState) {
+        self.life_state = life_state;
+    }
+
+    pub(crate) fn set_attack_bonus(&mut self, attack_index: usize, attack_bonus: AttackBonus) {
+        if let Some(attack) = self.stat_block.attacks.get_mut(attack_index) {
+            attack.attack_bonus = attack_bonus;
+        }
+    }
+}

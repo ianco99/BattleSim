@@ -34,7 +34,10 @@ CI (`.github/workflows`) runs fmt, clippy and tests for `server/`, and builds an
 ## Architecture
 
 - `rules` is the engine-free logic. `api` is a thin shell around it. `web` is a mirror: it draws state and sends intents, and it never resolves a rule.
-- A battle is its seed plus an ordered log of `BattleEvent`s. `resolve(intent)` produces events and `apply(event)` is the only way battle state changes. Replays, DM rewind and reconnects all build on this.
+- A battle is its seed plus an ordered log of `BattleEvent`s. Resolving an intent or a DM command produces events, and `apply(event)` is the only way battle state changes. Replays, DM rewind and reconnects all build on this.
+- Events carry their results (remaining hit points, the new life state, the new turn order). Resolution decides; `apply` only writes. The TypeScript client mirrors the same events without reimplementing any rule.
+- A rejected intent records nothing: resolution checks every rule before it records its first event.
+- DM-only actions are `DungeonMasterCommand`s, kept apart from the `Intent`s that combatants submit. The API layer decides who may send which.
 - Content is data. A spell or feature is composed from effect primitives in JSON. A new spell is new data; a new primitive is a new enum variant.
 - The ruleset (`Srd51` or `Srd52`) belongs to the room. Mechanics that differ between editions branch on it.
 - Positions are in feet. The rules ask the battlefield for distances and never check whether it is a grid or a sketch.
@@ -53,6 +56,7 @@ These are Ian's global rules applied to Rust and TypeScript.
 - Long, descriptive names, no abbreviations: `ApplicationProperties`, not `AppProps`. IDs are written `ID`: `CombatantID` in Rust types, `combatantID` in TS. Rust fields and functions stay `snake_case` because the compiler requires it: `combatant_id`.
 - Booleans start with `is`, `has` or `can`. Maps are named `<value>_by_<key>` / `<value>By<Key>`.
 - Logic code prefers plain `for` loops over iterator or array method chains. `.map` in JSX to render a list is fine.
+- Numbers in the rules: `u32` for anything that is never negative (ability scores, hit points, armor class, die sizes and results, damage, rounds, IDs). `i64` for modifiers and bonuses, and for any total a modifier was added to. Every `u32` converts to `i64` without loss (`i64::from`), so the rules need no `as` casts.
 - Read-only state: private fields plus getter methods in Rust, `public readonly` fields in TS.
 - Guard clauses return early. Errors are dedicated types (`thiserror` in Rust) with messages that name the thing and its IDs. No `unwrap()` outside tests and startup.
 - One primary type per file, named after the file.

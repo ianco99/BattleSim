@@ -5,3 +5,6 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+rand = "0.10.5"
+rand_chacha = "0.10.1"
+thiserror = "2.0.21"

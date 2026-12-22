@@ -1,0 +1,762 @@
+use std::collections::btree_map::Values;
+use std::collections::{BTreeMap, BTreeSet};
+
+use crate::attacks::{AttackBonus, AttackDefinition, AttackOutcome, DamageType};
+use crate::combat::{
+    BattleEvent, BattlePhase, DungeonMasterCommand, InitiativeEntry, Intent, RuleViolation,
+    TurnSlot, TurnState,
+};
+use crate::combatants::{
+    Combatant, CombatantID, DeathSavingThrowOutcome, HitPoints, LifeState, SideID, StatBlock,
+};
+use crate::dice::{AdvantageState, D20Roll, DiceExpression, DiceRoll, DiceRoller};
+use crate::ruleset::Ruleset;
+
+pub struct Battle {
+    ruleset: Ruleset,
+    dice_roller: DiceRoller,
+    phase: BattlePhase,
+    combatants_by_id: BTreeMap<CombatantID, Combatant>,
+    next_combatant_id: u32,
+    initiative_totals_by_combatant_id: BTreeMap<CombatantID, i64>,
+    turn_order: Vec<TurnSlot>,
+    current_slot_index: usize,
+    round: u32,
+    active_turns: Vec<TurnState>,
+    combatants_with_a_turn_this_round: BTreeSet<CombatantID>,
+    event_log: Vec<BattleEvent>,
+}
+
+impl Battle {
+    const MINIMUM_SIDES: usize = 2;
+    const FIRST_ROUND: u32 = 1;
+    const FIRST_SLOT_INDEX: usize = 0;
+    const HIT_POINTS_REGAINED_ON_NATURAL_TWENTY: u32 = 1;
+    const UNKNOWN_COMBATANT_NAME: &str = "an unknown combatant";
+    const UNKNOWN_ATTACK_NAME: &str = "an unknown attack";
+
+    pub fn new(ruleset: Ruleset, dice_roller: DiceRoller) -> Battle {
+        Battle {
+            ruleset,
+            dice_roller,
+            phase: BattlePhase::Setup,
+            combatants_by_id: BTreeMap::new(),
+            next_combatant_id: 0,
+            initiative_totals_by_combatant_id: BTreeMap::new(),
+            turn_order: Vec::new(),
+            current_slot_index: Battle::FIRST_SLOT_INDEX,
+            round: 0,
+            active_turns: Vec::new(),
+            combatants_with_a_turn_this_round: BTreeSet::new(),
+            event_log: Vec::new(),
+        }
+    }
+
+    pub fn replay(ruleset: Ruleset, dice_roller: DiceRoller, events: &[BattleEvent]) -> Battle {
+        let mut battle: Battle = Battle::new(ruleset, dice_roller);
+        for event in events {
+            battle.record(event.clone());
+        }
+        battle
+    }
+
+    pub fn ruleset(&self) -> Ruleset {
+        self.ruleset
+    }
+
+    pub fn phase(&self) -> BattlePhase {
+        self.phase
+    }
+
+    pub fn round(&self) -> u32 {
+        self.round
+    }
+
+    pub fn active_turns(&self) -> &[TurnState] {
+        &self.active_turns
+    }
+
+    pub fn turn_order(&self) -> &[TurnSlot] {
+        &self.turn_order
+    }
+
+    pub fn current_slot_index(&self) -> usize {
+        self.current_slot_index
+    }
+
+    pub fn initiative_total(&self, combatant_id: CombatantID) -> Option<i64> {
+        self.initiative_totals_by_combatant_id
+            .get(&combatant_id)
+            .copied()
+    }
+
+    pub fn event_log(&self) -> &[BattleEvent] {
+        &self.event_log
+    }
+
+    pub fn combatant(&self, combatant_id: CombatantID) -> Option<&Combatant> {
+        self.combatants_by_id.get(&combatant_id)
+    }
+
+    pub fn combatants(&self) -> Values<'_, CombatantID, Combatant> {
+        self.combatants_by_id.values()
+    }
+
+    pub fn combatant_name(&self, combatant_id: CombatantID) -> &str {
+        match self.combatants_by_id.get(&combatant_id) {
+            Some(combatant) => combatant.name(),
+            None => Battle::UNKNOWN_COMBATANT_NAME,
+        }
+    }
+
+    pub fn attack_name(&self, combatant_id: CombatantID, attack_index: usize) -> &str {
+        let combatant: &Combatant = match self.combatants_by_id.get(&combatant_id) {
+            Some(combatant) => combatant,
+            None => return Battle::UNKNOWN_ATTACK_NAME,
+        };
+
+        match combatant.attack(attack_index) {
+            Some(attack) => &attack.name,
+            None => Battle::UNKNOWN_ATTACK_NAME,
+        }
+    }
+
+    pub fn add_combatant(
+        &mut self,
+        side_id: SideID,
+        stat_block: StatBlock,
+    ) -> Result<CombatantID, RuleViolation> {
+        if self.phase != BattlePhase::Setup {
+            return Err(RuleViolation::BattleAlreadyStarted);
+        }
+
+        let combatant_id: CombatantID = CombatantID::new(self.next_combatant_id);
+        self.record(BattleEvent::CombatantJoined {
+            combatant_id,
+            side_id,
+            stat_block,
+        });
+        Ok(combatant_id)
+    }
+
+    pub fn start(&mut self) -> Result<Vec<BattleEvent>, RuleViolation> {
+        if self.phase != BattlePhase::Setup {
+            return Err(RuleViolation::BattleAlreadyStarted);
+        }
+
+        if self.sides_with_conscious_combatants().len() < Battle::MINIMUM_SIDES {
+            return Err(RuleViolation::NotEnoughSides);
+        }
+
+        let first_new_event_index: usize = self.event_log.len();
+
+        let mut initiative_entries: Vec<InitiativeEntry> = Vec::new();
+        for combatant_id in self.combatant_ids() {
+            let initiative_bonus: i64 = self.combatants_by_id[&combatant_id].initiative_bonus();
+            let initiative_roll: D20Roll = self.dice_roller.roll_d20(AdvantageState::Normal);
+            let initiative_total: i64 =
+                i64::from(initiative_roll.kept_die_result()) + initiative_bonus;
+            self.record(BattleEvent::InitiativeRolled {
+                combatant_id,
+                initiative_roll,
+                initiative_bonus,
+                initiative_total,
+            });
+            initiative_entries.push(InitiativeEntry {
+                combatant_id,
+                total: initiative_total,
+                initiative_bonus,
+            });
+        }
+
+        initiative_entries.sort_by(InitiativeEntry::compare_turn_order);
+        let mut turn_order: Vec<TurnSlot> = Vec::new();
+        for initiative_entry in &initiative_entries {
+            turn_order.push(TurnSlot::single(initiative_entry.combatant_id));
+        }
+
+        self.record(BattleEvent::TurnOrderSet {
+            turn_order,
+            current_slot_index: Battle::FIRST_SLOT_INDEX,
+        });
+        self.record(BattleEvent::RoundStarted {
+            round: Battle::FIRST_ROUND,
+        });
+        self.begin_turn_slot(Battle::FIRST_SLOT_INDEX);
+
+        Ok(self.events_since(first_new_event_index))
+    }
+
+    pub fn submit(&mut self, intent: Intent) -> Result<Vec<BattleEvent>, RuleViolation> {
+        let first_new_event_index: usize = self.event_log.len();
+
+        match intent {
+            Intent::Attack {
+                attacker_id,
+                target_id,
+                attack_index,
+            } => self.resolve_attack(attacker_id, target_id, attack_index)?,
+            Intent::EndTurn { combatant_id } => self.resolve_end_turn(combatant_id)?,
+        }
+
+        Ok(self.events_since(first_new_event_index))
+    }
+
+    pub fn submit_dungeon_master_command(
+        &mut self,
+        command: DungeonMasterCommand,
+    ) -> Result<Vec<BattleEvent>, RuleViolation> {
+        if let BattlePhase::Ended { .. } = self.phase {
+            return Err(RuleViolation::BattleIsOver);
+        }
+
+        let first_new_event_index: usize = self.event_log.len();
+
+        match command {
+            DungeonMasterCommand::SetTurnOrder { turn_order } => {
+                self.resolve_set_turn_order(turn_order)?
+            }
+            DungeonMasterCommand::DealDamage {
+                combatant_id,
+                amount,
+                damage_type,
+            } => self.resolve_dungeon_master_damage(combatant_id, amount, damage_type)?,
+            DungeonMasterCommand::RestoreHitPoints {
+                combatant_id,
+                amount,
+            } => self.resolve_restore_hit_points(combatant_id, amount)?,
+            DungeonMasterCommand::SetAttackBonus {
+                combatant_id,
+                attack_index,
+                attack_bonus,
+            } => self.resolve_set_attack_bonus(combatant_id, attack_index, attack_bonus)?,
+        }
+
+        Ok(self.events_since(first_new_event_index))
+    }
+
+    fn resolve_attack(
+        &mut self,
+        attacker_id: CombatantID,
+        target_id: CombatantID,
+        attack_index: usize,
+    ) -> Result<(), RuleViolation> {
+        let active_turn: TurnState = self.require_turn_of(attacker_id)?;
+        if active_turn.has_used_action() {
+            return Err(RuleViolation::ActionAlreadyUsed {
+                combatant_id: attacker_id,
+            });
+        }
+
+        let attack: AttackDefinition = self.require_attack(attacker_id, attack_index)?;
+        let attack_bonus: i64 = self.combatants_by_id[&attacker_id].attack_bonus_for(&attack);
+
+        let target: &Combatant = self.require_combatant(target_id)?;
+        if target.life_state() == LifeState::Dead {
+            return Err(RuleViolation::TargetIsDead { target_id });
+        }
+        let target_armor_class: u32 = target.armor_class();
+
+        self.record(BattleEvent::ActionUsed {
+            combatant_id: attacker_id,
+        });
+
+        let attack_roll: D20Roll = self.dice_roller.roll_d20(AdvantageState::Normal);
+        let attack_total: i64 = i64::from(attack_roll.kept_die_result()) + attack_bonus;
+        let outcome: AttackOutcome =
+            AttackOutcome::from_attack_roll(attack_roll, attack_total, target_armor_class);
+        self.record(BattleEvent::AttackRolled {
+            attacker_id,
+            target_id,
+            attack_index,
+            attack_roll,
+            attack_bonus,
+            attack_total,
+            target_armor_class,
+            outcome,
+        });
+
+        let damage_expression: DiceExpression = match outcome {
+            AttackOutcome::Miss => return Ok(()),
+            AttackOutcome::Hit => attack.damage,
+            AttackOutcome::CriticalHit => attack.damage.with_doubled_dice(),
+        };
+
+        let damage_roll: DiceRoll = self.dice_roller.roll(damage_expression);
+        let damage_amount: u32 = damage_roll.total_at_least_zero();
+        self.deal_damage(
+            target_id,
+            Some(damage_roll),
+            damage_amount,
+            attack.damage_type,
+            outcome == AttackOutcome::CriticalHit,
+        );
+
+        self.settle_after_hit_point_changes();
+        Ok(())
+    }
+
+    fn resolve_end_turn(&mut self, combatant_id: CombatantID) -> Result<(), RuleViolation> {
+        self.require_turn_of(combatant_id)?;
+
+        self.record(BattleEvent::TurnEnded { combatant_id });
+        if self.active_turns.is_empty() {
+            self.advance_to_next_turn_slot();
+        }
+        Ok(())
+    }
+
+    fn resolve_set_turn_order(&mut self, turn_order: Vec<TurnSlot>) -> Result<(), RuleViolation> {
+        if self.phase == BattlePhase::Setup {
+            return Err(RuleViolation::BattleNotStarted);
+        }
+
+        let mut listed_combatant_ids: BTreeSet<CombatantID> = BTreeSet::new();
+        for turn_slot in &turn_order {
+            if turn_slot.combatant_ids().is_empty() {
+                return Err(RuleViolation::TurnOrderHasEmptySlot);
+            }
+
+            for combatant_id in turn_slot.combatant_ids() {
+                self.require_combatant(*combatant_id)?;
+                if !listed_combatant_ids.insert(*combatant_id) {
+                    return Err(RuleViolation::TurnOrderRepeatsCombatant {
+                        combatant_id: *combatant_id,
+                    });
+                }
+            }
+        }
+
+        for combatant_id in self.combatants_by_id.keys() {
+            if !listed_combatant_ids.contains(combatant_id) {
+                return Err(RuleViolation::TurnOrderMissesCombatant {
+                    combatant_id: *combatant_id,
+                });
+            }
+        }
+
+        let mut current_slot_index: usize = Battle::FIRST_SLOT_INDEX;
+        if let Some(active_turn) = self.active_turns.first() {
+            for (slot_index, turn_slot) in turn_order.iter().enumerate() {
+                if turn_slot.contains(active_turn.combatant_id()) {
+                    current_slot_index = slot_index;
+                }
+            }
+        }
+
+        let newly_joined_combatant_ids: Vec<CombatantID> =
+            self.combatants_ready_to_join_slot(&turn_order[current_slot_index]);
+
+        self.record(BattleEvent::TurnOrderSet {
+            turn_order,
+            current_slot_index,
+        });
+
+        for combatant_id in newly_joined_combatant_ids {
+            self.begin_turn(combatant_id);
+        }
+
+        Ok(())
+    }
+
+    fn resolve_dungeon_master_damage(
+        &mut self,
+        combatant_id: CombatantID,
+        amount: u32,
+        damage_type: DamageType,
+    ) -> Result<(), RuleViolation> {
+        let combatant: &Combatant = self.require_combatant(combatant_id)?;
+        if combatant.life_state() == LifeState::Dead {
+            return Err(RuleViolation::TargetIsDead {
+                target_id: combatant_id,
+            });
+        }
+
+        self.deal_damage(combatant_id, None, amount, damage_type, false);
+        self.settle_after_hit_point_changes();
+        Ok(())
+    }
+
+    fn resolve_restore_hit_points(
+        &mut self,
+        combatant_id: CombatantID,
+        amount: u32,
+    ) -> Result<(), RuleViolation> {
+        let combatant: &Combatant = self.require_combatant(combatant_id)?;
+        if combatant.life_state() == LifeState::Dead {
+            return Err(RuleViolation::CannotHealTheDead { combatant_id });
+        }
+
+        self.restore_hit_points(combatant_id, amount);
+        Ok(())
+    }
+
+    fn resolve_set_attack_bonus(
+        &mut self,
+        combatant_id: CombatantID,
+        attack_index: usize,
+        attack_bonus: AttackBonus,
+    ) -> Result<(), RuleViolation> {
+        self.require_attack(combatant_id, attack_index)?;
+
+        self.record(BattleEvent::AttackBonusChanged {
+            combatant_id,
+            attack_index,
+            attack_bonus,
+        });
+        Ok(())
+    }
+
+    fn deal_damage(
+        &mut self,
+        target_id: CombatantID,
+        damage_roll: Option<DiceRoll>,
+        amount: u32,
+        damage_type: DamageType,
+        is_critical_hit: bool,
+    ) {
+        let target: &Combatant = &self.combatants_by_id[&target_id];
+        let life_state_before: LifeState = target.life_state();
+        let life_state_after: LifeState = target.life_state_after_damage(amount, is_critical_hit);
+        let hit_points_after: HitPoints = target.hit_points().after_damage(amount);
+
+        self.record(BattleEvent::DamageDealt {
+            target_id,
+            damage_roll,
+            damage_type,
+            amount,
+            remaining_hit_points: hit_points_after.current(),
+        });
+
+        if life_state_after != life_state_before {
+            self.record(BattleEvent::LifeStateChanged {
+                combatant_id: target_id,
+                life_state: life_state_after,
+            });
+        }
+    }
+
+    fn restore_hit_points(&mut self, combatant_id: CombatantID, amount: u32) {
+        let combatant: &Combatant = &self.combatants_by_id[&combatant_id];
+        let life_state_before: LifeState = combatant.life_state();
+        let life_state_after: LifeState = combatant.life_state_after_healing(amount);
+        let hit_points_after: HitPoints = combatant.hit_points().after_healing(amount);
+
+        self.record(BattleEvent::HitPointsRestored {
+            combatant_id,
+            amount,
+            remaining_hit_points: hit_points_after.current(),
+        });
+
+        if life_state_after != life_state_before {
+            self.record(BattleEvent::LifeStateChanged {
+                combatant_id,
+                life_state: life_state_after,
+            });
+        }
+    }
+
+    fn resolve_death_saving_throw(&mut self, combatant_id: CombatantID) {
+        let death_saving_throw_roll: D20Roll = self.dice_roller.roll_d20(AdvantageState::Normal);
+        let outcome: DeathSavingThrowOutcome =
+            DeathSavingThrowOutcome::from_roll(death_saving_throw_roll);
+        self.record(BattleEvent::DeathSavingThrowRolled {
+            combatant_id,
+            death_saving_throw_roll,
+            outcome,
+        });
+
+        if outcome == DeathSavingThrowOutcome::RegainOneHitPoint {
+            self.restore_hit_points(combatant_id, Battle::HIT_POINTS_REGAINED_ON_NATURAL_TWENTY);
+            return;
+        }
+
+        let life_state_after: LifeState = self.combatants_by_id[&combatant_id]
+            .life_state()
+            .after_death_saving_throw(outcome);
+        self.record(BattleEvent::LifeStateChanged {
+            combatant_id,
+            life_state: life_state_after,
+        });
+    }
+
+    fn settle_after_hit_point_changes(&mut self) {
+        if self.phase != BattlePhase::InProgress {
+            return;
+        }
+
+        self.end_battle_if_one_side_remains();
+        if self.phase != BattlePhase::InProgress {
+            return;
+        }
+
+        let mut combatant_ids_that_can_no_longer_act: Vec<CombatantID> = Vec::new();
+        for active_turn in &self.active_turns {
+            if !self.is_conscious(active_turn.combatant_id()) {
+                combatant_ids_that_can_no_longer_act.push(active_turn.combatant_id());
+            }
+        }
+
+        if combatant_ids_that_can_no_longer_act.is_empty() {
+            return;
+        }
+
+        for combatant_id in combatant_ids_that_can_no_longer_act {
+            self.record(BattleEvent::TurnEnded { combatant_id });
+        }
+
+        if self.active_turns.is_empty() {
+            self.advance_to_next_turn_slot();
+        }
+    }
+
+    fn advance_to_next_turn_slot(&mut self) {
+        let slot_count: usize = self.turn_order.len();
+
+        for _ in 0..=slot_count {
+            let mut next_slot_index: usize = self.current_slot_index + 1;
+            if next_slot_index >= slot_count {
+                next_slot_index = Battle::FIRST_SLOT_INDEX;
+                self.record(BattleEvent::RoundStarted {
+                    round: self.round + 1,
+                });
+            }
+
+            self.begin_turn_slot(next_slot_index);
+            if !self.active_turns.is_empty() || self.phase != BattlePhase::InProgress {
+                return;
+            }
+        }
+    }
+
+    fn begin_turn_slot(&mut self, slot_index: usize) {
+        let combatant_ids: Vec<CombatantID> = self.turn_order[slot_index].combatant_ids().to_vec();
+        self.record(BattleEvent::TurnSlotStarted {
+            slot_index,
+            combatant_ids: combatant_ids.clone(),
+        });
+
+        for combatant_id in combatant_ids {
+            self.begin_turn(combatant_id);
+        }
+    }
+
+    fn begin_turn(&mut self, combatant_id: CombatantID) {
+        let life_state: LifeState = match self.combatants_by_id.get(&combatant_id) {
+            Some(combatant) => combatant.life_state(),
+            None => return,
+        };
+
+        match life_state {
+            LifeState::Conscious => self.record(BattleEvent::TurnStarted { combatant_id }),
+            LifeState::Dying { .. } => {
+                self.record(BattleEvent::TurnStarted { combatant_id });
+                self.resolve_death_saving_throw(combatant_id);
+                if !self.is_conscious(combatant_id) {
+                    self.record(BattleEvent::TurnEnded { combatant_id });
+                }
+            }
+            LifeState::Stable | LifeState::Dead => {}
+        }
+    }
+
+    fn combatants_ready_to_join_slot(&self, turn_slot: &TurnSlot) -> Vec<CombatantID> {
+        let mut combatant_ids_ready_to_join: Vec<CombatantID> = Vec::new();
+        for combatant_id in turn_slot.combatant_ids() {
+            let has_turn_now: bool = self.find_active_turn(*combatant_id).is_some();
+            let has_had_turn_this_round: bool = self
+                .combatants_with_a_turn_this_round
+                .contains(combatant_id);
+            if !has_turn_now && !has_had_turn_this_round {
+                combatant_ids_ready_to_join.push(*combatant_id);
+            }
+        }
+        combatant_ids_ready_to_join
+    }
+
+    fn end_battle_if_one_side_remains(&mut self) {
+        let sides_still_standing: BTreeSet<SideID> = self.sides_with_conscious_combatants();
+        if sides_still_standing.len() >= Battle::MINIMUM_SIDES {
+            return;
+        }
+
+        let winning_side_id: Option<SideID> = sides_still_standing.first().copied();
+        self.record(BattleEvent::BattleEnded { winning_side_id });
+    }
+
+    fn require_turn_of(&self, combatant_id: CombatantID) -> Result<TurnState, RuleViolation> {
+        match self.phase {
+            BattlePhase::Setup => return Err(RuleViolation::BattleNotStarted),
+            BattlePhase::Ended { .. } => return Err(RuleViolation::BattleIsOver),
+            BattlePhase::InProgress => {}
+        }
+
+        self.require_combatant(combatant_id)?;
+
+        match self.find_active_turn(combatant_id) {
+            Some(active_turn) => Ok(active_turn),
+            None => Err(RuleViolation::NotThisCombatantsTurn { combatant_id }),
+        }
+    }
+
+    fn require_combatant(&self, combatant_id: CombatantID) -> Result<&Combatant, RuleViolation> {
+        match self.combatants_by_id.get(&combatant_id) {
+            Some(combatant) => Ok(combatant),
+            None => Err(RuleViolation::UnknownCombatant { combatant_id }),
+        }
+    }
+
+    fn require_attack(
+        &self,
+        combatant_id: CombatantID,
+        attack_index: usize,
+    ) -> Result<AttackDefinition, RuleViolation> {
+        let combatant: &Combatant = self.require_combatant(combatant_id)?;
+        match combatant.attack(attack_index) {
+            Some(attack) => Ok(attack.clone()),
+            None => Err(RuleViolation::UnknownAttack {
+                combatant_id,
+                attack_index,
+            }),
+        }
+    }
+
+    fn find_active_turn(&self, combatant_id: CombatantID) -> Option<TurnState> {
+        for active_turn in &self.active_turns {
+            if active_turn.combatant_id() == combatant_id {
+                return Some(*active_turn);
+            }
+        }
+        None
+    }
+
+    fn is_conscious(&self, combatant_id: CombatantID) -> bool {
+        match self.combatants_by_id.get(&combatant_id) {
+            Some(combatant) => combatant.is_conscious(),
+            None => false,
+        }
+    }
+
+    fn combatant_ids(&self) -> Vec<CombatantID> {
+        let mut combatant_ids: Vec<CombatantID> = Vec::new();
+        for combatant_id in self.combatants_by_id.keys() {
+            combatant_ids.push(*combatant_id);
+        }
+        combatant_ids
+    }
+
+    fn sides_with_conscious_combatants(&self) -> BTreeSet<SideID> {
+        let mut sides_with_conscious_combatants: BTreeSet<SideID> = BTreeSet::new();
+        for combatant in self.combatants_by_id.values() {
+            if combatant.is_conscious() {
+                sides_with_conscious_combatants.insert(combatant.side_id());
+            }
+        }
+        sides_with_conscious_combatants
+    }
+
+    fn events_since(&self, first_event_index: usize) -> Vec<BattleEvent> {
+        self.event_log[first_event_index..].to_vec()
+    }
+
+    fn record(&mut self, event: BattleEvent) {
+        self.apply(&event);
+        self.event_log.push(event);
+    }
+
+    fn apply(&mut self, event: &BattleEvent) {
+        match event {
+            BattleEvent::CombatantJoined {
+                combatant_id,
+                side_id,
+                stat_block,
+            } => {
+                let combatant: Combatant =
+                    Combatant::new(*combatant_id, *side_id, stat_block.clone());
+                self.combatants_by_id.insert(*combatant_id, combatant);
+                self.next_combatant_id = combatant_id.value() + 1;
+            }
+            BattleEvent::InitiativeRolled {
+                combatant_id,
+                initiative_total,
+                ..
+            } => {
+                self.initiative_totals_by_combatant_id
+                    .insert(*combatant_id, *initiative_total);
+            }
+            BattleEvent::TurnOrderSet {
+                turn_order,
+                current_slot_index,
+            } => {
+                self.turn_order = turn_order.clone();
+                self.current_slot_index = *current_slot_index;
+            }
+            BattleEvent::RoundStarted { round } => {
+                self.round = *round;
+                self.phase = BattlePhase::InProgress;
+                self.combatants_with_a_turn_this_round.clear();
+            }
+            BattleEvent::TurnSlotStarted { slot_index, .. } => {
+                self.current_slot_index = *slot_index;
+            }
+            BattleEvent::TurnStarted { combatant_id } => {
+                self.active_turns.push(TurnState::new(*combatant_id));
+                self.combatants_with_a_turn_this_round.insert(*combatant_id);
+            }
+            BattleEvent::ActionUsed { combatant_id } => {
+                for active_turn in &mut self.active_turns {
+                    if active_turn.combatant_id() == *combatant_id {
+                        active_turn.mark_action_used();
+                    }
+                }
+            }
+            BattleEvent::AttackRolled { .. } => {}
+            BattleEvent::DamageDealt {
+                target_id,
+                remaining_hit_points,
+                ..
+            } => {
+                if let Some(target) = self.combatants_by_id.get_mut(target_id) {
+                    target.set_current_hit_points(*remaining_hit_points);
+                }
+            }
+            BattleEvent::HitPointsRestored {
+                combatant_id,
+                remaining_hit_points,
+                ..
+            } => {
+                if let Some(combatant) = self.combatants_by_id.get_mut(combatant_id) {
+                    combatant.set_current_hit_points(*remaining_hit_points);
+                }
+            }
+            BattleEvent::DeathSavingThrowRolled { .. } => {}
+            BattleEvent::LifeStateChanged {
+                combatant_id,
+                life_state,
+            } => {
+                if let Some(combatant) = self.combatants_by_id.get_mut(combatant_id) {
+                    combatant.set_life_state(*life_state);
+                }
+            }
+            BattleEvent::AttackBonusChanged {
+                combatant_id,
+                attack_index,
+                attack_bonus,
+            } => {
+                if let Some(combatant) = self.combatants_by_id.get_mut(combatant_id) {
+                    combatant.set_attack_bonus(*attack_index, *attack_bonus);
+                }
+            }
+            BattleEvent::TurnEnded { combatant_id } => {
+                self.active_turns
+                    .retain(|active_turn: &TurnState| active_turn.combatant_id() != *combatant_id);
+            }
+            BattleEvent::BattleEnded { winning_side_id } => {
+                self.phase = BattlePhase::Ended {
+                    winning_side_id: *winning_side_id,
+                };
+                self.active_turns.clear();
+            }
+        }
+    }
+}
