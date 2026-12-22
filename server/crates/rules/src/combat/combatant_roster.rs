@@ -80,21 +80,29 @@ impl CombatantRoster {
         combatant_ids
     }
 
-    pub fn is_conscious(&self, combatant_id: CombatantID) -> bool {
-        match self.find(combatant_id) {
-            Some(combatant) => combatant.is_conscious(),
-            None => false,
-        }
-    }
-
-    pub fn sides_with_conscious_combatants(&self) -> BTreeSet<SideID> {
-        let mut sides_with_conscious_combatants: BTreeSet<SideID> = BTreeSet::new();
+    pub fn sides_still_standing(&self) -> BTreeSet<SideID> {
+        let mut sides_still_standing: BTreeSet<SideID> = BTreeSet::new();
         for combatant in self.combatants_by_id.values() {
-            if combatant.is_conscious() {
-                sides_with_conscious_combatants.insert(combatant.side_id());
+            if !combatant.is_down() {
+                sides_still_standing.insert(combatant.side_id());
             }
         }
-        sides_with_conscious_combatants
+        sides_still_standing
+    }
+
+    pub fn helper_ids_for(
+        &self,
+        attacker_id: CombatantID,
+        target_id: CombatantID,
+    ) -> Vec<CombatantID> {
+        let attacker: &Combatant = &self[attacker_id];
+        let mut helper_ids: Vec<CombatantID> = Vec::new();
+        for ally in self.combatants_other_than(attacker_id) {
+            if ally.side_id() == attacker.side_id() && ally.help_target_id() == Some(target_id) {
+                helper_ids.push(ally.id());
+            }
+        }
+        helper_ids
     }
 }
 

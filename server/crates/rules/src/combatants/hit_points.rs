@@ -38,6 +38,13 @@ impl HitPoints {
         }
     }
 
+    pub fn with_maximum(&self, maximum: u32) -> HitPoints {
+        HitPoints {
+            current: self.current.min(maximum),
+            maximum,
+        }
+    }
+
     pub fn with_current(&self, current: u32) -> HitPoints {
         HitPoints {
             current: current.min(self.maximum),

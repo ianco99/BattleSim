@@ -1,8 +1,6 @@
 use crate::attacks::AttackDefinition;
 use crate::battlefields::Position;
-use crate::combat::{
-    Battle, BattleEvent, InterruptedMove, OpportunityAttackOffer, RuleViolation, TurnState,
-};
+use crate::combat::{Battle, BattleEvent, InterruptedMove, OpportunityAttackOffer, RuleViolation};
 use crate::combatants::{Combatant, CombatantID};
 
 impl Battle {
@@ -28,12 +26,17 @@ impl Battle {
         from: Position,
         to: Position,
     ) -> Option<OpportunityAttackOffer> {
-        let active_turn: TurnState = self.state.turn_tracker().find_active_turn(mover_id)?;
+        let has_disengaged: bool = match self.state.turn_tracker().find_active_turn(mover_id) {
+            Some(active_turn) => active_turn.has_disengaged(),
+            None => false,
+        };
         let mover: &Combatant = &self.state.roster()[mover_id];
         let reactor: &Combatant = &self.state.roster()[reactor_id];
-        if active_turn.has_disengaged()
+        if has_disengaged
             || reactor.side_id() == mover.side_id()
+            || reactor.conditions().is_charmed_by(mover_id)
             || !reactor.can_take_reaction()
+            || !reactor.can_see(mover, self.state.ruleset())
         {
             return None;
         }
@@ -77,7 +80,7 @@ impl Battle {
 
         self.record(BattleEvent::ReactionUsed { combatant_id });
         self.make_attack(combatant_id, target_id, attack_index, &attack);
-        self.settle_after_hit_point_changes();
+        self.settle_consequences();
         Ok(())
     }
 
@@ -85,7 +88,9 @@ impl Battle {
         &mut self,
         combatant_id: CombatantID,
     ) -> Result<(), RuleViolation> {
-        self.require_reaction_offer(combatant_id)?;
+        if self.state.triggered_combatant_id() != Some(combatant_id) {
+            self.require_reaction_offer(combatant_id)?;
+        }
 
         self.record(BattleEvent::ReactionDeclined { combatant_id });
         self.settle_interrupted_move();

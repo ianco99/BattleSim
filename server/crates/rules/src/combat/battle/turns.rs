@@ -17,7 +17,9 @@ impl Battle {
         Ok(())
     }
 
-    pub(super) fn settle_after_hit_point_changes(&mut self) {
+    pub(super) fn settle_consequences(&mut self) {
+        self.release_grapples_of_the_incapacitated();
+        self.end_lost_dodges();
         if !self.state.is_in_progress() {
             return;
         }
@@ -27,20 +29,21 @@ impl Battle {
             return;
         }
 
+        self.withdraw_lost_trigger();
         self.settle_interrupted_move();
 
-        let mut combatant_ids_that_can_no_longer_act: Vec<CombatantID> = Vec::new();
+        let mut downed_combatant_ids: Vec<CombatantID> = Vec::new();
         for active_turn in self.state.turn_tracker().active_turns() {
-            if !self.state.roster().is_conscious(active_turn.combatant_id()) {
-                combatant_ids_that_can_no_longer_act.push(active_turn.combatant_id());
+            if self.state.roster()[active_turn.combatant_id()].is_down() {
+                downed_combatant_ids.push(active_turn.combatant_id());
             }
         }
 
-        if combatant_ids_that_can_no_longer_act.is_empty() {
+        if downed_combatant_ids.is_empty() {
             return;
         }
 
-        for combatant_id in combatant_ids_that_can_no_longer_act {
+        for combatant_id in downed_combatant_ids {
             self.record(BattleEvent::TurnEnded { combatant_id });
         }
 
@@ -50,8 +53,7 @@ impl Battle {
     }
 
     fn end_battle_if_one_side_remains(&mut self) {
-        let sides_still_standing: BTreeSet<SideID> =
-            self.state.roster().sides_with_conscious_combatants();
+        let sides_still_standing: BTreeSet<SideID> = self.state.roster().sides_still_standing();
         if sides_still_standing.len() >= Battle::MINIMUM_SIDES {
             return;
         }
@@ -100,14 +102,12 @@ impl Battle {
             None => return,
         };
         let life_state: LifeState = combatant.life_state();
-        let movement_in_feet: u32 = combatant.speed_in_feet();
+        let movement_in_feet: u32 = combatant.movement_per_turn_in_feet(self.state.ruleset());
 
-        if combatant.has_used_reaction() && life_state != LifeState::Dead {
-            self.record(BattleEvent::ReactionRegained { combatant_id });
-        }
+        self.end_effects_lasting_until_the_turn_of(combatant_id);
 
         match life_state {
-            LifeState::Conscious => self.record(BattleEvent::TurnStarted {
+            LifeState::Alive => self.record(BattleEvent::TurnStarted {
                 combatant_id,
                 movement_in_feet,
             }),
@@ -117,11 +117,32 @@ impl Battle {
                     movement_in_feet,
                 });
                 self.resolve_death_saving_throw(combatant_id);
-                if !self.state.roster().is_conscious(combatant_id) {
+                if self.state.roster()[combatant_id].is_down() {
                     self.record(BattleEvent::TurnEnded { combatant_id });
                 }
             }
             LifeState::Stable | LifeState::Dead => {}
+        }
+    }
+
+    fn end_effects_lasting_until_the_turn_of(&mut self, combatant_id: CombatantID) {
+        let combatant: &Combatant = &self.state.roster()[combatant_id];
+        let mut events: Vec<BattleEvent> = Vec::new();
+        if combatant.has_used_reaction() && combatant.life_state() != LifeState::Dead {
+            events.push(BattleEvent::ReactionRegained { combatant_id });
+        }
+        if combatant.is_dodging() {
+            events.push(BattleEvent::DodgeEnded { combatant_id });
+        }
+        if combatant.help_target_id().is_some() {
+            events.push(BattleEvent::HelpExpired { combatant_id });
+        }
+        if combatant.readied_action().is_some() {
+            events.push(BattleEvent::ReadiedActionExpired { combatant_id });
+        }
+
+        for event in events {
+            self.record(event);
         }
     }
 }

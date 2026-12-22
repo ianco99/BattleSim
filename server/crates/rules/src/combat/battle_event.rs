@@ -1,7 +1,9 @@
+use crate::actions::{ReadiedAction, ReadiedResponse};
 use crate::attacks::{AttackBonus, AttackOutcome, DamageType};
 use crate::battlefields::Position;
 use crate::combat::{Battle, MoveStep, OpportunityAttackOffer, TurnSlot};
 use crate::combatants::{CombatantID, DeathSavingThrowOutcome, LifeState, SideID, StatBlock};
+use crate::conditions::Condition;
 use crate::dice::{D20Roll, DiceRoll};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -81,6 +83,67 @@ pub enum BattleEvent {
         extra_movement_in_feet: u32,
         remaining_movement_in_feet: u32,
     },
+    DodgeStarted {
+        combatant_id: CombatantID,
+    },
+    DodgeEnded {
+        combatant_id: CombatantID,
+    },
+    HelpGiven {
+        combatant_id: CombatantID,
+        target_id: CombatantID,
+    },
+    HelpUsed {
+        combatant_id: CombatantID,
+    },
+    HelpExpired {
+        combatant_id: CombatantID,
+    },
+    HideAttempted {
+        combatant_id: CombatantID,
+        stealth_roll: D20Roll,
+        stealth_bonus: i64,
+        stealth_total: i64,
+        is_hidden: bool,
+    },
+    HidingEnded {
+        combatant_id: CombatantID,
+    },
+    ActionReadied {
+        combatant_id: CombatantID,
+        readied_action: ReadiedAction,
+    },
+    ReadiedActionTriggered {
+        combatant_id: CombatantID,
+    },
+    ReadiedActionTaken {
+        combatant_id: CombatantID,
+    },
+    ReadiedActionExpired {
+        combatant_id: CombatantID,
+    },
+    ConditionApplied {
+        combatant_id: CombatantID,
+        condition: Condition,
+    },
+    ConditionRemoved {
+        combatant_id: CombatantID,
+        condition: Condition,
+    },
+    ExhaustionLevelChanged {
+        combatant_id: CombatantID,
+        exhaustion_level: u32,
+    },
+    MaximumHitPointsChanged {
+        combatant_id: CombatantID,
+        maximum_hit_points: u32,
+        remaining_hit_points: u32,
+    },
+    StoodUp {
+        combatant_id: CombatantID,
+        movement_cost_in_feet: u32,
+        remaining_movement_in_feet: u32,
+    },
     AttackRolled {
         attacker_id: CombatantID,
         target_id: CombatantID,
@@ -97,6 +160,7 @@ pub enum BattleEvent {
         damage_roll: Option<DiceRoll>,
         damage_type: DamageType,
         amount: u32,
+        is_halved: bool,
         remaining_hit_points: u32,
     },
     HitPointsRestored {
@@ -107,6 +171,7 @@ pub enum BattleEvent {
     DeathSavingThrowRolled {
         combatant_id: CombatantID,
         death_saving_throw_roll: D20Roll,
+        death_saving_throw_total: u32,
         outcome: DeathSavingThrowOutcome,
     },
     LifeStateChanged {
@@ -254,6 +319,118 @@ impl BattleEvent {
                 "{} dashes for {extra_movement_in_feet} ft more, {remaining_movement_in_feet} ft of movement left",
                 battle.combatant_name(*combatant_id)
             ),
+            BattleEvent::DodgeStarted { combatant_id } => format!(
+                "{} dodges until their next turn",
+                battle.combatant_name(*combatant_id)
+            ),
+            BattleEvent::DodgeEnded { combatant_id } => {
+                format!("{} stops dodging", battle.combatant_name(*combatant_id))
+            }
+            BattleEvent::HelpGiven {
+                combatant_id,
+                target_id,
+            } => format!(
+                "{} distracts {} to help the next ally who attacks",
+                battle.combatant_name(*combatant_id),
+                battle.combatant_name(*target_id)
+            ),
+            BattleEvent::HelpUsed { combatant_id } => {
+                format!("{}'s help paid off", battle.combatant_name(*combatant_id))
+            }
+            BattleEvent::HelpExpired { combatant_id } => {
+                format!("{}'s help runs out", battle.combatant_name(*combatant_id))
+            }
+            BattleEvent::HideAttempted {
+                combatant_id,
+                stealth_roll,
+                stealth_bonus,
+                stealth_total,
+                is_hidden,
+            } => {
+                let outcome: &str = if *is_hidden {
+                    "hidden"
+                } else {
+                    "still in sight"
+                };
+                format!(
+                    "{} tries to hide: d20 {stealth_roll} {stealth_bonus:+} = {stealth_total}, {outcome}",
+                    battle.combatant_name(*combatant_id)
+                )
+            }
+            BattleEvent::HidingEnded { combatant_id } => {
+                format!(
+                    "{} is no longer hidden",
+                    battle.combatant_name(*combatant_id)
+                )
+            }
+            BattleEvent::ActionReadied {
+                combatant_id,
+                readied_action,
+            } => {
+                let response: String = match readied_action.response {
+                    ReadiedResponse::Attack { attack_index } => format!(
+                        "an attack with {}",
+                        battle.attack_name(*combatant_id, attack_index)
+                    ),
+                    ReadiedResponse::Move => String::from("a move"),
+                };
+                format!(
+                    "{} readies {response} for when {}",
+                    battle.combatant_name(*combatant_id),
+                    readied_action.trigger
+                )
+            }
+            BattleEvent::ReadiedActionTriggered { combatant_id } => format!(
+                "{} sees their readied trigger happen",
+                battle.combatant_name(*combatant_id)
+            ),
+            BattleEvent::ReadiedActionTaken { combatant_id } => format!(
+                "{} takes their readied action",
+                battle.combatant_name(*combatant_id)
+            ),
+            BattleEvent::ReadiedActionExpired { combatant_id } => format!(
+                "{} gives up their readied action",
+                battle.combatant_name(*combatant_id)
+            ),
+            BattleEvent::ConditionApplied {
+                combatant_id,
+                condition,
+            } => format!(
+                "{} is now {}",
+                battle.combatant_name(*combatant_id),
+                BattleEvent::describe_condition(battle, *condition)
+            ),
+            BattleEvent::ConditionRemoved {
+                combatant_id,
+                condition,
+            } => format!(
+                "{} is no longer {}",
+                battle.combatant_name(*combatant_id),
+                BattleEvent::describe_condition(battle, *condition)
+            ),
+            BattleEvent::ExhaustionLevelChanged {
+                combatant_id,
+                exhaustion_level,
+            } => format!(
+                "{} is at exhaustion level {exhaustion_level}",
+                battle.combatant_name(*combatant_id)
+            ),
+            BattleEvent::MaximumHitPointsChanged {
+                combatant_id,
+                maximum_hit_points,
+                remaining_hit_points,
+            } => format!(
+                "{} now has {remaining_hit_points} of at most {maximum_hit_points} HP",
+                battle.combatant_name(*combatant_id)
+            ),
+            BattleEvent::StoodUp {
+                combatant_id,
+                movement_cost_in_feet,
+                remaining_movement_in_feet,
+            } => format!(
+                "{} stands up for {movement_cost_in_feet} ft, {remaining_movement_in_feet} ft of movement left",
+                battle.combatant_name(*combatant_id)
+            ),
             BattleEvent::AttackRolled {
                 attacker_id,
                 target_id,
@@ -275,17 +452,22 @@ impl BattleEvent {
                 damage_roll,
                 damage_type,
                 amount,
+                is_halved,
                 remaining_hit_points,
-            } => match damage_roll {
-                Some(damage_roll) => format!(
-                    "{} takes {amount} {damage_type} damage ({damage_roll}), {remaining_hit_points} HP left",
+            } => {
+                let mut description: String = format!(
+                    "{} takes {amount} {damage_type} damage",
                     battle.combatant_name(*target_id)
-                ),
-                None => format!(
-                    "{} takes {amount} {damage_type} damage, {remaining_hit_points} HP left",
-                    battle.combatant_name(*target_id)
-                ),
-            },
+                );
+                if let Some(damage_roll) = damage_roll {
+                    description.push_str(&format!(" ({damage_roll})"));
+                }
+                if *is_halved {
+                    description.push_str(", halved by resistance");
+                }
+                description.push_str(&format!(", {remaining_hit_points} HP left"));
+                description
+            }
             BattleEvent::HitPointsRestored {
                 combatant_id,
                 amount,
@@ -297,9 +479,10 @@ impl BattleEvent {
             BattleEvent::DeathSavingThrowRolled {
                 combatant_id,
                 death_saving_throw_roll,
+                death_saving_throw_total,
                 outcome,
             } => format!(
-                "{} makes a death saving throw: d20 {death_saving_throw_roll}, {outcome}",
+                "{} makes a death saving throw: d20 {death_saving_throw_roll}, total {death_saving_throw_total}, {outcome}",
                 battle.combatant_name(*combatant_id)
             ),
             BattleEvent::LifeStateChanged {
@@ -324,6 +507,21 @@ impl BattleEvent {
                 }
                 None => String::from("The battle is over: no one is left standing"),
             },
+        }
+    }
+
+    fn describe_condition(battle: &Battle, condition: Condition) -> String {
+        match condition {
+            Condition::Charmed { charmer_id } => {
+                format!("charmed by {}", battle.combatant_name(charmer_id))
+            }
+            Condition::Frightened { source_id } => {
+                format!("frightened of {}", battle.combatant_name(source_id))
+            }
+            Condition::Grappled { grappler_id } => {
+                format!("grappled by {}", battle.combatant_name(grappler_id))
+            }
+            _ => condition.to_string(),
         }
     }
 

@@ -1,8 +1,13 @@
 use crate::actions::{ActionCost, BasicAction};
 use crate::combat::{Battle, BattleEvent, RuleViolation, TurnState};
-use crate::combatants::CombatantID;
+use crate::combatants::{Combatant, CombatantID, LifeState, Skill};
+use crate::dice::{AdvantageState, D20Roll};
+use crate::ruleset::Ruleset;
 
 impl Battle {
+    const HELP_DISTANCE_IN_FEET: u32 = 5;
+    const SRD_52_HIDE_DIFFICULTY_CLASS: i64 = 15;
+
     pub(super) fn resolve_dash(
         &mut self,
         combatant_id: CombatantID,
@@ -10,7 +15,8 @@ impl Battle {
     ) -> Result<(), RuleViolation> {
         let active_turn: TurnState =
             self.require_basic_action(combatant_id, BasicAction::Dash, action_cost)?;
-        let extra_movement_in_feet: u32 = self.state.roster()[combatant_id].speed_in_feet();
+        let extra_movement_in_feet: u32 =
+            self.state.roster()[combatant_id].speed_in_feet(self.state.ruleset());
 
         self.record_action_cost(combatant_id, action_cost);
         self.record(BattleEvent::Dashed {
@@ -35,34 +41,134 @@ impl Battle {
         Ok(())
     }
 
+    pub(super) fn resolve_dodge(
+        &mut self,
+        combatant_id: CombatantID,
+        action_cost: ActionCost,
+    ) -> Result<(), RuleViolation> {
+        self.require_basic_action(combatant_id, BasicAction::Dodge, action_cost)?;
+
+        self.record_action_cost(combatant_id, action_cost);
+        self.record(BattleEvent::DodgeStarted { combatant_id });
+        self.end_lost_dodges();
+        Ok(())
+    }
+
+    pub(super) fn resolve_help(
+        &mut self,
+        combatant_id: CombatantID,
+        target_id: CombatantID,
+        action_cost: ActionCost,
+    ) -> Result<(), RuleViolation> {
+        self.require_basic_action(combatant_id, BasicAction::Help, action_cost)?;
+
+        let helper: &Combatant = self.state.roster().require(combatant_id)?;
+        let target: &Combatant = self.state.roster().require(target_id)?;
+        if target.side_id() == helper.side_id() {
+            return Err(RuleViolation::TargetIsNotAnEnemy {
+                combatant_id,
+                target_id,
+            });
+        }
+        if target.life_state() == LifeState::Dead {
+            return Err(RuleViolation::TargetIsDead { target_id });
+        }
+
+        let distance_in_feet: u32 = self.state.distance_between(combatant_id, target_id);
+        if distance_in_feet > Battle::HELP_DISTANCE_IN_FEET {
+            return Err(RuleViolation::TargetTooFarToHelpAgainst {
+                target_id,
+                distance_in_feet,
+            });
+        }
+
+        self.record_action_cost(combatant_id, action_cost);
+        self.record(BattleEvent::HelpGiven {
+            combatant_id,
+            target_id,
+        });
+        Ok(())
+    }
+
+    //TODO: Require cover or heavy obscurement once battlefields have them
+    pub(super) fn resolve_hide(
+        &mut self,
+        combatant_id: CombatantID,
+        action_cost: ActionCost,
+    ) -> Result<(), RuleViolation> {
+        self.require_basic_action(combatant_id, BasicAction::Hide, action_cost)?;
+
+        let ruleset: Ruleset = self.state.ruleset();
+        let combatant: &Combatant = &self.state.roster()[combatant_id];
+        let stealth_bonus: i64 =
+            combatant.skill_bonus(Skill::Stealth) - i64::from(combatant.d20_penalty(ruleset));
+        let advantage_state: AdvantageState = combatant.ability_check_advantage_state(ruleset);
+
+        self.record_action_cost(combatant_id, action_cost);
+        let stealth_roll: D20Roll = self.dice_roller.roll_d20(advantage_state);
+        let stealth_total: i64 = i64::from(stealth_roll.kept_die_result()) + stealth_bonus;
+        let is_hidden: bool = match ruleset {
+            Ruleset::Srd51 => self
+                .state
+                .is_unnoticed_by_an_enemy(combatant_id, stealth_total),
+            Ruleset::Srd52 => stealth_total >= Battle::SRD_52_HIDE_DIFFICULTY_CLASS,
+        };
+        self.record(BattleEvent::HideAttempted {
+            combatant_id,
+            stealth_roll,
+            stealth_bonus,
+            stealth_total,
+            is_hidden,
+        });
+        Ok(())
+    }
+
+    pub(super) fn require_action(
+        &self,
+        combatant_id: CombatantID,
+    ) -> Result<TurnState, RuleViolation> {
+        let active_turn: TurnState = self.state.require_turn_of(combatant_id)?;
+        if !self.state.roster()[combatant_id].can_act() {
+            return Err(RuleViolation::Incapacitated { combatant_id });
+        }
+        if active_turn.has_used_action() {
+            return Err(RuleViolation::ActionAlreadyUsed { combatant_id });
+        }
+        Ok(active_turn)
+    }
+
+    fn require_bonus_action(
+        &self,
+        combatant_id: CombatantID,
+        basic_action: BasicAction,
+    ) -> Result<TurnState, RuleViolation> {
+        let active_turn: TurnState = self.state.require_turn_of(combatant_id)?;
+        let combatant: &Combatant = &self.state.roster()[combatant_id];
+        if !combatant.can_act() {
+            return Err(RuleViolation::Incapacitated { combatant_id });
+        }
+        if !combatant.can_take_as_bonus_action(basic_action) {
+            return Err(RuleViolation::NotABonusAction {
+                combatant_id,
+                basic_action,
+            });
+        }
+        if active_turn.has_used_bonus_action() {
+            return Err(RuleViolation::BonusActionAlreadyUsed { combatant_id });
+        }
+        Ok(active_turn)
+    }
+
     fn require_basic_action(
         &self,
         combatant_id: CombatantID,
         basic_action: BasicAction,
         action_cost: ActionCost,
     ) -> Result<TurnState, RuleViolation> {
-        let active_turn: TurnState = self.state.require_turn_of(combatant_id)?;
-
         match action_cost {
-            ActionCost::Action => {
-                if active_turn.has_used_action() {
-                    return Err(RuleViolation::ActionAlreadyUsed { combatant_id });
-                }
-            }
-            ActionCost::BonusAction => {
-                if !self.state.roster()[combatant_id].can_take_as_bonus_action(basic_action) {
-                    return Err(RuleViolation::NotABonusAction {
-                        combatant_id,
-                        basic_action,
-                    });
-                }
-                if active_turn.has_used_bonus_action() {
-                    return Err(RuleViolation::BonusActionAlreadyUsed { combatant_id });
-                }
-            }
+            ActionCost::Action => self.require_action(combatant_id),
+            ActionCost::BonusAction => self.require_bonus_action(combatant_id, basic_action),
         }
-
-        Ok(active_turn)
     }
 
     fn record_action_cost(&mut self, combatant_id: CombatantID, action_cost: ActionCost) {

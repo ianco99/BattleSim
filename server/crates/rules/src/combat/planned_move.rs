@@ -1,6 +1,7 @@
 use crate::battlefields::{Battlefield, Position};
 use crate::combat::{MoveStep, RuleViolation};
 use crate::combatants::Combatant;
+use crate::conditions::Condition;
 use crate::ruleset::Ruleset;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -11,8 +12,6 @@ pub struct PlannedMove {
 }
 
 impl PlannedMove {
-    const DIFFICULT_TERRAIN_COST_MULTIPLIER: u32 = 2;
-
     pub(crate) fn through(
         mover: &Combatant,
         waypoints: &[Position],
@@ -23,6 +22,8 @@ impl PlannedMove {
         let mut steps: Vec<MoveStep> = Vec::new();
         let mut movement_cost_in_feet: u32 = 0;
         let mut leg_start: Position = mover.position();
+        let mut previous_position: Position = mover.position();
+        let is_crawling: bool = mover.conditions().has(Condition::Prone);
 
         for waypoint in waypoints {
             battlefield.check_position(*waypoint)?;
@@ -30,16 +31,19 @@ impl PlannedMove {
             let mut walked_leg_distance_in_feet: u32 = 0;
             for position in battlefield.steps_between(leg_start, *waypoint) {
                 let leg_distance_in_feet: u32 = battlefield.distance_in_feet(leg_start, position);
-                let mut step_cost_in_feet: u32 =
+                let step_distance_in_feet: u32 =
                     leg_distance_in_feet.saturating_sub(walked_leg_distance_in_feet);
 
-                PlannedMove::check_is_passable(
+                PlannedMove::check_step(
+                    previous_position,
                     position,
                     mover,
                     other_combatants,
                     battlefield,
                     ruleset,
                 )?;
+
+                let mut step_cost_in_feet: u32 = step_distance_in_feet;
                 if PlannedMove::is_difficult_terrain(
                     position,
                     mover,
@@ -47,13 +51,16 @@ impl PlannedMove {
                     battlefield,
                     ruleset,
                 ) {
-                    step_cost_in_feet = step_cost_in_feet
-                        .saturating_mul(PlannedMove::DIFFICULT_TERRAIN_COST_MULTIPLIER);
+                    step_cost_in_feet = step_cost_in_feet.saturating_add(step_distance_in_feet);
+                }
+                if is_crawling {
+                    step_cost_in_feet = step_cost_in_feet.saturating_add(step_distance_in_feet);
                 }
 
                 steps.push(MoveStep::new(position, step_cost_in_feet));
                 movement_cost_in_feet = movement_cost_in_feet.saturating_add(step_cost_in_feet);
                 walked_leg_distance_in_feet = leg_distance_in_feet;
+                previous_position = position;
             }
 
             leg_start = *waypoint;
@@ -84,20 +91,34 @@ impl PlannedMove {
         self.movement_cost_in_feet
     }
 
-    pub(crate) fn check_is_passable(
-        position: Position,
+    pub(crate) fn check_step(
+        from: Position,
+        to: Position,
         mover: &Combatant,
         other_combatants: &[&Combatant],
         battlefield: &dyn Battlefield,
         ruleset: Ruleset,
     ) -> Result<(), RuleViolation> {
         for other_combatant in other_combatants {
-            if other_combatant.occupies_space_at(position, battlefield)
+            if other_combatant.occupies_space_at(to, battlefield)
                 && !mover.can_move_through_space_of(other_combatant, ruleset)
             {
                 return Err(RuleViolation::MovementBlocked {
                     blocker_id: other_combatant.id(),
-                    position,
+                    position: to,
+                });
+            }
+
+            let is_feared: bool = mover.conditions().has(Condition::Frightened {
+                source_id: other_combatant.id(),
+            });
+            if is_feared
+                && battlefield.distance_in_feet(to, other_combatant.position())
+                    < battlefield.distance_in_feet(from, other_combatant.position())
+            {
+                return Err(RuleViolation::TooFrightenedToApproach {
+                    combatant_id: mover.id(),
+                    source_id: other_combatant.id(),
                 });
             }
         }

@@ -4,6 +4,7 @@ use crate::actions::BasicAction;
 use crate::attacks::AttackRange;
 use crate::battlefields::{Position, PositionError};
 use crate::combatants::CombatantID;
+use crate::conditions::Condition;
 
 #[derive(Debug, Error, PartialEq, Eq)]
 pub enum RuleViolation {
@@ -82,4 +83,57 @@ pub enum RuleViolation {
     TurnOrderRepeatsCombatant { combatant_id: CombatantID },
     #[error("The turn order leaves out combatant {combatant_id}")]
     TurnOrderMissesCombatant { combatant_id: CombatantID },
+    #[error("Combatant {combatant_id} is incapacitated")]
+    Incapacitated { combatant_id: CombatantID },
+    #[error("Combatant {combatant_id} has a speed of 0 ft")]
+    CannotMove { combatant_id: CombatantID },
+    #[error("Combatant {combatant_id} is too frightened to move closer to combatant {source_id}")]
+    TooFrightenedToApproach {
+        combatant_id: CombatantID,
+        source_id: CombatantID,
+    },
+    #[error("Combatant {combatant_id} is charmed and cannot attack combatant {charmer_id}")]
+    CharmedByTarget {
+        combatant_id: CombatantID,
+        charmer_id: CombatantID,
+    },
+    #[error("Combatant {combatant_id} is already {condition}")]
+    AlreadyHasCondition {
+        combatant_id: CombatantID,
+        condition: Condition,
+    },
+    #[error("Combatant {combatant_id} is not {condition}")]
+    DoesNotHaveCondition {
+        combatant_id: CombatantID,
+        condition: Condition,
+    },
+    #[error("Combatant {combatant_id} cannot be {condition}")]
+    ImmuneToCondition {
+        combatant_id: CombatantID,
+        condition: Condition,
+    },
+    #[error("Combatant {combatant_id} stays unconscious until it regains hit points")]
+    StillAtZeroHitPoints { combatant_id: CombatantID },
+    #[error("Exhaustion level {exhaustion_level} is above the deadly level")]
+    ExhaustionLevelTooHigh { exhaustion_level: u32 },
+    #[error("Combatant {target_id} is not an enemy of combatant {combatant_id}")]
+    TargetIsNotAnEnemy {
+        combatant_id: CombatantID,
+        target_id: CombatantID,
+    },
+    #[error("Combatant {target_id} is {distance_in_feet} ft away, too far to help against")]
+    TargetTooFarToHelpAgainst {
+        target_id: CombatantID,
+        distance_in_feet: u32,
+    },
+    #[error("Combatant {combatant_id} is not hiding")]
+    NotHiding { combatant_id: CombatantID },
+    #[error("Combatant {combatant_id} has not readied an action")]
+    NothingReadied { combatant_id: CombatantID },
+    #[error("Combatant {combatant_id} readied a different action")]
+    DifferentActionReadied { combatant_id: CombatantID },
+    #[error("Combatant {combatant_id} cannot take a reaction right now")]
+    ReactionUnavailable { combatant_id: CombatantID },
+    #[error("Combatant {combatant_id} is still taking its turn")]
+    StillTakingItsTurn { combatant_id: CombatantID },
 }

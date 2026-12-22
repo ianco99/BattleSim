@@ -8,12 +8,12 @@ use rules::actions::BasicAction;
 use rules::attacks::{AttackBonus, AttackDefinition, AttackRange, DamageType};
 use rules::battlefields::GridBattlefield;
 use rules::combat::{Battle, DungeonMasterCommand, TurnSlot};
-use rules::combatants::{Ability, AbilityScores, CombatantID, SideID, StatBlock};
+use rules::combatants::{Ability, AbilityScores, CombatantID, SideID, Skill, StatBlock};
 use rules::dice::{DiceExpression, DiceRoller};
 use rules::ruleset::Ruleset;
 use skirmish_director::SkirmishDirector;
 
-const DEFAULT_SEED: u64 = 17;
+const DEFAULT_SEED: u64 = 16;
 const SEED_ARGUMENT: &str = "--seed";
 const HEROES: u32 = 0;
 const MONSTERS: u32 = 1;
@@ -60,6 +60,7 @@ fn main() {
                     charisma: 13,
                 },
                 proficiency_bonus: 2,
+                skill_proficiencies: Vec::new(),
                 armor_class: 18,
                 maximum_hit_points: 22,
                 speed_in_feet: 30,
@@ -95,6 +96,7 @@ fn main() {
                     charisma: 12,
                 },
                 proficiency_bonus: 2,
+                skill_proficiencies: Vec::new(),
                 armor_class: 16,
                 maximum_hit_points: 20,
                 speed_in_feet: 25,
@@ -130,6 +132,7 @@ fn main() {
                     charisma: 8,
                 },
                 proficiency_bonus: 2,
+                skill_proficiencies: Vec::new(),
                 armor_class: 13,
                 maximum_hit_points: 34,
                 speed_in_feet: 30,
@@ -161,11 +164,12 @@ fn main() {
                     charisma: 8,
                 },
                 proficiency_bonus: 2,
+                skill_proficiencies: vec![Skill::Stealth],
                 armor_class: 15,
                 maximum_hit_points: 7,
                 speed_in_feet: 30,
                 can_make_death_saving_throws: false,
-                bonus_action_options: vec![BasicAction::Disengage],
+                bonus_action_options: vec![BasicAction::Disengage, BasicAction::Hide],
                 attacks: vec![AttackDefinition {
                     name: String::from("Shortbow"),
                     range: AttackRange::Ranged {

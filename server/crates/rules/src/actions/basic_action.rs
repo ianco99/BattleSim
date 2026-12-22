@@ -4,6 +4,9 @@ use std::fmt;
 pub enum BasicAction {
     Dash,
     Disengage,
+    Dodge,
+    Help,
+    Hide,
 }
 
 impl fmt::Display for BasicAction {
@@ -11,6 +14,9 @@ impl fmt::Display for BasicAction {
         let name: &str = match self {
             BasicAction::Dash => "Dash",
             BasicAction::Disengage => "Disengage",
+            BasicAction::Dodge => "Dodge",
+            BasicAction::Help => "Help",
+            BasicAction::Hide => "Hide",
         };
         write!(formatter, "{name}")
     }

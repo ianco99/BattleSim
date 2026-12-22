@@ -66,7 +66,7 @@ impl Battle {
         }
 
         self.deal_damage(combatant_id, None, amount, damage_type, false);
-        self.settle_after_hit_point_changes();
+        self.settle_consequences();
         Ok(())
     }
 

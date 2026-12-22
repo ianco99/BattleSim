@@ -236,26 +236,26 @@ fn a_natural_twenty_restores_one_hit_point_and_the_creature_keeps_its_turn() {
 
     assert_eq!(
         skirmish.life_state_of(skirmish.brannoc_id),
-        LifeState::Conscious
+        LifeState::Alive
     );
     assert_eq!(skirmish.hit_points_of(skirmish.brannoc_id), 1);
     assert_eq!(skirmish.active_combatant_ids(), vec![skirmish.brannoc_id]);
 }
 
 #[test]
-fn a_hit_on_a_dying_creature_adds_a_failure() {
-    let mut skirmish: Skirmish = Skirmish::start_with_grukk_then_brannoc_then_aldric(vec![15, 4]);
+fn damage_on_a_dying_creature_adds_a_failure() {
+    let mut skirmish: Skirmish = Skirmish::start_with_grukk_then_brannoc_then_aldric(vec![]);
     skirmish.knock_out_brannoc();
 
-    skirmish.grukk_attacks_brannoc();
+    skirmish.deal_damage(skirmish.brannoc_id, 5);
 
     assert_eq!(skirmish.life_state_of(skirmish.brannoc_id), dying(0, 1));
 }
 
 #[test]
-fn a_critical_hit_on_a_dying_creature_adds_two_failures() {
+fn any_hit_from_within_five_feet_on_a_dying_creature_is_critical_and_adds_two_failures() {
     let mut skirmish: Skirmish =
-        Skirmish::start_with_grukk_then_brannoc_then_aldric(vec![20, 3, 5]);
+        Skirmish::start_with_grukk_then_brannoc_then_aldric(vec![15, 2, 3, 5]);
     skirmish.knock_out_brannoc();
 
     skirmish.grukk_attacks_brannoc();
@@ -284,9 +284,9 @@ fn damage_equal_to_maximum_hit_points_kills_a_dying_creature() {
 
 #[test]
 fn healing_a_dying_creature_wakes_it_and_resets_its_death_saving_throws() {
-    let mut skirmish: Skirmish = Skirmish::start_with_grukk_then_brannoc_then_aldric(vec![15, 4]);
+    let mut skirmish: Skirmish = Skirmish::start_with_grukk_then_brannoc_then_aldric(vec![]);
     skirmish.knock_out_brannoc();
-    skirmish.grukk_attacks_brannoc();
+    skirmish.deal_damage(skirmish.brannoc_id, 5);
 
     skirmish
         .battle
@@ -297,7 +297,7 @@ fn healing_a_dying_creature_wakes_it_and_resets_its_death_saving_throws() {
         .unwrap();
     assert_eq!(
         skirmish.life_state_of(skirmish.brannoc_id),
-        LifeState::Conscious
+        LifeState::Alive
     );
     assert_eq!(skirmish.hit_points_of(skirmish.brannoc_id), 5);
 

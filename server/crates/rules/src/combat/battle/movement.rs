@@ -4,6 +4,8 @@ use crate::combat::{
     RuleViolation, TurnState,
 };
 use crate::combatants::{Combatant, CombatantID};
+use crate::conditions::Condition;
+use crate::ruleset::Ruleset;
 
 impl Battle {
     pub fn plan_move(
@@ -12,7 +14,23 @@ impl Battle {
         waypoints: &[Position],
     ) -> Result<PlannedMove, RuleViolation> {
         let active_turn: TurnState = self.state.require_turn_of(combatant_id)?;
+        self.plan_walk(
+            combatant_id,
+            waypoints,
+            active_turn.remaining_movement_in_feet(),
+        )
+    }
+
+    pub(super) fn plan_walk(
+        &self,
+        combatant_id: CombatantID,
+        waypoints: &[Position],
+        available_movement_in_feet: u32,
+    ) -> Result<PlannedMove, RuleViolation> {
         let mover: &Combatant = &self.state.roster()[combatant_id];
+        if !mover.can_move(self.state.ruleset()) {
+            return Err(RuleViolation::CannotMove { combatant_id });
+        }
 
         let other_combatants: Vec<&Combatant> =
             self.state.roster().combatants_other_than(combatant_id);
@@ -27,11 +45,11 @@ impl Battle {
         self.state
             .check_space_is_free(planned_move.destination(), Some(combatant_id))?;
 
-        if planned_move.movement_cost_in_feet() > active_turn.remaining_movement_in_feet() {
+        if planned_move.movement_cost_in_feet() > available_movement_in_feet {
             return Err(RuleViolation::NotEnoughMovement {
                 combatant_id,
                 movement_cost_in_feet: planned_move.movement_cost_in_feet(),
-                remaining_movement_in_feet: active_turn.remaining_movement_in_feet(),
+                remaining_movement_in_feet: available_movement_in_feet,
             });
         }
 
@@ -48,7 +66,68 @@ impl Battle {
         Ok(())
     }
 
-    fn walk(&mut self, combatant_id: CombatantID, steps: &[MoveStep], answered_step_count: usize) {
+    pub(super) fn resolve_drop_prone(
+        &mut self,
+        combatant_id: CombatantID,
+    ) -> Result<(), RuleViolation> {
+        self.state.require_turn_of(combatant_id)?;
+        let combatant: &Combatant = &self.state.roster()[combatant_id];
+        if combatant.conditions().has(Condition::Prone) {
+            return Err(RuleViolation::AlreadyHasCondition {
+                combatant_id,
+                condition: Condition::Prone,
+            });
+        }
+        let ruleset: Ruleset = self.state.ruleset();
+        if ruleset == Ruleset::Srd52 && !combatant.can_move(ruleset) {
+            return Err(RuleViolation::CannotMove { combatant_id });
+        }
+
+        self.apply_condition(combatant_id, Condition::Prone);
+        Ok(())
+    }
+
+    pub(super) fn resolve_stand_up(
+        &mut self,
+        combatant_id: CombatantID,
+    ) -> Result<(), RuleViolation> {
+        let active_turn: TurnState = self.state.require_turn_of(combatant_id)?;
+        let ruleset: Ruleset = self.state.ruleset();
+        let combatant: &Combatant = &self.state.roster()[combatant_id];
+        if !combatant.conditions().has(Condition::Prone) {
+            return Err(RuleViolation::DoesNotHaveCondition {
+                combatant_id,
+                condition: Condition::Prone,
+            });
+        }
+        if !combatant.can_move(ruleset) {
+            return Err(RuleViolation::CannotMove { combatant_id });
+        }
+
+        let movement_cost_in_feet: u32 = combatant.speed_in_feet(ruleset) / 2;
+        let remaining_movement_in_feet: u32 = active_turn.remaining_movement_in_feet();
+        if movement_cost_in_feet > remaining_movement_in_feet {
+            return Err(RuleViolation::NotEnoughMovement {
+                combatant_id,
+                movement_cost_in_feet,
+                remaining_movement_in_feet,
+            });
+        }
+
+        self.record(BattleEvent::StoodUp {
+            combatant_id,
+            movement_cost_in_feet,
+            remaining_movement_in_feet: remaining_movement_in_feet - movement_cost_in_feet,
+        });
+        Ok(())
+    }
+
+    pub(super) fn walk(
+        &mut self,
+        combatant_id: CombatantID,
+        steps: &[MoveStep],
+        answered_step_count: usize,
+    ) {
         let mut position: Position = self.state.roster()[combatant_id].position();
         for (step_index, step) in steps.iter().enumerate() {
             if step_index >= answered_step_count {
@@ -72,12 +151,15 @@ impl Battle {
     }
 
     fn record_walked_steps(&mut self, combatant_id: CombatantID, steps: &[MoveStep]) {
-        let (Some(last_step), Some(active_turn)) = (
-            steps.last(),
-            self.state.turn_tracker().find_active_turn(combatant_id),
-        ) else {
-            return;
+        let last_step: MoveStep = match steps.last() {
+            Some(last_step) => *last_step,
+            None => return,
         };
+        let remaining_movement_in_feet: u32 =
+            match self.state.turn_tracker().find_active_turn(combatant_id) {
+                Some(active_turn) => active_turn.remaining_movement_in_feet(),
+                None => 0,
+            };
 
         let mut path: Vec<Position> = Vec::new();
         let mut movement_cost_in_feet: u32 = 0;
@@ -92,8 +174,7 @@ impl Battle {
             path,
             destination: last_step.position(),
             movement_cost_in_feet,
-            remaining_movement_in_feet: active_turn
-                .remaining_movement_in_feet()
+            remaining_movement_in_feet: remaining_movement_in_feet
                 .saturating_sub(movement_cost_in_feet),
         });
     }
@@ -105,7 +186,7 @@ impl Battle {
         };
         let combatant_id: CombatantID = interrupted_move.combatant_id();
 
-        if !self.state.roster().is_conscious(combatant_id) {
+        if !self.state.roster()[combatant_id].can_move(self.state.ruleset()) {
             self.record(BattleEvent::MoveStopped { combatant_id });
             return;
         }
@@ -143,8 +224,10 @@ impl Battle {
         let mover: &Combatant = &self.state.roster()[combatant_id];
         let other_combatants: Vec<&Combatant> =
             self.state.roster().combatants_other_than(combatant_id);
+        let mut previous_position: Position = mover.position();
         for step in steps {
-            let is_passable: bool = PlannedMove::check_is_passable(
+            let is_passable: bool = PlannedMove::check_step(
+                previous_position,
                 step.position(),
                 mover,
                 &other_combatants,
@@ -155,6 +238,7 @@ impl Battle {
             if !is_passable {
                 return false;
             }
+            previous_position = step.position();
         }
 
         match steps.last() {

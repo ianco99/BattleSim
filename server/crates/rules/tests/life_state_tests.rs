@@ -21,7 +21,7 @@ fn death_saving_throw_outcomes_follow_the_d20() {
     for (die_result, expected_outcome) in expected_outcome_per_roll {
         let death_saving_throw_roll: D20Roll = D20Roll::Normal { die_result };
         assert_eq!(
-            DeathSavingThrowOutcome::from_roll(death_saving_throw_roll),
+            DeathSavingThrowOutcome::from_roll(death_saving_throw_roll, die_result),
             expected_outcome,
             "rolled {die_result}"
         );
@@ -68,13 +68,13 @@ fn three_failures_kill_the_creature() {
 fn a_natural_twenty_wakes_the_creature() {
     assert_eq!(
         dying(1, 2).after_death_saving_throw(DeathSavingThrowOutcome::RegainOneHitPoint),
-        LifeState::Conscious
+        LifeState::Alive
     );
 }
 
 #[test]
 fn death_saving_throws_change_nothing_unless_the_creature_is_dying() {
-    for life_state in [LifeState::Conscious, LifeState::Stable, LifeState::Dead] {
+    for life_state in [LifeState::Alive, LifeState::Stable, LifeState::Dead] {
         assert_eq!(
             life_state.after_death_saving_throw(DeathSavingThrowOutcome::Failure),
             life_state

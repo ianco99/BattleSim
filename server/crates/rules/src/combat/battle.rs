@@ -1,9 +1,11 @@
 mod attacks;
 mod basic_actions;
+mod conditions;
 mod dungeon_master_commands;
 mod hit_points;
 mod movement;
 mod reactions;
+mod readied_actions;
 mod turns;
 
 use std::collections::btree_map::Values;
@@ -77,6 +79,10 @@ impl Battle {
         self.state.interrupted_move()
     }
 
+    pub fn triggered_combatant_id(&self) -> Option<CombatantID> {
+        self.state.triggered_combatant_id()
+    }
+
     pub fn turn_order(&self) -> &[TurnSlot] {
         self.state.turn_tracker().turn_order()
     }
@@ -147,7 +153,7 @@ impl Battle {
             return Err(RuleViolation::BattleAlreadyStarted);
         }
 
-        if self.state.roster().sides_with_conscious_combatants().len() < Battle::MINIMUM_SIDES {
+        if self.state.roster().sides_still_standing().len() < Battle::MINIMUM_SIDES {
             return Err(RuleViolation::NotEnoughSides);
         }
 
@@ -155,8 +161,12 @@ impl Battle {
 
         let mut initiative_entries: Vec<InitiativeEntry> = Vec::new();
         for combatant_id in self.state.roster().combatant_ids() {
-            let initiative_bonus: i64 = self.state.roster()[combatant_id].initiative_bonus();
-            let initiative_roll: D20Roll = self.dice_roller.roll_d20(AdvantageState::Normal);
+            let ruleset: Ruleset = self.state.ruleset();
+            let combatant: &Combatant = &self.state.roster()[combatant_id];
+            let initiative_bonus: i64 =
+                combatant.initiative_bonus() - i64::from(combatant.d20_penalty(ruleset));
+            let advantage_state: AdvantageState = combatant.initiative_advantage_state(ruleset);
+            let initiative_roll: D20Roll = self.dice_roller.roll_d20(advantage_state);
             let initiative_total: i64 =
                 i64::from(initiative_roll.kept_die_result()) + initiative_bonus;
             self.record(BattleEvent::InitiativeRolled {
@@ -206,6 +216,25 @@ impl Battle {
                 combatant_id,
                 action_cost,
             } => self.resolve_disengage(combatant_id, action_cost)?,
+            Intent::Dodge {
+                combatant_id,
+                action_cost,
+            } => self.resolve_dodge(combatant_id, action_cost)?,
+            Intent::Help {
+                combatant_id,
+                target_id,
+                action_cost,
+            } => self.resolve_help(combatant_id, target_id, action_cost)?,
+            Intent::Hide {
+                combatant_id,
+                action_cost,
+            } => self.resolve_hide(combatant_id, action_cost)?,
+            Intent::Ready {
+                combatant_id,
+                readied_action,
+            } => self.resolve_ready(combatant_id, readied_action)?,
+            Intent::DropProne { combatant_id } => self.resolve_drop_prone(combatant_id)?,
+            Intent::StandUp { combatant_id } => self.resolve_stand_up(combatant_id)?,
             Intent::Attack {
                 attacker_id,
                 target_id,
@@ -215,6 +244,14 @@ impl Battle {
                 combatant_id,
                 attack_index,
             } => self.resolve_opportunity_attack(combatant_id, attack_index)?,
+            Intent::TakeReadiedAttack {
+                combatant_id,
+                target_id,
+            } => self.resolve_take_readied_attack(combatant_id, target_id)?,
+            Intent::TakeReadiedMove {
+                combatant_id,
+                waypoints,
+            } => self.resolve_take_readied_move(combatant_id, &waypoints)?,
             Intent::DeclineReaction { combatant_id } => {
                 self.resolve_decline_reaction(combatant_id)?
             }
@@ -256,6 +293,24 @@ impl Battle {
                 attack_index,
                 attack_bonus,
             } => self.resolve_set_attack_bonus(combatant_id, attack_index, attack_bonus)?,
+            DungeonMasterCommand::ApplyCondition {
+                combatant_id,
+                condition,
+            } => self.resolve_apply_condition(combatant_id, condition)?,
+            DungeonMasterCommand::RemoveCondition {
+                combatant_id,
+                condition,
+            } => self.resolve_remove_condition(combatant_id, condition)?,
+            DungeonMasterCommand::SetExhaustionLevel {
+                combatant_id,
+                exhaustion_level,
+            } => self.resolve_set_exhaustion_level(combatant_id, exhaustion_level)?,
+            DungeonMasterCommand::RevealCombatant { combatant_id } => {
+                self.resolve_reveal_combatant(combatant_id)?
+            }
+            DungeonMasterCommand::TriggerReadiedAction { combatant_id } => {
+                self.resolve_trigger_readied_action(combatant_id)?
+            }
         }
 
         Ok(self.events_since(first_new_event_index))

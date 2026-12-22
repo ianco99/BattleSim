@@ -4,6 +4,7 @@ use crate::combat::{
     TurnTracker,
 };
 use crate::combatants::{Combatant, CombatantID};
+use crate::conditions::{Condition, Exhaustion};
 use crate::ruleset::Ruleset;
 
 pub struct BattleState {
@@ -13,6 +14,7 @@ pub struct BattleState {
     roster: CombatantRoster,
     turn_tracker: TurnTracker,
     interrupted_move: Option<InterruptedMove>,
+    triggered_combatant_id: Option<CombatantID>,
 }
 
 impl BattleState {
@@ -24,6 +26,7 @@ impl BattleState {
             roster: CombatantRoster::new(),
             turn_tracker: TurnTracker::new(),
             interrupted_move: None,
+            triggered_combatant_id: None,
         }
     }
 
@@ -51,6 +54,19 @@ impl BattleState {
         self.interrupted_move.as_ref()
     }
 
+    pub fn triggered_combatant_id(&self) -> Option<CombatantID> {
+        self.triggered_combatant_id
+    }
+
+    pub fn awaited_reactor_id(&self) -> Option<CombatantID> {
+        if let Some(interrupted_move) = &self.interrupted_move
+            && let Some(offer) = interrupted_move.offers().first()
+        {
+            return Some(offer.reactor_id());
+        }
+        self.triggered_combatant_id
+    }
+
     pub fn is_in_progress(&self) -> bool {
         self.phase == BattlePhase::InProgress
     }
@@ -73,17 +89,31 @@ impl BattleState {
         )
     }
 
-    pub fn has_conscious_enemy_within(
+    pub fn has_threatening_enemy_within(
         &self,
         combatant_id: CombatantID,
         distance_in_feet: u32,
     ) -> bool {
         let combatant: &Combatant = &self.roster[combatant_id];
         for other_combatant in self.roster.combatants() {
-            let is_conscious_enemy: bool =
-                other_combatant.side_id() != combatant.side_id() && other_combatant.is_conscious();
-            if is_conscious_enemy
+            let is_threatening_enemy: bool = other_combatant.side_id() != combatant.side_id()
+                && other_combatant.can_act()
+                && other_combatant.can_see(combatant, self.ruleset);
+            if is_threatening_enemy
                 && self.distance_between(combatant_id, other_combatant.id()) <= distance_in_feet
+            {
+                return true;
+            }
+        }
+        false
+    }
+
+    pub fn is_unnoticed_by_an_enemy(&self, combatant_id: CombatantID, stealth_total: i64) -> bool {
+        let combatant: &Combatant = &self.roster[combatant_id];
+        for other_combatant in self.roster.combatants() {
+            if other_combatant.side_id() != combatant.side_id()
+                && !other_combatant.is_down()
+                && stealth_total > other_combatant.passive_perception(self.ruleset)
             {
                 return true;
             }
@@ -131,15 +161,15 @@ impl BattleState {
             None => return Err(RuleViolation::NotThisCombatantsTurn { combatant_id }),
         };
 
-        if let Some(interrupted_move) = &self.interrupted_move
-            && let Some(offer) = interrupted_move.offers().first()
-        {
-            return Err(RuleViolation::WaitingForReaction {
-                reactor_id: offer.reactor_id(),
-            });
-        }
-
+        self.require_no_awaited_reaction()?;
         Ok(active_turn)
+    }
+
+    pub fn require_no_awaited_reaction(&self) -> Result<(), RuleViolation> {
+        match self.awaited_reactor_id() {
+            Some(reactor_id) => Err(RuleViolation::WaitingForReaction { reactor_id }),
+            None => Ok(()),
+        }
     }
 
     pub fn apply(&mut self, event: &BattleEvent) {
@@ -208,15 +238,11 @@ impl BattleState {
                 if let Some(combatant) = self.roster.find_mut(*combatant_id) {
                     combatant.set_has_used_reaction(true);
                 }
-                if let Some(interrupted_move) = &mut self.interrupted_move {
-                    interrupted_move.remove_offer_to(*combatant_id);
-                }
+                self.stop_awaiting_reaction_of(*combatant_id);
             }
             BattleEvent::ReactionDeclined { combatant_id }
             | BattleEvent::ReactionOfferWithdrawn { combatant_id } => {
-                if let Some(interrupted_move) = &mut self.interrupted_move {
-                    interrupted_move.remove_offer_to(*combatant_id);
-                }
+                self.stop_awaiting_reaction_of(*combatant_id);
             }
             BattleEvent::ReactionRegained { combatant_id } => {
                 if let Some(combatant) = self.roster.find_mut(*combatant_id) {
@@ -260,6 +286,113 @@ impl BattleState {
                 remaining_movement_in_feet,
                 ..
             } => {
+                if let Some(active_turn) = self.turn_tracker.find_active_turn_mut(*combatant_id) {
+                    active_turn.set_remaining_movement(*remaining_movement_in_feet);
+                }
+            }
+            BattleEvent::DodgeStarted { combatant_id } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_is_dodging(true);
+                }
+            }
+            BattleEvent::DodgeEnded { combatant_id } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_is_dodging(false);
+                }
+            }
+            BattleEvent::HelpGiven {
+                combatant_id,
+                target_id,
+            } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_help_target_id(Some(*target_id));
+                }
+            }
+            BattleEvent::HelpUsed { combatant_id } | BattleEvent::HelpExpired { combatant_id } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_help_target_id(None);
+                }
+            }
+            BattleEvent::HideAttempted {
+                combatant_id,
+                stealth_total,
+                is_hidden,
+                ..
+            } => {
+                let hiding_stealth_total: Option<i64> = if *is_hidden {
+                    Some(*stealth_total)
+                } else {
+                    None
+                };
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_hiding_stealth_total(hiding_stealth_total);
+                }
+            }
+            BattleEvent::HidingEnded { combatant_id } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_hiding_stealth_total(None);
+                }
+            }
+            BattleEvent::ActionReadied {
+                combatant_id,
+                readied_action,
+            } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_readied_action(Some(readied_action.clone()));
+                }
+            }
+            BattleEvent::ReadiedActionTriggered { combatant_id } => {
+                self.triggered_combatant_id = Some(*combatant_id);
+            }
+            BattleEvent::ReadiedActionTaken { combatant_id }
+            | BattleEvent::ReadiedActionExpired { combatant_id } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_readied_action(None);
+                }
+                self.stop_awaiting_reaction_of(*combatant_id);
+            }
+            BattleEvent::ConditionApplied {
+                combatant_id,
+                condition,
+            } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.add_condition(*condition);
+                }
+            }
+            BattleEvent::ConditionRemoved {
+                combatant_id,
+                condition,
+            } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.remove_condition(*condition);
+                }
+            }
+            BattleEvent::ExhaustionLevelChanged {
+                combatant_id,
+                exhaustion_level,
+            } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_exhaustion(Exhaustion::new(*exhaustion_level));
+                }
+            }
+            BattleEvent::MaximumHitPointsChanged {
+                combatant_id,
+                maximum_hit_points,
+                remaining_hit_points,
+            } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_maximum_hit_points(*maximum_hit_points);
+                    combatant.set_current_hit_points(*remaining_hit_points);
+                }
+            }
+            BattleEvent::StoodUp {
+                combatant_id,
+                remaining_movement_in_feet,
+                ..
+            } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.remove_condition(Condition::Prone);
+                }
                 if let Some(active_turn) = self.turn_tracker.find_active_turn_mut(*combatant_id) {
                     active_turn.set_remaining_movement(*remaining_movement_in_feet);
                 }
@@ -310,7 +443,17 @@ impl BattleState {
                 };
                 self.turn_tracker.end_every_turn();
                 self.interrupted_move = None;
+                self.triggered_combatant_id = None;
             }
+        }
+    }
+
+    fn stop_awaiting_reaction_of(&mut self, combatant_id: CombatantID) {
+        if let Some(interrupted_move) = &mut self.interrupted_move {
+            interrupted_move.remove_offer_to(combatant_id);
+        }
+        if self.triggered_combatant_id == Some(combatant_id) {
+            self.triggered_combatant_id = None;
         }
     }
 }

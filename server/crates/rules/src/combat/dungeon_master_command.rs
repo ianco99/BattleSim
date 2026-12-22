@@ -2,6 +2,7 @@ use crate::attacks::{AttackBonus, DamageType};
 use crate::battlefields::Position;
 use crate::combat::TurnSlot;
 use crate::combatants::CombatantID;
+use crate::conditions::Condition;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum DungeonMasterCommand {
@@ -25,5 +26,23 @@ pub enum DungeonMasterCommand {
         combatant_id: CombatantID,
         attack_index: usize,
         attack_bonus: AttackBonus,
+    },
+    ApplyCondition {
+        combatant_id: CombatantID,
+        condition: Condition,
+    },
+    RemoveCondition {
+        combatant_id: CombatantID,
+        condition: Condition,
+    },
+    SetExhaustionLevel {
+        combatant_id: CombatantID,
+        exhaustion_level: u32,
+    },
+    RevealCombatant {
+        combatant_id: CombatantID,
+    },
+    TriggerReadiedAction {
+        combatant_id: CombatantID,
     },
 }

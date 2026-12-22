@@ -1,7 +1,9 @@
-use crate::actions::BasicAction;
+use crate::actions::{BasicAction, ReadiedAction};
 use crate::attacks::{AttackBonus, AttackDefinition};
 use crate::battlefields::{Battlefield, Position};
-use crate::combatants::{Ability, CombatantID, HitPoints, LifeState, SideID, StatBlock};
+use crate::combatants::{Ability, CombatantID, HitPoints, LifeState, SideID, Skill, StatBlock};
+use crate::conditions::{ActiveConditions, Condition, Exhaustion};
+use crate::dice::AdvantageState;
 use crate::ruleset::Ruleset;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -12,12 +14,19 @@ pub struct Combatant {
     hit_points: HitPoints,
     life_state: LifeState,
     position: Position,
+    conditions: ActiveConditions,
     has_used_reaction: bool,
+    is_dodging: bool,
+    hiding_stealth_total: Option<i64>,
+    help_target_id: Option<CombatantID>,
+    readied_action: Option<ReadiedAction>,
 }
 
 impl Combatant {
     //TODO: Space depends on creature size
     pub const SPACE_IN_FEET: u32 = 5;
+    const PASSIVE_CHECK_BASE: i64 = 10;
+    const PASSIVE_CHECK_DISADVANTAGE_PENALTY: i64 = 5;
 
     pub(crate) fn new(
         id: CombatantID,
@@ -31,9 +40,14 @@ impl Combatant {
             side_id,
             stat_block,
             hit_points,
-            life_state: LifeState::Conscious,
+            life_state: LifeState::Alive,
             position,
+            conditions: ActiveConditions::none(),
             has_used_reaction: false,
+            is_dodging: false,
+            hiding_stealth_total: None,
+            help_target_id: None,
+            readied_action: None,
         }
     }
 
@@ -69,8 +83,68 @@ impl Combatant {
         self.stat_block.armor_class
     }
 
-    pub fn speed_in_feet(&self) -> u32 {
-        self.stat_block.speed_in_feet
+    pub fn conditions(&self) -> &ActiveConditions {
+        &self.conditions
+    }
+
+    pub fn speed_in_feet(&self, ruleset: Ruleset) -> u32 {
+        if self.conditions.is_unable_to_move(ruleset) {
+            return 0;
+        }
+        self.movement_per_turn_in_feet(ruleset)
+    }
+
+    pub fn movement_per_turn_in_feet(&self, ruleset: Ruleset) -> u32 {
+        self.conditions
+            .exhaustion()
+            .reduced_speed_in_feet(self.stat_block.speed_in_feet, ruleset)
+    }
+
+    pub fn d20_penalty(&self, ruleset: Ruleset) -> u32 {
+        self.conditions.exhaustion().d20_penalty(ruleset)
+    }
+
+    pub fn ability_check_advantage_state(&self, ruleset: Ruleset) -> AdvantageState {
+        AdvantageState::from_circumstances(
+            false,
+            self.conditions.is_hindered_in_ability_checks(ruleset),
+        )
+    }
+
+    pub fn saving_throw_advantage_state(&self, ruleset: Ruleset) -> AdvantageState {
+        AdvantageState::from_circumstances(
+            false,
+            self.conditions
+                .exhaustion()
+                .hinders_attacks_and_saving_throws(ruleset),
+        )
+    }
+
+    pub fn initiative_advantage_state(&self, ruleset: Ruleset) -> AdvantageState {
+        let is_invisible: bool = self.conditions.has(Condition::Invisible);
+        let is_incapacitated: bool = self.conditions.is_incapacitated();
+        AdvantageState::from_circumstances(
+            ruleset == Ruleset::Srd52 && is_invisible,
+            ruleset == Ruleset::Srd52 && is_incapacitated
+                || self.conditions.is_hindered_in_ability_checks(ruleset),
+        )
+    }
+
+    pub fn skill_bonus(&self, skill: Skill) -> i64 {
+        let ability_modifier: i64 = self.stat_block.ability_scores.modifier(skill.ability());
+        if self.stat_block.skill_proficiencies.contains(&skill) {
+            return ability_modifier + i64::from(self.stat_block.proficiency_bonus);
+        }
+        ability_modifier
+    }
+
+    pub fn passive_perception(&self, ruleset: Ruleset) -> i64 {
+        let passive_perception: i64 =
+            Combatant::PASSIVE_CHECK_BASE + self.skill_bonus(Skill::Perception);
+        if self.conditions.is_hindered_in_ability_checks(ruleset) {
+            return passive_perception - Combatant::PASSIVE_CHECK_DISADVANTAGE_PENALTY;
+        }
+        passive_perception
     }
 
     pub fn initiative_bonus(&self) -> i64 {
@@ -88,8 +162,48 @@ impl Combatant {
         )
     }
 
-    pub fn is_conscious(&self) -> bool {
-        self.life_state.is_conscious()
+    pub fn is_down(&self) -> bool {
+        self.life_state.is_down()
+    }
+
+    pub fn can_act(&self) -> bool {
+        !self.is_down() && !self.conditions.is_incapacitated()
+    }
+
+    pub fn can_move(&self, ruleset: Ruleset) -> bool {
+        !self.is_down() && self.speed_in_feet(ruleset) > 0
+    }
+
+    pub fn can_see(&self, other_combatant: &Combatant, ruleset: Ruleset) -> bool {
+        !self.conditions.has(Condition::Blinded)
+            && !other_combatant.conditions.has(Condition::Invisible)
+            && !other_combatant.is_hidden_from(self, ruleset)
+    }
+
+    pub fn is_hidden_from(&self, observer: &Combatant, ruleset: Ruleset) -> bool {
+        match (self.hiding_stealth_total, ruleset) {
+            (Some(stealth_total), Ruleset::Srd51) => {
+                stealth_total > observer.passive_perception(ruleset)
+            }
+            (Some(_), Ruleset::Srd52) => true,
+            (None, _) => false,
+        }
+    }
+
+    pub fn hiding_stealth_total(&self) -> Option<i64> {
+        self.hiding_stealth_total
+    }
+
+    pub fn is_dodging(&self) -> bool {
+        self.is_dodging
+    }
+
+    pub fn help_target_id(&self) -> Option<CombatantID> {
+        self.help_target_id
+    }
+
+    pub fn readied_action(&self) -> Option<&ReadiedAction> {
+        self.readied_action.as_ref()
     }
 
     pub fn has_used_reaction(&self) -> bool {
@@ -97,7 +211,7 @@ impl Combatant {
     }
 
     pub fn can_take_reaction(&self) -> bool {
-        self.is_conscious() && !self.has_used_reaction
+        self.can_act() && !self.has_used_reaction
     }
 
     pub fn can_take_as_bonus_action(&self, basic_action: BasicAction) -> bool {
@@ -134,7 +248,7 @@ impl Combatant {
 
         match ruleset {
             Ruleset::Srd51 => false,
-            Ruleset::Srd52 => !occupant.is_conscious(),
+            Ruleset::Srd52 => !occupant.can_act(),
         }
     }
 
@@ -152,9 +266,9 @@ impl Combatant {
 
         match self.life_state {
             LifeState::Dead => LifeState::Dead,
-            LifeState::Conscious => {
+            LifeState::Alive => {
                 if amount < self.hit_points.current() {
-                    return LifeState::Conscious;
+                    return LifeState::Alive;
                 }
 
                 let damage_beyond_zero: u32 = amount - self.hit_points.current();
@@ -185,11 +299,43 @@ impl Combatant {
             return self.life_state;
         }
 
-        LifeState::Conscious
+        LifeState::Alive
     }
 
     pub(crate) fn set_current_hit_points(&mut self, current_hit_points: u32) {
         self.hit_points = self.hit_points.with_current(current_hit_points);
+    }
+
+    pub(crate) fn set_maximum_hit_points(&mut self, maximum_hit_points: u32) {
+        self.hit_points = self.hit_points.with_maximum(maximum_hit_points);
+    }
+
+    pub(crate) fn add_condition(&mut self, condition: Condition) {
+        self.conditions.add(condition);
+    }
+
+    pub(crate) fn remove_condition(&mut self, condition: Condition) {
+        self.conditions.remove(condition);
+    }
+
+    pub(crate) fn set_exhaustion(&mut self, exhaustion: Exhaustion) {
+        self.conditions.set_exhaustion(exhaustion);
+    }
+
+    pub(crate) fn set_is_dodging(&mut self, is_dodging: bool) {
+        self.is_dodging = is_dodging;
+    }
+
+    pub(crate) fn set_hiding_stealth_total(&mut self, hiding_stealth_total: Option<i64>) {
+        self.hiding_stealth_total = hiding_stealth_total;
+    }
+
+    pub(crate) fn set_help_target_id(&mut self, help_target_id: Option<CombatantID>) {
+        self.help_target_id = help_target_id;
+    }
+
+    pub(crate) fn set_readied_action(&mut self, readied_action: Option<ReadiedAction>) {
+        self.readied_action = readied_action;
     }
 
     pub(crate) fn set_life_state(&mut self, life_state: LifeState) {

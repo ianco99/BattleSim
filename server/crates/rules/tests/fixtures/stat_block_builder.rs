@@ -1,6 +1,6 @@
 use rules::actions::BasicAction;
 use rules::attacks::{AttackBonus, AttackDefinition, AttackRange, DamageType};
-use rules::combatants::{AbilityScores, StatBlock};
+use rules::combatants::{AbilityScores, Skill, StatBlock};
 use rules::dice::DiceExpression;
 
 pub struct StatBlockBuilder {
@@ -21,6 +21,7 @@ impl StatBlockBuilder {
                     charisma: 10,
                 },
                 proficiency_bonus: 2,
+                skill_proficiencies: Vec::new(),
                 armor_class: 10,
                 maximum_hit_points: 10,
                 speed_in_feet: 30,
@@ -64,6 +65,16 @@ impl StatBlockBuilder {
 
     pub fn dexterity(mut self, dexterity: u32) -> StatBlockBuilder {
         self.stat_block.ability_scores.dexterity = dexterity;
+        self
+    }
+
+    pub fn wisdom(mut self, wisdom: u32) -> StatBlockBuilder {
+        self.stat_block.ability_scores.wisdom = wisdom;
+        self
+    }
+
+    pub fn skill_proficiency(mut self, skill: Skill) -> StatBlockBuilder {
+        self.stat_block.skill_proficiencies.push(skill);
         self
     }
 

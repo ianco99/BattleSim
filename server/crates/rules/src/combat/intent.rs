@@ -1,4 +1,4 @@
-use crate::actions::ActionCost;
+use crate::actions::{ActionCost, ReadiedAction};
 use crate::battlefields::Position;
 use crate::combatants::CombatantID;
 
@@ -16,6 +16,29 @@ pub enum Intent {
         combatant_id: CombatantID,
         action_cost: ActionCost,
     },
+    Dodge {
+        combatant_id: CombatantID,
+        action_cost: ActionCost,
+    },
+    Help {
+        combatant_id: CombatantID,
+        target_id: CombatantID,
+        action_cost: ActionCost,
+    },
+    Hide {
+        combatant_id: CombatantID,
+        action_cost: ActionCost,
+    },
+    Ready {
+        combatant_id: CombatantID,
+        readied_action: ReadiedAction,
+    },
+    DropProne {
+        combatant_id: CombatantID,
+    },
+    StandUp {
+        combatant_id: CombatantID,
+    },
     Attack {
         attacker_id: CombatantID,
         target_id: CombatantID,
@@ -24,6 +47,14 @@ pub enum Intent {
     TakeOpportunityAttack {
         combatant_id: CombatantID,
         attack_index: usize,
+    },
+    TakeReadiedAttack {
+        combatant_id: CombatantID,
+        target_id: CombatantID,
+    },
+    TakeReadiedMove {
+        combatant_id: CombatantID,
+        waypoints: Vec<Position>,
     },
     DeclineReaction {
         combatant_id: CombatantID,

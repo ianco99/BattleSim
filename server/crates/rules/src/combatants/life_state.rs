@@ -4,7 +4,7 @@ use crate::combatants::DeathSavingThrowOutcome;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum LifeState {
-    Conscious,
+    Alive,
     Dying { successes: u32, failures: u32 },
     Stable,
     Dead,
@@ -15,8 +15,8 @@ impl LifeState {
     const FAILURES_FROM_DAMAGE: u32 = 1;
     const FAILURES_FROM_CRITICAL_HIT: u32 = 2;
 
-    pub fn is_conscious(&self) -> bool {
-        *self == LifeState::Conscious
+    pub fn is_down(&self) -> bool {
+        *self != LifeState::Alive
     }
 
     pub fn after_death_saving_throw(&self, outcome: DeathSavingThrowOutcome) -> LifeState {
@@ -29,7 +29,7 @@ impl LifeState {
         };
 
         match outcome {
-            DeathSavingThrowOutcome::RegainOneHitPoint => LifeState::Conscious,
+            DeathSavingThrowOutcome::RegainOneHitPoint => LifeState::Alive,
             DeathSavingThrowOutcome::Success => LifeState::settle(successes + 1, failures),
             DeathSavingThrowOutcome::Failure => LifeState::settle(successes, failures + 1),
             DeathSavingThrowOutcome::TwoFailures => LifeState::settle(successes, failures + 2),
@@ -72,7 +72,7 @@ impl LifeState {
 impl fmt::Display for LifeState {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
-            LifeState::Conscious => write!(formatter, "conscious"),
+            LifeState::Alive => write!(formatter, "alive"),
             LifeState::Dying {
                 successes,
                 failures,
