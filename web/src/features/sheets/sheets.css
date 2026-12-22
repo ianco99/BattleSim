@@ -1,0 +1,69 @@
+.vital-numbers {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(80px, 1fr));
+    gap: 8px;
+    margin: 0;
+}
+
+.vital-numbers div {
+    padding: 8px;
+    border-radius: 6px;
+    background: var(--raised);
+    text-align: center;
+}
+
+.vital-numbers dt {
+    color: var(--muted);
+    font-size: 0.78rem;
+}
+
+.vital-numbers dd {
+    margin: 0;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.ability-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+}
+
+.ability-table th,
+.ability-table td {
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+}
+
+.ability-table th:first-child {
+    text-align: left;
+}
+
+.ability-table thead th {
+    color: var(--muted);
+    font-size: 0.78rem;
+    font-weight: 400;
+}
+
+.is-proficient {
+    color: var(--accent);
+    font-weight: 600;
+}
+
+.sheet-line::first-letter {
+    text-transform: uppercase;
+}
+
+.sheet-line strong {
+    color: var(--accent);
+}
+
+.action-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}

@@ -6,3 +6,9 @@ members = ["crates/rules", "crates/content", "crates/api"]
 version = "0.1.0"
 edition = "2024"
 publish = false
+
+[profile.dev.package.argon2]
+opt-level = 3
+
+[profile.dev.package.blake2]
+opt-level = 3

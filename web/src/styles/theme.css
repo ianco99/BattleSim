@@ -1,0 +1,126 @@
+:root {
+    color-scheme: dark;
+    --background: #14161a;
+    --surface: #1d2027;
+    --raised: #282c35;
+    --border: #3a404d;
+    --text: #ebe8e1;
+    --muted: #a3a9b6;
+    --accent: #dba84a;
+    --accent-text: #1b1508;
+    --danger: #e0705c;
+    --success: #74bd8c;
+    --focus: #8ab4ff;
+    --radius: 8px;
+    --gap: 12px;
+    font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    line-height: 1.45;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: var(--background);
+    color: var(--text);
+}
+
+h1,
+h2,
+h3,
+h4 {
+    margin: 0;
+    line-height: 1.2;
+    font-family: Georgia, "Times New Roman", serif;
+    font-weight: 600;
+}
+
+h1 {
+    font-size: 1.8rem;
+}
+
+h2 {
+    font-size: 1.25rem;
+}
+
+h3 {
+    font-size: 1.05rem;
+}
+
+p {
+    margin: 0;
+}
+
+a {
+    color: var(--accent);
+}
+
+:focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--background);
+    color: var(--text);
+    font: inherit;
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+    width: auto;
+    accent-color: var(--accent);
+}
+
+button,
+.button {
+    display: inline-block;
+    padding: 7px 14px;
+    border: 1px solid var(--accent);
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--accent-text);
+    font: inherit;
+    font-weight: 600;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+button:hover:not(:disabled),
+.button:hover {
+    filter: brightness(1.1);
+}
+
+button:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+button.quiet,
+.button.quiet {
+    border-color: var(--border);
+    background: transparent;
+    color: var(--text);
+}
+
+button.danger {
+    border-color: var(--danger);
+    background: transparent;
+    color: var(--danger);
+}
+
+button.small {
+    padding: 3px 9px;
+    font-size: 0.87rem;
+}

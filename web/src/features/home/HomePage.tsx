@@ -1,16 +1,17 @@
 import type { ReactElement } from "react";
+import { Link } from "react-router";
 
-export interface HomePageProperties {
-    apiBaseUrl: string | null;
-}
-
-export function HomePage(properties: HomePageProperties): ReactElement {
-    const serverDescription: string = properties.apiBaseUrl ?? "not configured";
-
+export function HomePage(): ReactElement {
     return (
-        <main>
+        <main className="page">
             <h1>BattleSim</h1>
-            <p>Server: {serverDescription}</p>
+            <section className="card">
+                <h2>Characters</h2>
+                <p>Create the characters you bring to a battle.</p>
+                <Link className="button" to="/characters">
+                    My characters
+                </Link>
+            </section>
         </main>
     );
 }

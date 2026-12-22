@@ -4,8 +4,9 @@ import type { BackgroundSummary } from "./BackgroundSummary";
 import type { ClassSummary } from "./ClassSummary";
 import type { Edition } from "./Edition";
 import type { MonsterSummary } from "./MonsterSummary";
+import type { SkillSummary } from "./SkillSummary";
 import type { SpeciesSummary } from "./SpeciesSummary";
 import type { SpellSummary } from "./SpellSummary";
 import type { WeaponSummary } from "./WeaponSummary";
 
-export type CompendiumView = { edition: Edition, classes: Array<ClassSummary>, species: Array<SpeciesSummary>, backgrounds: Array<BackgroundSummary>, weapons: Array<WeaponSummary>, armors: Array<ArmorSummary>, spells: Array<SpellSummary>, monsters: Array<MonsterSummary>, };
+export type CompendiumView = { edition: Edition, skills: Array<SkillSummary>, classes: Array<ClassSummary>, species: Array<SpeciesSummary>, backgrounds: Array<BackgroundSummary>, weapons: Array<WeaponSummary>, armors: Array<ArmorSummary>, spells: Array<SpellSummary>, monsters: Array<MonsterSummary>, };

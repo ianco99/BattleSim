@@ -1,0 +1,5 @@
+[
+    { "username": "local-dm", "password": "local-table-only-1" },
+    { "username": "local-player", "password": "local-table-only-2" },
+    { "username": "local-spectator", "password": "local-table-only-3" }
+]

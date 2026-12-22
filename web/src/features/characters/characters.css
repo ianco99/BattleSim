@@ -1,0 +1,109 @@
+.character-editor {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(300px, 2fr);
+    align-items: start;
+    gap: 18px;
+}
+
+.character-choices,
+.character-sheet {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+}
+
+.edition-choice {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.edition-choice legend {
+    padding: 0 0 4px;
+    color: var(--muted);
+    font-size: 0.87rem;
+}
+
+.ability-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+    gap: var(--gap);
+}
+
+.ability-cell {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.increase {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+}
+
+.choice {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    cursor: pointer;
+}
+
+.choice-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+    gap: 5px var(--gap);
+}
+
+.option-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.spell-list,
+.feature-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.spell-list {
+    max-height: 420px;
+    overflow-y: auto;
+}
+
+.spell-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.spell-row .choice {
+    flex: 1;
+}
+
+.spell-description {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 6px 0 10px 24px;
+    padding: 10px 12px;
+    border-left: 2px solid var(--accent);
+    background: var(--raised);
+    white-space: pre-line;
+}
+
+@media (max-width: 900px) {
+    .character-editor {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

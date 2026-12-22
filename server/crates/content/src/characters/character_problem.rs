@@ -38,14 +38,14 @@ pub enum CharacterProblem {
         chosen_count: u32,
         allowed_count: u32,
     },
-    #[error("{skill:?} cannot be chosen by this class")]
+    #[error("{skill} cannot be chosen by this class")]
     SkillNotOffered { skill: Skill },
     #[error("{chosen_count} expert skills were chosen, but only {allowed_count} can be")]
     TooManyExpertSkills {
         chosen_count: u32,
         allowed_count: u32,
     },
-    #[error("Expertise in {skill:?} needs proficiency in it first")]
+    #[error("Expertise in {skill} needs proficiency in it first")]
     ExpertiseWithoutProficiency { skill: Skill },
     #[error("\"{feature_name}\" allows {allowed_count} options, and {chosen_count} were chosen")]
     TooManyOptions {

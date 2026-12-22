@@ -1,17 +1,19 @@
 use content::ContentLibrary;
+use rules::combatants::Skill;
 use rules::rulesets::Edition;
 use serde::Serialize;
 use ts_rs::TS;
 
 use crate::compendium::{
-    ArmorSummary, BackgroundSummary, ClassSummary, MonsterSummary, SpeciesSummary, SpellSummary,
-    WeaponSummary,
+    ArmorSummary, BackgroundSummary, ClassSummary, MonsterSummary, SkillSummary, SpeciesSummary,
+    SpellSummary, WeaponSummary,
 };
 
 #[derive(Serialize, TS)]
 #[ts(export)]
 pub struct CompendiumView {
     pub edition: Edition,
+    pub skills: Vec<SkillSummary>,
     pub classes: Vec<ClassSummary>,
     pub species: Vec<SpeciesSummary>,
     pub backgrounds: Vec<BackgroundSummary>,
@@ -25,6 +27,7 @@ impl CompendiumView {
     pub fn create(library: &ContentLibrary) -> CompendiumView {
         CompendiumView {
             edition: library.edition(),
+            skills: Skill::ALL.into_iter().map(SkillSummary::create).collect(),
             classes: library.classes().map(ClassSummary::create).collect(),
             species: library.species().map(SpeciesSummary::create).collect(),
             backgrounds: library
