@@ -7,7 +7,7 @@ use rules::combat::{Battle, BattleEvent, DungeonMasterCommand, Intent, RuleViola
 use rules::combatants::{Combatant, CombatantID, SideID};
 use rules::conditions::Condition;
 use rules::dice::DiceRoller;
-use rules::ruleset::Ruleset;
+use rules::rulesets::Edition;
 
 const GRID_COLUMNS: u32 = 20;
 const GRID_ROWS: u32 = 20;
@@ -30,7 +30,7 @@ impl Ambush {
         let mut die_results: Vec<u32> = vec![20, 1];
         die_results.extend(extra_die_results);
         let mut battle: Battle = Battle::new(
-            Ruleset::Srd52,
+            Edition::Srd52.create_ruleset(),
             Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
             DiceRoller::preset(die_results),
         );
@@ -271,7 +271,7 @@ fn replaying_a_battle_restores_conditions_and_the_awaited_trigger() {
     ambush.trigger().unwrap();
 
     let replayed_battle: Battle = Battle::replay(
-        Ruleset::Srd52,
+        Edition::Srd52.create_ruleset(),
         Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
         DiceRoller::preset(vec![]),
         ambush.battle.event_log(),

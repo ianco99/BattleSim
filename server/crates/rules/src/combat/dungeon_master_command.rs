@@ -42,6 +42,9 @@ pub enum DungeonMasterCommand {
     RevealCombatant {
         combatant_id: CombatantID,
     },
+    SetFieldOfViewHiding {
+        is_enabled: bool,
+    },
     TriggerReadiedAction {
         combatant_id: CombatantID,
     },

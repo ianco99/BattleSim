@@ -10,7 +10,7 @@ use rules::combat::{
 use rules::combatants::{Combatant, CombatantID, LifeState, SideID};
 use rules::conditions::Condition;
 use rules::dice::{AdvantageState, D20Roll, DiceRoller};
-use rules::ruleset::Ruleset;
+use rules::rulesets::Edition;
 
 const GRID_COLUMNS: u32 = 20;
 const GRID_ROWS: u32 = 20;
@@ -33,9 +33,9 @@ struct Arena {
 }
 
 impl Arena {
-    fn set_up(ruleset: Ruleset, monster_position: Position, die_results: Vec<u32>) -> Arena {
+    fn set_up(edition: Edition, monster_position: Position, die_results: Vec<u32>) -> Arena {
         let mut battle: Battle = Battle::new(
-            ruleset,
+            edition.create_ruleset(),
             Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
             DiceRoller::preset(die_results),
         );
@@ -82,16 +82,16 @@ impl Arena {
         }
     }
 
-    fn start(ruleset: Ruleset, monster_position: Position, extra_die_results: Vec<u32>) -> Arena {
+    fn start(edition: Edition, monster_position: Position, extra_die_results: Vec<u32>) -> Arena {
         let mut die_results: Vec<u32> = vec![20, 10, 1];
         die_results.extend(extra_die_results);
-        let mut arena: Arena = Arena::set_up(ruleset, monster_position, die_results);
+        let mut arena: Arena = Arena::set_up(edition, monster_position, die_results);
         arena.battle.start().unwrap();
         arena
     }
 
-    fn start_adjacent(ruleset: Ruleset, extra_die_results: Vec<u32>) -> Arena {
-        Arena::start(ruleset, cell(6, 5), extra_die_results)
+    fn start_adjacent(edition: Edition, extra_die_results: Vec<u32>) -> Arena {
+        Arena::start(edition, cell(6, 5), extra_die_results)
     }
 
     fn command(
@@ -168,14 +168,14 @@ impl Arena {
     }
 }
 
-fn advantage_against(ruleset: Ruleset, condition: Condition) -> AdvantageState {
-    let mut arena: Arena = Arena::start_adjacent(ruleset, vec![MISSING_ROLL; 2]);
+fn advantage_against(edition: Edition, condition: Condition) -> AdvantageState {
+    let mut arena: Arena = Arena::start_adjacent(edition, vec![MISSING_ROLL; 2]);
     arena.apply(arena.monster_id, condition);
     arena.hero_attacks(MELEE_ATTACK).0.advantage_state()
 }
 
-fn advantage_with(ruleset: Ruleset, condition: Condition) -> AdvantageState {
-    let mut arena: Arena = Arena::start_adjacent(ruleset, vec![MISSING_ROLL; 2]);
+fn advantage_with(edition: Edition, condition: Condition) -> AdvantageState {
+    let mut arena: Arena = Arena::start_adjacent(edition, vec![MISSING_ROLL; 2]);
     arena.apply(arena.hero_id, condition);
     arena.hero_attacks(MELEE_ATTACK).0.advantage_state()
 }
@@ -213,12 +213,12 @@ fn conditions_on_the_target_change_nearby_attacks_in_both_editions() {
         (Condition::Unconscious, AdvantageState::Advantage),
     ];
 
-    for ruleset in [Ruleset::Srd51, Ruleset::Srd52] {
+    for edition in [Edition::Srd51, Edition::Srd52] {
         for (condition, expected_state) in expected_state_per_condition {
             assert_eq!(
-                advantage_against(ruleset, condition),
+                advantage_against(edition, condition),
                 expected_state,
-                "attacking someone {condition} under {ruleset}"
+                "attacking someone {condition} under {edition}"
             );
         }
     }
@@ -248,12 +248,12 @@ fn conditions_on_the_attacker_change_its_attacks_in_both_editions() {
         (Condition::Restrained, AdvantageState::Disadvantage),
     ];
 
-    for ruleset in [Ruleset::Srd51, Ruleset::Srd52] {
+    for edition in [Edition::Srd51, Edition::Srd52] {
         for (condition, expected_state) in expected_state_per_condition {
             assert_eq!(
-                advantage_with(ruleset, condition),
+                advantage_with(edition, condition),
                 expected_state,
-                "attacking while {condition} under {ruleset}"
+                "attacking while {condition} under {edition}"
             );
         }
     }
@@ -266,18 +266,18 @@ fn only_2024_makes_it_harder_for_the_grappled_to_attack_someone_else() {
     };
 
     assert_eq!(
-        advantage_with(Ruleset::Srd51, grappled_by_a_bystander),
+        advantage_with(Edition::Srd51, grappled_by_a_bystander),
         AdvantageState::Normal
     );
     assert_eq!(
-        advantage_with(Ruleset::Srd52, grappled_by_a_bystander),
+        advantage_with(Edition::Srd52, grappled_by_a_bystander),
         AdvantageState::Disadvantage
     );
 }
 
 #[test]
 fn a_prone_target_is_harder_to_hit_from_afar() {
-    let mut arena: Arena = Arena::start(Ruleset::Srd52, cell(9, 5), vec![MISSING_ROLL; 2]);
+    let mut arena: Arena = Arena::start(Edition::Srd52, cell(9, 5), vec![MISSING_ROLL; 2]);
     arena.apply(arena.monster_id, Condition::Prone);
 
     let (attack_roll, _): (D20Roll, AttackOutcome) = arena.hero_attacks(RANGED_ATTACK);
@@ -287,7 +287,7 @@ fn a_prone_target_is_harder_to_hit_from_afar() {
 
 #[test]
 fn advantage_and_disadvantage_cancel_out_however_many_there_are() {
-    let mut arena: Arena = Arena::start_adjacent(Ruleset::Srd52, vec![MISSING_ROLL]);
+    let mut arena: Arena = Arena::start_adjacent(Edition::Srd52, vec![MISSING_ROLL]);
     arena.apply(arena.monster_id, Condition::Restrained);
     arena.apply(arena.monster_id, Condition::Stunned);
     arena.apply(arena.hero_id, Condition::Poisoned);
@@ -304,7 +304,7 @@ fn a_nearby_enemy_only_hampers_ranged_attacks_if_it_can_see_and_act() {
         (Condition::Incapacitated, AdvantageState::Normal),
         (Condition::Blinded, AdvantageState::Advantage),
     ] {
-        let mut arena: Arena = Arena::start_adjacent(Ruleset::Srd52, vec![MISSING_ROLL; 2]);
+        let mut arena: Arena = Arena::start_adjacent(Edition::Srd52, vec![MISSING_ROLL; 2]);
         arena.apply(arena.monster_id, condition);
 
         let (attack_roll, _): (D20Roll, AttackOutcome) = arena.hero_attacks(RANGED_ATTACK);
@@ -324,22 +324,49 @@ fn hits_on_the_helpless_are_critical_only_from_within_five_feet() {
         (Condition::Unconscious, vec![15, 1]),
     ] {
         let mut near_arena: Arena =
-            Arena::start_adjacent(Ruleset::Srd52, vec![15, MISSING_ROLL, 1, 1]);
+            Arena::start_adjacent(Edition::Srd52, vec![15, MISSING_ROLL, 1, 1]);
         near_arena.apply(near_arena.monster_id, condition);
         assert_eq!(
             near_arena.hero_attacks(MELEE_ATTACK).1,
             AttackOutcome::CriticalHit
         );
 
-        let mut far_arena: Arena = Arena::start(Ruleset::Srd52, cell(9, 5), far_die_results);
+        let mut far_arena: Arena = Arena::start(Edition::Srd52, cell(9, 5), far_die_results);
         far_arena.apply(far_arena.monster_id, condition);
         assert_eq!(far_arena.hero_attacks(RANGED_ATTACK).1, AttackOutcome::Hit);
     }
 }
 
 #[test]
-fn a_petrified_creature_takes_half_damage_and_cannot_be_poisoned() {
-    let mut arena: Arena = Arena::start_adjacent(Ruleset::Srd52, vec![]);
+fn a_petrified_creature_takes_half_damage_from_attacks() {
+    let mut arena: Arena = Arena::start_adjacent(Edition::Srd52, vec![15, MISSING_ROLL, 4]);
+    arena.apply(arena.monster_id, Condition::Petrified);
+
+    arena.hero_attacks(MELEE_ATTACK);
+
+    assert!(
+        arena
+            .battle
+            .event_log()
+            .iter()
+            .any(|event: &BattleEvent| matches!(
+                event,
+                BattleEvent::DamageDealt {
+                    amount: 3,
+                    is_halved: true,
+                    ..
+                }
+            ))
+    );
+    assert_eq!(
+        arena.combatant(arena.monster_id).hit_points().current(),
+        HIT_POINTS - 3
+    );
+}
+
+#[test]
+fn a_petrified_creature_takes_exactly_the_damage_the_dungeon_master_types() {
+    let mut arena: Arena = Arena::start_adjacent(Edition::Srd52, vec![]);
     arena.apply(arena.monster_id, Condition::Petrified);
 
     let events: Vec<BattleEvent> = arena.deal_damage(arena.monster_id, 15);
@@ -350,11 +377,18 @@ fn a_petrified_creature_takes_half_damage_and_cannot_be_poisoned() {
             target_id: arena.monster_id,
             damage_roll: None,
             damage_type: DamageType::Fire,
-            amount: 7,
-            is_halved: true,
-            remaining_hit_points: HIT_POINTS - 7,
+            amount: 15,
+            is_halved: false,
+            remaining_hit_points: HIT_POINTS - 15,
         }]
     );
+}
+
+#[test]
+fn a_petrified_creature_cannot_be_poisoned() {
+    let mut arena: Arena = Arena::start_adjacent(Edition::Srd52, vec![]);
+    arena.apply(arena.monster_id, Condition::Petrified);
+
     assert_eq!(
         arena.command(DungeonMasterCommand::ApplyCondition {
             combatant_id: arena.monster_id,
@@ -369,7 +403,7 @@ fn a_petrified_creature_takes_half_damage_and_cannot_be_poisoned() {
 
 #[test]
 fn an_incapacitated_creature_can_take_neither_actions_nor_bonus_actions() {
-    let mut arena: Arena = Arena::start_adjacent(Ruleset::Srd52, vec![]);
+    let mut arena: Arena = Arena::start_adjacent(Edition::Srd52, vec![]);
     arena.apply(arena.hero_id, Condition::Incapacitated);
     let expected_error: Result<Vec<BattleEvent>, RuleViolation> =
         Err(RuleViolation::Incapacitated {
@@ -397,7 +431,7 @@ fn an_incapacitated_creature_can_take_neither_actions_nor_bonus_actions() {
 
 #[test]
 fn only_2014_stops_the_stunned_from_moving() {
-    let mut arena: Arena = Arena::start(Ruleset::Srd51, cell(15, 5), vec![]);
+    let mut arena: Arena = Arena::start(Edition::Srd51, cell(15, 5), vec![]);
     arena.apply(arena.hero_id, Condition::Stunned);
     assert_eq!(
         arena.move_hero_to(cell(5, 6)),
@@ -406,14 +440,14 @@ fn only_2014_stops_the_stunned_from_moving() {
         })
     );
 
-    let mut arena: Arena = Arena::start(Ruleset::Srd52, cell(15, 5), vec![]);
+    let mut arena: Arena = Arena::start(Edition::Srd52, cell(15, 5), vec![]);
     arena.apply(arena.hero_id, Condition::Stunned);
     assert!(arena.move_hero_to(cell(5, 6)).is_ok());
 }
 
 #[test]
 fn a_creature_freed_during_its_turn_gets_its_movement_back() {
-    let mut arena: Arena = Arena::start(Ruleset::Srd52, cell(15, 5), vec![]);
+    let mut arena: Arena = Arena::start(Edition::Srd52, cell(15, 5), vec![]);
     arena.move_hero_to(cell(5, 7)).unwrap();
     arena.apply(arena.hero_id, Condition::Restrained);
     assert_eq!(
@@ -431,7 +465,7 @@ fn a_creature_freed_during_its_turn_gets_its_movement_back() {
 
 #[test]
 fn the_charmed_cannot_attack_their_charmer() {
-    let mut arena: Arena = Arena::start_adjacent(Ruleset::Srd52, vec![]);
+    let mut arena: Arena = Arena::start_adjacent(Edition::Srd52, vec![]);
     arena.apply(
         arena.hero_id,
         Condition::Charmed {
@@ -454,7 +488,7 @@ fn the_charmed_cannot_attack_their_charmer() {
 
 #[test]
 fn the_frightened_cannot_move_closer_to_what_they_fear() {
-    let mut arena: Arena = Arena::start(Ruleset::Srd52, cell(10, 5), vec![]);
+    let mut arena: Arena = Arena::start(Edition::Srd52, cell(10, 5), vec![]);
     arena.apply(
         arena.hero_id,
         Condition::Frightened {
@@ -475,7 +509,7 @@ fn the_frightened_cannot_move_closer_to_what_they_fear() {
 
 #[test]
 fn crawling_costs_an_extra_foot_for_every_foot() {
-    let mut arena: Arena = Arena::start(Ruleset::Srd52, cell(15, 5), vec![]);
+    let mut arena: Arena = Arena::start(Edition::Srd52, cell(15, 5), vec![]);
     arena
         .battle
         .submit(Intent::DropProne {
@@ -491,7 +525,7 @@ fn crawling_costs_an_extra_foot_for_every_foot() {
 
 #[test]
 fn crawling_through_difficult_terrain_costs_triple() {
-    let mut arena: Arena = Arena::start(Ruleset::Srd51, cell(15, 5), vec![]);
+    let mut arena: Arena = Arena::start(Edition::Srd51, cell(15, 5), vec![]);
     arena
         .command(DungeonMasterCommand::PlaceCombatant {
             combatant_id: arena.friend_id,
@@ -507,7 +541,7 @@ fn crawling_through_difficult_terrain_costs_triple() {
 
 #[test]
 fn standing_up_costs_half_the_speed() {
-    let mut arena: Arena = Arena::start(Ruleset::Srd52, cell(15, 5), vec![]);
+    let mut arena: Arena = Arena::start(Edition::Srd52, cell(15, 5), vec![]);
     arena.apply(arena.hero_id, Condition::Prone);
 
     let events: Vec<BattleEvent> = arena
@@ -530,7 +564,7 @@ fn standing_up_costs_half_the_speed() {
 
 #[test]
 fn standing_up_needs_enough_movement_and_a_speed() {
-    let mut arena: Arena = Arena::start(Ruleset::Srd52, cell(15, 5), vec![]);
+    let mut arena: Arena = Arena::start(Edition::Srd52, cell(15, 5), vec![]);
     let stand_up: Intent = Intent::StandUp {
         combatant_id: arena.hero_id,
     };
@@ -564,8 +598,8 @@ fn standing_up_needs_enough_movement_and_a_speed() {
 
 #[test]
 fn only_2024_forbids_dropping_prone_without_a_speed() {
-    for (ruleset, is_allowed) in [(Ruleset::Srd51, true), (Ruleset::Srd52, false)] {
-        let mut arena: Arena = Arena::start(ruleset, cell(15, 5), vec![]);
+    for (edition, is_allowed) in [(Edition::Srd51, true), (Edition::Srd52, false)] {
+        let mut arena: Arena = Arena::start(edition, cell(15, 5), vec![]);
         arena.apply(arena.hero_id, Condition::Restrained);
 
         let result: Result<Vec<BattleEvent>, RuleViolation> =
@@ -573,13 +607,13 @@ fn only_2024_forbids_dropping_prone_without_a_speed() {
                 combatant_id: arena.hero_id,
             });
 
-        assert_eq!(result.is_ok(), is_allowed, "under {ruleset}");
+        assert_eq!(result.is_ok(), is_allowed, "under {edition}");
     }
 }
 
 #[test]
 fn a_grapple_ends_when_the_grappler_is_incapacitated() {
-    let mut arena: Arena = Arena::start_adjacent(Ruleset::Srd52, vec![]);
+    let mut arena: Arena = Arena::start_adjacent(Edition::Srd52, vec![]);
     let grappled: Condition = Condition::Grappled {
         grappler_id: arena.monster_id,
     };
@@ -595,7 +629,7 @@ fn a_grapple_ends_when_the_grappler_is_incapacitated() {
 
 #[test]
 fn a_character_at_zero_hit_points_is_unconscious_and_wakes_up_prone() {
-    let mut arena: Arena = Arena::start(Ruleset::Srd52, cell(15, 5), vec![]);
+    let mut arena: Arena = Arena::start(Edition::Srd52, cell(15, 5), vec![]);
 
     arena.deal_damage(arena.hero_id, HIT_POINTS);
     assert!(arena.has(arena.hero_id, Condition::Unconscious));
@@ -628,7 +662,7 @@ fn a_character_at_zero_hit_points_is_unconscious_and_wakes_up_prone() {
 
 #[test]
 fn a_side_that_is_only_asleep_has_not_lost() {
-    let mut arena: Arena = Arena::start(Ruleset::Srd52, cell(15, 5), vec![]);
+    let mut arena: Arena = Arena::start(Edition::Srd52, cell(15, 5), vec![]);
 
     arena.apply(arena.monster_id, Condition::Unconscious);
 
@@ -638,7 +672,7 @@ fn a_side_that_is_only_asleep_has_not_lost() {
 
 #[test]
 fn the_dungeon_master_cannot_apply_a_condition_that_makes_no_sense() {
-    let mut arena: Arena = Arena::start(Ruleset::Srd52, cell(15, 5), vec![]);
+    let mut arena: Arena = Arena::start(Edition::Srd52, cell(15, 5), vec![]);
     let hero_id: CombatantID = arena.hero_id;
     let stranger_id: CombatantID = CombatantID::new(99);
     arena.apply(hero_id, Condition::Poisoned);
@@ -692,7 +726,7 @@ fn creatures_that_cannot_see_or_harm_the_mover_make_no_opportunity_attacks() {
             },
         ),
     ] {
-        let mut arena: Arena = Arena::start_adjacent(Ruleset::Srd52, vec![]);
+        let mut arena: Arena = Arena::start_adjacent(Edition::Srd52, vec![]);
         let affected_id: CombatantID = if is_on_the_mover {
             arena.hero_id
         } else {
@@ -712,7 +746,7 @@ fn creatures_that_cannot_see_or_harm_the_mover_make_no_opportunity_attacks() {
 #[test]
 fn a_condition_during_a_paused_move_can_stop_it_or_free_it() {
     for condition in [Condition::Prone, Condition::Restrained] {
-        let mut arena: Arena = Arena::start_adjacent(Ruleset::Srd52, vec![]);
+        let mut arena: Arena = Arena::start_adjacent(Edition::Srd52, vec![]);
         arena.move_hero_to(cell(2, 5)).unwrap();
         assert!(arena.battle.interrupted_move().is_some());
 
@@ -722,7 +756,7 @@ fn a_condition_during_a_paused_move_can_stop_it_or_free_it() {
         assert_eq!(arena.combatant(arena.hero_id).position(), cell(5, 5));
     }
 
-    let mut arena: Arena = Arena::start_adjacent(Ruleset::Srd52, vec![]);
+    let mut arena: Arena = Arena::start_adjacent(Edition::Srd52, vec![]);
     arena.move_hero_to(cell(2, 5)).unwrap();
     arena.apply(arena.monster_id, Condition::Incapacitated);
     assert_eq!(arena.combatant(arena.hero_id).position(), cell(2, 5));
@@ -730,25 +764,25 @@ fn a_condition_during_a_paused_move_can_stop_it_or_free_it() {
 
 #[test]
 fn only_2024_changes_initiative_for_the_invisible_and_the_incapacitated() {
-    for (ruleset, condition, expected_state) in [
+    for (edition, condition, expected_state) in [
         (
-            Ruleset::Srd52,
+            Edition::Srd52,
             Condition::Invisible,
             AdvantageState::Advantage,
         ),
         (
-            Ruleset::Srd52,
+            Edition::Srd52,
             Condition::Incapacitated,
             AdvantageState::Disadvantage,
         ),
-        (Ruleset::Srd51, Condition::Invisible, AdvantageState::Normal),
+        (Edition::Srd51, Condition::Invisible, AdvantageState::Normal),
         (
-            Ruleset::Srd51,
+            Edition::Srd51,
             Condition::Incapacitated,
             AdvantageState::Normal,
         ),
     ] {
-        let mut arena: Arena = Arena::set_up(ruleset, cell(15, 5), vec![5; 4]);
+        let mut arena: Arena = Arena::set_up(edition, cell(15, 5), vec![5; 4]);
         arena.apply(arena.hero_id, condition);
 
         let events: Vec<BattleEvent> = arena.battle.start().unwrap();
@@ -768,7 +802,7 @@ fn only_2024_changes_initiative_for_the_invisible_and_the_incapacitated() {
         assert_eq!(
             hero_advantage_state,
             Some(expected_state),
-            "{condition} under {ruleset}"
+            "{condition} under {edition}"
         );
     }
 }

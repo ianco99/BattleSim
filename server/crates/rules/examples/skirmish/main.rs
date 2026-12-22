@@ -10,7 +10,7 @@ use rules::battlefields::GridBattlefield;
 use rules::combat::{Battle, DungeonMasterCommand, TurnSlot};
 use rules::combatants::{Ability, AbilityScores, CombatantID, SideID, Skill, StatBlock};
 use rules::dice::{DiceExpression, DiceRoller};
-use rules::ruleset::Ruleset;
+use rules::rulesets::Edition;
 use skirmish_director::SkirmishDirector;
 
 const DEFAULT_SEED: u64 = 16;
@@ -35,14 +35,14 @@ fn main() {
     }
 
     let mut battle: Battle = Battle::new(
-        Ruleset::Srd52,
+        Edition::Srd52.create_ruleset(),
         Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
         DiceRoller::seeded(seed),
     );
     let mut event_printer: EventPrinter = EventPrinter::new();
     println!(
         "Skirmish with seed {seed} using {} on a {GRID_COLUMNS} by {GRID_ROWS} grid",
-        battle.ruleset()
+        battle.ruleset().edition()
     );
     println!();
 

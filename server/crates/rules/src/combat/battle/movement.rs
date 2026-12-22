@@ -5,7 +5,7 @@ use crate::combat::{
 };
 use crate::combatants::{Combatant, CombatantID};
 use crate::conditions::Condition;
-use crate::ruleset::Ruleset;
+use crate::rulesets::Ruleset;
 
 impl Battle {
     pub fn plan_move(
@@ -78,8 +78,8 @@ impl Battle {
                 condition: Condition::Prone,
             });
         }
-        let ruleset: Ruleset = self.state.ruleset();
-        if ruleset == Ruleset::Srd52 && !combatant.can_move(ruleset) {
+        let ruleset: &dyn Ruleset = self.state.ruleset();
+        if !ruleset.can_drop_prone_without_speed() && !combatant.can_move(ruleset) {
             return Err(RuleViolation::CannotMove { combatant_id });
         }
 
@@ -92,7 +92,7 @@ impl Battle {
         combatant_id: CombatantID,
     ) -> Result<(), RuleViolation> {
         let active_turn: TurnState = self.state.require_turn_of(combatant_id)?;
-        let ruleset: Ruleset = self.state.ruleset();
+        let ruleset: &dyn Ruleset = self.state.ruleset();
         let combatant: &Combatant = &self.state.roster()[combatant_id];
         if !combatant.conditions().has(Condition::Prone) {
             return Err(RuleViolation::DoesNotHaveCondition {

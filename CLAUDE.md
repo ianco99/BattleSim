@@ -41,11 +41,12 @@ CI (`.github/workflows`) runs fmt, clippy and tests for `server/`, and builds an
 - A rejected intent records nothing: resolution checks every rule before it records its first event.
 - DM-only actions are `DungeonMasterCommand`s, kept apart from the `Intent`s that combatants submit. The API layer decides who may send which.
 - Content is data. A spell or feature is composed from effect primitives in JSON. A new spell is new data; a new primitive is a new enum variant.
-- The ruleset (`Srd51` or `Srd52`) belongs to the room. Mechanics that differ between editions branch on it.
+- The edition belongs to the room and is a strategy. `Ruleset` is a trait with one method per mechanic that differs, implemented by `Srd51Ruleset` and `Srd52Ruleset`. `Edition::create_ruleset` is the only place that picks one. No code outside `rulesets/` names an edition: when a mechanic differs, add a method to `Ruleset`.
+- Hiding works anywhere by default. The DM can turn on `SetFieldOfViewHiding`, and then a creature an enemy can see cannot hide. `Combatant::has_in_view` answers that question.
 - Positions are in feet. The rules ask the battlefield for distances and never check whether it is a grid or a sketch.
 - A move that would leave an enemy's reach pauses the battle (`Battle::interrupted_move`). Until every offered reaction is taken or declined, only reaction intents and DM commands are accepted. The pause is recorded as events, so replays and reconnects restore it.
 - A readied action waits for the DM to say its trigger happened (`TriggerReadiedAction`). That pauses the battle the same way.
-- What a condition does lives on `Condition` and `Exhaustion`. Attacks, movement and checks ask `ActiveConditions` and never match on a condition themselves. Being unseen (blinded, invisible, hidden) goes through `Combatant::can_see`.
+- What a condition does lives on `Condition`, and what exhaustion does lives on `Ruleset`. Attacks, movement and checks ask `ActiveConditions` and never match on a condition themselves. Being unseen (blinded, invisible, hidden) goes through `Combatant::can_see`.
 - `LifeState::Alive` means above 0 hit points. Being unconscious is a condition, so a sleeping creature is alive and unconscious.
 - Each room is an actor: a tokio task that owns its battle, takes commands on an `mpsc` channel and publishes events on a `broadcast` channel.
 - Protocol types are Rust structs. TypeScript types are generated from them with `ts-rs` into `web/src/protocol/generated/`; never edit those by hand.

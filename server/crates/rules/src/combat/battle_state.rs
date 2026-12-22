@@ -5,20 +5,21 @@ use crate::combat::{
 };
 use crate::combatants::{Combatant, CombatantID};
 use crate::conditions::{Condition, Exhaustion};
-use crate::ruleset::Ruleset;
+use crate::rulesets::Ruleset;
 
 pub struct BattleState {
-    ruleset: Ruleset,
+    ruleset: Box<dyn Ruleset>,
     battlefield: Box<dyn Battlefield>,
     phase: BattlePhase,
     roster: CombatantRoster,
     turn_tracker: TurnTracker,
     interrupted_move: Option<InterruptedMove>,
     triggered_combatant_id: Option<CombatantID>,
+    is_field_of_view_hiding_enabled: bool,
 }
 
 impl BattleState {
-    pub fn new(ruleset: Ruleset, battlefield: Box<dyn Battlefield>) -> BattleState {
+    pub fn new(ruleset: Box<dyn Ruleset>, battlefield: Box<dyn Battlefield>) -> BattleState {
         BattleState {
             ruleset,
             battlefield,
@@ -27,11 +28,12 @@ impl BattleState {
             turn_tracker: TurnTracker::new(),
             interrupted_move: None,
             triggered_combatant_id: None,
+            is_field_of_view_hiding_enabled: false,
         }
     }
 
-    pub fn ruleset(&self) -> Ruleset {
-        self.ruleset
+    pub fn ruleset(&self) -> &dyn Ruleset {
+        self.ruleset.as_ref()
     }
 
     pub fn battlefield(&self) -> &dyn Battlefield {
@@ -98,7 +100,7 @@ impl BattleState {
         for other_combatant in self.roster.combatants() {
             let is_threatening_enemy: bool = other_combatant.side_id() != combatant.side_id()
                 && other_combatant.can_act()
-                && other_combatant.can_see(combatant, self.ruleset);
+                && other_combatant.can_see(combatant, self.ruleset.as_ref());
             if is_threatening_enemy
                 && self.distance_between(combatant_id, other_combatant.id()) <= distance_in_feet
             {
@@ -108,17 +110,36 @@ impl BattleState {
         false
     }
 
-    pub fn is_unnoticed_by_an_enemy(&self, combatant_id: CombatantID, stealth_total: i64) -> bool {
+    pub fn can_fool_an_enemy(&self, combatant_id: CombatantID, stealth_total: i64) -> bool {
         let combatant: &Combatant = &self.roster[combatant_id];
         for other_combatant in self.roster.combatants() {
             if other_combatant.side_id() != combatant.side_id()
                 && !other_combatant.is_down()
-                && stealth_total > other_combatant.passive_perception(self.ruleset)
+                && self
+                    .ruleset
+                    .is_fooled_by_stealth(other_combatant, stealth_total)
             {
                 return true;
             }
         }
         false
+    }
+
+    pub fn is_field_of_view_hiding_enabled(&self) -> bool {
+        self.is_field_of_view_hiding_enabled
+    }
+
+    pub fn enemy_with_a_view_of(&self, combatant_id: CombatantID) -> Option<CombatantID> {
+        let combatant: &Combatant = &self.roster[combatant_id];
+        for other_combatant in self.roster.combatants() {
+            if other_combatant.side_id() != combatant.side_id()
+                && other_combatant.can_act()
+                && other_combatant.has_in_view(combatant)
+            {
+                return Some(other_combatant.id());
+            }
+        }
+        None
     }
 
     pub fn check_space_is_free(
@@ -327,6 +348,9 @@ impl BattleState {
                 if let Some(combatant) = self.roster.find_mut(*combatant_id) {
                     combatant.set_hiding_stealth_total(hiding_stealth_total);
                 }
+            }
+            BattleEvent::FieldOfViewHidingChanged { is_enabled } => {
+                self.is_field_of_view_hiding_enabled = *is_enabled;
             }
             BattleEvent::HidingEnded { combatant_id } => {
                 if let Some(combatant) = self.roster.find_mut(*combatant_id) {

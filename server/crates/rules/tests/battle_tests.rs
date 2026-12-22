@@ -8,7 +8,7 @@ use rules::combat::{
 };
 use rules::combatants::{Ability, CombatantID, LifeState, SideID};
 use rules::dice::DiceRoller;
-use rules::ruleset::Ruleset;
+use rules::rulesets::Edition;
 
 const GRID_COLUMNS: u32 = 20;
 const GRID_ROWS: u32 = 20;
@@ -21,7 +21,7 @@ fn cell(column: u32, row: u32) -> Position {
 
 fn battle_with_preset_dice(die_results: Vec<u32>) -> Battle {
     Battle::new(
-        Ruleset::Srd52,
+        Edition::Srd52.create_ruleset(),
         Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
         DiceRoller::preset(die_results),
     )
@@ -527,7 +527,7 @@ fn turns_skip_dead_combatants_and_a_new_round_starts_after_the_last_turn() {
 #[test]
 fn replaying_the_event_log_rebuilds_the_same_battle() {
     let mut battle: Battle = Battle::new(
-        Ruleset::Srd51,
+        Edition::Srd51.create_ruleset(),
         Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
         DiceRoller::seeded(7),
     );
@@ -577,7 +577,7 @@ fn replaying_the_event_log_rebuilds_the_same_battle() {
     }
 
     let replayed_battle: Battle = Battle::replay(
-        Ruleset::Srd51,
+        Edition::Srd51.create_ruleset(),
         Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
         DiceRoller::seeded(0),
         battle.event_log(),

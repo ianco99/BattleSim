@@ -7,7 +7,7 @@ use rules::battlefields::{GridBattlefield, Position, PositionError, SketchBattle
 use rules::combat::{Battle, BattleEvent, DungeonMasterCommand, Intent, RuleViolation};
 use rules::combatants::{CombatantID, LifeState, SideID};
 use rules::dice::DiceRoller;
-use rules::ruleset::Ruleset;
+use rules::rulesets::Edition;
 
 const GRID_COLUMNS: u32 = 20;
 const GRID_ROWS: u32 = 20;
@@ -29,9 +29,9 @@ struct Clearing {
 }
 
 impl Clearing {
-    fn start(ruleset: Ruleset) -> Clearing {
+    fn start(edition: Edition) -> Clearing {
         let mut battle: Battle = Battle::new(
-            ruleset,
+            edition.create_ruleset(),
             Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
             DiceRoller::preset(vec![20, 1, 1, 1]),
         );
@@ -117,14 +117,14 @@ impl Clearing {
 
 #[test]
 fn a_turn_starts_with_movement_equal_to_speed() {
-    let clearing: Clearing = Clearing::start(Ruleset::Srd52);
+    let clearing: Clearing = Clearing::start(Edition::Srd52);
 
     assert_eq!(clearing.scout_remaining_movement(), SCOUT_SPEED_IN_FEET);
 }
 
 #[test]
 fn moving_spends_movement_and_records_every_step() {
-    let mut clearing: Clearing = Clearing::start(Ruleset::Srd52);
+    let mut clearing: Clearing = Clearing::start(Edition::Srd52);
 
     let events: Vec<BattleEvent> = clearing.move_scout(vec![cell(1, 3)]).unwrap();
 
@@ -144,7 +144,7 @@ fn moving_spends_movement_and_records_every_step() {
 
 #[test]
 fn diagonal_squares_cost_five_feet_like_any_other() {
-    let mut clearing: Clearing = Clearing::start(Ruleset::Srd52);
+    let mut clearing: Clearing = Clearing::start(Edition::Srd52);
 
     clearing.move_scout(vec![cell(4, 4)]).unwrap();
 
@@ -153,7 +153,7 @@ fn diagonal_squares_cost_five_feet_like_any_other() {
 
 #[test]
 fn movement_can_be_split_into_several_moves() {
-    let mut clearing: Clearing = Clearing::start(Ruleset::Srd52);
+    let mut clearing: Clearing = Clearing::start(Edition::Srd52);
 
     clearing.move_scout(vec![cell(0, 1)]).unwrap();
     clearing.move_scout(vec![cell(5, 1)]).unwrap();
@@ -171,7 +171,7 @@ fn movement_can_be_split_into_several_moves() {
 
 #[test]
 fn moving_further_than_the_remaining_movement_records_nothing() {
-    let mut clearing: Clearing = Clearing::start(Ruleset::Srd52);
+    let mut clearing: Clearing = Clearing::start(Edition::Srd52);
     let event_count_before_move: usize = clearing.battle.event_log().len();
 
     assert_eq!(
@@ -188,7 +188,7 @@ fn moving_further_than_the_remaining_movement_records_nothing() {
 
 #[test]
 fn waypoints_let_a_path_go_around_a_creature() {
-    let mut clearing: Clearing = Clearing::start(Ruleset::Srd52);
+    let mut clearing: Clearing = Clearing::start(Edition::Srd52);
 
     clearing
         .move_scout(vec![cell(1, 1), cell(1, 3), cell(0, 4)])
@@ -200,7 +200,7 @@ fn waypoints_let_a_path_go_around_a_creature() {
 
 #[test]
 fn dashing_adds_speed_to_the_movement_and_uses_the_action() {
-    let mut clearing: Clearing = Clearing::start(Ruleset::Srd52);
+    let mut clearing: Clearing = Clearing::start(Edition::Srd52);
 
     let events: Vec<BattleEvent> = clearing
         .battle
@@ -237,7 +237,7 @@ fn dashing_adds_speed_to_the_movement_and_uses_the_action() {
 
 #[test]
 fn movement_is_restored_at_the_start_of_each_turn() {
-    let mut clearing: Clearing = Clearing::start(Ruleset::Srd52);
+    let mut clearing: Clearing = Clearing::start(Edition::Srd52);
     clearing.move_scout(vec![cell(6, 6)]).unwrap();
 
     clearing.end_turn(clearing.scout_id);
@@ -251,7 +251,7 @@ fn movement_is_restored_at_the_start_of_each_turn() {
 
 #[test]
 fn only_the_combatant_whose_turn_it_is_can_move() {
-    let mut clearing: Clearing = Clearing::start(Ruleset::Srd52);
+    let mut clearing: Clearing = Clearing::start(Edition::Srd52);
 
     assert_eq!(
         clearing.battle.submit(Intent::Move {
@@ -266,7 +266,7 @@ fn only_the_combatant_whose_turn_it_is_can_move() {
 
 #[test]
 fn a_move_cannot_end_in_another_creatures_space() {
-    let mut clearing: Clearing = Clearing::start(Ruleset::Srd52);
+    let mut clearing: Clearing = Clearing::start(Edition::Srd52);
 
     assert_eq!(
         clearing.move_scout(vec![cell(2, 0)]),
@@ -279,7 +279,7 @@ fn a_move_cannot_end_in_another_creatures_space() {
 
 #[test]
 fn in_2014_rules_moving_through_an_allys_space_costs_extra_movement() {
-    let mut clearing: Clearing = Clearing::start(Ruleset::Srd51);
+    let mut clearing: Clearing = Clearing::start(Edition::Srd51);
 
     clearing.move_scout(vec![cell(4, 0)]).unwrap();
 
@@ -289,7 +289,7 @@ fn in_2014_rules_moving_through_an_allys_space_costs_extra_movement() {
 
 #[test]
 fn in_2024_rules_moving_through_an_allys_space_costs_nothing_extra() {
-    let mut clearing: Clearing = Clearing::start(Ruleset::Srd52);
+    let mut clearing: Clearing = Clearing::start(Edition::Srd52);
 
     clearing.move_scout(vec![cell(4, 0)]).unwrap();
 
@@ -299,7 +299,7 @@ fn in_2024_rules_moving_through_an_allys_space_costs_nothing_extra() {
 
 #[test]
 fn a_conscious_enemy_blocks_the_way() {
-    let mut clearing: Clearing = Clearing::start(Ruleset::Srd52);
+    let mut clearing: Clearing = Clearing::start(Edition::Srd52);
 
     assert_eq!(
         clearing.move_scout(vec![cell(0, 4)]),
@@ -312,7 +312,7 @@ fn a_conscious_enemy_blocks_the_way() {
 
 #[test]
 fn in_2024_rules_an_incapacitated_enemy_can_be_moved_through() {
-    let mut clearing: Clearing = Clearing::start(Ruleset::Srd52);
+    let mut clearing: Clearing = Clearing::start(Edition::Srd52);
     clearing.deal_damage_to_goblin(GOBLIN_MAXIMUM_HIT_POINTS);
     assert!(matches!(
         clearing
@@ -330,7 +330,7 @@ fn in_2024_rules_an_incapacitated_enemy_can_be_moved_through() {
 
 #[test]
 fn in_2014_rules_an_incapacitated_enemy_still_blocks_the_way() {
-    let mut clearing: Clearing = Clearing::start(Ruleset::Srd51);
+    let mut clearing: Clearing = Clearing::start(Edition::Srd51);
     clearing.deal_damage_to_goblin(GOBLIN_MAXIMUM_HIT_POINTS);
 
     assert_eq!(
@@ -344,7 +344,7 @@ fn in_2014_rules_an_incapacitated_enemy_still_blocks_the_way() {
 
 #[test]
 fn the_dead_leave_their_space_free() {
-    let mut clearing: Clearing = Clearing::start(Ruleset::Srd51);
+    let mut clearing: Clearing = Clearing::start(Edition::Srd51);
     clearing.deal_damage_to_goblin(GOBLIN_MAXIMUM_HIT_POINTS * 2);
     assert_eq!(
         clearing
@@ -362,7 +362,7 @@ fn the_dead_leave_their_space_free() {
 
 #[test]
 fn a_path_must_go_somewhere() {
-    let mut clearing: Clearing = Clearing::start(Ruleset::Srd52);
+    let mut clearing: Clearing = Clearing::start(Edition::Srd52);
 
     assert_eq!(
         clearing.move_scout(vec![]),
@@ -380,7 +380,7 @@ fn a_path_must_go_somewhere() {
 
 #[test]
 fn every_waypoint_must_be_a_valid_position() {
-    let mut clearing: Clearing = Clearing::start(Ruleset::Srd52);
+    let mut clearing: Clearing = Clearing::start(Edition::Srd52);
 
     assert_eq!(
         clearing.move_scout(vec![Position::new(3, 0)]),
@@ -400,7 +400,7 @@ fn every_waypoint_must_be_a_valid_position() {
 
 #[test]
 fn the_dungeon_master_can_place_a_combatant_on_any_free_space() {
-    let mut clearing: Clearing = Clearing::start(Ruleset::Srd52);
+    let mut clearing: Clearing = Clearing::start(Edition::Srd52);
 
     clearing
         .battle
@@ -428,7 +428,7 @@ fn the_dungeon_master_can_place_a_combatant_on_any_free_space() {
 #[test]
 fn combatants_cannot_join_on_top_of_each_other() {
     let mut battle: Battle = Battle::new(
-        Ruleset::Srd52,
+        Edition::Srd52.create_ruleset(),
         Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
         DiceRoller::preset(vec![]),
     );
@@ -456,7 +456,7 @@ fn combatants_cannot_join_on_top_of_each_other() {
 #[test]
 fn on_a_sketch_distances_are_straight_lines_and_creatures_still_block() {
     let mut battle: Battle = Battle::new(
-        Ruleset::Srd52,
+        Edition::Srd52.create_ruleset(),
         Box::new(SketchBattlefield::new(100, 100)),
         DiceRoller::preset(vec![20, 1, 1]),
     );

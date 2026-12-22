@@ -109,6 +109,9 @@ pub enum BattleEvent {
     HidingEnded {
         combatant_id: CombatantID,
     },
+    FieldOfViewHidingChanged {
+        is_enabled: bool,
+    },
     ActionReadied {
         combatant_id: CombatantID,
         readied_action: ReadiedAction,
@@ -362,6 +365,13 @@ impl BattleEvent {
                     "{} is no longer hidden",
                     battle.combatant_name(*combatant_id)
                 )
+            }
+            BattleEvent::FieldOfViewHidingChanged { is_enabled } => {
+                if *is_enabled {
+                    String::from("Hiding now depends on what each enemy can see")
+                } else {
+                    String::from("Hiding is now possible anywhere")
+                }
             }
             BattleEvent::ActionReadied {
                 combatant_id,

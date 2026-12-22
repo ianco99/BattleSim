@@ -5,7 +5,7 @@ use rules::battlefields::{GridBattlefield, Position};
 use rules::combat::{Battle, DungeonMasterCommand, Intent, RuleViolation, TurnSlot};
 use rules::combatants::{CombatantID, SideID};
 use rules::dice::DiceRoller;
-use rules::ruleset::Ruleset;
+use rules::rulesets::Edition;
 
 const GRID_COLUMNS: u32 = 20;
 const GRID_ROWS: u32 = 20;
@@ -30,7 +30,7 @@ impl Party {
         die_results.extend(extra_die_results);
 
         let mut battle: Battle = Battle::new(
-            Ruleset::Srd52,
+            Edition::Srd52.create_ruleset(),
             Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
             DiceRoller::preset(die_results),
         );
@@ -251,7 +251,7 @@ fn the_turn_order_must_list_every_combatant_exactly_once() {
 #[test]
 fn the_turn_order_cannot_be_set_before_the_battle_starts() {
     let mut battle: Battle = Battle::new(
-        Ruleset::Srd52,
+        Edition::Srd52.create_ruleset(),
         Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
         DiceRoller::preset(vec![]),
     );

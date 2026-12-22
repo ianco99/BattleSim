@@ -2,7 +2,7 @@ use crate::battlefields::{Battlefield, Position};
 use crate::combat::{MoveStep, RuleViolation};
 use crate::combatants::Combatant;
 use crate::conditions::Condition;
-use crate::ruleset::Ruleset;
+use crate::rulesets::Ruleset;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct PlannedMove {
@@ -17,7 +17,7 @@ impl PlannedMove {
         waypoints: &[Position],
         other_combatants: &[&Combatant],
         battlefield: &dyn Battlefield,
-        ruleset: Ruleset,
+        ruleset: &dyn Ruleset,
     ) -> Result<PlannedMove, RuleViolation> {
         let mut steps: Vec<MoveStep> = Vec::new();
         let mut movement_cost_in_feet: u32 = 0;
@@ -97,7 +97,7 @@ impl PlannedMove {
         mover: &Combatant,
         other_combatants: &[&Combatant],
         battlefield: &dyn Battlefield,
-        ruleset: Ruleset,
+        ruleset: &dyn Ruleset,
     ) -> Result<(), RuleViolation> {
         for other_combatant in other_combatants {
             if other_combatant.occupies_space_at(to, battlefield)
@@ -130,7 +130,7 @@ impl PlannedMove {
         mover: &Combatant,
         other_combatants: &[&Combatant],
         battlefield: &dyn Battlefield,
-        ruleset: Ruleset,
+        ruleset: &dyn Ruleset,
     ) -> bool {
         for other_combatant in other_combatants {
             if other_combatant.occupies_space_at(position, battlefield)

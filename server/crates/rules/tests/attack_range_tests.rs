@@ -6,7 +6,7 @@ use rules::battlefields::{GridBattlefield, Position};
 use rules::combat::{Battle, BattleEvent, DungeonMasterCommand, Intent, RuleViolation};
 use rules::combatants::{CombatantID, SideID};
 use rules::dice::{D20Roll, DiceRoller};
-use rules::ruleset::Ruleset;
+use rules::rulesets::Edition;
 
 const GRID_COLUMNS: u32 = 20;
 const GRID_ROWS: u32 = 20;
@@ -37,7 +37,7 @@ impl ShootingRange {
         initiative_and_attack_dice.extend(die_results);
 
         let mut battle: Battle = Battle::new(
-            Ruleset::Srd52,
+            Edition::Srd52.create_ruleset(),
             Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
             DiceRoller::preset(initiative_and_attack_dice),
         );
@@ -201,7 +201,7 @@ fn a_ranged_attack_with_a_conscious_enemy_within_five_feet_has_disadvantage() {
 #[test]
 fn an_enemy_that_cannot_act_does_not_crowd_a_ranged_attack() {
     let mut battle: Battle = Battle::new(
-        Ruleset::Srd52,
+        Edition::Srd52.create_ruleset(),
         Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
         DiceRoller::preset(vec![20, 1, 1, 15, 4]),
     );

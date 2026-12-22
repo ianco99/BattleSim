@@ -1,7 +1,7 @@
 use std::fmt;
 
 use crate::combatants::CombatantID;
-use crate::ruleset::Ruleset;
+use crate::rulesets::Ruleset;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Condition {
@@ -44,14 +44,14 @@ impl Condition {
         )
     }
 
-    pub fn stops_movement(&self, ruleset: Ruleset) -> bool {
+    pub fn stops_movement(&self, ruleset: &dyn Ruleset) -> bool {
         match self {
             Condition::Grappled { .. }
             | Condition::Paralyzed
             | Condition::Petrified
             | Condition::Restrained
             | Condition::Unconscious => true,
-            Condition::Stunned => ruleset == Ruleset::Srd51,
+            Condition::Stunned => !ruleset.can_move_while_stunned(),
             _ => false,
         }
     }
@@ -72,14 +72,14 @@ impl Condition {
         *self == Condition::Prone && distance_in_feet > Condition::NEARBY_DISTANCE_IN_FEET
     }
 
-    pub fn hinders_attack_on(&self, target_id: CombatantID, ruleset: Ruleset) -> bool {
+    pub fn hinders_attack_on(&self, target_id: CombatantID, ruleset: &dyn Ruleset) -> bool {
         match *self {
             Condition::Frightened { .. }
             | Condition::Poisoned
             | Condition::Prone
             | Condition::Restrained => true,
             Condition::Grappled { grappler_id } => {
-                ruleset == Ruleset::Srd52 && grappler_id != target_id
+                ruleset.is_grappled_attacker_hindered_against_others() && grappler_id != target_id
             }
             _ => false,
         }

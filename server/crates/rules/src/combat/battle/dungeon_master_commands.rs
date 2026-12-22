@@ -65,7 +65,7 @@ impl Battle {
             });
         }
 
-        self.deal_damage(combatant_id, None, amount, damage_type, false);
+        self.deal_damage(combatant_id, None, amount, damage_type, false, false);
         self.settle_consequences();
         Ok(())
     }

@@ -1,0 +1,27 @@
+use std::fmt;
+
+use crate::rulesets::{Ruleset, Srd51Ruleset, Srd52Ruleset};
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Edition {
+    Srd51,
+    Srd52,
+}
+
+impl Edition {
+    pub fn create_ruleset(&self) -> Box<dyn Ruleset> {
+        match self {
+            Edition::Srd51 => Box::new(Srd51Ruleset),
+            Edition::Srd52 => Box::new(Srd52Ruleset),
+        }
+    }
+}
+
+impl fmt::Display for Edition {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Edition::Srd51 => write!(formatter, "SRD 5.1 (2014)"),
+            Edition::Srd52 => write!(formatter, "SRD 5.2 (2024)"),
+        }
+    }
+}

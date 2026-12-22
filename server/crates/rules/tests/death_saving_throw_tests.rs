@@ -8,7 +8,7 @@ use rules::combat::{
 };
 use rules::combatants::{CombatantID, LifeState, SideID};
 use rules::dice::DiceRoller;
-use rules::ruleset::Ruleset;
+use rules::rulesets::Edition;
 
 const GRID_COLUMNS: u32 = 20;
 const GRID_ROWS: u32 = 20;
@@ -33,7 +33,7 @@ impl Skirmish {
         die_results.extend(extra_die_results);
 
         let mut battle: Battle = Battle::new(
-            Ruleset::Srd51,
+            Edition::Srd51.create_ruleset(),
             Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
             DiceRoller::preset(die_results),
         );

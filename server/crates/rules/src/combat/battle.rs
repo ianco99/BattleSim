@@ -17,7 +17,7 @@ use crate::combat::{
 };
 use crate::combatants::{Combatant, CombatantID, SideID, StatBlock};
 use crate::dice::{AdvantageState, D20Roll, DiceRoller};
-use crate::ruleset::Ruleset;
+use crate::rulesets::Ruleset;
 
 pub struct Battle {
     state: BattleState,
@@ -31,7 +31,7 @@ impl Battle {
     const UNKNOWN_ATTACK_NAME: &str = "an unknown attack";
 
     pub fn new(
-        ruleset: Ruleset,
+        ruleset: Box<dyn Ruleset>,
         battlefield: Box<dyn Battlefield>,
         dice_roller: DiceRoller,
     ) -> Battle {
@@ -43,7 +43,7 @@ impl Battle {
     }
 
     pub fn replay(
-        ruleset: Ruleset,
+        ruleset: Box<dyn Ruleset>,
         battlefield: Box<dyn Battlefield>,
         dice_roller: DiceRoller,
         events: &[BattleEvent],
@@ -55,7 +55,7 @@ impl Battle {
         battle
     }
 
-    pub fn ruleset(&self) -> Ruleset {
+    pub fn ruleset(&self) -> &dyn Ruleset {
         self.state.ruleset()
     }
 
@@ -81,6 +81,10 @@ impl Battle {
 
     pub fn triggered_combatant_id(&self) -> Option<CombatantID> {
         self.state.triggered_combatant_id()
+    }
+
+    pub fn is_field_of_view_hiding_enabled(&self) -> bool {
+        self.state.is_field_of_view_hiding_enabled()
     }
 
     pub fn turn_order(&self) -> &[TurnSlot] {
@@ -161,7 +165,7 @@ impl Battle {
 
         let mut initiative_entries: Vec<InitiativeEntry> = Vec::new();
         for combatant_id in self.state.roster().combatant_ids() {
-            let ruleset: Ruleset = self.state.ruleset();
+            let ruleset: &dyn Ruleset = self.state.ruleset();
             let combatant: &Combatant = &self.state.roster()[combatant_id];
             let initiative_bonus: i64 =
                 combatant.initiative_bonus() - i64::from(combatant.d20_penalty(ruleset));
@@ -307,6 +311,9 @@ impl Battle {
             } => self.resolve_set_exhaustion_level(combatant_id, exhaustion_level)?,
             DungeonMasterCommand::RevealCombatant { combatant_id } => {
                 self.resolve_reveal_combatant(combatant_id)?
+            }
+            DungeonMasterCommand::SetFieldOfViewHiding { is_enabled } => {
+                self.resolve_set_field_of_view_hiding(is_enabled)
             }
             DungeonMasterCommand::TriggerReadiedAction { combatant_id } => {
                 self.resolve_trigger_readied_action(combatant_id)?

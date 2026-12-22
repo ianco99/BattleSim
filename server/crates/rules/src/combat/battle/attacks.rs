@@ -2,7 +2,7 @@ use crate::attacks::{AttackDefinition, AttackOutcome};
 use crate::combat::{Battle, BattleEvent, RuleViolation};
 use crate::combatants::{Combatant, CombatantID, LifeState};
 use crate::dice::{AdvantageState, D20Roll, DiceExpression, DiceRoll};
-use crate::ruleset::Ruleset;
+use crate::rulesets::Ruleset;
 
 impl Battle {
     const RANGED_ATTACK_NEARBY_ENEMY_DISTANCE_IN_FEET: u32 = 5;
@@ -118,13 +118,20 @@ impl Battle {
         };
 
         let damage_roll: DiceRoll = self.dice_roller.roll(damage_expression);
-        let damage_amount: u32 = damage_roll.total_at_least_zero();
+        let is_halved: bool = self.state.roster()[target_id]
+            .conditions()
+            .has_damage_resistance();
+        let mut damage_amount: u32 = damage_roll.total_at_least_zero();
+        if is_halved {
+            damage_amount /= 2;
+        }
         self.deal_damage(
             target_id,
             Some(damage_roll),
             damage_amount,
             attack.damage_type,
             outcome == AttackOutcome::CriticalHit,
+            is_halved,
         );
     }
 
@@ -134,7 +141,7 @@ impl Battle {
         target_id: CombatantID,
         attack: &AttackDefinition,
     ) -> AdvantageState {
-        let ruleset: Ruleset = self.state.ruleset();
+        let ruleset: &dyn Ruleset = self.state.ruleset();
         let attacker: &Combatant = &self.state.roster()[attacker_id];
         let target: &Combatant = &self.state.roster()[target_id];
         let distance_in_feet: u32 = self.state.distance_between(attacker_id, target_id);

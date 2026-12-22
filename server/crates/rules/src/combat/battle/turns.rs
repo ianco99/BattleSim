@@ -20,6 +20,7 @@ impl Battle {
     pub(super) fn settle_consequences(&mut self) {
         self.release_grapples_of_the_incapacitated();
         self.end_lost_dodges();
+        self.reveal_the_hidden_in_view();
         if !self.state.is_in_progress() {
             return;
         }

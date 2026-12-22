@@ -7,7 +7,7 @@ use rules::combat::{Battle, BattleEvent, DungeonMasterCommand, Intent, RuleViola
 use rules::combatants::{Combatant, CombatantID, SideID, Skill};
 use rules::conditions::Condition;
 use rules::dice::{AdvantageState, DiceRoller};
-use rules::ruleset::Ruleset;
+use rules::rulesets::Edition;
 
 const GRID_COLUMNS: u32 = 20;
 const GRID_ROWS: u32 = 20;
@@ -29,11 +29,11 @@ struct Brawl {
 }
 
 impl Brawl {
-    fn start(ruleset: Ruleset, extra_die_results: Vec<u32>) -> Brawl {
+    fn start(edition: Edition, extra_die_results: Vec<u32>) -> Brawl {
         let mut die_results: Vec<u32> = vec![20, 15, 10, 5];
         die_results.extend(extra_die_results);
         let mut battle: Battle = Battle::new(
-            ruleset,
+            edition.create_ruleset(),
             Box::new(GridBattlefield::new(GRID_COLUMNS, GRID_ROWS)),
             DiceRoller::preset(die_results),
         );
@@ -153,7 +153,7 @@ impl Brawl {
 
 #[test]
 fn attacks_on_a_dodging_creature_have_disadvantage_until_its_next_turn() {
-    let mut brawl: Brawl = Brawl::start(Ruleset::Srd52, vec![MISSING_ROLL; 2]);
+    let mut brawl: Brawl = Brawl::start(Edition::Srd52, vec![MISSING_ROLL; 2]);
     brawl.scout_dodges();
     brawl.end_turn(brawl.scout_id);
     brawl.end_turn(brawl.fighter_id);
@@ -170,7 +170,7 @@ fn attacks_on_a_dodging_creature_have_disadvantage_until_its_next_turn() {
 
 #[test]
 fn dodging_does_not_help_against_an_unseen_attacker() {
-    let mut brawl: Brawl = Brawl::start(Ruleset::Srd52, vec![MISSING_ROLL; 2]);
+    let mut brawl: Brawl = Brawl::start(Edition::Srd52, vec![MISSING_ROLL; 2]);
     brawl.scout_dodges();
     brawl.apply_to_scout(Condition::Blinded);
     brawl.end_turn(brawl.scout_id);
@@ -185,7 +185,7 @@ fn dodging_does_not_help_against_an_unseen_attacker() {
 #[test]
 fn dodging_ends_when_the_creature_is_incapacitated_or_cannot_move() {
     for condition in [Condition::Incapacitated, Condition::Restrained] {
-        let mut brawl: Brawl = Brawl::start(Ruleset::Srd52, vec![]);
+        let mut brawl: Brawl = Brawl::start(Edition::Srd52, vec![]);
         brawl.scout_dodges();
 
         brawl.apply_to_scout(condition);
@@ -196,7 +196,7 @@ fn dodging_ends_when_the_creature_is_incapacitated_or_cannot_move() {
 
 #[test]
 fn help_gives_advantage_to_the_next_attack_of_one_ally() {
-    let mut brawl: Brawl = Brawl::start(Ruleset::Srd52, vec![MISSING_ROLL; 2]);
+    let mut brawl: Brawl = Brawl::start(Edition::Srd52, vec![MISSING_ROLL; 2]);
     brawl.scout_helps_against(brawl.ogre_id).unwrap();
     brawl.end_turn(brawl.scout_id);
 
@@ -209,7 +209,7 @@ fn help_gives_advantage_to_the_next_attack_of_one_ally() {
 
 #[test]
 fn help_that_nobody_uses_runs_out_at_the_helpers_next_turn() {
-    let mut brawl: Brawl = Brawl::start(Ruleset::Srd52, vec![]);
+    let mut brawl: Brawl = Brawl::start(Edition::Srd52, vec![]);
     brawl.scout_helps_against(brawl.ogre_id).unwrap();
 
     for combatant_id in [
@@ -227,7 +227,7 @@ fn help_that_nobody_uses_runs_out_at_the_helpers_next_turn() {
 
 #[test]
 fn help_needs_an_enemy_within_five_feet() {
-    let mut brawl: Brawl = Brawl::start(Ruleset::Srd52, vec![]);
+    let mut brawl: Brawl = Brawl::start(Edition::Srd52, vec![]);
     assert_eq!(
         brawl.scout_helps_against(brawl.fighter_id),
         Err(RuleViolation::TargetIsNotAnEnemy {
@@ -255,30 +255,30 @@ fn help_needs_an_enemy_within_five_feet() {
 #[test]
 fn hiding_in_2024_needs_a_total_of_fifteen() {
     for (die_result, is_hidden) in [(12, false), (13, true)] {
-        let mut brawl: Brawl = Brawl::start(Ruleset::Srd52, vec![die_result]);
+        let mut brawl: Brawl = Brawl::start(Edition::Srd52, vec![die_result]);
         assert_eq!(brawl.scout_hides(), is_hidden, "rolled {die_result} + 2");
     }
 }
 
 #[test]
 fn hiding_in_2014_depends_on_the_passive_perception_of_each_enemy() {
-    let mut brawl: Brawl = Brawl::start(Ruleset::Srd51, vec![12]);
+    let mut brawl: Brawl = Brawl::start(Edition::Srd51, vec![12]);
     assert!(brawl.scout_hides());
 
     let ogre: &Combatant = brawl.battle.combatant(brawl.ogre_id).unwrap();
     let owl: &Combatant = brawl.battle.combatant(brawl.owl_id).unwrap();
-    assert_eq!(ogre.passive_perception(Ruleset::Srd51), 10);
-    assert_eq!(owl.passive_perception(Ruleset::Srd51), 15);
-    assert!(brawl.scout().is_hidden_from(ogre, Ruleset::Srd51));
-    assert!(!brawl.scout().is_hidden_from(owl, Ruleset::Srd51));
+    assert_eq!(ogre.passive_perception(brawl.battle.ruleset()), 10);
+    assert_eq!(owl.passive_perception(brawl.battle.ruleset()), 15);
+    assert!(brawl.scout().is_hidden_from(ogre, brawl.battle.ruleset()));
+    assert!(!brawl.scout().is_hidden_from(owl, brawl.battle.ruleset()));
 
-    let mut brawl: Brawl = Brawl::start(Ruleset::Srd51, vec![8]);
+    let mut brawl: Brawl = Brawl::start(Edition::Srd51, vec![8]);
     assert!(!brawl.scout_hides());
 }
 
 #[test]
 fn attacks_on_a_hidden_creature_have_disadvantage() {
-    let mut brawl: Brawl = Brawl::start(Ruleset::Srd52, vec![18, MISSING_ROLL, MISSING_ROLL]);
+    let mut brawl: Brawl = Brawl::start(Edition::Srd52, vec![18, MISSING_ROLL, MISSING_ROLL]);
     brawl.scout_hides();
     brawl.end_turn(brawl.scout_id);
     brawl.end_turn(brawl.fighter_id);
@@ -292,7 +292,7 @@ fn attacks_on_a_hidden_creature_have_disadvantage() {
 
 #[test]
 fn a_hidden_attacker_has_advantage_once_and_is_then_revealed() {
-    let mut brawl: Brawl = Brawl::start(Ruleset::Srd52, vec![18, MISSING_ROLL, MISSING_ROLL]);
+    let mut brawl: Brawl = Brawl::start(Edition::Srd52, vec![18, MISSING_ROLL, MISSING_ROLL]);
     brawl.scout_hides();
     for combatant_id in [
         brawl.scout_id,
@@ -312,7 +312,7 @@ fn a_hidden_attacker_has_advantage_once_and_is_then_revealed() {
 
 #[test]
 fn the_dungeon_master_can_reveal_a_hidden_creature() {
-    let mut brawl: Brawl = Brawl::start(Ruleset::Srd52, vec![18]);
+    let mut brawl: Brawl = Brawl::start(Edition::Srd52, vec![18]);
     let reveal: DungeonMasterCommand = DungeonMasterCommand::RevealCombatant {
         combatant_id: brawl.scout_id,
     };
@@ -330,4 +330,73 @@ fn the_dungeon_master_can_reveal_a_hidden_creature() {
             combatant_id: brawl.scout_id
         })
     );
+}
+
+fn apply_to_every_monster(brawl: &mut Brawl, condition: Condition) {
+    for combatant_id in [brawl.ogre_id, brawl.owl_id] {
+        brawl
+            .battle
+            .submit_dungeon_master_command(DungeonMasterCommand::ApplyCondition {
+                combatant_id,
+                condition,
+            })
+            .unwrap();
+    }
+}
+
+fn set_field_of_view_hiding(brawl: &mut Brawl, is_enabled: bool) {
+    brawl
+        .battle
+        .submit_dungeon_master_command(DungeonMasterCommand::SetFieldOfViewHiding { is_enabled })
+        .unwrap();
+}
+
+#[test]
+fn field_of_view_hiding_is_off_until_the_dungeon_master_turns_it_on() {
+    let mut brawl: Brawl = Brawl::start(Edition::Srd52, vec![18]);
+    assert!(!brawl.battle.is_field_of_view_hiding_enabled());
+    let hide: Intent = Intent::Hide {
+        combatant_id: brawl.scout_id,
+        action_cost: ActionCost::Action,
+    };
+
+    set_field_of_view_hiding(&mut brawl, true);
+    assert_eq!(
+        brawl.battle.submit(hide.clone()),
+        Err(RuleViolation::InPlainSight {
+            combatant_id: brawl.scout_id,
+            observer_id: brawl.ogre_id
+        })
+    );
+
+    set_field_of_view_hiding(&mut brawl, false);
+    assert!(brawl.battle.submit(hide).is_ok());
+}
+
+#[test]
+fn with_field_of_view_hiding_a_creature_hides_from_enemies_that_cannot_see_it() {
+    let mut brawl: Brawl = Brawl::start(Edition::Srd52, vec![18]);
+    set_field_of_view_hiding(&mut brawl, true);
+    apply_to_every_monster(&mut brawl, Condition::Blinded);
+    assert!(brawl.scout_hides());
+
+    brawl
+        .battle
+        .submit_dungeon_master_command(DungeonMasterCommand::RemoveCondition {
+            combatant_id: brawl.owl_id,
+            condition: Condition::Blinded,
+        })
+        .unwrap();
+
+    assert_eq!(brawl.scout().hiding_stealth_total(), None);
+}
+
+#[test]
+fn turning_field_of_view_hiding_on_reveals_whoever_is_in_view() {
+    let mut brawl: Brawl = Brawl::start(Edition::Srd52, vec![18]);
+    assert!(brawl.scout_hides());
+
+    set_field_of_view_hiding(&mut brawl, true);
+
+    assert_eq!(brawl.scout().hiding_stealth_total(), None);
 }

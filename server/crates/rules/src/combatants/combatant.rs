@@ -4,7 +4,7 @@ use crate::battlefields::{Battlefield, Position};
 use crate::combatants::{Ability, CombatantID, HitPoints, LifeState, SideID, Skill, StatBlock};
 use crate::conditions::{ActiveConditions, Condition, Exhaustion};
 use crate::dice::AdvantageState;
-use crate::ruleset::Ruleset;
+use crate::rulesets::Ruleset;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Combatant {
@@ -87,45 +87,44 @@ impl Combatant {
         &self.conditions
     }
 
-    pub fn speed_in_feet(&self, ruleset: Ruleset) -> u32 {
+    pub fn speed_in_feet(&self, ruleset: &dyn Ruleset) -> u32 {
         if self.conditions.is_unable_to_move(ruleset) {
             return 0;
         }
         self.movement_per_turn_in_feet(ruleset)
     }
 
-    pub fn movement_per_turn_in_feet(&self, ruleset: Ruleset) -> u32 {
-        self.conditions
-            .exhaustion()
-            .reduced_speed_in_feet(self.stat_block.speed_in_feet, ruleset)
+    pub fn movement_per_turn_in_feet(&self, ruleset: &dyn Ruleset) -> u32 {
+        ruleset.speed_after_exhaustion_in_feet(
+            self.stat_block.speed_in_feet,
+            self.conditions.exhaustion(),
+        )
     }
 
-    pub fn d20_penalty(&self, ruleset: Ruleset) -> u32 {
-        self.conditions.exhaustion().d20_penalty(ruleset)
+    pub fn d20_penalty(&self, ruleset: &dyn Ruleset) -> u32 {
+        ruleset.exhaustion_d20_penalty(self.conditions.exhaustion())
     }
 
-    pub fn ability_check_advantage_state(&self, ruleset: Ruleset) -> AdvantageState {
+    pub fn ability_check_advantage_state(&self, ruleset: &dyn Ruleset) -> AdvantageState {
         AdvantageState::from_circumstances(
             false,
             self.conditions.is_hindered_in_ability_checks(ruleset),
         )
     }
 
-    pub fn saving_throw_advantage_state(&self, ruleset: Ruleset) -> AdvantageState {
+    pub fn saving_throw_advantage_state(&self, ruleset: &dyn Ruleset) -> AdvantageState {
         AdvantageState::from_circumstances(
             false,
-            self.conditions
-                .exhaustion()
-                .hinders_attacks_and_saving_throws(ruleset),
+            ruleset.has_exhaustion_disadvantage_on_attacks_and_saving_throws(
+                self.conditions.exhaustion(),
+            ),
         )
     }
 
-    pub fn initiative_advantage_state(&self, ruleset: Ruleset) -> AdvantageState {
-        let is_invisible: bool = self.conditions.has(Condition::Invisible);
-        let is_incapacitated: bool = self.conditions.is_incapacitated();
+    pub fn initiative_advantage_state(&self, ruleset: &dyn Ruleset) -> AdvantageState {
         AdvantageState::from_circumstances(
-            ruleset == Ruleset::Srd52 && is_invisible,
-            ruleset == Ruleset::Srd52 && is_incapacitated
+            ruleset.has_initiative_advantage(self),
+            ruleset.has_initiative_disadvantage(self)
                 || self.conditions.is_hindered_in_ability_checks(ruleset),
         )
     }
@@ -138,7 +137,7 @@ impl Combatant {
         ability_modifier
     }
 
-    pub fn passive_perception(&self, ruleset: Ruleset) -> i64 {
+    pub fn passive_perception(&self, ruleset: &dyn Ruleset) -> i64 {
         let passive_perception: i64 =
             Combatant::PASSIVE_CHECK_BASE + self.skill_bonus(Skill::Perception);
         if self.conditions.is_hindered_in_ability_checks(ruleset) {
@@ -170,23 +169,23 @@ impl Combatant {
         !self.is_down() && !self.conditions.is_incapacitated()
     }
 
-    pub fn can_move(&self, ruleset: Ruleset) -> bool {
+    pub fn can_move(&self, ruleset: &dyn Ruleset) -> bool {
         !self.is_down() && self.speed_in_feet(ruleset) > 0
     }
 
-    pub fn can_see(&self, other_combatant: &Combatant, ruleset: Ruleset) -> bool {
-        !self.conditions.has(Condition::Blinded)
-            && !other_combatant.conditions.has(Condition::Invisible)
-            && !other_combatant.is_hidden_from(self, ruleset)
+    pub fn can_see(&self, other_combatant: &Combatant, ruleset: &dyn Ruleset) -> bool {
+        self.has_in_view(other_combatant) && !other_combatant.is_hidden_from(self, ruleset)
     }
 
-    pub fn is_hidden_from(&self, observer: &Combatant, ruleset: Ruleset) -> bool {
-        match (self.hiding_stealth_total, ruleset) {
-            (Some(stealth_total), Ruleset::Srd51) => {
-                stealth_total > observer.passive_perception(ruleset)
-            }
-            (Some(_), Ruleset::Srd52) => true,
-            (None, _) => false,
+    pub fn has_in_view(&self, other_combatant: &Combatant) -> bool {
+        !self.conditions.has(Condition::Blinded)
+            && !other_combatant.conditions.has(Condition::Invisible)
+    }
+
+    pub fn is_hidden_from(&self, observer: &Combatant, ruleset: &dyn Ruleset) -> bool {
+        match self.hiding_stealth_total {
+            Some(stealth_total) => ruleset.is_fooled_by_stealth(observer, stealth_total),
+            None => false,
         }
     }
 
@@ -241,22 +240,13 @@ impl Combatant {
     }
 
     //TODO: Tiny creatures and creatures two sizes apart can be moved through
-    pub fn can_move_through_space_of(&self, occupant: &Combatant, ruleset: Ruleset) -> bool {
-        if occupant.side_id == self.side_id {
-            return true;
-        }
-
-        match ruleset {
-            Ruleset::Srd51 => false,
-            Ruleset::Srd52 => !occupant.can_act(),
-        }
+    pub fn can_move_through_space_of(&self, occupant: &Combatant, ruleset: &dyn Ruleset) -> bool {
+        occupant.side_id == self.side_id
+            || (ruleset.can_move_through_incapacitated_enemies() && !occupant.can_act())
     }
 
-    pub fn is_slowed_by_space_of(&self, occupant: &Combatant, ruleset: Ruleset) -> bool {
-        match ruleset {
-            Ruleset::Srd51 => true,
-            Ruleset::Srd52 => occupant.side_id != self.side_id,
-        }
+    pub fn is_slowed_by_space_of(&self, occupant: &Combatant, ruleset: &dyn Ruleset) -> bool {
+        occupant.side_id != self.side_id || ruleset.is_ally_space_difficult_terrain()
     }
 
     pub fn life_state_after_damage(&self, amount: u32, is_critical_hit: bool) -> LifeState {

@@ -126,6 +126,11 @@ pub enum RuleViolation {
         target_id: CombatantID,
         distance_in_feet: u32,
     },
+    #[error("Combatant {combatant_id} cannot hide in view of combatant {observer_id}")]
+    InPlainSight {
+        combatant_id: CombatantID,
+        observer_id: CombatantID,
+    },
     #[error("Combatant {combatant_id} is not hiding")]
     NotHiding { combatant_id: CombatantID },
     #[error("Combatant {combatant_id} has not readied an action")]

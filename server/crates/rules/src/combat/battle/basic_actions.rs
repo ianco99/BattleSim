@@ -2,11 +2,10 @@ use crate::actions::{ActionCost, BasicAction};
 use crate::combat::{Battle, BattleEvent, RuleViolation, TurnState};
 use crate::combatants::{Combatant, CombatantID, LifeState, Skill};
 use crate::dice::{AdvantageState, D20Roll};
-use crate::ruleset::Ruleset;
+use crate::rulesets::Ruleset;
 
 impl Battle {
     const HELP_DISTANCE_IN_FEET: u32 = 5;
-    const SRD_52_HIDE_DIFFICULTY_CLASS: i64 = 15;
 
     pub(super) fn resolve_dash(
         &mut self,
@@ -90,15 +89,22 @@ impl Battle {
         Ok(())
     }
 
-    //TODO: Require cover or heavy obscurement once battlefields have them
     pub(super) fn resolve_hide(
         &mut self,
         combatant_id: CombatantID,
         action_cost: ActionCost,
     ) -> Result<(), RuleViolation> {
         self.require_basic_action(combatant_id, BasicAction::Hide, action_cost)?;
+        if self.state.is_field_of_view_hiding_enabled()
+            && let Some(observer_id) = self.state.enemy_with_a_view_of(combatant_id)
+        {
+            return Err(RuleViolation::InPlainSight {
+                combatant_id,
+                observer_id,
+            });
+        }
 
-        let ruleset: Ruleset = self.state.ruleset();
+        let ruleset: &dyn Ruleset = self.state.ruleset();
         let combatant: &Combatant = &self.state.roster()[combatant_id];
         let stealth_bonus: i64 =
             combatant.skill_bonus(Skill::Stealth) - i64::from(combatant.d20_penalty(ruleset));
@@ -107,12 +113,7 @@ impl Battle {
         self.record_action_cost(combatant_id, action_cost);
         let stealth_roll: D20Roll = self.dice_roller.roll_d20(advantage_state);
         let stealth_total: i64 = i64::from(stealth_roll.kept_die_result()) + stealth_bonus;
-        let is_hidden: bool = match ruleset {
-            Ruleset::Srd51 => self
-                .state
-                .is_unnoticed_by_an_enemy(combatant_id, stealth_total),
-            Ruleset::Srd52 => stealth_total >= Battle::SRD_52_HIDE_DIFFICULTY_CLASS,
-        };
+        let is_hidden: bool = self.state.can_fool_an_enemy(combatant_id, stealth_total);
         self.record(BattleEvent::HideAttempted {
             combatant_id,
             stealth_roll,

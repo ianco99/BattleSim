@@ -3,7 +3,7 @@ use crate::combat::{Battle, BattleEvent};
 use crate::combatants::{Combatant, CombatantID, DeathSavingThrowOutcome, HitPoints, LifeState};
 use crate::conditions::Condition;
 use crate::dice::{AdvantageState, D20Roll, DiceRoll};
-use crate::ruleset::Ruleset;
+use crate::rulesets::Ruleset;
 
 impl Battle {
     const HIT_POINTS_REGAINED_ON_NATURAL_TWENTY: u32 = 1;
@@ -15,10 +15,9 @@ impl Battle {
         amount: u32,
         damage_type: DamageType,
         is_critical_hit: bool,
+        is_halved: bool,
     ) {
         let target: &Combatant = &self.state.roster()[target_id];
-        let is_halved: bool = target.conditions().has_damage_resistance();
-        let amount: u32 = if is_halved { amount / 2 } else { amount };
         let life_state_after: LifeState = target.life_state_after_damage(amount, is_critical_hit);
         let hit_points_after: HitPoints = target.hit_points().after_damage(amount);
 
@@ -71,7 +70,7 @@ impl Battle {
     }
 
     pub(super) fn resolve_death_saving_throw(&mut self, combatant_id: CombatantID) {
-        let ruleset: Ruleset = self.state.ruleset();
+        let ruleset: &dyn Ruleset = self.state.ruleset();
         let combatant: &Combatant = &self.state.roster()[combatant_id];
         let d20_penalty: u32 = combatant.d20_penalty(ruleset);
         let advantage_state: AdvantageState = combatant.saving_throw_advantage_state(ruleset);

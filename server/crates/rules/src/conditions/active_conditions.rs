@@ -1,6 +1,6 @@
 use crate::combatants::CombatantID;
 use crate::conditions::{Condition, Exhaustion};
-use crate::ruleset::Ruleset;
+use crate::rulesets::Ruleset;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ActiveConditions {
@@ -37,7 +37,7 @@ impl ActiveConditions {
         false
     }
 
-    pub fn is_unable_to_move(&self, ruleset: Ruleset) -> bool {
+    pub fn is_unable_to_move(&self, ruleset: &dyn Ruleset) -> bool {
         for condition in &self.conditions {
             if condition.stops_movement(ruleset) {
                 return true;
@@ -76,22 +76,22 @@ impl ActiveConditions {
         false
     }
 
-    pub fn is_hindered_attacking(&self, target_id: CombatantID, ruleset: Ruleset) -> bool {
+    pub fn is_hindered_attacking(&self, target_id: CombatantID, ruleset: &dyn Ruleset) -> bool {
         for condition in &self.conditions {
             if condition.hinders_attack_on(target_id, ruleset) {
                 return true;
             }
         }
-        self.exhaustion.hinders_attacks_and_saving_throws(ruleset)
+        ruleset.has_exhaustion_disadvantage_on_attacks_and_saving_throws(self.exhaustion)
     }
 
-    pub fn is_hindered_in_ability_checks(&self, ruleset: Ruleset) -> bool {
+    pub fn is_hindered_in_ability_checks(&self, ruleset: &dyn Ruleset) -> bool {
         for condition in &self.conditions {
             if condition.hinders_ability_checks() {
                 return true;
             }
         }
-        self.exhaustion.hinders_ability_checks(ruleset)
+        ruleset.has_exhaustion_disadvantage_on_ability_checks(self.exhaustion)
     }
 
     pub fn is_critically_hit_from(&self, distance_in_feet: u32) -> bool {

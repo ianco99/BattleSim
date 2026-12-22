@@ -1,7 +1,7 @@
 use crate::combat::{Battle, BattleEvent, RuleViolation};
 use crate::combatants::{Combatant, CombatantID, LifeState};
 use crate::conditions::{Condition, Exhaustion};
-use crate::ruleset::Ruleset;
+use crate::rulesets::Ruleset;
 
 impl Battle {
     pub(super) fn resolve_apply_condition(
@@ -70,10 +70,11 @@ impl Battle {
         let exhaustion: Exhaustion = Exhaustion::new(exhaustion_level);
         let maximum_hit_points_before: u32 = combatant.hit_points().maximum();
         let current_hit_points: u32 = combatant.hit_points().current();
-        let maximum_hit_points_after: u32 = exhaustion.reduced_maximum_hit_points(
-            combatant.stat_block().maximum_hit_points,
-            self.state.ruleset(),
-        );
+        let maximum_hit_points_after: u32 =
+            self.state.ruleset().maximum_hit_points_after_exhaustion(
+                combatant.stat_block().maximum_hit_points,
+                exhaustion,
+            );
 
         self.record(BattleEvent::ExhaustionLevelChanged {
             combatant_id,
@@ -104,6 +105,30 @@ impl Battle {
 
         self.record(BattleEvent::HidingEnded { combatant_id });
         Ok(())
+    }
+
+    pub(super) fn resolve_set_field_of_view_hiding(&mut self, is_enabled: bool) {
+        self.record(BattleEvent::FieldOfViewHidingChanged { is_enabled });
+        self.reveal_the_hidden_in_view();
+    }
+
+    pub(super) fn reveal_the_hidden_in_view(&mut self) {
+        if !self.state.is_field_of_view_hiding_enabled() {
+            return;
+        }
+
+        let mut revealed_combatant_ids: Vec<CombatantID> = Vec::new();
+        for combatant in self.state.roster().combatants() {
+            if combatant.hiding_stealth_total().is_some()
+                && self.state.enemy_with_a_view_of(combatant.id()).is_some()
+            {
+                revealed_combatant_ids.push(combatant.id());
+            }
+        }
+
+        for combatant_id in revealed_combatant_ids {
+            self.record(BattleEvent::HidingEnded { combatant_id });
+        }
     }
 
     pub(super) fn apply_condition(&mut self, combatant_id: CombatantID, condition: Condition) {
@@ -147,7 +172,7 @@ impl Battle {
     }
 
     pub(super) fn end_lost_dodges(&mut self) {
-        let ruleset: Ruleset = self.state.ruleset();
+        let ruleset: &dyn Ruleset = self.state.ruleset();
         let mut combatant_ids_that_lost_their_dodge: Vec<CombatantID> = Vec::new();
         for combatant in self.state.roster().combatants() {
             if combatant.is_dodging() && !(combatant.can_act() && combatant.can_move(ruleset)) {
