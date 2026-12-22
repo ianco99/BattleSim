@@ -27,6 +27,10 @@ impl DiceRoller {
         DiceRoll::new(expression, die_results)
     }
 
+    pub fn roll_die(&mut self, die_sides: u32) -> u32 {
+        self.die_source.roll_die(die_sides)
+    }
+
     pub fn roll_d20(&mut self, advantage_state: AdvantageState) -> D20Roll {
         let first_die_result: u32 = self.die_source.roll_die(D20Roll::DIE_SIDES);
         if advantage_state == AdvantageState::Normal {

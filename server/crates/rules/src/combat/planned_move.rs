@@ -91,6 +91,25 @@ impl PlannedMove {
         self.movement_cost_in_feet
     }
 
+    pub(crate) fn is_approaching(
+        &self,
+        start: Position,
+        target_position: Position,
+        battlefield: &dyn Battlefield,
+    ) -> bool {
+        let start_distance_in_feet: u32 = battlefield.distance_in_feet(start, target_position);
+        let mut previous_distance_in_feet: u32 = start_distance_in_feet;
+        for step in &self.steps {
+            let distance_in_feet: u32 =
+                battlefield.distance_in_feet(step.position(), target_position);
+            if distance_in_feet > previous_distance_in_feet {
+                return false;
+            }
+            previous_distance_in_feet = distance_in_feet;
+        }
+        previous_distance_in_feet < start_distance_in_feet
+    }
+
     pub(crate) fn check_step(
         from: Position,
         to: Position,

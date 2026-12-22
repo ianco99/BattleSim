@@ -73,10 +73,7 @@ impl Battle {
                 attack_index,
             });
         }
-        let attack: AttackDefinition = self
-            .state
-            .roster()
-            .require_attack(combatant_id, attack_index)?;
+        let attack: AttackDefinition = self.require_ready_attack(combatant_id, attack_index)?;
 
         self.record(BattleEvent::ReactionUsed { combatant_id });
         self.make_attack(combatant_id, target_id, attack_index, &attack);

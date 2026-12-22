@@ -2,6 +2,7 @@ use std::collections::btree_map::Values;
 use std::collections::{BTreeMap, BTreeSet};
 use std::ops::Index;
 
+use crate::actions::SpecialActionDefinition;
 use crate::attacks::AttackDefinition;
 use crate::combat::RuleViolation;
 use crate::combatants::{Combatant, CombatantID, SideID};
@@ -54,6 +55,21 @@ impl CombatantRoster {
             None => Err(RuleViolation::UnknownAttack {
                 combatant_id,
                 attack_index,
+            }),
+        }
+    }
+
+    pub fn require_special_action(
+        &self,
+        combatant_id: CombatantID,
+        special_action_index: usize,
+    ) -> Result<SpecialActionDefinition, RuleViolation> {
+        let combatant: &Combatant = self.require(combatant_id)?;
+        match combatant.special_action(special_action_index) {
+            Some(special_action) => Ok(special_action.clone()),
+            None => Err(RuleViolation::UnknownSpecialAction {
+                combatant_id,
+                special_action_index,
             }),
         }
     }

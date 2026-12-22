@@ -1,9 +1,9 @@
-use crate::actions::{BasicAction, ReadiedAction};
-use crate::attacks::{
-    AttackBonus, AttackDefinition, DamageAdjustment, DamageAffinities, DamageType,
-};
+use crate::actions::{ActionOption, BasicAction, ReadiedAction, Recharge, SpecialActionDefinition};
+use crate::attacks::{AttackBonus, AttackDefinition, DamageAdjustment, DamageType};
 use crate::battlefields::{Battlefield, Position};
-use crate::combatants::{Ability, CombatantID, HitPoints, LifeState, SideID, Skill, StatBlock};
+use crate::combatants::{
+    Ability, CombatantID, CreatureTrait, HitPoints, LifeState, SideID, Skill, StatBlock,
+};
 use crate::conditions::{ActiveCondition, ActiveConditions, Condition, Exhaustion};
 use crate::dice::AdvantageState;
 use crate::rulesets::Ruleset;
@@ -22,6 +22,7 @@ pub struct Combatant {
     hiding_stealth_total: Option<i64>,
     help_target_id: Option<CombatantID>,
     readied_action: Option<ReadiedAction>,
+    expended_action_options: Vec<ActionOption>,
 }
 
 impl Combatant {
@@ -50,6 +51,7 @@ impl Combatant {
             hiding_stealth_total: None,
             help_target_id: None,
             readied_action: None,
+            expended_action_options: Vec::new(),
         }
     }
 
@@ -175,20 +177,9 @@ impl Combatant {
     }
 
     pub fn damage_adjustment_for(&self, damage_type: DamageType) -> DamageAdjustment {
-        let damage_affinities: &DamageAffinities = &self.stat_block.damage_affinities;
-        if damage_affinities.immunities.contains(&damage_type) {
-            return DamageAdjustment::Ignored;
-        }
-
-        let is_resistant: bool = damage_affinities.resistances.contains(&damage_type)
-            || self.conditions.has_damage_resistance();
-        let is_vulnerable: bool = damage_affinities.vulnerabilities.contains(&damage_type);
-        match (is_resistant, is_vulnerable) {
-            (true, true) => DamageAdjustment::HalvedThenDoubled,
-            (true, false) => DamageAdjustment::Halved,
-            (false, true) => DamageAdjustment::Doubled,
-            (false, false) => DamageAdjustment::Unchanged,
-        }
+        self.stat_block
+            .damage_affinities
+            .adjustment_for(damage_type, self.conditions.has_damage_resistance())
     }
 
     pub fn passive_perception(&self, ruleset: &dyn Ruleset) -> i64 {
@@ -215,6 +206,35 @@ impl Combatant {
         )
     }
 
+    pub fn attack_roll_bonus(&self, attack: &AttackDefinition, ruleset: &dyn Ruleset) -> i64 {
+        self.attack_bonus_for(attack) - i64::from(self.d20_penalty(ruleset))
+    }
+
+    pub fn special_action(&self, special_action_index: usize) -> Option<&SpecialActionDefinition> {
+        self.stat_block.special_actions.get(special_action_index)
+    }
+
+    pub fn recharge_of(&self, action_option: ActionOption) -> Option<Recharge> {
+        match action_option {
+            ActionOption::Attack { attack_index } => self.attack(attack_index)?.recharge,
+            ActionOption::SpecialAction {
+                special_action_index,
+            } => self.special_action(special_action_index)?.recharge,
+        }
+    }
+
+    pub fn expended_action_options(&self) -> &[ActionOption] {
+        &self.expended_action_options
+    }
+
+    pub fn has_expended(&self, action_option: ActionOption) -> bool {
+        self.expended_action_options.contains(&action_option)
+    }
+
+    pub fn has_trait(&self, creature_trait: CreatureTrait) -> bool {
+        self.stat_block.traits.contains(&creature_trait)
+    }
+
     pub fn is_down(&self) -> bool {
         self.life_state.is_down()
     }
@@ -232,8 +252,11 @@ impl Combatant {
     }
 
     pub fn has_in_view(&self, other_combatant: &Combatant) -> bool {
+        self.has_sight() && !other_combatant.conditions.has(Condition::Invisible)
+    }
+
+    pub fn has_sight(&self) -> bool {
         !self.conditions.has(Condition::Blinded)
-            && !other_combatant.conditions.has(Condition::Invisible)
     }
 
     pub fn is_hidden_from(&self, observer: &Combatant, ruleset: &dyn Ruleset) -> bool {
@@ -278,9 +301,10 @@ impl Combatant {
     ) -> Vec<usize> {
         let mut attack_indices: Vec<usize> = Vec::new();
         for (attack_index, attack) in self.stat_block.attacks.iter().enumerate() {
-            if attack
-                .range
-                .is_leaving_melee_reach(distance_before_in_feet, distance_after_in_feet)
+            if !self.has_expended(ActionOption::Attack { attack_index })
+                && attack
+                    .range
+                    .is_leaving_melee_reach(distance_before_in_feet, distance_after_in_feet)
             {
                 attack_indices.push(attack_index);
             }
@@ -360,6 +384,22 @@ impl Combatant {
 
     pub(crate) fn remove_condition(&mut self, condition: Condition) {
         self.conditions.remove(condition);
+    }
+
+    pub(crate) fn set_binding_hit_points(&mut self, condition: Condition, hit_points: u32) {
+        self.conditions
+            .set_binding_hit_points(condition, hit_points);
+    }
+
+    pub(crate) fn expend(&mut self, action_option: ActionOption) {
+        if !self.has_expended(action_option) {
+            self.expended_action_options.push(action_option);
+        }
+    }
+
+    pub(crate) fn regain(&mut self, action_option: ActionOption) {
+        self.expended_action_options
+            .retain(|expended_option: &ActionOption| *expended_option != action_option);
     }
 
     pub(crate) fn set_exhaustion(&mut self, exhaustion: Exhaustion) {

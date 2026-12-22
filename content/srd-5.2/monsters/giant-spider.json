@@ -30,11 +30,42 @@
             ]
         }
     ],
-    "manual_features": [
+    "special_actions": [
         {
-            "display_name": "Web (Recharge 5-6)",
-            "summary": "One creature it can see within 60 feet makes a DC 13 Dexterity save or is restrained until the web is destroyed (AC 10, 5 hit points, vulnerable to fire, immune to poison and psychic)."
-        },
+            "name": "Web",
+            "range_in_feet": 60,
+            "recharge": { "lowest_roll": 5 },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 13 },
+                        "failure_effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "restrained",
+                                    "duration": {
+                                        "until_freed": {
+                                            "binding": {
+                                                "name": "web",
+                                                "armor_class": 10,
+                                                "hit_points": 5,
+                                                "damage_affinities": {
+                                                    "vulnerabilities": ["fire"],
+                                                    "immunities": ["poison", "psychic"]
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
         {
             "display_name": "Spider Climb",
             "summary": "It climbs difficult surfaces, ceilings included, without a check."

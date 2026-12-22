@@ -1,7 +1,9 @@
-use rules::actions::BasicAction;
-use rules::attacks::{AttackDefinition, DamageAffinities};
+use std::collections::BTreeSet;
+
+use rules::actions::{BasicAction, Recharge, SpecialActionDefinition};
+use rules::attacks::{AttackDefinition, DamageAffinities, Multiattack};
 use rules::combatants::{
-    Ability, AbilityScores, CreatureSize, CreatureType, SkillProficiency, StatBlock,
+    Ability, AbilityScores, CreatureSize, CreatureTrait, CreatureType, SkillProficiency, StatBlock,
 };
 use rules::conditions::ConditionKind;
 use serde::Deserialize;
@@ -32,8 +34,14 @@ pub struct MonsterDefinition {
     #[serde(default)]
     pub is_immune_to_exhaustion: bool,
     #[serde(default)]
+    pub traits: Vec<CreatureTrait>,
+    #[serde(default)]
     pub bonus_action_options: Vec<BasicAction>,
     pub attacks: Vec<AttackDefinition>,
+    #[serde(default)]
+    pub multiattack: Multiattack,
+    #[serde(default)]
+    pub special_actions: Vec<SpecialActionDefinition>,
     #[serde(default)]
     pub manual_features: Vec<ManualFeature>,
 }
@@ -55,8 +63,11 @@ impl MonsterDefinition {
             condition_immunities: self.condition_immunities.clone(),
             is_immune_to_exhaustion: self.is_immune_to_exhaustion,
             can_make_death_saving_throws: false,
+            traits: self.traits.clone(),
             bonus_action_options: self.bonus_action_options.clone(),
             attacks: self.attacks.clone(),
+            multiattack: self.multiattack.clone(),
+            special_actions: self.special_actions.clone(),
         }
     }
 
@@ -86,14 +97,65 @@ impl MonsterDefinition {
         if self.attacks.is_empty() {
             return Err(ContentProblem::NoAttacks);
         }
+        let mut attack_names: BTreeSet<&str> = BTreeSet::new();
         for attack in &self.attacks {
             if attack.hit_effects.is_empty() {
                 return Err(ContentProblem::AttackWithoutEffects {
                     attack_name: attack.name.clone(),
                 });
             }
+            if !attack_names.insert(&attack.name) {
+                return Err(ContentProblem::RepeatedAttackName {
+                    attack_name: attack.name.clone(),
+                });
+            }
+            MonsterDefinition::check_recharge(&attack.name, attack.recharge)?;
+        }
+        self.check_multiattack(&attack_names)
+    }
+
+    fn check_multiattack(&self, attack_names: &BTreeSet<&str>) -> Result<(), ContentProblem> {
+        let mut used_attack_names: BTreeSet<&str> = BTreeSet::new();
+        for part in self.multiattack.parts() {
+            if part.attack_names.is_empty() || part.count == 0 {
+                return Err(ContentProblem::EmptyMultiattackPart);
+            }
+            for attack_name in &part.attack_names {
+                if !attack_names.contains(attack_name.as_str()) {
+                    return Err(ContentProblem::UnknownAttackInMultiattack {
+                        attack_name: attack_name.clone(),
+                    });
+                }
+                if !used_attack_names.insert(attack_name) {
+                    return Err(ContentProblem::RepeatedAttackInMultiattack {
+                        attack_name: attack_name.clone(),
+                    });
+                }
+            }
         }
         Ok(())
+    }
+
+    fn check_special_actions(&self) -> Result<(), ContentProblem> {
+        for special_action in &self.special_actions {
+            if special_action.effects.is_empty() {
+                return Err(ContentProblem::SpecialActionWithoutEffects {
+                    special_action_name: special_action.name.clone(),
+                });
+            }
+            MonsterDefinition::check_recharge(&special_action.name, special_action.recharge)?;
+        }
+        Ok(())
+    }
+
+    fn check_recharge(name: &str, recharge: Option<Recharge>) -> Result<(), ContentProblem> {
+        match recharge {
+            Some(recharge) if !recharge.is_possible() => Err(ContentProblem::ImpossibleRecharge {
+                name: name.to_string(),
+                recharge,
+            }),
+            _ => Ok(()),
+        }
     }
 }
 
@@ -110,6 +172,7 @@ impl ContentEntry for MonsterDefinition {
         }
         self.check_ability_scores()?;
         self.check_hit_points()?;
-        self.check_attacks()
+        self.check_attacks()?;
+        self.check_special_actions()
     }
 }

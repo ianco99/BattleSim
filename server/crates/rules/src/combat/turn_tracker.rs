@@ -49,13 +49,10 @@ impl TurnTracker {
         &self.active_turns
     }
 
-    pub fn find_active_turn(&self, combatant_id: CombatantID) -> Option<TurnState> {
-        for active_turn in &self.active_turns {
-            if active_turn.combatant_id() == combatant_id {
-                return Some(*active_turn);
-            }
-        }
-        None
+    pub fn find_active_turn(&self, combatant_id: CombatantID) -> Option<&TurnState> {
+        self.active_turns
+            .iter()
+            .find(|active_turn: &&TurnState| active_turn.combatant_id() == combatant_id)
     }
 
     pub fn find_active_turn_mut(&mut self, combatant_id: CombatantID) -> Option<&mut TurnState> {

@@ -113,10 +113,13 @@ impl Battle {
         self.end_effects_lasting_until_the_turn_of(combatant_id);
 
         match life_state {
-            LifeState::Alive => self.record(BattleEvent::TurnStarted {
-                combatant_id,
-                movement_in_feet,
-            }),
+            LifeState::Alive => {
+                self.record(BattleEvent::TurnStarted {
+                    combatant_id,
+                    movement_in_feet,
+                });
+                self.roll_recharges(combatant_id);
+            }
             LifeState::Dying { .. } => {
                 self.record(BattleEvent::TurnStarted {
                     combatant_id,

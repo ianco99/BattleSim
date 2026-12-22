@@ -16,6 +16,7 @@
         "charisma": 10
     },
     "skill_proficiencies": [{ "skill": "intimidation" }],
+    "traits": ["aggressive"],
     "attacks": [
         {
             "name": "Greataxe",
@@ -34,12 +35,6 @@
             "range": { "ranged": { "normal_range_in_feet": 30, "long_range_in_feet": 120 } },
             "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
             "hit_effects": [{ "damage": { "dice": "1d6+3", "damage_type": "piercing" } }]
-        }
-    ],
-    "manual_features": [
-        {
-            "display_name": "Aggressive",
-            "summary": "As a bonus action it moves up to its speed toward a hostile creature it can see."
         }
     ]
 }

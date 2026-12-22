@@ -1,12 +1,14 @@
+use crate::attacks::Multiattack;
 use crate::combatants::CombatantID;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct TurnState {
     combatant_id: CombatantID,
     has_used_action: bool,
     has_used_bonus_action: bool,
     has_disengaged: bool,
     remaining_movement_in_feet: u32,
+    remaining_attacks: Multiattack,
 }
 
 impl TurnState {
@@ -17,6 +19,7 @@ impl TurnState {
             has_used_bonus_action: false,
             has_disengaged: false,
             remaining_movement_in_feet: movement_in_feet,
+            remaining_attacks: Multiattack::default(),
         }
     }
 
@@ -40,6 +43,10 @@ impl TurnState {
         self.remaining_movement_in_feet
     }
 
+    pub fn remaining_attacks(&self) -> &Multiattack {
+        &self.remaining_attacks
+    }
+
     pub(crate) fn mark_action_used(&mut self) {
         self.has_used_action = true;
     }
@@ -54,5 +61,9 @@ impl TurnState {
 
     pub(crate) fn set_remaining_movement(&mut self, remaining_movement_in_feet: u32) {
         self.remaining_movement_in_feet = remaining_movement_in_feet;
+    }
+
+    pub(crate) fn set_remaining_attacks(&mut self, remaining_attacks: Multiattack) {
+        self.remaining_attacks = remaining_attacks;
     }
 }

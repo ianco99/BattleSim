@@ -5,7 +5,7 @@ use rules::actions::ActionCost;
 use rules::attacks::{AttackRange, DamageType};
 use rules::battlefields::{GridBattlefield, Position};
 use rules::combat::{
-    Battle, BattleEvent, BattlePhase, DungeonMasterCommand, Intent, MoveStep,
+    Battle, BattleEvent, BattlePhase, DungeonMasterCommand, Intent, MoveStep, MovementSource,
     OpportunityAttackOffer, RuleViolation,
 };
 use rules::combatants::{CombatantID, LifeState, SideID, StatBlock};
@@ -192,6 +192,7 @@ fn leaving_an_enemys_reach_pauses_the_move_right_before_the_creature_leaves() {
             },
             BattleEvent::MoveInterrupted {
                 combatant_id: corridor.runner_id,
+                movement_source: MovementSource::Turn,
                 remaining_steps: vec![MoveStep::new(cell(5, 1), 5), MoveStep::new(cell(6, 1), 5)],
                 offers: vec![OpportunityAttackOffer::new(corridor.guard_id, vec![0])],
             }

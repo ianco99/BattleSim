@@ -1,8 +1,9 @@
 use serde::Deserialize;
 
-use crate::combatants::SavingThrow;
+use crate::combatants::{AbilityCheck, SavingThrow};
+use crate::conditions::{Binding, ConditionEnding};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum ConditionDuration {
     UntilRemoved,
@@ -11,4 +12,34 @@ pub enum ConditionDuration {
         saving_throw: SavingThrow,
         maximum_turns: u32,
     },
+    UntilFreed {
+        #[serde(default)]
+        escape_check: Option<AbilityCheck>,
+        binding: Binding,
+    },
+}
+
+impl ConditionDuration {
+    pub fn ending_from(&self, round_of_next_turn: u32) -> ConditionEnding {
+        match self {
+            ConditionDuration::UntilRemoved => ConditionEnding::WhenRemoved,
+            ConditionDuration::UntilEndOfNextTurn => ConditionEnding::AfterTurnInRound {
+                last_round: round_of_next_turn,
+            },
+            ConditionDuration::UntilSaved {
+                saving_throw,
+                maximum_turns,
+            } => ConditionEnding::WhenSaved {
+                saving_throw: *saving_throw,
+                last_round: round_of_next_turn + maximum_turns.saturating_sub(1),
+            },
+            ConditionDuration::UntilFreed {
+                escape_check,
+                binding,
+            } => ConditionEnding::WhenFreed {
+                escape_check: *escape_check,
+                binding: binding.clone(),
+            },
+        }
+    }
 }

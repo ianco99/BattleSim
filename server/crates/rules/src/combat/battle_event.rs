@@ -1,11 +1,12 @@
-use crate::actions::{ReadiedAction, ReadiedResponse};
-use crate::attacks::{AttackBonus, AttackOutcome, DamagePart};
+use crate::actions::{ActionOption, ReadiedAction, ReadiedResponse, Recharge};
+use crate::attacks::{AttackBonus, AttackOutcome, DamagePart, Multiattack};
 use crate::battlefields::Position;
-use crate::combat::{Battle, MoveStep, OpportunityAttackOffer, TurnSlot};
+use crate::combat::{Battle, MoveStep, MovementSource, OpportunityAttackOffer, TurnSlot};
 use crate::combatants::{
-    CombatantID, DeathSavingThrowOutcome, LifeState, SavingThrow, SideID, StatBlock,
+    AbilityCheck, CombatantID, CreatureTrait, DeathSavingThrowOutcome, LifeState, SavingThrow,
+    SideID, StatBlock,
 };
-use crate::conditions::Condition;
+use crate::conditions::{Condition, ConditionEnding};
 use crate::dice::D20Roll;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -47,6 +48,30 @@ pub enum BattleEvent {
     BonusActionUsed {
         combatant_id: CombatantID,
     },
+    MultiattackProgressed {
+        combatant_id: CombatantID,
+        remaining_attacks: Multiattack,
+    },
+    SpecialActionUsed {
+        combatant_id: CombatantID,
+        target_id: CombatantID,
+        special_action_index: usize,
+    },
+    ActionOptionExpended {
+        combatant_id: CombatantID,
+        action_option: ActionOption,
+    },
+    RechargeRolled {
+        combatant_id: CombatantID,
+        action_option: ActionOption,
+        recharge: Recharge,
+        die_result: u32,
+        is_regained: bool,
+    },
+    TraitUsed {
+        combatant_id: CombatantID,
+        creature_trait: CreatureTrait,
+    },
     ReactionUsed {
         combatant_id: CombatantID,
     },
@@ -68,6 +93,7 @@ pub enum BattleEvent {
     },
     MoveInterrupted {
         combatant_id: CombatantID,
+        movement_source: MovementSource,
         remaining_steps: Vec<MoveStep>,
         offers: Vec<OpportunityAttackOffer>,
     },
@@ -130,8 +156,7 @@ pub enum BattleEvent {
     ConditionApplied {
         combatant_id: CombatantID,
         condition: Condition,
-        last_round: Option<u32>,
-        repeated_saving_throw: Option<SavingThrow>,
+        ending: ConditionEnding,
     },
     ConditionPrevented {
         combatant_id: CombatantID,
@@ -140,6 +165,33 @@ pub enum BattleEvent {
     ConditionRemoved {
         combatant_id: CombatantID,
         condition: Condition,
+    },
+    BreakFreeAttempted {
+        combatant_id: CombatantID,
+        condition: Condition,
+        escape_check: AbilityCheck,
+        check_roll: D20Roll,
+        check_bonus: i64,
+        check_total: i64,
+        is_successful: bool,
+    },
+    BindingAttackRolled {
+        attacker_id: CombatantID,
+        bound_combatant_id: CombatantID,
+        binding_name: String,
+        attack_index: usize,
+        attack_roll: D20Roll,
+        attack_bonus: i64,
+        attack_total: i64,
+        binding_armor_class: u32,
+        outcome: AttackOutcome,
+    },
+    BindingDamaged {
+        bound_combatant_id: CombatantID,
+        condition: Condition,
+        binding_name: String,
+        damage_parts: Vec<DamagePart>,
+        remaining_hit_points: u32,
     },
     ExhaustionLevelChanged {
         combatant_id: CombatantID,
@@ -277,6 +329,70 @@ impl BattleEvent {
                     battle.combatant_name(*combatant_id)
                 )
             }
+            BattleEvent::MultiattackProgressed {
+                combatant_id,
+                remaining_attacks,
+            } => {
+                if remaining_attacks.is_empty() {
+                    format!(
+                        "{} uses the last attack of their Multiattack",
+                        battle.combatant_name(*combatant_id)
+                    )
+                } else {
+                    format!(
+                        "{} still has {remaining_attacks} left in their Multiattack",
+                        battle.combatant_name(*combatant_id)
+                    )
+                }
+            }
+            BattleEvent::SpecialActionUsed {
+                combatant_id,
+                target_id,
+                special_action_index,
+            } => format!(
+                "{} uses {} on {}",
+                battle.combatant_name(*combatant_id),
+                battle.action_option_name(
+                    *combatant_id,
+                    ActionOption::SpecialAction {
+                        special_action_index: *special_action_index
+                    }
+                ),
+                battle.combatant_name(*target_id)
+            ),
+            BattleEvent::ActionOptionExpended {
+                combatant_id,
+                action_option,
+            } => format!(
+                "{} has to recharge {}",
+                battle.combatant_name(*combatant_id),
+                battle.action_option_name(*combatant_id, *action_option)
+            ),
+            BattleEvent::RechargeRolled {
+                combatant_id,
+                action_option,
+                recharge,
+                die_result,
+                is_regained,
+            } => {
+                let outcome: &str = if *is_regained {
+                    "ready again"
+                } else {
+                    "not ready yet"
+                };
+                format!(
+                    "{} rolls {die_result} for {} ({recharge}): {outcome}",
+                    battle.combatant_name(*combatant_id),
+                    battle.action_option_name(*combatant_id, *action_option)
+                )
+            }
+            BattleEvent::TraitUsed {
+                combatant_id,
+                creature_trait,
+            } => format!(
+                "{} uses {creature_trait}",
+                battle.combatant_name(*combatant_id)
+            ),
             BattleEvent::ReactionUsed { combatant_id } => {
                 format!(
                     "{} uses their reaction",
@@ -424,21 +540,15 @@ impl BattleEvent {
             BattleEvent::ConditionApplied {
                 combatant_id,
                 condition,
-                last_round,
-                repeated_saving_throw,
+                ending,
             } => {
                 let mut description: String = format!(
                     "{} is now {}",
                     battle.combatant_name(*combatant_id),
                     BattleEvent::describe_condition(battle, *condition)
                 );
-                if let Some(last_round) = last_round {
-                    description.push_str(&format!(" until their turn ends in round {last_round}"));
-                }
-                if let Some(repeated_saving_throw) = repeated_saving_throw {
-                    description.push_str(&format!(
-                        ", with a {repeated_saving_throw} at the end of each turn"
-                    ));
+                if *ending != ConditionEnding::WhenRemoved {
+                    description.push_str(&format!(" {ending}"));
                 }
                 description
             }
@@ -457,6 +567,53 @@ impl BattleEvent {
                 "{} is no longer {}",
                 battle.combatant_name(*combatant_id),
                 BattleEvent::describe_condition(battle, *condition)
+            ),
+            BattleEvent::BreakFreeAttempted {
+                combatant_id,
+                condition,
+                escape_check,
+                check_roll,
+                check_bonus,
+                check_total,
+                is_successful,
+            } => {
+                let outcome: &str = if *is_successful {
+                    "free"
+                } else {
+                    "still stuck"
+                };
+                format!(
+                    "{} is {} and makes a {escape_check} to break free: d20 {check_roll} {check_bonus:+} = {check_total}, {outcome}",
+                    battle.combatant_name(*combatant_id),
+                    BattleEvent::describe_condition(battle, *condition)
+                )
+            }
+            BattleEvent::BindingAttackRolled {
+                attacker_id,
+                bound_combatant_id,
+                binding_name,
+                attack_index,
+                attack_roll,
+                attack_bonus,
+                attack_total,
+                binding_armor_class,
+                outcome,
+            } => format!(
+                "{} attacks the {binding_name} on {} with {}: d20 {attack_roll} {attack_bonus:+} = {attack_total} vs AC {binding_armor_class}, {outcome}",
+                battle.combatant_name(*attacker_id),
+                battle.combatant_name(*bound_combatant_id),
+                battle.attack_name(*attacker_id, *attack_index)
+            ),
+            BattleEvent::BindingDamaged {
+                bound_combatant_id,
+                binding_name,
+                damage_parts,
+                remaining_hit_points,
+                ..
+            } => format!(
+                "The {binding_name} on {} takes {}, {remaining_hit_points} HP left",
+                battle.combatant_name(*bound_combatant_id),
+                BattleEvent::describe_damage(damage_parts)
             ),
             BattleEvent::ExhaustionLevelChanged {
                 combatant_id,
@@ -502,18 +659,11 @@ impl BattleEvent {
                 damage_parts,
                 remaining_hit_points,
                 ..
-            } => {
-                let mut description: String =
-                    format!("{} takes ", battle.combatant_name(*target_id));
-                for (part_index, damage_part) in damage_parts.iter().enumerate() {
-                    if part_index > 0 {
-                        description.push_str(BattleEvent::DAMAGE_PART_SEPARATOR);
-                    }
-                    description.push_str(&damage_part.to_string());
-                }
-                description.push_str(&format!(", {remaining_hit_points} HP left"));
-                description
-            }
+            } => format!(
+                "{} takes {}, {remaining_hit_points} HP left",
+                battle.combatant_name(*target_id),
+                BattleEvent::describe_damage(damage_parts)
+            ),
             BattleEvent::SavingThrowRolled {
                 combatant_id,
                 saving_throw,
@@ -590,6 +740,17 @@ impl BattleEvent {
             }
             _ => condition.to_string(),
         }
+    }
+
+    fn describe_damage(damage_parts: &[DamagePart]) -> String {
+        let mut description: String = String::new();
+        for (part_index, damage_part) in damage_parts.iter().enumerate() {
+            if part_index > 0 {
+                description.push_str(BattleEvent::DAMAGE_PART_SEPARATOR);
+            }
+            description.push_str(&damage_part.to_string());
+        }
+        description
     }
 
     fn describe_combatant_group(battle: &Battle, combatant_ids: &[CombatantID]) -> String {

@@ -16,6 +16,7 @@
         "charisma": 6
     },
     "skill_proficiencies": [{ "skill": "perception" }, { "skill": "stealth" }],
+    "traits": ["pack_tactics"],
     "attacks": [
         {
             "name": "Bite",
@@ -41,10 +42,6 @@
         }
     ],
     "manual_features": [
-        {
-            "display_name": "Pack Tactics",
-            "summary": "It has advantage on attacks while an ally that can act is within 5 feet of the target."
-        },
         {
             "display_name": "Keen Hearing and Smell",
             "summary": "It has advantage on Perception checks that use hearing or smell."

@@ -1,0 +1,18 @@
+use std::fmt;
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ActionOption {
+    Attack { attack_index: usize },
+    SpecialAction { special_action_index: usize },
+}
+
+impl fmt::Display for ActionOption {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            ActionOption::Attack { attack_index } => write!(formatter, "attack {attack_index}"),
+            ActionOption::SpecialAction {
+                special_action_index,
+            } => write!(formatter, "special action {special_action_index}"),
+        }
+    }
+}

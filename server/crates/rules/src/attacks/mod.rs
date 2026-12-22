@@ -6,6 +6,8 @@ mod damage_adjustment;
 mod damage_affinities;
 mod damage_part;
 mod damage_type;
+mod multiattack;
+mod multiattack_part;
 
 pub use attack_bonus::AttackBonus;
 pub use attack_definition::AttackDefinition;
@@ -15,3 +17,5 @@ pub use damage_adjustment::DamageAdjustment;
 pub use damage_affinities::DamageAffinities;
 pub use damage_part::DamagePart;
 pub use damage_type::DamageType;
+pub use multiattack::Multiattack;
+pub use multiattack_part::MultiattackPart;

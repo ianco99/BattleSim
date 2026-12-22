@@ -103,7 +103,7 @@ const PRINTED_IN_SRD_51: [PrintedMonster; 11] = [
         hit_points: 26,
         initiative_bonus: 3,
         passive_perception: 10,
-        attacks: &[("Bite", 5, 7)],
+        attacks: &[("Bite", 5, 7), ("Web", 5, 0)],
     },
     PrintedMonster {
         id: "black-bear",
@@ -256,7 +256,7 @@ fn assert_matches_the_printed_numbers(edition: Edition, printed_monsters: &[Prin
         for attack in &monster.attacks {
             let average_damage: i64 = match &attack.hit_effects[0] {
                 Effect::Damage { dice, .. } => dice.average(),
-                _ => panic!("{name} does not start its {} with damage", attack.name),
+                _ => 0,
             };
             attacks.push((
                 &attack.name,
@@ -276,4 +276,75 @@ fn every_2014_monster_has_the_numbers_printed_in_the_srd() {
 #[test]
 fn every_2024_monster_has_the_numbers_printed_in_the_srd() {
     assert_matches_the_printed_numbers(Edition::Srd52, &PRINTED_IN_SRD_52);
+}
+
+fn describe_features(monster: &MonsterDefinition) -> String {
+    let mut features: Vec<String> = Vec::new();
+    for creature_trait in &monster.traits {
+        features.push(creature_trait.to_string());
+    }
+    if !monster.multiattack.is_empty() {
+        features.push(format!("Multiattack ({})", monster.multiattack));
+    }
+    for attack in &monster.attacks {
+        if let Some(recharge) = attack.recharge {
+            features.push(format!("{} attack ({recharge})", attack.name));
+        }
+    }
+    for special_action in &monster.special_actions {
+        let mut description: String = format!(
+            "{} within {} ft",
+            special_action.name, special_action.range_in_feet
+        );
+        if let Some(recharge) = special_action.recharge {
+            description.push_str(&format!(" ({recharge})"));
+        }
+        features.push(description);
+    }
+    features.join(", ")
+}
+
+fn assert_has_the_printed_features(edition: Edition, printed_features: &[(&str, &str)]) {
+    let library: ContentLibrary = ContentLibrary::load(edition, Path::new(CONTENT_FOLDER)).unwrap();
+    let mut features: Vec<(&str, String)> = Vec::new();
+    for monster in library.monsters() {
+        let description: String = describe_features(monster);
+        if !description.is_empty() {
+            features.push((&monster.id, description));
+        }
+    }
+
+    let mut expected_features: Vec<(&str, String)> = Vec::new();
+    for (monster_id, description) in printed_features {
+        expected_features.push((monster_id, String::from(*description)));
+    }
+    assert_eq!(features, expected_features);
+}
+
+#[test]
+fn the_2014_monsters_have_the_features_printed_in_the_srd() {
+    assert_has_the_printed_features(
+        Edition::Srd51,
+        &[
+            ("black-bear", "Multiattack (Bite, Claws)"),
+            ("giant-spider", "Web attack (recharge 5-6)"),
+            ("orc", "Aggressive"),
+            ("wolf", "Pack Tactics"),
+            ("zombie", "Undead Fortitude"),
+        ],
+    );
+}
+
+#[test]
+fn the_2024_monsters_have_the_features_printed_in_the_srd() {
+    assert_has_the_printed_features(
+        Edition::Srd52,
+        &[
+            ("black-bear", "Multiattack (Rend x2)"),
+            ("ghoul", "Multiattack (Bite x2)"),
+            ("giant-spider", "Web within 60 ft (recharge 5-6)"),
+            ("wolf", "Pack Tactics"),
+            ("zombie", "Undead Fortitude"),
+        ],
+    );
 }

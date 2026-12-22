@@ -33,16 +33,39 @@
                     }
                 }
             ]
+        },
+        {
+            "name": "Web",
+            "range": { "ranged": { "normal_range_in_feet": 30, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "recharge": { "lowest_roll": 5 },
+            "hit_effects": [
+                {
+                    "apply_condition": {
+                        "condition": "restrained",
+                        "duration": {
+                            "until_freed": {
+                                "escape_check": { "ability": "strength", "difficulty_class": 12 },
+                                "binding": {
+                                    "name": "web",
+                                    "armor_class": 10,
+                                    "hit_points": 5,
+                                    "damage_affinities": {
+                                        "vulnerabilities": ["fire"],
+                                        "immunities": ["bludgeoning", "poison", "psychic"]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
         }
     ],
     "manual_features": [
         {
             "display_name": "Paralyzing Venom",
             "summary": "A creature its poison drops to 0 hit points is stable, but poisoned for 1 hour and paralyzed while poisoned."
-        },
-        {
-            "display_name": "Web (Recharge 5-6)",
-            "summary": "Ranged attack, +5 to hit, range 30/60 feet. The target is restrained until it bursts free with a DC 12 Strength check or the web is destroyed (AC 10, 5 hit points, vulnerable to fire, immune to bludgeoning, poison and psychic)."
         },
         {
             "display_name": "Spider Climb",

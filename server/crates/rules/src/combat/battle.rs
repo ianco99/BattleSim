@@ -1,16 +1,20 @@
 mod attacks;
 mod basic_actions;
+mod bindings;
 mod conditions;
+mod creature_traits;
 mod dungeon_master_commands;
 mod effects;
 mod hit_points;
 mod movement;
 mod reactions;
 mod readied_actions;
+mod special_actions;
 mod turns;
 
 use std::collections::btree_map::Values;
 
+use crate::actions::ActionOption;
 use crate::battlefields::{Battlefield, Position};
 use crate::combat::{
     BattleEvent, BattlePhase, BattleState, DungeonMasterCommand, InitiativeEntry, Intent,
@@ -30,6 +34,7 @@ impl Battle {
     const MINIMUM_SIDES: usize = 2;
     const UNKNOWN_COMBATANT_NAME: &str = "an unknown combatant";
     const UNKNOWN_ATTACK_NAME: &str = "an unknown attack";
+    const UNKNOWN_SPECIAL_ACTION_NAME: &str = "an unknown special action";
 
     pub fn new(
         ruleset: Box<dyn Ruleset>,
@@ -131,6 +136,30 @@ impl Battle {
         }
     }
 
+    pub fn action_option_name(
+        &self,
+        combatant_id: CombatantID,
+        action_option: ActionOption,
+    ) -> &str {
+        let special_action_index: usize = match action_option {
+            ActionOption::Attack { attack_index } => {
+                return self.attack_name(combatant_id, attack_index);
+            }
+            ActionOption::SpecialAction {
+                special_action_index,
+            } => special_action_index,
+        };
+        let combatant: &Combatant = match self.state.roster().find(combatant_id) {
+            Some(combatant) => combatant,
+            None => return Battle::UNKNOWN_SPECIAL_ACTION_NAME,
+        };
+
+        match combatant.special_action(special_action_index) {
+            Some(special_action) => &special_action.name,
+            None => Battle::UNKNOWN_SPECIAL_ACTION_NAME,
+        }
+    }
+
     pub fn add_combatant(
         &mut self,
         side_id: SideID,
@@ -213,6 +242,11 @@ impl Battle {
                 combatant_id,
                 waypoints,
             } => self.resolve_move(combatant_id, &waypoints)?,
+            Intent::MoveAggressively {
+                combatant_id,
+                target_id,
+                waypoints,
+            } => self.resolve_move_aggressively(combatant_id, target_id, &waypoints)?,
             Intent::Dash {
                 combatant_id,
                 action_cost,
@@ -245,6 +279,26 @@ impl Battle {
                 target_id,
                 attack_index,
             } => self.resolve_attack(attacker_id, target_id, attack_index)?,
+            Intent::UseSpecialAction {
+                combatant_id,
+                target_id,
+                special_action_index,
+            } => self.resolve_use_special_action(combatant_id, target_id, special_action_index)?,
+            Intent::BreakFree {
+                combatant_id,
+                condition,
+            } => self.resolve_break_free(combatant_id, condition)?,
+            Intent::AttackBinding {
+                attacker_id,
+                bound_combatant_id,
+                condition,
+                attack_index,
+            } => self.resolve_attack_binding(
+                attacker_id,
+                bound_combatant_id,
+                condition,
+                attack_index,
+            )?,
             Intent::TakeOpportunityAttack {
                 combatant_id,
                 attack_index,

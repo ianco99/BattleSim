@@ -1,6 +1,8 @@
 use crate::combat::{Battle, BattleEvent, RuleViolation};
-use crate::combatants::{Combatant, CombatantID, LifeState, SavingThrow};
-use crate::conditions::{ActiveCondition, Condition, ConditionDuration, Exhaustion};
+use crate::combatants::{Combatant, CombatantID, LifeState};
+use crate::conditions::{
+    ActiveCondition, Condition, ConditionDuration, ConditionEnding, Exhaustion,
+};
 use crate::rulesets::Ruleset;
 
 impl Battle {
@@ -26,7 +28,7 @@ impl Battle {
             self.state.roster().require(cause_id)?;
         }
 
-        self.apply_condition(combatant_id, condition, ConditionDuration::UntilRemoved);
+        self.apply_condition(combatant_id, condition, &ConditionDuration::UntilRemoved);
         self.settle_consequences();
         Ok(())
     }
@@ -137,7 +139,7 @@ impl Battle {
         &mut self,
         combatant_id: CombatantID,
         condition: Condition,
-        duration: ConditionDuration,
+        duration: &ConditionDuration,
     ) {
         if self.state.roster()[combatant_id]
             .conditions()
@@ -150,29 +152,16 @@ impl Battle {
             self.record(BattleEvent::MoveStopped { combatant_id });
         }
         let round_of_next_turn: u32 = self.state.turn_tracker().round_of_next_turn(combatant_id);
-        let (last_round, repeated_saving_throw): (Option<u32>, Option<SavingThrow>) = match duration
-        {
-            ConditionDuration::UntilRemoved => (None, None),
-            ConditionDuration::UntilEndOfNextTurn => (Some(round_of_next_turn), None),
-            ConditionDuration::UntilSaved {
-                saving_throw,
-                maximum_turns,
-            } => (
-                Some(round_of_next_turn + maximum_turns.saturating_sub(1)),
-                Some(saving_throw),
-            ),
-        };
         self.record(BattleEvent::ConditionApplied {
             combatant_id,
             condition,
-            last_round,
-            repeated_saving_throw,
+            ending: duration.ending_from(round_of_next_turn),
         });
         if condition == Condition::Unconscious {
             self.apply_condition(
                 combatant_id,
                 Condition::Prone,
-                ConditionDuration::UntilRemoved,
+                &ConditionDuration::UntilRemoved,
             );
         }
     }
@@ -186,8 +175,9 @@ impl Battle {
         let round: u32 = self.state.turn_tracker().round();
         let active_conditions: Vec<ActiveCondition> = combatant.conditions().all().to_vec();
         for active_condition in active_conditions {
-            let mut is_over: bool = active_condition.ends_with_turn_in(round);
-            if !is_over && let Some(saving_throw) = active_condition.repeated_saving_throw() {
+            let ending: &ConditionEnding = active_condition.ending();
+            let mut is_over: bool = ending.is_over_after_turn_in(round);
+            if !is_over && let Some(saving_throw) = ending.repeated_saving_throw() {
                 is_over = self.roll_saving_throw(combatant_id, saving_throw);
             }
             if is_over {

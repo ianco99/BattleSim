@@ -1,7 +1,7 @@
 use crate::actions::{ReadiedAction, ReadiedResponse};
 use crate::attacks::AttackDefinition;
 use crate::battlefields::Position;
-use crate::combat::{Battle, BattleEvent, PlannedMove, RuleViolation};
+use crate::combat::{Battle, BattleEvent, MovementSource, PlannedMove, RuleViolation};
 use crate::combatants::{Combatant, CombatantID};
 
 impl Battle {
@@ -12,9 +12,7 @@ impl Battle {
     ) -> Result<(), RuleViolation> {
         self.require_action(combatant_id)?;
         if let ReadiedResponse::Attack { attack_index } = readied_action.response {
-            self.state
-                .roster()
-                .require_attack(combatant_id, attack_index)?;
+            self.require_ready_attack(combatant_id, attack_index)?;
         }
 
         self.record(BattleEvent::ActionUsed { combatant_id });
@@ -63,8 +61,9 @@ impl Battle {
                 return Err(RuleViolation::DifferentActionReadied { combatant_id });
             }
         };
-        let attack: AttackDefinition =
-            self.require_attack_on(combatant_id, target_id, attack_index)?;
+        let attack: AttackDefinition = self.require_ready_attack(combatant_id, attack_index)?;
+        self.require_target_open_to_harm(combatant_id, target_id)?;
+        self.require_target_in_reach(combatant_id, target_id, &attack)?;
 
         self.record(BattleEvent::ReactionUsed { combatant_id });
         self.record(BattleEvent::ReadiedActionTaken { combatant_id });
@@ -87,7 +86,12 @@ impl Battle {
 
         self.record(BattleEvent::ReactionUsed { combatant_id });
         self.record(BattleEvent::ReadiedActionTaken { combatant_id });
-        self.walk(combatant_id, planned_move.steps(), 0);
+        self.walk(
+            combatant_id,
+            planned_move.steps(),
+            0,
+            MovementSource::SpecialMove,
+        );
         Ok(())
     }
 

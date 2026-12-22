@@ -23,7 +23,7 @@ impl Battle {
                 Effect::ApplyCondition {
                     condition,
                     duration,
-                } => self.apply_condition_effect(*condition, *duration, context),
+                } => self.apply_condition_effect(*condition, duration, context),
                 Effect::RequireSavingThrow {
                     saving_throw,
                     failure_effects,
@@ -104,7 +104,7 @@ impl Battle {
     fn apply_condition_effect(
         &mut self,
         condition_kind: ConditionKind,
-        duration: ConditionDuration,
+        duration: &ConditionDuration,
         context: EffectContext,
     ) {
         let condition: Condition = Condition::from_kind(condition_kind, context.source_id);
@@ -122,7 +122,9 @@ impl Battle {
         let mut damage_parts: Vec<DamagePart> = Vec::new();
         for effect in effects {
             if let Effect::Damage { dice, damage_type } = effect {
-                damage_parts.push(self.roll_damage_part(*dice, *damage_type, context));
+                let adjustment: DamageAdjustment =
+                    self.state.roster()[context.target_id].damage_adjustment_for(*damage_type);
+                damage_parts.push(self.roll_damage_part(*dice, *damage_type, adjustment, context));
             }
         }
 
@@ -131,10 +133,11 @@ impl Battle {
         }
     }
 
-    fn roll_damage_part(
+    pub(super) fn roll_damage_part(
         &mut self,
         dice: DiceExpression,
         damage_type: DamageType,
+        adjustment: DamageAdjustment,
         context: EffectContext,
     ) -> DamagePart {
         let rolled_dice: DiceExpression = if context.is_critical_hit {
@@ -147,8 +150,6 @@ impl Battle {
         if context.is_damage_halved {
             amount /= Battle::DAMAGE_DIVISOR_AFTER_SAVING_THROW;
         }
-        let adjustment: DamageAdjustment =
-            self.state.roster()[context.target_id].damage_adjustment_for(damage_type);
 
         DamagePart {
             damage_type,

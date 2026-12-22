@@ -1,7 +1,11 @@
-use rules::actions::BasicAction;
-use rules::attacks::{AttackBonus, AttackDefinition, AttackRange, DamageAffinities, DamageType};
+use rules::actions::{BasicAction, Recharge, SpecialActionDefinition};
+use rules::attacks::{
+    AttackBonus, AttackDefinition, AttackRange, DamageAffinities, DamageType, Multiattack,
+    MultiattackPart,
+};
 use rules::combatants::{
-    Ability, AbilityScores, CreatureSize, CreatureType, Skill, SkillProficiency, StatBlock,
+    Ability, AbilityScores, CreatureSize, CreatureTrait, CreatureType, Skill, SkillProficiency,
+    StatBlock,
 };
 use rules::conditions::ConditionKind;
 use rules::dice::DiceExpression;
@@ -36,16 +40,20 @@ impl StatBlockBuilder {
                 condition_immunities: Vec::new(),
                 is_immune_to_exhaustion: false,
                 can_make_death_saving_throws: false,
+                traits: Vec::new(),
                 bonus_action_options: Vec::new(),
                 attacks: vec![AttackDefinition {
                     name: String::from("Longsword"),
                     range: AttackRange::Melee { reach_in_feet: 5 },
                     attack_bonus: AttackBonus::Set { value: 0 },
+                    recharge: None,
                     hit_effects: vec![Effect::Damage {
                         dice: DiceExpression::parse("1d8+3").unwrap(),
                         damage_type: DamageType::Slashing,
                     }],
                 }],
+                multiattack: Multiattack::default(),
+                special_actions: Vec::new(),
             },
         }
     }
@@ -62,6 +70,11 @@ impl StatBlockBuilder {
 
     pub fn speed(mut self, speed_in_feet: u32) -> StatBlockBuilder {
         self.stat_block.speed_in_feet = speed_in_feet;
+        self
+    }
+
+    pub fn attack_name(mut self, name: &str) -> StatBlockBuilder {
+        self.stat_block.attacks[0].name = String::from(name);
         self
     }
 
@@ -157,11 +170,41 @@ impl StatBlockBuilder {
         self
     }
 
+    pub fn attack_recharge(mut self, lowest_roll: u32) -> StatBlockBuilder {
+        self.stat_block.attacks[0].recharge = Some(Recharge { lowest_roll });
+        self
+    }
+
+    pub fn multiattack_part(mut self, attack_names: &[&str], count: u32) -> StatBlockBuilder {
+        let mut parts: Vec<MultiattackPart> = self.stat_block.multiattack.parts().to_vec();
+        let mut owned_attack_names: Vec<String> = Vec::new();
+        for attack_name in attack_names {
+            owned_attack_names.push(String::from(*attack_name));
+        }
+        parts.push(MultiattackPart {
+            attack_names: owned_attack_names,
+            count,
+        });
+        self.stat_block.multiattack = Multiattack::new(parts);
+        self
+    }
+
+    pub fn creature_trait(mut self, creature_trait: CreatureTrait) -> StatBlockBuilder {
+        self.stat_block.traits.push(creature_trait);
+        self
+    }
+
+    pub fn special_action(mut self, special_action: SpecialActionDefinition) -> StatBlockBuilder {
+        self.stat_block.special_actions.push(special_action);
+        self
+    }
+
     pub fn additional_attack(mut self, name: &str, attack_range: AttackRange) -> StatBlockBuilder {
         self.stat_block.attacks.push(AttackDefinition {
             name: String::from(name),
             range: attack_range,
             attack_bonus: AttackBonus::Set { value: 0 },
+            recharge: None,
             hit_effects: vec![Effect::Damage {
                 dice: DiceExpression::parse("1d4").unwrap(),
                 damage_type: DamageType::Piercing,

@@ -24,13 +24,14 @@ impl ActiveConditions {
         self.exhaustion
     }
 
+    pub fn find(&self, condition: Condition) -> Option<&ActiveCondition> {
+        self.active_conditions
+            .iter()
+            .find(|active_condition: &&ActiveCondition| active_condition.condition() == condition)
+    }
+
     pub fn has(&self, condition: Condition) -> bool {
-        for active_condition in &self.active_conditions {
-            if active_condition.condition() == condition {
-                return true;
-            }
-        }
-        false
+        self.find(condition).is_some()
     }
 
     pub fn is_incapacitated(&self) -> bool {
@@ -157,6 +158,14 @@ impl ActiveConditions {
     pub(crate) fn remove(&mut self, condition: Condition) {
         self.active_conditions
             .retain(|active_condition: &ActiveCondition| active_condition.condition() != condition);
+    }
+
+    pub(crate) fn set_binding_hit_points(&mut self, condition: Condition, hit_points: u32) {
+        for active_condition in &mut self.active_conditions {
+            if active_condition.condition() == condition {
+                active_condition.set_binding_hit_points(hit_points);
+            }
+        }
     }
 
     pub(crate) fn set_exhaustion(&mut self, exhaustion: Exhaustion) {

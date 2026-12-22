@@ -1,11 +1,11 @@
-use rules::actions::{ActionCost, BasicAction};
+use rules::actions::{ActionCost, ActionOption, BasicAction};
 use rules::attacks::AttackDefinition;
 use rules::battlefields::Position;
 use rules::combat::{
     Battle, Intent, InterruptedMove, OpportunityAttackOffer, RuleViolation, TurnState,
 };
-use rules::combatants::{Combatant, CombatantID};
-use rules::conditions::Condition;
+use rules::combatants::{Combatant, CombatantID, CreatureTrait};
+use rules::conditions::{ActiveCondition, Condition};
 
 use crate::event_printer::EventPrinter;
 
@@ -25,7 +25,7 @@ impl SkirmishDirector {
     }
 
     pub fn run(mut self) {
-        while let Some(active_turn) = self.battle.active_turns().first().copied() {
+        while let Some(active_turn) = self.battle.active_turns().first() {
             self.take_turn(active_turn.combatant_id());
             self.event_printer.print_new_events(&self.battle);
         }
@@ -45,6 +45,7 @@ impl SkirmishDirector {
 
     fn take_turn(&mut self, combatant_id: CombatantID) {
         if self.can_keep_acting(combatant_id) {
+            self.struggle_free(combatant_id);
             self.stand_up_if_prone(combatant_id);
             self.slip_out_of_melee(combatant_id);
             self.hide_before_shooting(combatant_id);
@@ -62,11 +63,24 @@ impl SkirmishDirector {
             None => return,
         };
 
-        if self.attack_reaching(combatant_id, target_id).is_none() {
+        if let Some(special_action_index) = self.special_action_reaching(combatant_id, target_id) {
+            self.submit(Intent::UseSpecialAction {
+                combatant_id,
+                target_id,
+                special_action_index,
+            });
+            return;
+        }
+
+        self.charge(combatant_id, target_id);
+        if self.can_keep_acting(combatant_id)
+            && self.attack_reaching(combatant_id, target_id).is_none()
+        {
             self.approach(combatant_id, target_id);
         }
 
         if self.can_keep_acting(combatant_id)
+            && !self.has_used_action(combatant_id)
             && self.attack_reaching(combatant_id, target_id).is_none()
         {
             self.submit(Intent::Dash {
@@ -76,8 +90,8 @@ impl SkirmishDirector {
             self.approach(combatant_id, target_id);
         }
 
-        if self.can_keep_acting(combatant_id)
-            && !self.has_used_action(combatant_id)
+        while self.can_keep_acting(combatant_id)
+            && !self.combatant(target_id).is_down()
             && let Some(attack_index) = self.attack_reaching(combatant_id, target_id)
         {
             self.submit(Intent::Attack {
@@ -88,11 +102,101 @@ impl SkirmishDirector {
         }
     }
 
-    fn stand_up_if_prone(&mut self, combatant_id: CombatantID) {
-        if self
+    fn struggle_free(&mut self, combatant_id: CombatantID) {
+        for enemy in self.standing_enemies_of(combatant_id) {
+            if self.attack_reaching(combatant_id, enemy.id()).is_some() {
+                return;
+            }
+        }
+
+        while let Some(active_condition) = self.binding_condition_of(combatant_id) {
+            let condition: Condition = active_condition.condition();
+            if active_condition.ending().escape_check().is_some() {
+                self.submit(Intent::BreakFree {
+                    combatant_id,
+                    condition,
+                });
+                return;
+            }
+
+            let attack_index: usize = match self.attack_reaching(combatant_id, combatant_id) {
+                Some(attack_index) => attack_index,
+                None => return,
+            };
+            self.submit(Intent::AttackBinding {
+                attacker_id: combatant_id,
+                bound_combatant_id: combatant_id,
+                condition,
+                attack_index,
+            });
+        }
+    }
+
+    fn binding_condition_of(&self, combatant_id: CombatantID) -> Option<&ActiveCondition> {
+        self.combatant(combatant_id).conditions().all().iter().find(
+            |active_condition: &&ActiveCondition| active_condition.ending().binding().is_some(),
+        )
+    }
+
+    fn charge(&mut self, combatant_id: CombatantID, target_id: CombatantID) {
+        let is_aggressive: bool = self
             .combatant(combatant_id)
-            .conditions()
-            .has(Condition::Prone)
+            .has_trait(CreatureTrait::Aggressive);
+        if is_aggressive && !self.is_next_to(combatant_id, target_id) {
+            self.approach(combatant_id, target_id);
+            if self.can_keep_acting(combatant_id) && !self.is_next_to(combatant_id, target_id) {
+                self.approach_aggressively(combatant_id, target_id);
+            }
+        }
+    }
+
+    fn is_next_to(&self, combatant_id: CombatantID, target_id: CombatantID) -> bool {
+        self.battle.battlefield().distance_in_feet(
+            self.combatant(combatant_id).position(),
+            self.combatant(target_id).position(),
+        ) <= SkirmishDirector::SPOT_SPACING_IN_FEET
+    }
+
+    fn approach_aggressively(&mut self, combatant_id: CombatantID, target_id: CombatantID) {
+        let start: Position = self.combatant(combatant_id).position();
+        let target_position: Position = self.combatant(target_id).position();
+        let mut spots: Vec<Position> = SkirmishDirector::spots_next_to(target_position);
+        spots.extend(
+            self.battle
+                .battlefield()
+                .steps_between(start, target_position),
+        );
+
+        let mut closest_spot: Option<Position> = None;
+        let mut shortest_distance_in_feet: u32 = u32::MAX;
+        for spot in spots {
+            let distance_in_feet: u32 = self
+                .battle
+                .battlefield()
+                .distance_in_feet(spot, target_position);
+            if distance_in_feet < shortest_distance_in_feet
+                && self
+                    .battle
+                    .plan_aggressive_move(combatant_id, target_id, &[spot])
+                    .is_ok()
+            {
+                closest_spot = Some(spot);
+                shortest_distance_in_feet = distance_in_feet;
+            }
+        }
+
+        if let Some(closest_spot) = closest_spot {
+            self.submit(Intent::MoveAggressively {
+                combatant_id,
+                target_id,
+                waypoints: vec![closest_spot],
+            });
+        }
+    }
+
+    fn stand_up_if_prone(&mut self, combatant_id: CombatantID) {
+        let combatant: &Combatant = self.combatant(combatant_id);
+        if combatant.conditions().has(Condition::Prone) && combatant.can_move(self.battle.ruleset())
         {
             self.submit(Intent::StandUp { combatant_id });
         }
@@ -333,11 +437,76 @@ impl SkirmishDirector {
             self.combatant(target_id).position(),
         );
         for (attack_index, attack) in self.attacks_of(combatant_id).iter().enumerate() {
-            if attack.range.can_reach(distance_in_feet) {
+            if attack.range.can_reach(distance_in_feet)
+                && self.is_attack_left(combatant_id, attack)
+                && self.is_worth_using(
+                    combatant_id,
+                    target_id,
+                    ActionOption::Attack { attack_index },
+                )
+            {
                 return Some(attack_index);
             }
         }
         None
+    }
+
+    fn special_action_reaching(
+        &self,
+        combatant_id: CombatantID,
+        target_id: CombatantID,
+    ) -> Option<usize> {
+        let combatant: &Combatant = self.combatant(combatant_id);
+        let target: &Combatant = self.combatant(target_id);
+        if self.has_used_action(combatant_id) || !combatant.can_see(target, self.battle.ruleset()) {
+            return None;
+        }
+
+        let distance_in_feet: u32 = self
+            .battle
+            .battlefield()
+            .distance_in_feet(combatant.position(), target.position());
+        for (special_action_index, special_action) in
+            combatant.stat_block().special_actions.iter().enumerate()
+        {
+            if distance_in_feet <= special_action.range_in_feet
+                && self.is_worth_using(
+                    combatant_id,
+                    target_id,
+                    ActionOption::SpecialAction {
+                        special_action_index,
+                    },
+                )
+            {
+                return Some(special_action_index);
+            }
+        }
+        None
+    }
+
+    fn is_attack_left(&self, combatant_id: CombatantID, attack: &AttackDefinition) -> bool {
+        match self.active_turn_of(combatant_id) {
+            Some(active_turn) => {
+                !active_turn.has_used_action()
+                    || active_turn.remaining_attacks().includes(&attack.name)
+            }
+            None => false,
+        }
+    }
+
+    fn is_worth_using(
+        &self,
+        combatant_id: CombatantID,
+        target_id: CombatantID,
+        action_option: ActionOption,
+    ) -> bool {
+        let combatant: &Combatant = self.combatant(combatant_id);
+        let has_to_recharge: bool = combatant.recharge_of(action_option).is_some();
+        let is_target_restrained: bool = self
+            .combatant(target_id)
+            .conditions()
+            .has(Condition::Restrained);
+        !combatant.has_expended(action_option) && !(has_to_recharge && is_target_restrained)
     }
 
     fn has_ranged_attack(&self, combatant_id: CombatantID) -> bool {
@@ -368,13 +537,11 @@ impl SkirmishDirector {
         self.active_turn_of(combatant_id).is_some()
     }
 
-    fn active_turn_of(&self, combatant_id: CombatantID) -> Option<TurnState> {
-        for active_turn in self.battle.active_turns() {
-            if active_turn.combatant_id() == combatant_id {
-                return Some(*active_turn);
-            }
-        }
-        None
+    fn active_turn_of(&self, combatant_id: CombatantID) -> Option<&TurnState> {
+        self.battle
+            .active_turns()
+            .iter()
+            .find(|active_turn: &&TurnState| active_turn.combatant_id() == combatant_id)
     }
 
     fn combatant(&self, combatant_id: CombatantID) -> &Combatant {

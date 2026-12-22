@@ -12,6 +12,25 @@ pub struct DamagePart {
     pub amount: u32,
 }
 
+impl DamagePart {
+    pub fn total_amount(damage_parts: &[DamagePart]) -> u32 {
+        let mut total_amount: u32 = 0;
+        for damage_part in damage_parts {
+            total_amount = total_amount.saturating_add(damage_part.amount);
+        }
+        total_amount
+    }
+
+    pub fn includes_any(damage_parts: &[DamagePart], damage_type: DamageType) -> bool {
+        for damage_part in damage_parts {
+            if damage_part.damage_type == damage_type && damage_part.amount > 0 {
+                return true;
+            }
+        }
+        false
+    }
+}
+
 impl fmt::Display for DamagePart {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(formatter, "{} {} damage", self.amount, self.damage_type)?;

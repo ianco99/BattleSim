@@ -1,6 +1,8 @@
-use crate::actions::BasicAction;
-use crate::attacks::{AttackDefinition, DamageAffinities};
-use crate::combatants::{Ability, AbilityScores, CreatureSize, CreatureType, SkillProficiency};
+use crate::actions::{BasicAction, SpecialActionDefinition};
+use crate::attacks::{AttackDefinition, DamageAffinities, Multiattack};
+use crate::combatants::{
+    Ability, AbilityScores, CreatureSize, CreatureTrait, CreatureType, SkillProficiency,
+};
 use crate::conditions::ConditionKind;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -19,6 +21,9 @@ pub struct StatBlock {
     pub condition_immunities: Vec<ConditionKind>,
     pub is_immune_to_exhaustion: bool,
     pub can_make_death_saving_throws: bool,
+    pub traits: Vec<CreatureTrait>,
     pub bonus_action_options: Vec<BasicAction>,
     pub attacks: Vec<AttackDefinition>,
+    pub multiattack: Multiattack,
+    pub special_actions: Vec<SpecialActionDefinition>,
 }

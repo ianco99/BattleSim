@@ -1,8 +1,10 @@
 mod ability;
+mod ability_check;
 mod ability_scores;
 mod combatant;
 mod combatant_id;
 mod creature_size;
+mod creature_trait;
 mod creature_type;
 mod death_saving_throw_outcome;
 mod hit_points;
@@ -14,10 +16,12 @@ mod skill_proficiency;
 mod stat_block;
 
 pub use ability::Ability;
+pub use ability_check::AbilityCheck;
 pub use ability_scores::AbilityScores;
 pub use combatant::Combatant;
 pub use combatant_id::CombatantID;
 pub use creature_size::CreatureSize;
+pub use creature_trait::CreatureTrait;
 pub use creature_type::CreatureType;
 pub use death_saving_throw_outcome::DeathSavingThrowOutcome;
 pub use hit_points::HitPoints;

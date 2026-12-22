@@ -1,42 +1,25 @@
-use crate::combatants::SavingThrow;
-use crate::conditions::Condition;
+use crate::conditions::{Condition, ConditionEnding};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ActiveCondition {
     condition: Condition,
-    last_round: Option<u32>,
-    repeated_saving_throw: Option<SavingThrow>,
+    ending: ConditionEnding,
 }
 
 impl ActiveCondition {
-    pub(crate) fn new(
-        condition: Condition,
-        last_round: Option<u32>,
-        repeated_saving_throw: Option<SavingThrow>,
-    ) -> ActiveCondition {
-        ActiveCondition {
-            condition,
-            last_round,
-            repeated_saving_throw,
-        }
+    pub(crate) fn new(condition: Condition, ending: ConditionEnding) -> ActiveCondition {
+        ActiveCondition { condition, ending }
     }
 
     pub fn condition(&self) -> Condition {
         self.condition
     }
 
-    pub fn last_round(&self) -> Option<u32> {
-        self.last_round
+    pub fn ending(&self) -> &ConditionEnding {
+        &self.ending
     }
 
-    pub fn repeated_saving_throw(&self) -> Option<SavingThrow> {
-        self.repeated_saving_throw
-    }
-
-    pub fn ends_with_turn_in(&self, round: u32) -> bool {
-        match self.last_round {
-            Some(last_round) => round >= last_round,
-            None => false,
-        }
+    pub(crate) fn set_binding_hit_points(&mut self, hit_points: u32) {
+        self.ending.set_binding_hit_points(hit_points);
     }
 }

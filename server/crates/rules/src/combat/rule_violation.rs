@@ -1,9 +1,9 @@
 use thiserror::Error;
 
-use crate::actions::BasicAction;
+use crate::actions::{ActionOption, BasicAction};
 use crate::attacks::AttackRange;
 use crate::battlefields::{Position, PositionError};
-use crate::combatants::CombatantID;
+use crate::combatants::{CombatantID, CreatureTrait};
 use crate::conditions::Condition;
 
 #[derive(Debug, Error, PartialEq, Eq)]
@@ -22,6 +22,11 @@ pub enum RuleViolation {
     NotThisCombatantsTurn { combatant_id: CombatantID },
     #[error("Combatant {combatant_id} has already used its action this turn")]
     ActionAlreadyUsed { combatant_id: CombatantID },
+    #[error("Combatant {combatant_id} has no use of attack {attack_index} left in its Multiattack")]
+    NotLeftInMultiattack {
+        combatant_id: CombatantID,
+        attack_index: usize,
+    },
     #[error("Combatant {combatant_id} has already used its bonus action this turn")]
     BonusActionAlreadyUsed { combatant_id: CombatantID },
     #[error("Combatant {combatant_id} cannot {basic_action} as a bonus action")]
@@ -44,6 +49,21 @@ pub enum RuleViolation {
     UnknownAttack {
         combatant_id: CombatantID,
         attack_index: usize,
+    },
+    #[error("Combatant {combatant_id} has no special action {special_action_index}")]
+    UnknownSpecialAction {
+        combatant_id: CombatantID,
+        special_action_index: usize,
+    },
+    #[error("Combatant {combatant_id} has not recharged {action_option} yet")]
+    NotRechargedYet {
+        combatant_id: CombatantID,
+        action_option: ActionOption,
+    },
+    #[error("Combatant {combatant_id} does not have {creature_trait}")]
+    MissingTrait {
+        combatant_id: CombatantID,
+        creature_trait: CreatureTrait,
     },
     #[error(transparent)]
     InvalidPosition(#[from] PositionError),
@@ -72,6 +92,22 @@ pub enum RuleViolation {
         target_id: CombatantID,
         distance_in_feet: u32,
         attack_range: AttackRange,
+    },
+    #[error("Combatant {target_id} is {distance_in_feet} ft away, beyond {range_in_feet} ft")]
+    TargetBeyondRange {
+        target_id: CombatantID,
+        distance_in_feet: u32,
+        range_in_feet: u32,
+    },
+    #[error("Combatant {combatant_id} cannot see combatant {target_id}")]
+    CannotSeeTarget {
+        combatant_id: CombatantID,
+        target_id: CombatantID,
+    },
+    #[error("Combatant {combatant_id} has to move toward combatant {target_id}")]
+    NotApproachingTarget {
+        combatant_id: CombatantID,
+        target_id: CombatantID,
     },
     #[error("Combatant {target_id} is dead")]
     TargetIsDead { target_id: CombatantID },
@@ -104,6 +140,16 @@ pub enum RuleViolation {
     },
     #[error("Combatant {combatant_id} is not {condition}")]
     DoesNotHaveCondition {
+        combatant_id: CombatantID,
+        condition: Condition,
+    },
+    #[error("Combatant {combatant_id} cannot break free from being {condition} with a check")]
+    NoEscapeCheck {
+        combatant_id: CombatantID,
+        condition: Condition,
+    },
+    #[error("Nothing that can be attacked keeps combatant {combatant_id} {condition}")]
+    NoBindingToAttack {
         combatant_id: CombatantID,
         condition: Condition,
     },

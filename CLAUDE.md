@@ -44,7 +44,13 @@ CI (`.github/workflows`) runs fmt, clippy and tests for `server/`, and builds an
 - `ContentLibrary::load(edition, folder)` reads `content/<edition id>/<entry folder>/*.json`. Adding a file adds an entry; no code lists them. Unknown fields are errors, and each entry checks itself (`ContentEntry::check`).
 - What the engine cannot do yet for a monster goes in its `manual_features`, so the DM can see it and run it by hand. Remove it from there when the engine learns it.
 - All direct damage of one hit is one `DamageDealt` event with one `DamagePart` per damage type. Damage behind a saving throw is a separate event.
-- Conditions that wear off store the round in which they end (`last_round`) and the saving throw that ends them early. Both are checked when the creature's turn ends.
+- Every active condition has a `ConditionEnding`: when removed, after a turn in a given round, on a repeated saving throw, or when freed. The timed ones are checked when the creature's turn ends. `ConditionDuration` is the same thing as written in the JSON, before the battle turns it into rounds.
+- A condition that ends when freed has a `Binding` (a web): it has its own armor class and hit points, any creature can attack it (`Intent::AttackBinding`), and some also allow an ability check (`Intent::BreakFree`).
+- The first attack of a turn uses the action. If that attack belongs to the creature's `Multiattack`, the turn keeps the rest of it in `TurnState::remaining_attacks`. There is no separate Multiattack intent. Reactions are always a single attack.
+- `ActionOption` names one attack or special action of a stat block. Options with a `Recharge` are expended on use and roll a d6 at the start of each of the creature's turns.
+- A special action has effects and a target but no attack roll.
+- Traits that change the rules are `CreatureTrait` variants, and what they do lives in `combat/battle/creature_traits.rs`.
+- A move has a `MovementSource`: the turn's movement, or a special move (Aggressive, a readied move) with its own allowance that leaves the turn's movement alone.
 - Damage and conditions from the DM are applied exactly as given: resistances and vulnerabilities only change damage from effects.
 - The edition belongs to the room and is a strategy. `Ruleset` is a trait with one method per mechanic that differs, implemented by `Srd51Ruleset` and `Srd52Ruleset`. `Edition::create_ruleset` is the only place that picks one. No code outside `rulesets/` names an edition: when a mechanic differs, add a method to `Ruleset`.
 - Hiding works anywhere by default. The DM can turn on `SetFieldOfViewHiding`, and then a creature an enemy can see cannot hide. `Combatant::has_in_view` answers that question.

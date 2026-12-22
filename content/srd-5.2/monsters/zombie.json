@@ -19,18 +19,13 @@
     "damage_affinities": { "immunities": ["poison"] },
     "condition_immunities": ["poisoned"],
     "is_immune_to_exhaustion": true,
+    "traits": ["undead_fortitude"],
     "attacks": [
         {
             "name": "Slam",
             "range": { "melee": { "reach_in_feet": 5 } },
             "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
             "hit_effects": [{ "damage": { "dice": "1d8+1", "damage_type": "bludgeoning" } }]
-        }
-    ],
-    "manual_features": [
-        {
-            "display_name": "Undead Fortitude",
-            "summary": "When damage would drop it to 0 hit points, it makes a Constitution save against 5 plus the damage and stays at 1 hit point on a success. Radiant damage and critical hits ignore this."
         }
     ]
 }

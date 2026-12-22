@@ -1,0 +1,25 @@
+use std::fmt;
+
+use serde::Deserialize;
+
+use crate::attacks::DamageAffinities;
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct Binding {
+    pub name: String,
+    pub armor_class: u32,
+    pub hit_points: u32,
+    #[serde(default)]
+    pub damage_affinities: DamageAffinities,
+}
+
+impl fmt::Display for Binding {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            formatter,
+            "{} (AC {}, {} HP)",
+            self.name, self.armor_class, self.hit_points
+        )
+    }
+}

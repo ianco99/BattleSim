@@ -12,8 +12,9 @@ impl Battle {
         combatant_id: CombatantID,
         action_cost: ActionCost,
     ) -> Result<(), RuleViolation> {
-        let active_turn: TurnState =
-            self.require_basic_action(combatant_id, BasicAction::Dash, action_cost)?;
+        let remaining_movement_in_feet: u32 = self
+            .require_basic_action(combatant_id, BasicAction::Dash, action_cost)?
+            .remaining_movement_in_feet();
         let extra_movement_in_feet: u32 =
             self.state.roster()[combatant_id].speed_in_feet(self.state.ruleset());
 
@@ -21,8 +22,7 @@ impl Battle {
         self.record(BattleEvent::Dashed {
             combatant_id,
             extra_movement_in_feet,
-            remaining_movement_in_feet: active_turn
-                .remaining_movement_in_feet()
+            remaining_movement_in_feet: remaining_movement_in_feet
                 .saturating_add(extra_movement_in_feet),
         });
         Ok(())
@@ -61,18 +61,7 @@ impl Battle {
     ) -> Result<(), RuleViolation> {
         self.require_basic_action(combatant_id, BasicAction::Help, action_cost)?;
 
-        let helper: &Combatant = self.state.roster().require(combatant_id)?;
-        let target: &Combatant = self.state.roster().require(target_id)?;
-        if target.side_id() == helper.side_id() {
-            return Err(RuleViolation::TargetIsNotAnEnemy {
-                combatant_id,
-                target_id,
-            });
-        }
-        if target.life_state() == LifeState::Dead {
-            return Err(RuleViolation::TargetIsDead { target_id });
-        }
-
+        self.require_living_enemy(combatant_id, target_id)?;
         let distance_in_feet: u32 = self.state.distance_between(combatant_id, target_id);
         if distance_in_feet > Battle::HELP_DISTANCE_IN_FEET {
             return Err(RuleViolation::TargetTooFarToHelpAgainst {
@@ -124,16 +113,54 @@ impl Battle {
         Ok(())
     }
 
-    pub(super) fn require_action(
+    pub(super) fn require_living_enemy(
         &self,
         combatant_id: CombatantID,
-    ) -> Result<TurnState, RuleViolation> {
-        let active_turn: TurnState = self.state.require_turn_of(combatant_id)?;
+        target_id: CombatantID,
+    ) -> Result<(), RuleViolation> {
+        let combatant: &Combatant = self.state.roster().require(combatant_id)?;
+        let target: &Combatant = self.state.roster().require(target_id)?;
+        if target.side_id() == combatant.side_id() {
+            return Err(RuleViolation::TargetIsNotAnEnemy {
+                combatant_id,
+                target_id,
+            });
+        }
+        if target.life_state() == LifeState::Dead {
+            return Err(RuleViolation::TargetIsDead { target_id });
+        }
+        Ok(())
+    }
+
+    pub(super) fn require_turn_to_act(
+        &self,
+        combatant_id: CombatantID,
+    ) -> Result<&TurnState, RuleViolation> {
+        let active_turn: &TurnState = self.state.require_turn_of(combatant_id)?;
         if !self.state.roster()[combatant_id].can_act() {
             return Err(RuleViolation::Incapacitated { combatant_id });
         }
+        Ok(active_turn)
+    }
+
+    pub(super) fn require_action(
+        &self,
+        combatant_id: CombatantID,
+    ) -> Result<&TurnState, RuleViolation> {
+        let active_turn: &TurnState = self.require_turn_to_act(combatant_id)?;
         if active_turn.has_used_action() {
             return Err(RuleViolation::ActionAlreadyUsed { combatant_id });
+        }
+        Ok(active_turn)
+    }
+
+    pub(super) fn require_unused_bonus_action(
+        &self,
+        combatant_id: CombatantID,
+    ) -> Result<&TurnState, RuleViolation> {
+        let active_turn: &TurnState = self.require_turn_to_act(combatant_id)?;
+        if active_turn.has_used_bonus_action() {
+            return Err(RuleViolation::BonusActionAlreadyUsed { combatant_id });
         }
         Ok(active_turn)
     }
@@ -142,20 +169,13 @@ impl Battle {
         &self,
         combatant_id: CombatantID,
         basic_action: BasicAction,
-    ) -> Result<TurnState, RuleViolation> {
-        let active_turn: TurnState = self.state.require_turn_of(combatant_id)?;
-        let combatant: &Combatant = &self.state.roster()[combatant_id];
-        if !combatant.can_act() {
-            return Err(RuleViolation::Incapacitated { combatant_id });
-        }
-        if !combatant.can_take_as_bonus_action(basic_action) {
+    ) -> Result<&TurnState, RuleViolation> {
+        let active_turn: &TurnState = self.require_unused_bonus_action(combatant_id)?;
+        if !self.state.roster()[combatant_id].can_take_as_bonus_action(basic_action) {
             return Err(RuleViolation::NotABonusAction {
                 combatant_id,
                 basic_action,
             });
-        }
-        if active_turn.has_used_bonus_action() {
-            return Err(RuleViolation::BonusActionAlreadyUsed { combatant_id });
         }
         Ok(active_turn)
     }
@@ -165,7 +185,7 @@ impl Battle {
         combatant_id: CombatantID,
         basic_action: BasicAction,
         action_cost: ActionCost,
-    ) -> Result<TurnState, RuleViolation> {
+    ) -> Result<&TurnState, RuleViolation> {
         match action_cost {
             ActionCost::Action => self.require_action(combatant_id),
             ActionCost::BonusAction => self.require_bonus_action(combatant_id, basic_action),

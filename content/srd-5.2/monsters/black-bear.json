@@ -24,7 +24,5 @@
             "hit_effects": [{ "damage": { "dice": "1d6+2", "damage_type": "slashing" } }]
         }
     ],
-    "manual_features": [
-        { "display_name": "Multiattack", "summary": "It attacks twice with Rend." }
-    ]
+    "multiattack": [{ "attack_names": ["Rend"], "count": 2 }]
 }

@@ -61,8 +61,8 @@
             ]
         }
     ],
+    "multiattack": [{ "attack_names": ["Bite"], "count": 2 }],
     "manual_features": [
-        { "display_name": "Multiattack", "summary": "It attacks twice with its bite." },
         {
             "display_name": "Elven Resistance to Claws",
             "summary": "Elves ignore the paralysis of its claws."

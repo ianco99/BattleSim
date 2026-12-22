@@ -556,7 +556,7 @@ fn replaying_the_event_log_rebuilds_the_same_battle() {
         .unwrap();
     battle.start().unwrap();
 
-    while let Some(active_turn) = battle.active_turns().first().copied() {
+    while let Some(active_turn) = battle.active_turns().first() {
         let attacker_id: CombatantID = active_turn.combatant_id();
         let target_id: CombatantID = if attacker_id == hero_id {
             monster_id

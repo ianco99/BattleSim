@@ -1,11 +1,17 @@
 use crate::actions::{ActionCost, ReadiedAction};
 use crate::battlefields::Position;
 use crate::combatants::CombatantID;
+use crate::conditions::Condition;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Intent {
     Move {
         combatant_id: CombatantID,
+        waypoints: Vec<Position>,
+    },
+    MoveAggressively {
+        combatant_id: CombatantID,
+        target_id: CombatantID,
         waypoints: Vec<Position>,
     },
     Dash {
@@ -42,6 +48,21 @@ pub enum Intent {
     Attack {
         attacker_id: CombatantID,
         target_id: CombatantID,
+        attack_index: usize,
+    },
+    UseSpecialAction {
+        combatant_id: CombatantID,
+        target_id: CombatantID,
+        special_action_index: usize,
+    },
+    BreakFree {
+        combatant_id: CombatantID,
+        condition: Condition,
+    },
+    AttackBinding {
+        attacker_id: CombatantID,
+        bound_combatant_id: CombatantID,
+        condition: Condition,
         attack_index: usize,
     },
     TakeOpportunityAttack {

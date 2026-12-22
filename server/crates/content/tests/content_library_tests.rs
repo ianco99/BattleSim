@@ -3,6 +3,7 @@ use std::path::{Path, PathBuf};
 
 use content::monsters::{ChallengeRating, MonsterDefinition};
 use content::{ContentError, ContentLibrary, ContentProblem};
+use rules::actions::Recharge;
 use rules::rulesets::Edition;
 
 const CONTENT_FOLDER: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../content");
@@ -170,6 +171,112 @@ fn an_attack_that_does_nothing_is_rejected() {
             attack_name: String::from("Bite")
         }
     );
+}
+
+fn rat_with(additional_fields: &str) -> String {
+    RAT.replace(
+        "    \"attacks\": [",
+        &format!("    {additional_fields},\n    \"attacks\": ["),
+    )
+}
+
+#[test]
+fn a_multiattack_can_only_use_the_attacks_of_the_monster_once_each() {
+    let unknown: ContentProblem = problem_with(
+        "unknown_multiattack",
+        &rat_with("\"multiattack\": [{ \"attack_names\": [\"Bitte\"], \"count\": 2 }]"),
+    );
+    assert_eq!(
+        unknown,
+        ContentProblem::UnknownAttackInMultiattack {
+            attack_name: String::from("Bitte")
+        }
+    );
+
+    let repeated: ContentProblem = problem_with(
+        "repeated_multiattack",
+        &rat_with(
+            "\"multiattack\": [{ \"attack_names\": [\"Bite\"], \"count\": 1 }, { \"attack_names\": [\"Bite\"], \"count\": 1 }]",
+        ),
+    );
+    assert_eq!(
+        repeated,
+        ContentProblem::RepeatedAttackInMultiattack {
+            attack_name: String::from("Bite")
+        }
+    );
+
+    let empty: ContentProblem = problem_with(
+        "empty_multiattack",
+        &rat_with("\"multiattack\": [{ \"attack_names\": [\"Bite\"], \"count\": 0 }]"),
+    );
+    assert_eq!(empty, ContentProblem::EmptyMultiattackPart);
+}
+
+#[test]
+fn two_attacks_with_the_same_name_are_rejected() {
+    let bite: &str =
+        &RAT[RAT.find("        {\n            \"name\"").unwrap()..RAT.rfind("\n    ]").unwrap()];
+    let problem: ContentProblem = problem_with(
+        "repeated_attack",
+        &RAT.replace(bite, &format!("{bite},\n{bite}")),
+    );
+
+    assert_eq!(
+        problem,
+        ContentProblem::RepeatedAttackName {
+            attack_name: String::from("Bite")
+        }
+    );
+}
+
+#[test]
+fn a_recharge_that_always_or_never_works_is_rejected() {
+    for lowest_roll in [1, 7] {
+        let problem: ContentProblem = problem_with(
+            &format!("recharge_{lowest_roll}"),
+            &RAT.replace(
+                "\"name\": \"Bite\",",
+                &format!("\"name\": \"Bite\", \"recharge\": {{ \"lowest_roll\": {lowest_roll} }},"),
+            ),
+        );
+
+        assert_eq!(
+            problem,
+            ContentProblem::ImpossibleRecharge {
+                name: String::from("Bite"),
+                recharge: Recharge { lowest_roll },
+            }
+        );
+    }
+}
+
+#[test]
+fn a_special_action_that_does_nothing_is_rejected() {
+    let problem: ContentProblem = problem_with(
+        "empty_special_action",
+        &rat_with(
+            "\"special_actions\": [{ \"name\": \"Squeak\", \"range_in_feet\": 30, \"effects\": [] }]",
+        ),
+    );
+
+    assert_eq!(
+        problem,
+        ContentProblem::SpecialActionWithoutEffects {
+            special_action_name: String::from("Squeak")
+        }
+    );
+}
+
+#[test]
+fn an_unknown_trait_is_rejected() {
+    let result: Result<ContentLibrary, ContentError> = load_single_monster(
+        "unknown_trait",
+        "rat.json",
+        &rat_with("\"traits\": [\"pack_tacticts\"]"),
+    );
+
+    assert!(result.unwrap_err().to_string().contains("pack_tacticts"));
 }
 
 #[test]

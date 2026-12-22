@@ -1,9 +1,10 @@
-use crate::combat::{MoveStep, OpportunityAttackOffer};
+use crate::combat::{MoveStep, MovementSource, OpportunityAttackOffer};
 use crate::combatants::CombatantID;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct InterruptedMove {
     combatant_id: CombatantID,
+    movement_source: MovementSource,
     remaining_steps: Vec<MoveStep>,
     offers: Vec<OpportunityAttackOffer>,
 }
@@ -11,11 +12,13 @@ pub struct InterruptedMove {
 impl InterruptedMove {
     pub(crate) fn new(
         combatant_id: CombatantID,
+        movement_source: MovementSource,
         remaining_steps: Vec<MoveStep>,
         offers: Vec<OpportunityAttackOffer>,
     ) -> InterruptedMove {
         InterruptedMove {
             combatant_id,
+            movement_source,
             remaining_steps,
             offers,
         }
@@ -23,6 +26,10 @@ impl InterruptedMove {
 
     pub fn combatant_id(&self) -> CombatantID {
         self.combatant_id
+    }
+
+    pub fn movement_source(&self) -> MovementSource {
+        self.movement_source
     }
 
     pub fn remaining_steps(&self) -> &[MoveStep] {

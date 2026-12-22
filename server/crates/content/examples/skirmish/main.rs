@@ -8,7 +8,9 @@ use std::path::Path;
 use content::ContentLibrary;
 use content::monsters::MonsterDefinition;
 use event_printer::EventPrinter;
-use rules::attacks::{AttackBonus, AttackDefinition, AttackRange, DamageAffinities, DamageType};
+use rules::attacks::{
+    AttackBonus, AttackDefinition, AttackRange, DamageAffinities, DamageType, Multiattack,
+};
 use rules::battlefields::GridBattlefield;
 use rules::combat::Battle;
 use rules::combatants::{Ability, AbilityScores, CreatureSize, CreatureType, SideID, StatBlock};
@@ -68,6 +70,7 @@ fn main() {
                 condition_immunities: Vec::new(),
                 is_immune_to_exhaustion: false,
                 can_make_death_saving_throws: true,
+                traits: Vec::new(),
                 bonus_action_options: Vec::new(),
                 attacks: vec![AttackDefinition {
                     name: String::from("Longsword"),
@@ -77,11 +80,14 @@ fn main() {
                         is_proficient: true,
                         extra_bonus: 0,
                     },
+                    recharge: None,
                     hit_effects: vec![Effect::Damage {
                         dice: DiceExpression::parse("1d8+3").expect("valid dice expression"),
                         damage_type: DamageType::Slashing,
                     }],
                 }],
+                multiattack: Multiattack::default(),
+                special_actions: Vec::new(),
             },
             GridBattlefield::position_of_cell(0, 2),
         )
@@ -112,6 +118,7 @@ fn main() {
                 condition_immunities: Vec::new(),
                 is_immune_to_exhaustion: false,
                 can_make_death_saving_throws: true,
+                traits: Vec::new(),
                 bonus_action_options: Vec::new(),
                 attacks: vec![AttackDefinition {
                     name: String::from("Warhammer"),
@@ -121,11 +128,14 @@ fn main() {
                         is_proficient: true,
                         extra_bonus: 0,
                     },
+                    recharge: None,
                     hit_effects: vec![Effect::Damage {
                         dice: DiceExpression::parse("1d8+2").expect("valid dice expression"),
                         damage_type: DamageType::Bludgeoning,
                     }],
                 }],
+                multiattack: Multiattack::default(),
+                special_actions: Vec::new(),
             },
             GridBattlefield::position_of_cell(0, 4),
         )

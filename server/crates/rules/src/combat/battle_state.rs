@@ -110,6 +110,25 @@ impl BattleState {
         false
     }
 
+    pub fn has_ally_near_target(
+        &self,
+        attacker_id: CombatantID,
+        target_id: CombatantID,
+        distance_in_feet: u32,
+    ) -> bool {
+        let attacker: &Combatant = &self.roster[attacker_id];
+        for ally in self.roster.combatants_other_than(attacker_id) {
+            if ally.id() != target_id
+                && ally.side_id() == attacker.side_id()
+                && ally.can_act()
+                && self.distance_between(ally.id(), target_id) <= distance_in_feet
+            {
+                return true;
+            }
+        }
+        false
+    }
+
     pub fn can_fool_an_enemy(&self, combatant_id: CombatantID, stealth_total: i64) -> bool {
         let combatant: &Combatant = &self.roster[combatant_id];
         for other_combatant in self.roster.combatants() {
@@ -173,11 +192,11 @@ impl BattleState {
         }
     }
 
-    pub fn require_turn_of(&self, combatant_id: CombatantID) -> Result<TurnState, RuleViolation> {
+    pub fn require_turn_of(&self, combatant_id: CombatantID) -> Result<&TurnState, RuleViolation> {
         self.require_in_progress()?;
         self.roster.require(combatant_id)?;
 
-        let active_turn: TurnState = match self.turn_tracker.find_active_turn(combatant_id) {
+        let active_turn: &TurnState = match self.turn_tracker.find_active_turn(combatant_id) {
             Some(active_turn) => active_turn,
             None => return Err(RuleViolation::NotThisCombatantsTurn { combatant_id }),
         };
@@ -255,6 +274,32 @@ impl BattleState {
                     active_turn.mark_bonus_action_used();
                 }
             }
+            BattleEvent::MultiattackProgressed {
+                combatant_id,
+                remaining_attacks,
+            } => {
+                if let Some(active_turn) = self.turn_tracker.find_active_turn_mut(*combatant_id) {
+                    active_turn.set_remaining_attacks(remaining_attacks.clone());
+                }
+            }
+            BattleEvent::ActionOptionExpended {
+                combatant_id,
+                action_option,
+            } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.expend(*action_option);
+                }
+            }
+            BattleEvent::RechargeRolled {
+                combatant_id,
+                action_option,
+                is_regained,
+                ..
+            } => {
+                if *is_regained && let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.regain(*action_option);
+                }
+            }
             BattleEvent::ReactionUsed { combatant_id } => {
                 if let Some(combatant) = self.roster.find_mut(*combatant_id) {
                     combatant.set_has_used_reaction(true);
@@ -285,11 +330,13 @@ impl BattleState {
             }
             BattleEvent::MoveInterrupted {
                 combatant_id,
+                movement_source,
                 remaining_steps,
                 offers,
             } => {
                 self.interrupted_move = Some(InterruptedMove::new(
                     *combatant_id,
+                    *movement_source,
                     remaining_steps.clone(),
                     offers.clone(),
                 ));
@@ -378,15 +425,20 @@ impl BattleState {
             BattleEvent::ConditionApplied {
                 combatant_id,
                 condition,
-                last_round,
-                repeated_saving_throw,
+                ending,
             } => {
                 if let Some(combatant) = self.roster.find_mut(*combatant_id) {
-                    combatant.add_condition(ActiveCondition::new(
-                        *condition,
-                        *last_round,
-                        *repeated_saving_throw,
-                    ));
+                    combatant.add_condition(ActiveCondition::new(*condition, ending.clone()));
+                }
+            }
+            BattleEvent::BindingDamaged {
+                bound_combatant_id,
+                condition,
+                remaining_hit_points,
+                ..
+            } => {
+                if let Some(combatant) = self.roster.find_mut(*bound_combatant_id) {
+                    combatant.set_binding_hit_points(*condition, *remaining_hit_points);
                 }
             }
             BattleEvent::ConditionPrevented { .. } => {}
@@ -429,6 +481,10 @@ impl BattleState {
                 }
             }
             BattleEvent::AttackRolled { .. }
+            | BattleEvent::BindingAttackRolled { .. }
+            | BattleEvent::BreakFreeAttempted { .. }
+            | BattleEvent::SpecialActionUsed { .. }
+            | BattleEvent::TraitUsed { .. }
             | BattleEvent::SavingThrowRolled { .. }
             | BattleEvent::SavingThrowFailedAutomatically { .. } => {}
             BattleEvent::DamageDealt {

@@ -1,7 +1,7 @@
 use crate::battlefields::Position;
 use crate::combat::{
-    Battle, BattleEvent, InterruptedMove, MoveStep, OpportunityAttackOffer, PlannedMove,
-    RuleViolation, TurnState,
+    Battle, BattleEvent, InterruptedMove, MoveStep, MovementSource, OpportunityAttackOffer,
+    PlannedMove, RuleViolation, TurnState,
 };
 use crate::combatants::{Combatant, CombatantID};
 use crate::conditions::{Condition, ConditionDuration};
@@ -13,7 +13,7 @@ impl Battle {
         combatant_id: CombatantID,
         waypoints: &[Position],
     ) -> Result<PlannedMove, RuleViolation> {
-        let active_turn: TurnState = self.state.require_turn_of(combatant_id)?;
+        let active_turn: &TurnState = self.state.require_turn_of(combatant_id)?;
         self.plan_walk(
             combatant_id,
             waypoints,
@@ -62,7 +62,7 @@ impl Battle {
         waypoints: &[Position],
     ) -> Result<(), RuleViolation> {
         let planned_move: PlannedMove = self.plan_move(combatant_id, waypoints)?;
-        self.walk(combatant_id, planned_move.steps(), 0);
+        self.walk(combatant_id, planned_move.steps(), 0, MovementSource::Turn);
         Ok(())
     }
 
@@ -86,7 +86,7 @@ impl Battle {
         self.apply_condition(
             combatant_id,
             Condition::Prone,
-            ConditionDuration::UntilRemoved,
+            &ConditionDuration::UntilRemoved,
         );
         Ok(())
     }
@@ -95,7 +95,7 @@ impl Battle {
         &mut self,
         combatant_id: CombatantID,
     ) -> Result<(), RuleViolation> {
-        let active_turn: TurnState = self.state.require_turn_of(combatant_id)?;
+        let active_turn: &TurnState = self.state.require_turn_of(combatant_id)?;
         let ruleset: &dyn Ruleset = self.state.ruleset();
         let combatant: &Combatant = &self.state.roster()[combatant_id];
         if !combatant.conditions().has(Condition::Prone) {
@@ -131,6 +131,7 @@ impl Battle {
         combatant_id: CombatantID,
         steps: &[MoveStep],
         answered_step_count: usize,
+        movement_source: MovementSource,
     ) {
         let mut position: Position = self.state.roster()[combatant_id].position();
         for (step_index, step) in steps.iter().enumerate() {
@@ -138,9 +139,10 @@ impl Battle {
                 let offers: Vec<OpportunityAttackOffer> =
                     self.opportunity_attack_offers(combatant_id, position, step.position());
                 if !offers.is_empty() {
-                    self.record_walked_steps(combatant_id, &steps[..step_index]);
+                    self.record_walked_steps(combatant_id, &steps[..step_index], movement_source);
                     self.record(BattleEvent::MoveInterrupted {
                         combatant_id,
+                        movement_source,
                         remaining_steps: steps[step_index..].to_vec(),
                         offers,
                     });
@@ -151,15 +153,20 @@ impl Battle {
             position = step.position();
         }
 
-        self.record_walked_steps(combatant_id, steps);
+        self.record_walked_steps(combatant_id, steps, movement_source);
     }
 
-    fn record_walked_steps(&mut self, combatant_id: CombatantID, steps: &[MoveStep]) {
+    fn record_walked_steps(
+        &mut self,
+        combatant_id: CombatantID,
+        steps: &[MoveStep],
+        movement_source: MovementSource,
+    ) {
         let last_step: MoveStep = match steps.last() {
             Some(last_step) => *last_step,
             None => return,
         };
-        let remaining_movement_in_feet: u32 =
+        let mut remaining_movement_in_feet: u32 =
             match self.state.turn_tracker().find_active_turn(combatant_id) {
                 Some(active_turn) => active_turn.remaining_movement_in_feet(),
                 None => 0,
@@ -172,14 +179,17 @@ impl Battle {
             movement_cost_in_feet =
                 movement_cost_in_feet.saturating_add(step.movement_cost_in_feet());
         }
+        if movement_source == MovementSource::Turn {
+            remaining_movement_in_feet =
+                remaining_movement_in_feet.saturating_sub(movement_cost_in_feet);
+        }
 
         self.record(BattleEvent::CombatantMoved {
             combatant_id,
             path,
             destination: last_step.position(),
             movement_cost_in_feet,
-            remaining_movement_in_feet: remaining_movement_in_feet
-                .saturating_sub(movement_cost_in_feet),
+            remaining_movement_in_feet,
         });
     }
 
@@ -221,7 +231,12 @@ impl Battle {
         }
 
         self.record(BattleEvent::MoveResumed { combatant_id });
-        self.walk(combatant_id, interrupted_move.remaining_steps(), 1);
+        self.walk(
+            combatant_id,
+            interrupted_move.remaining_steps(),
+            1,
+            interrupted_move.movement_source(),
+        );
     }
 
     fn is_path_clear(&self, combatant_id: CombatantID, steps: &[MoveStep]) -> bool {

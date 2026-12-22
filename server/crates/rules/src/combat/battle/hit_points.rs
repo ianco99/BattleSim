@@ -14,13 +14,24 @@ impl Battle {
         damage_parts: Vec<DamagePart>,
         is_critical_hit: bool,
     ) {
-        let mut amount: u32 = 0;
-        for damage_part in &damage_parts {
-            amount = amount.saturating_add(damage_part.amount);
-        }
+        let amount: u32 = DamagePart::total_amount(&damage_parts);
+        let has_withstood_the_damage: bool =
+            self.withstands_with_undead_fortitude(target_id, &damage_parts, is_critical_hit);
         let target: &Combatant = &self.state.roster()[target_id];
-        let life_state_after: LifeState = target.life_state_after_damage(amount, is_critical_hit);
-        let hit_points_after: HitPoints = target.hit_points().after_damage(amount);
+        let (life_state_after, hit_points_after): (LifeState, HitPoints) =
+            if has_withstood_the_damage {
+                (
+                    LifeState::Alive,
+                    target
+                        .hit_points()
+                        .with_current(Battle::HIT_POINTS_AFTER_UNDEAD_FORTITUDE),
+                )
+            } else {
+                (
+                    target.life_state_after_damage(amount, is_critical_hit),
+                    target.hit_points().after_damage(amount),
+                )
+            };
 
         self.record(BattleEvent::DamageDealt {
             target_id,
@@ -67,7 +78,7 @@ impl Battle {
             self.apply_condition(
                 combatant_id,
                 Condition::Unconscious,
-                ConditionDuration::UntilRemoved,
+                &ConditionDuration::UntilRemoved,
             );
         }
     }

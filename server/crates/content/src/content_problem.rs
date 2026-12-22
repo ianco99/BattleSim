@@ -1,3 +1,4 @@
+use rules::actions::Recharge;
 use rules::combatants::Ability;
 use thiserror::Error;
 
@@ -19,4 +20,16 @@ pub enum ContentProblem {
     NoAttacks,
     #[error("the attack \"{attack_name}\" does nothing on a hit")]
     AttackWithoutEffects { attack_name: String },
+    #[error("two attacks are called \"{attack_name}\"")]
+    RepeatedAttackName { attack_name: String },
+    #[error("the Multiattack uses \"{attack_name}\", which is not one of its attacks")]
+    UnknownAttackInMultiattack { attack_name: String },
+    #[error("the Multiattack lists \"{attack_name}\" more than once")]
+    RepeatedAttackInMultiattack { attack_name: String },
+    #[error("the Multiattack has a part with no attacks in it")]
+    EmptyMultiattackPart,
+    #[error("the special action \"{special_action_name}\" does nothing")]
+    SpecialActionWithoutEffects { special_action_name: String },
+    #[error("\"{name}\" has {recharge}, which a d6 cannot both fail and succeed")]
+    ImpossibleRecharge { name: String, recharge: Recharge },
 }
