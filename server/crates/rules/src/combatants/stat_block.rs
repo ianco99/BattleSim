@@ -3,8 +3,8 @@ use serde::{Deserialize, Serialize};
 use crate::actions::{BasicAction, SpecialActionDefinition};
 use crate::attacks::{AttackDefinition, DamageAffinities, Multiattack};
 use crate::combatants::{
-    Ability, AbilityScores, CreatureSize, CreatureTrait, CreatureType, ResourcePool,
-    SkillProficiency,
+    Ability, AbilityScores, CreatureSize, CreatureTrait, CreatureType, MovementKind, ResourcePool,
+    SkillProficiency, SpecialSpeed,
 };
 use crate::conditions::ConditionKind;
 use crate::spells::Spellcasting;
@@ -22,6 +22,7 @@ pub struct StatBlock {
     pub is_wearing_armor: bool,
     pub maximum_hit_points: u32,
     pub speed_in_feet: u32,
+    pub special_speeds: Vec<SpecialSpeed>,
     pub damage_affinities: DamageAffinities,
     pub condition_immunities: Vec<ConditionKind>,
     pub is_immune_to_exhaustion: bool,
@@ -33,4 +34,21 @@ pub struct StatBlock {
     pub multiattack: Multiattack,
     pub special_actions: Vec<SpecialActionDefinition>,
     pub spellcasting: Option<Spellcasting>,
+}
+
+impl StatBlock {
+    pub fn usual_speed_in_feet(&self) -> u32 {
+        let mut usual_speed_in_feet: u32 = self.speed_in_feet;
+        let mut fastest_speed_in_feet: u32 = self.speed_in_feet;
+        for special_speed in &self.special_speeds {
+            if special_speed.movement_kind == MovementKind::Flying {
+                usual_speed_in_feet = usual_speed_in_feet.max(special_speed.in_feet);
+            }
+            fastest_speed_in_feet = fastest_speed_in_feet.max(special_speed.in_feet);
+        }
+        if usual_speed_in_feet == 0 {
+            return fastest_speed_in_feet;
+        }
+        usual_speed_in_feet
+    }
 }

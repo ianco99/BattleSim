@@ -186,6 +186,7 @@ fn affinities(
         vulnerabilities: vulnerabilities.to_vec(),
         resistances: resistances.to_vec(),
         immunities: immunities.to_vec(),
+        ..DamageAffinities::default()
     }
 }
 

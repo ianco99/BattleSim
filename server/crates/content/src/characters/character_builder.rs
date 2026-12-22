@@ -96,6 +96,7 @@ impl<'a> CharacterBuilder<'a> {
             is_wearing_armor: armor.is_some(),
             maximum_hit_points: self.maximum_hit_points(&numbers, &grants),
             speed_in_feet: self.speed_in_feet(&numbers, &grants, armor),
+            special_speeds: Vec::new(),
             damage_affinities: DamageAffinities::default(),
             condition_immunities: Vec::new(),
             is_immune_to_exhaustion: false,
@@ -769,6 +770,7 @@ impl<'a> CharacterBuilder<'a> {
         Multiattack::new(vec![MultiattackPart {
             attack_names,
             count: extra_attack_count + 1,
+            is_tradable_for_maneuver: true,
         }])
     }
 
@@ -808,6 +810,7 @@ impl<'a> CharacterBuilder<'a> {
                 class_spellcasting.spell_slots_at(numbers.level),
             ),
             spells,
+            innate_castings: Vec::new(),
         }))
     }
 

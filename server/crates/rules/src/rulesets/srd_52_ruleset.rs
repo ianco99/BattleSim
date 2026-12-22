@@ -42,6 +42,10 @@ impl Ruleset for Srd52Ruleset {
         true
     }
 
+    fn is_grappling_contested(&self) -> bool {
+        false
+    }
+
     fn has_initiative_advantage(&self, combatant: &Combatant) -> bool {
         combatant.conditions().has(Condition::Invisible)
     }

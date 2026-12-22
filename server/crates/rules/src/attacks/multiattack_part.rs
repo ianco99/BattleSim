@@ -7,6 +7,8 @@ use serde::{Deserialize, Serialize};
 pub struct MultiattackPart {
     pub attack_names: Vec<String>,
     pub count: u32,
+    #[serde(default)]
+    pub is_tradable_for_maneuver: bool,
 }
 
 impl MultiattackPart {

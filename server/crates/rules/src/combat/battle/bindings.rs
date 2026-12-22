@@ -1,8 +1,8 @@
 use crate::actions::ActionOption;
 use crate::attacks::{AttackDefinition, AttackOutcome, DamagePart};
 use crate::combat::{Battle, BattleEvent, RuleViolation};
-use crate::combatants::{AbilityCheck, Combatant, CombatantID};
-use crate::conditions::{ActiveCondition, Binding, Condition};
+use crate::combatants::{AbilityCheck, Combatant, CombatantID, ContestedCheck, Skill};
+use crate::conditions::{ActiveCondition, Binding, Condition, ConditionEnding};
 use crate::dice::{AdvantageState, D20Roll, DiceRoll};
 use crate::effects::{Effect, EffectEndTrigger, RollModifier, RollPurpose};
 use crate::rulesets::Ruleset;
@@ -14,9 +14,16 @@ impl Battle {
         condition: Condition,
     ) -> Result<(), RuleViolation> {
         self.require_action(combatant_id)?;
-        let active_condition: &ActiveCondition =
-            self.require_active_condition(combatant_id, condition)?;
-        let escape_check: AbilityCheck = match active_condition.ending().escape_check() {
+        let ending: ConditionEnding = self
+            .require_active_condition(combatant_id, condition)?
+            .ending()
+            .clone();
+        if let ConditionEnding::WhenEscaped { difficulty_class } = ending {
+            self.record(BattleEvent::ActionUsed { combatant_id });
+            self.escape_grapple(combatant_id, condition, difficulty_class);
+            return Ok(());
+        }
+        let escape_check: AbilityCheck = match ending.escape_check() {
             Some(escape_check) => escape_check,
             None => {
                 return Err(RuleViolation::NoEscapeCheck {
@@ -52,6 +59,31 @@ impl Battle {
             self.end_condition(combatant_id, condition);
         }
         Ok(())
+    }
+
+    pub(super) fn breaks_free_with(
+        &mut self,
+        combatant_id: CombatantID,
+        condition: Condition,
+        skill: Skill,
+        difficulty_class: u32,
+    ) -> bool {
+        let check: ContestedCheck = self.roll_contested_check(combatant_id, skill);
+        let is_successful: bool = check.check_total >= i64::from(difficulty_class);
+        self.record(BattleEvent::BreakFreeAttempted {
+            combatant_id,
+            condition,
+            escape_check: AbilityCheck {
+                ability: skill.ability(),
+                difficulty_class,
+                skill: Some(skill),
+            },
+            check_roll: check.check_roll,
+            check_bonus: check.check_bonus,
+            check_total: check.check_total,
+            is_successful,
+        });
+        is_successful
     }
 
     pub(super) fn resolve_attack_binding(
@@ -167,7 +199,7 @@ impl Battle {
                     *damage_type,
                     binding
                         .damage_affinities
-                        .adjustment_for(*damage_type, false),
+                        .adjustment_for(*damage_type, true, false),
                     false,
                 ));
             }

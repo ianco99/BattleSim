@@ -56,6 +56,17 @@ pub enum Effect {
     Push {
         distance_in_feet: u32,
     },
+    Pull {
+        distance_in_feet: u32,
+    },
+    ReduceMaximumHitPointsByDamage {
+        #[serde(default)]
+        damage_type: Option<DamageType>,
+    },
+    HealSourceByDamage {
+        #[serde(default)]
+        damage_type: Option<DamageType>,
+    },
     RequireSavingThrow {
         saving_throw: SavingThrow,
         failure_effects: Vec<Effect>,
@@ -81,6 +92,7 @@ impl Effect {
     pub fn applicable_among<'effects>(
         effects: &'effects [Effect],
         target: &Combatant,
+        source: &Combatant,
         context: EffectContext,
     ) -> Vec<&'effects Effect> {
         let mut applicable_effects: Vec<&'effects Effect> = Vec::new();
@@ -90,9 +102,9 @@ impl Effect {
                     requirement,
                     effects,
                 } => {
-                    if requirement.is_met(target, context) {
+                    if requirement.is_met(target, source, context) {
                         applicable_effects
-                            .extend(Effect::applicable_among(effects, target, context));
+                            .extend(Effect::applicable_among(effects, target, source, context));
                     }
                 }
                 _ => applicable_effects.push(effect),
@@ -108,6 +120,7 @@ impl Effect {
                 | Effect::GrantTemporaryHitPoints { .. }
                 | Effect::IncreaseMaximumHitPoints { .. }
                 | Effect::HealFromResource { .. }
+                | Effect::HealSourceByDamage { .. }
                 | Effect::EndCondition { .. }
                 | Effect::GrantAction
                 | Effect::TakeBasicAction { .. }
@@ -121,6 +134,8 @@ impl Effect {
                 | Effect::ApplyCondition { .. }
                 | Effect::RequireSavingThrow { .. }
                 | Effect::MakeAttack { .. }
+                | Effect::ReduceMaximumHitPointsByDamage { .. }
+                | Effect::Pull { .. }
                 | Effect::Push { .. } => true,
             };
             if is_harmful {
@@ -319,6 +334,11 @@ impl fmt::Display for Effect {
             }
             Effect::MakeAttack { attack_name } => write!(formatter, "an attack with {attack_name}"),
             Effect::Push { distance_in_feet } => write!(formatter, "pushed {distance_in_feet} ft"),
+            Effect::Pull { distance_in_feet } => write!(formatter, "pulled {distance_in_feet} ft"),
+            Effect::ReduceMaximumHitPointsByDamage { .. } => {
+                write!(formatter, "maximum hit points reduced by the damage")
+            }
+            Effect::HealSourceByDamage { .. } => write!(formatter, "the attacker heals"),
             Effect::RequireSavingThrow {
                 saving_throw,
                 failure_effects,

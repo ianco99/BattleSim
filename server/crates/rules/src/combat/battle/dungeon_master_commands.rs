@@ -48,6 +48,7 @@ impl Battle {
             combatant_id,
             position,
         });
+        self.release_lost_grapples();
         self.settle_interrupted_move();
         Ok(())
     }

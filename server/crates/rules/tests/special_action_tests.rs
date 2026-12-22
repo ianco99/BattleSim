@@ -126,6 +126,7 @@ fn a_breath_weapon_rolls_its_damage_once_and_only_hits_its_area() {
     let breath: SpecialActionBuilder = SpecialActionBuilder::new("Breath")
         .targeting(ActionTargeting::Area {
             shape: AreaShape::Cone { length_in_feet: 15 },
+            is_sparing_allies: false,
         })
         .effect(Effect::RequireSavingThrow {
             saving_throw: SavingThrow {
@@ -167,6 +168,7 @@ fn an_emanation_catches_everyone_near_its_user_but_not_the_user() {
     let burst: SpecialActionBuilder = SpecialActionBuilder::new("Burst")
         .targeting(ActionTargeting::Area {
             shape: AreaShape::Emanation { radius_in_feet: 10 },
+            is_sparing_allies: false,
         })
         .effect(fire("1d6"));
     let mut showdown: Showdown = Showdown::start(

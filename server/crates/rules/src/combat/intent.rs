@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::actions::{ActionAim, ActionCost, ReadiedAction};
 use crate::battlefields::Position;
+use crate::combat::Maneuver;
 use crate::combatants::CombatantID;
 use crate::conditions::Condition;
 
@@ -53,6 +54,15 @@ pub enum Intent {
         attacker_id: CombatantID,
         target_id: CombatantID,
         attack_index: usize,
+    },
+    PerformManeuver {
+        combatant_id: CombatantID,
+        target_id: CombatantID,
+        maneuver: Maneuver,
+    },
+    ReleaseGrapple {
+        combatant_id: CombatantID,
+        target_id: CombatantID,
     },
     UseSpecialAction {
         combatant_id: CombatantID,
@@ -116,6 +126,8 @@ impl Intent {
             | Intent::Ready { combatant_id, .. }
             | Intent::DropProne { combatant_id, .. }
             | Intent::StandUp { combatant_id, .. }
+            | Intent::PerformManeuver { combatant_id, .. }
+            | Intent::ReleaseGrapple { combatant_id, .. }
             | Intent::UseSpecialAction { combatant_id, .. }
             | Intent::EndConcentration { combatant_id, .. }
             | Intent::BreakFree { combatant_id, .. }

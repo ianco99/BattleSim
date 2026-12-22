@@ -9,7 +9,8 @@ use crate::combat::{
 use crate::combatants::{Combatant, CombatantID, LifeState, SavingThrow};
 use crate::effects::{Effect, EffectContext, EffectEndTrigger};
 use crate::spells::{
-    Concentration, Spell, SpellAttackKind, SpellCastThisTurn, SpellResolution, Spellcasting,
+    Concentration, InnateCasting, Spell, SpellAttackKind, SpellCastThisTurn, SpellResolution,
+    Spellcasting,
 };
 
 impl Battle {
@@ -106,9 +107,7 @@ impl Battle {
         planned_spell: PlannedSpell,
     ) {
         self.record_casting_time(caster_id, planned_spell.spell.casting_time);
-        if !planned_spell.spell.is_cantrip() {
-            self.expend_spell_slot(caster_id, planned_spell.casting_level);
-        }
+        self.pay_for_spell(caster_id, &planned_spell);
         if planned_spell.spell.duration.is_concentration() {
             self.end_concentration(caster_id);
         }
@@ -162,6 +161,33 @@ impl Battle {
                 combatant_id: caster_id,
             });
         }
+    }
+
+    fn pay_for_spell(&mut self, caster_id: CombatantID, planned_spell: &PlannedSpell) {
+        if planned_spell.spell.is_cantrip() {
+            return;
+        }
+        match self.innate_casting_of(caster_id, &planned_spell.spell, planned_spell.casting_level) {
+            Some(innate_casting) => {
+                if let Some(resource_cost) = innate_casting.resource_cost {
+                    self.spend_resource(caster_id, &resource_cost.resource, resource_cost.amount);
+                }
+            }
+            None => self.expend_spell_slot(caster_id, planned_spell.casting_level),
+        }
+    }
+
+    fn innate_casting_of(
+        &self,
+        caster_id: CombatantID,
+        spell: &Spell,
+        casting_level: u32,
+    ) -> Option<InnateCasting> {
+        self.state.roster()[caster_id]
+            .spellcasting()?
+            .innate_casting_of(&spell.id)
+            .filter(|innate_casting: &&InnateCasting| innate_casting.casting_level == casting_level)
+            .cloned()
     }
 
     fn record_casting_time(&mut self, combatant_id: CombatantID, casting_time: CastingTime) {
@@ -286,7 +312,12 @@ impl Battle {
         if spell.is_cantrip() {
             return Ok(());
         }
-        self.require_spell_slot(caster_id, casting_level)
+        match self.innate_casting_of(caster_id, spell, casting_level) {
+            Some(innate_casting) => {
+                self.require_resource(caster_id, innate_casting.resource_cost.as_ref())
+            }
+            None => self.require_spell_slot(caster_id, casting_level),
+        }
     }
 
     pub(super) fn require_spell_slot(

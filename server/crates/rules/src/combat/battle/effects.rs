@@ -1,5 +1,5 @@
 use crate::attacks::{DamageAdjustment, DamagePart, DamageType, Multiattack};
-use crate::battlefields::OccupiedSpace;
+use crate::battlefields::{OccupiedSpace, Position};
 use crate::combat::{Battle, BattleEvent};
 use crate::combatants::{
     Ability, Combatant, CombatantID, CreatureTrait, HitPoints, LifeState, SavingThrow,
@@ -14,9 +14,24 @@ impl Battle {
     const PUSH_STEP_IN_FEET: u32 = 5;
 
     pub(super) fn apply_effects(&mut self, effects: &[Effect], context: EffectContext) {
-        let applicable_effects: Vec<&Effect> =
-            Effect::applicable_among(effects, &self.state.roster()[context.target_id], context);
-        self.apply_damage_effects(&applicable_effects, context);
+        self.apply_effects_after_damage(effects, context, &[]);
+    }
+
+    fn apply_effects_after_damage(
+        &mut self,
+        effects: &[Effect],
+        context: EffectContext,
+        earlier_damage_parts: &[DamagePart],
+    ) {
+        let applicable_effects: Vec<&Effect> = Effect::applicable_among(
+            effects,
+            &self.state.roster()[context.target_id],
+            &self.state.roster()[context.source.combatant_id],
+            context,
+        );
+        let mut damage_parts: Vec<DamagePart> =
+            self.apply_damage_effects(&applicable_effects, context);
+        damage_parts.extend_from_slice(earlier_damage_parts);
 
         for effect in applicable_effects {
             if self.state.roster()[context.target_id].life_state() == LifeState::Dead {
@@ -37,6 +52,7 @@ impl Battle {
                     failure_effects,
                     *is_damage_halved_on_success,
                     context,
+                    &damage_parts,
                 ),
                 Effect::Heal { dice } => {
                     let healing_roll: DiceRoll = self.dice_roller.roll(*dice);
@@ -89,8 +105,44 @@ impl Battle {
                         *distance_in_feet,
                     );
                 }
+                Effect::Pull { distance_in_feet } => {
+                    self.pull(
+                        context.target_id,
+                        context.source.combatant_id,
+                        *distance_in_feet,
+                    );
+                }
+                Effect::ReduceMaximumHitPointsByDamage { damage_type } => {
+                    self.reduce_maximum_hit_points(
+                        context.target_id,
+                        DamagePart::amount_of(&damage_parts, *damage_type),
+                    );
+                }
+                Effect::HealSourceByDamage { damage_type } => {
+                    self.restore_hit_points(
+                        context.source.combatant_id,
+                        DamagePart::amount_of(&damage_parts, *damage_type),
+                        None,
+                    );
+                }
                 Effect::Damage { .. } | Effect::RolledDamage { .. } | Effect::OnlyIf { .. } => {}
             }
+        }
+    }
+
+    fn reduce_maximum_hit_points(&mut self, combatant_id: CombatantID, amount: u32) {
+        if amount == 0 {
+            return;
+        }
+        let hit_points: HitPoints = self.state.roster()[combatant_id].hit_points();
+        let maximum_hit_points: u32 = hit_points.maximum().saturating_sub(amount);
+        self.record(BattleEvent::MaximumHitPointsChanged {
+            combatant_id,
+            maximum_hit_points,
+            remaining_hit_points: hit_points.current().min(maximum_hit_points),
+        });
+        if maximum_hit_points == 0 {
+            self.change_life_state(combatant_id, LifeState::Dead);
         }
     }
 
@@ -164,7 +216,12 @@ impl Battle {
         }
     }
 
-    fn push(&mut self, combatant_id: CombatantID, pusher_id: CombatantID, distance_in_feet: u32) {
+    pub(super) fn push(
+        &mut self,
+        combatant_id: CombatantID,
+        pusher_id: CombatantID,
+        distance_in_feet: u32,
+    ) {
         let pusher_space: OccupiedSpace = self.state.roster()[pusher_id].space();
         let start: OccupiedSpace = self.state.roster()[combatant_id].space();
         let mut destination: OccupiedSpace = start;
@@ -183,6 +240,43 @@ impl Battle {
             }
             destination = next_space;
         }
+        self.record_forced_movement(combatant_id, start, destination);
+    }
+
+    fn pull(&mut self, combatant_id: CombatantID, puller_id: CombatantID, distance_in_feet: u32) {
+        let puller_position: Position = self.state.roster()[puller_id].position();
+        let start: OccupiedSpace = self.state.roster()[combatant_id].space();
+        let mut destination: OccupiedSpace = start;
+        for step in self
+            .state
+            .battlefield()
+            .steps_between(start.position(), puller_position)
+        {
+            let next_space: OccupiedSpace = start.moved_to(step);
+            let is_too_far: bool = self
+                .state
+                .battlefield()
+                .distance_in_feet(start.position(), step)
+                > distance_in_feet;
+            if is_too_far
+                || self
+                    .state
+                    .check_space_is_free(next_space, Some(combatant_id))
+                    .is_err()
+            {
+                break;
+            }
+            destination = next_space;
+        }
+        self.record_forced_movement(combatant_id, start, destination);
+    }
+
+    fn record_forced_movement(
+        &mut self,
+        combatant_id: CombatantID,
+        start: OccupiedSpace,
+        destination: OccupiedSpace,
+    ) {
         if destination == start {
             return;
         }
@@ -197,6 +291,16 @@ impl Battle {
     }
 
     pub(super) fn roll_saving_throw(
+        &mut self,
+        combatant_id: CombatantID,
+        saving_throw: SavingThrow,
+        threat: &SavingThrowThreat,
+    ) -> bool {
+        self.succeeds_on_saving_throw(combatant_id, saving_throw, threat)
+            || self.resists_legendarily(combatant_id, threat)
+    }
+
+    fn succeeds_on_saving_throw(
         &mut self,
         combatant_id: CombatantID,
         saving_throw: SavingThrow,
@@ -246,6 +350,7 @@ impl Battle {
         failure_effects: &[Effect],
         is_damage_halved_on_success: bool,
         context: EffectContext,
+        earlier_damage_parts: &[DamagePart],
     ) {
         let threat: SavingThrowThreat = SavingThrowThreat {
             is_magical: context.source.is_magical(),
@@ -258,7 +363,11 @@ impl Battle {
             && target.has_trait(CreatureTrait::Evasion)
             && target.can_act();
         if !is_successful {
-            self.apply_effects(failure_effects, context.after_saving_throw(is_evading));
+            self.apply_effects_after_damage(
+                failure_effects,
+                context.after_saving_throw(is_evading),
+                earlier_damage_parts,
+            );
             return;
         }
 
@@ -267,6 +376,7 @@ impl Battle {
             let applicable_effects: Vec<&Effect> = Effect::applicable_among(
                 failure_effects,
                 &self.state.roster()[context.target_id],
+                &self.state.roster()[context.source.combatant_id],
                 halved_context,
             );
             self.apply_damage_effects(&applicable_effects, halved_context);
@@ -288,10 +398,21 @@ impl Battle {
             });
             return;
         }
-        self.apply_condition(context.target_id, condition, duration);
+        self.apply_condition(
+            context.target_id,
+            condition,
+            duration,
+            context.source.combatant_id,
+        );
     }
 
-    fn apply_damage_effects(&mut self, effects: &[&Effect], context: EffectContext) {
+    fn apply_damage_effects(
+        &mut self,
+        effects: &[&Effect],
+        context: EffectContext,
+    ) -> Vec<DamagePart> {
+        let is_from_nonmagical_attack: bool = context.source.action_option.is_attack()
+            && !self.state.roster()[context.source.combatant_id].makes_magical_attacks();
         let mut damage_parts: Vec<DamagePart> = Vec::new();
         for effect in effects {
             let (damage_roll, damage_type): (DiceRoll, DamageType) = match effect {
@@ -305,8 +426,8 @@ impl Battle {
                 } => (damage_roll.clone(), *damage_type),
                 _ => continue,
             };
-            let adjustment: DamageAdjustment =
-                self.state.roster()[context.target_id].damage_adjustment_for(damage_type);
+            let adjustment: DamageAdjustment = self.state.roster()[context.target_id]
+                .damage_adjustment_for(damage_type, is_from_nonmagical_attack);
             damage_parts.push(DamagePart::from_roll(
                 damage_roll,
                 damage_type,
@@ -316,17 +437,22 @@ impl Battle {
         }
 
         if damage_parts.is_empty() {
-            return;
+            return damage_parts;
         }
 
         let damage_amount: u32 = DamagePart::total_amount(&damage_parts);
-        self.deal_damage(context.target_id, damage_parts, context.is_critical_hit);
+        self.deal_damage(
+            context.target_id,
+            damage_parts.clone(),
+            context.is_critical_hit,
+        );
         if damage_amount > 0 {
             self.end_effects_when(
                 context.source.combatant_id,
                 EffectEndTrigger::TargetDealsDamage,
             );
         }
+        damage_parts
     }
 
     pub(super) fn roll_damage(&mut self, dice: DiceExpression, is_critical_hit: bool) -> DiceRoll {

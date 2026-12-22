@@ -337,7 +337,10 @@ impl SpellBuilder {
             name,
             3,
             range,
-            ActionTargeting::Area { shape },
+            ActionTargeting::Area {
+                shape,
+                is_sparing_allies: false,
+            },
             SpellResolution::SavingThrow {
                 ability: Ability::Dexterity,
                 is_damage_halved_on_success: true,

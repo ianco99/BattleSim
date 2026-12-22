@@ -254,7 +254,7 @@ impl<'battle> EffectAppraiser<'battle> {
         let unadjusted_amount: u32 = u32::try_from(amount).unwrap_or(0);
         i64::from(
             target
-                .damage_adjustment_for(damage_type)
+                .damage_adjustment_for(damage_type, false)
                 .adjusted_amount(unadjusted_amount),
         )
     }

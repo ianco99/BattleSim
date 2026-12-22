@@ -133,7 +133,7 @@ impl SpellDefinition {
                 return Err(ContentProblem::SpellWithoutTargets);
             }
             ActionTargeting::Creatures { .. } => !is_cast_from_the_caster,
-            ActionTargeting::Area { shape } => {
+            ActionTargeting::Area { shape, .. } => {
                 shape.starts_at_its_user() == is_cast_from_the_caster
             }
         };

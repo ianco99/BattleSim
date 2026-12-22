@@ -19,6 +19,8 @@ pub enum ActionTargeting {
     },
     Area {
         shape: AreaShape,
+        #[serde(default)]
+        is_sparing_allies: bool,
     },
 }
 

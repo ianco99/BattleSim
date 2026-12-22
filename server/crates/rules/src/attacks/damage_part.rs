@@ -45,6 +45,20 @@ impl DamagePart {
         total_amount
     }
 
+    pub fn amount_of(damage_parts: &[DamagePart], damage_type: Option<DamageType>) -> u32 {
+        let damage_type: DamageType = match damage_type {
+            Some(damage_type) => damage_type,
+            None => return DamagePart::total_amount(damage_parts),
+        };
+        let mut amount: u32 = 0;
+        for damage_part in damage_parts {
+            if damage_part.damage_type == damage_type {
+                amount = amount.saturating_add(damage_part.amount);
+            }
+        }
+        amount
+    }
+
     pub fn includes_any(damage_parts: &[DamagePart], damage_type: DamageType) -> bool {
         for damage_part in damage_parts {
             if damage_part.damage_type == damage_type && damage_part.amount > 0 {

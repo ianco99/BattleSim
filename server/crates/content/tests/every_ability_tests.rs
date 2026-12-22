@@ -80,7 +80,7 @@ impl Arena {
 
     fn sturdy_creature(library: &ContentLibrary, creature_type: CreatureType) -> StatBlock {
         for monster in library.monsters() {
-            let mut stat_block: StatBlock = monster.create_stat_block();
+            let mut stat_block: StatBlock = monster.create_stat_block(library);
             if stat_block.creature_type == creature_type {
                 stat_block.maximum_hit_points = STURDY_HIT_POINTS;
                 stat_block.size = CreatureSize::Medium;
@@ -117,6 +117,7 @@ impl Arena {
             ActionTargeting::Oneself
             | ActionTargeting::Area {
                 shape: AreaShape::Emanation { .. },
+                ..
             } => ActionAim::Oneself,
             ActionTargeting::Creatures {
                 count,
@@ -138,6 +139,7 @@ impl Arena {
             }
             ActionTargeting::Area {
                 shape: AreaShape::Sphere { .. } | AreaShape::Square { .. },
+                ..
             } => ActionAim::Point {
                 center: target_position,
             },
@@ -205,6 +207,7 @@ impl Archmage {
         let mut stat_block: StatBlock = Arena::sturdy_creature(library, CreatureType::Humanoid);
         stat_block.name = String::from("Archmage");
         stat_block.spellcasting = Some(Spellcasting {
+            innate_castings: Vec::new(),
             ability: Ability::Intelligence,
             caster_level: 1,
             spell_slots: SpellSlots::from_first_level(&[9; 9]),

@@ -1,6 +1,8 @@
 use std::collections::BTreeMap;
 
-use crate::actions::{ActionOption, BasicAction, ReadiedAction, Recharge, SpecialActionDefinition};
+use crate::actions::{
+    ActionOption, BasicAction, ReadiedAction, Recharge, ResourceCost, SpecialActionDefinition,
+};
 use crate::attacks::{
     AttackBonus, AttackCost, AttackDefinition, AttackOutcome, DamageAdjustment, DamagePart,
     DamageType,
@@ -16,7 +18,7 @@ use crate::conditions::{
 use crate::dice::AdvantageState;
 use crate::effects::{ActiveEffect, ActiveEffects, EffectSource, LastingEffect};
 use crate::rulesets::Ruleset;
-use crate::spells::{Concentration, Spell, SpellSlots, Spellcasting};
+use crate::spells::{Concentration, InnateCasting, Spell, SpellSlots, Spellcasting};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Combatant {
@@ -156,7 +158,7 @@ impl Combatant {
     pub fn movement_per_turn_in_feet(&self, ruleset: &dyn Ruleset) -> u32 {
         ruleset.speed_after_exhaustion_in_feet(
             self.active_effects
-                .changed_speed_in_feet(self.stat_block.speed_in_feet),
+                .changed_speed_in_feet(self.stat_block.usual_speed_in_feet()),
             self.conditions.exhaustion(),
         )
     }
@@ -264,12 +266,40 @@ impl Combatant {
                 .contains(&condition.kind())
     }
 
-    pub fn damage_adjustment_for(&self, damage_type: DamageType) -> DamageAdjustment {
+    pub fn makes_magical_attacks(&self) -> bool {
+        self.has_trait(CreatureTrait::MagicWeapons)
+    }
+
+    pub fn longest_reach_in_feet(&self) -> u32 {
+        let mut longest_reach_in_feet: u32 = OccupiedSpace::SMALLEST_SIDE_IN_FEET;
+        for attack in &self.stat_block.attacks {
+            if !attack.range.is_ranged() {
+                longest_reach_in_feet =
+                    longest_reach_in_feet.max(attack.range.longest_distance_in_feet());
+            }
+        }
+        longest_reach_in_feet
+    }
+
+    pub fn best_skill_to_escape(&self) -> Skill {
+        if self.skill_bonus(Skill::Acrobatics) > self.skill_bonus(Skill::Athletics) {
+            Skill::Acrobatics
+        } else {
+            Skill::Athletics
+        }
+    }
+
+    pub fn damage_adjustment_for(
+        &self,
+        damage_type: DamageType,
+        is_from_nonmagical_attack: bool,
+    ) -> DamageAdjustment {
         if self.active_effects.is_immune_to_damage(damage_type) {
             return DamageAdjustment::Ignored;
         }
         self.stat_block.damage_affinities.adjustment_for(
             damage_type,
+            is_from_nonmagical_attack,
             self.conditions.has_damage_resistance()
                 || self.active_effects.is_resistant_to(damage_type),
         )
@@ -313,7 +343,7 @@ impl Combatant {
             ActionOption::SpecialAction {
                 special_action_index,
             } => self.special_action(special_action_index)?.recharge,
-            ActionOption::Spell { .. } => None,
+            ActionOption::Spell { .. } | ActionOption::Trait { .. } => None,
         }
     }
 
@@ -323,6 +353,44 @@ impl Combatant {
 
     pub fn spell(&self, spell_index: usize) -> Option<&Spell> {
         self.spellcasting()?.spells.get(spell_index)
+    }
+
+    pub fn lowest_casting_level_of(&self, spell: &Spell) -> Option<u32> {
+        self.castable_levels_of(spell).first().copied()
+    }
+
+    pub fn castable_levels_of(&self, spell: &Spell) -> Vec<u32> {
+        if spell.is_cantrip() {
+            return vec![spell.level];
+        }
+
+        let mut castable_levels: Vec<u32> = Vec::new();
+        if let Some(innate_casting) = self.innate_casting_of(spell)
+            && self.can_pay(innate_casting.resource_cost.as_ref())
+        {
+            castable_levels.push(innate_casting.casting_level);
+        }
+        for casting_level in spell.level..=Spell::HIGHEST_LEVEL {
+            if self.spell_slots.count_at(casting_level) > 0
+                && !castable_levels.contains(&casting_level)
+            {
+                castable_levels.push(casting_level);
+            }
+        }
+        castable_levels
+    }
+
+    fn innate_casting_of(&self, spell: &Spell) -> Option<&InnateCasting> {
+        self.spellcasting()?.innate_casting_of(&spell.id)
+    }
+
+    fn can_pay(&self, resource_cost: Option<&ResourceCost>) -> bool {
+        match resource_cost {
+            Some(resource_cost) => {
+                self.resource_count(&resource_cost.resource) >= resource_cost.amount
+            }
+            None => true,
+        }
     }
 
     pub fn spell_slots(&self) -> &SpellSlots {

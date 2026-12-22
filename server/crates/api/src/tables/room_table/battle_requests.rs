@@ -1,6 +1,7 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use content::ContentLibrary;
 use content::monsters::MonsterDefinition;
 use rules::battlefields::Position;
 use rules::combat::{Battle, BattlePhase, DungeonMasterCommand, Intent, RuleViolation};
@@ -148,15 +149,16 @@ impl RoomTable {
         }
 
         let compendium: Arc<Compendium> = Arc::clone(&self.compendium);
-        let monster: &MonsterDefinition = compendium
-            .library(self.room.edition)
-            .find_monster(monster_id)
-            .ok_or_else(|| TableProblem::UnknownMonster {
-                monster_id: monster_id.to_string(),
-            })?;
+        let library: &ContentLibrary = compendium.library(self.room.edition);
+        let monster: &MonsterDefinition =
+            library
+                .find_monster(monster_id)
+                .ok_or_else(|| TableProblem::UnknownMonster {
+                    monster_id: monster_id.to_string(),
+                })?;
         let mut stat_blocks: Vec<StatBlock> = Vec::new();
         for _ in 0..count {
-            stat_blocks.push(monster.create_stat_block());
+            stat_blocks.push(monster.create_stat_block(library));
         }
         let record: CombatantRecord = CombatantRecord {
             controller,

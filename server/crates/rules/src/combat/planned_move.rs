@@ -16,6 +16,7 @@ impl PlannedMove {
         mover: &Combatant,
         waypoints: &[Position],
         other_combatants: &[&Combatant],
+        is_dragging_someone: bool,
         battlefield: &dyn Battlefield,
         ruleset: &dyn Ruleset,
     ) -> Result<PlannedMove, RuleViolation> {
@@ -54,6 +55,9 @@ impl PlannedMove {
                     step_cost_in_feet = step_cost_in_feet.saturating_add(step_distance_in_feet);
                 }
                 if is_crawling {
+                    step_cost_in_feet = step_cost_in_feet.saturating_add(step_distance_in_feet);
+                }
+                if is_dragging_someone {
                     step_cost_in_feet = step_cost_in_feet.saturating_add(step_distance_in_feet);
                 }
 

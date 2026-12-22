@@ -2,7 +2,10 @@ use crate::actions::{
     ActionAim, ActionOption, ActionTargeting, Recharge, ResourceCost, SpecialActionCost,
     SpecialActionDefinition,
 };
-use crate::combat::{Battle, BattleEvent, PlannedSpecialAction, RuleViolation, TargetSearch};
+use crate::attacks::Multiattack;
+use crate::combat::{
+    Battle, BattleEvent, PlannedSpecialAction, RuleViolation, TargetSearch, TurnState,
+};
 use crate::combatants::{Combatant, CombatantID, ResourcePool};
 use crate::effects::{Effect, EffectContext};
 
@@ -63,6 +66,15 @@ impl Battle {
             SpecialActionCost::Free => {
                 self.require_turn_to_act(combatant_id)?;
             }
+            SpecialActionCost::PartOfMultiattack {
+                replaced_attack_count,
+            } => {
+                let available_attacks: Multiattack =
+                    self.attacks_available_in_multiattack(combatant_id)?;
+                if available_attacks.attack_count() < replaced_attack_count {
+                    return Err(RuleViolation::NotEnoughAttacksToReplace { combatant_id });
+                }
+            }
             SpecialActionCost::Legendary => {
                 self.state.require_in_progress()?;
                 self.state.require_no_awaited_reaction()?;
@@ -82,7 +94,46 @@ impl Battle {
         Ok(())
     }
 
-    fn require_resource(
+    fn attacks_available_in_multiattack(
+        &self,
+        combatant_id: CombatantID,
+    ) -> Result<Multiattack, RuleViolation> {
+        let active_turn: &TurnState = self.require_turn_to_act(combatant_id)?;
+        if !active_turn.remaining_attacks().is_empty() {
+            return Ok(active_turn.remaining_attacks().clone());
+        }
+        self.require_action(combatant_id)?;
+        Ok(self.state.roster()[combatant_id]
+            .stat_block()
+            .multiattack
+            .clone())
+    }
+
+    fn record_part_of_multiattack(
+        &mut self,
+        combatant_id: CombatantID,
+        replaced_attack_count: u32,
+    ) {
+        let available_attacks: Multiattack =
+            match self.attacks_available_in_multiattack(combatant_id) {
+                Ok(available_attacks) => available_attacks,
+                Err(_) => return,
+            };
+        let is_starting_the_multiattack: bool =
+            match self.state.turn_tracker().find_active_turn(combatant_id) {
+                Some(active_turn) => active_turn.remaining_attacks().is_empty(),
+                None => false,
+            };
+        if is_starting_the_multiattack {
+            self.record(BattleEvent::ActionUsed { combatant_id });
+        }
+        self.record(BattleEvent::MultiattackProgressed {
+            combatant_id,
+            remaining_attacks: available_attacks.without_attacks(replaced_attack_count),
+        });
+    }
+
+    pub(super) fn require_resource(
         &self,
         combatant_id: CombatantID,
         resource_cost: Option<&ResourceCost>,
@@ -157,6 +208,9 @@ impl Battle {
             SpecialActionCost::BonusAction => {
                 self.record(BattleEvent::BonusActionUsed { combatant_id });
             }
+            SpecialActionCost::PartOfMultiattack {
+                replaced_attack_count,
+            } => self.record_part_of_multiattack(combatant_id, replaced_attack_count),
             SpecialActionCost::Free | SpecialActionCost::Legendary => {}
         }
         self.record(BattleEvent::SpecialActionUsed {

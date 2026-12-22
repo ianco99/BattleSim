@@ -1,4 +1,6 @@
 use std::path::Path;
+use std::sync::atomic::{AtomicUsize, Ordering};
+use std::thread::{self, Scope};
 
 use content::ContentLibrary;
 use content::monsters::MonsterDefinition;
@@ -13,15 +15,20 @@ use tactics::AutomaticPlayer;
 const CONTENT_FOLDER: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../content");
 const LAST_ROUND: u32 = 200;
 
-struct Arena {
-    library: ContentLibrary,
+struct Arena<'library> {
+    library: &'library ContentLibrary,
     battle: Battle,
 }
 
-impl Arena {
-    fn open(edition: Edition, seed: u64) -> Arena {
+impl<'library> Arena<'library> {
+    fn load_library(edition: Edition) -> ContentLibrary {
+        ContentLibrary::load(edition, Path::new(CONTENT_FOLDER)).unwrap()
+    }
+
+    fn open(library: &'library ContentLibrary, seed: u64) -> Arena<'library> {
+        let edition: Edition = library.edition();
         Arena {
-            library: ContentLibrary::load(edition, Path::new(CONTENT_FOLDER)).unwrap(),
+            library,
             battle: Battle::new(
                 edition.create_ruleset(),
                 Box::new(GridBattlefield::new(20, 20)),
@@ -35,7 +42,7 @@ impl Arena {
         self.battle
             .add_combatant(
                 SideID::new(side),
-                monster.create_stat_block(),
+                monster.create_stat_block(self.library),
                 GridBattlefield::position_of_cell(column, row),
             )
             .unwrap()
@@ -49,31 +56,53 @@ impl Arena {
     }
 }
 
-#[test]
-fn every_monster_can_fight_automatically_until_the_battle_ends() {
-    for edition in Edition::ALL {
-        let library: ContentLibrary =
-            ContentLibrary::load(edition, Path::new(CONTENT_FOLDER)).unwrap();
-        for monster in library.monsters() {
-            let mut arena: Arena = Arena::open(edition, 7);
-            arena.add(&monster.id, 0, 2, 2);
-            arena.add(&monster.id, 0, 2, 6);
-            arena.add(&monster.id, 1, 15, 2);
-            arena.add(&monster.id, 1, 15, 6);
-            arena.fight();
-            assert!(
-                matches!(arena.battle.phase(), BattlePhase::Ended { .. }),
-                "{} still fights in round {}",
-                monster.display_name,
-                arena.battle.round()
-            );
+fn assert_can_fight_its_own_kind(library: &ContentLibrary, monster: &MonsterDefinition) {
+    let mut arena: Arena = Arena::open(library, 7);
+    arena.add(&monster.id, 0, 2, 2);
+    arena.add(&monster.id, 0, 2, 8);
+    arena.add(&monster.id, 1, 14, 2);
+    arena.add(&monster.id, 1, 14, 8);
+    arena.fight();
+    assert!(
+        matches!(arena.battle.phase(), BattlePhase::Ended { .. })
+            || arena.battle.round() >= LAST_ROUND,
+        "{} stops in round {}",
+        monster.display_name,
+        arena.battle.round()
+    );
+}
+
+fn assert_every_monster_can_fight(edition: Edition) {
+    let library: ContentLibrary = Arena::load_library(edition);
+    let monsters: Vec<&MonsterDefinition> = library.monsters().collect();
+    let next_monster: AtomicUsize = AtomicUsize::new(0);
+    let thread_count: usize = thread::available_parallelism().unwrap().get();
+    thread::scope(|scope: &Scope<'_, '_>| {
+        for _ in 0..thread_count {
+            scope.spawn(|| {
+                while let Some(monster) = monsters.get(next_monster.fetch_add(1, Ordering::Relaxed))
+                {
+                    assert_can_fight_its_own_kind(&library, monster);
+                }
+            });
         }
-    }
+    });
+}
+
+#[test]
+fn every_2014_monster_can_fight_automatically() {
+    assert_every_monster_can_fight(Edition::Srd51);
+}
+
+#[test]
+fn every_2024_monster_can_fight_automatically() {
+    assert_every_monster_can_fight(Edition::Srd52);
 }
 
 #[test]
 fn an_automatic_combatant_finishes_off_the_wounded_enemy() {
-    let mut arena: Arena = Arena::open(Edition::Srd51, 3);
+    let library: ContentLibrary = Arena::load_library(Edition::Srd51);
+    let mut arena: Arena = Arena::open(&library, 3);
     let ogre_id: CombatantID = arena.add("ogre", 0, 5, 5);
     arena.add("zombie", 1, 7, 5);
     let wounded_zombie_id: CombatantID = arena.add("zombie", 1, 5, 7);

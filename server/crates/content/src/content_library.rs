@@ -33,7 +33,22 @@ impl ContentLibrary {
             ContentLibrary::load_entries::<MonsterDefinition>(&edition_folder)?;
         let spells_by_id: BTreeMap<String, SpellDefinition> =
             ContentLibrary::load_entries::<SpellDefinition>(&edition_folder)?;
-        ContentLibrary::check_mentioned_spells(&edition_folder, &spells_by_id)?;
+        for spell in spells_by_id.values() {
+            ContentLibrary::check_mentioned_spells(
+                &edition_folder,
+                spell,
+                &spell.mentioned_spell_ids(),
+                &spells_by_id,
+            )?;
+        }
+        for monster in monsters_by_id.values() {
+            ContentLibrary::check_mentioned_spells(
+                &edition_folder,
+                monster,
+                &monster.mentioned_spell_ids(),
+                &spells_by_id,
+            )?;
+        }
 
         Ok(ContentLibrary {
             edition,
@@ -109,23 +124,20 @@ impl ContentLibrary {
         self.armors_by_id.get(armor_id)
     }
 
-    fn check_mentioned_spells(
+    fn check_mentioned_spells<TEntry: ContentEntry>(
         edition_folder: &Path,
+        entry: &TEntry,
+        mentioned_spell_ids: &[&str],
         spells_by_id: &BTreeMap<String, SpellDefinition>,
     ) -> Result<(), ContentError> {
-        for spell in spells_by_id.values() {
-            for spell_id in spell.mentioned_spell_ids() {
-                if !spells_by_id.contains_key(spell_id) {
-                    return Err(ContentError::InvalidEntry {
-                        path: ContentLibrary::entry_path::<SpellDefinition>(
-                            edition_folder,
-                            spell.id(),
-                        ),
-                        source: ContentProblem::UnknownSpell {
-                            spell_id: spell_id.to_string(),
-                        },
-                    });
-                }
+        for spell_id in mentioned_spell_ids {
+            if !spells_by_id.contains_key(*spell_id) {
+                return Err(ContentError::InvalidEntry {
+                    path: ContentLibrary::entry_path::<TEntry>(edition_folder, entry.id()),
+                    source: ContentProblem::UnknownSpell {
+                        spell_id: (*spell_id).to_string(),
+                    },
+                });
             }
         }
         Ok(())

@@ -45,6 +45,7 @@ impl Battle {
                 target_id,
                 Condition::Prone,
                 &ConditionDuration::UntilRemoved,
+                source.combatant_id,
             );
         }
     }

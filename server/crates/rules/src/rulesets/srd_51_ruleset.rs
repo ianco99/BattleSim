@@ -44,6 +44,10 @@ impl Ruleset for Srd51Ruleset {
         false
     }
 
+    fn is_grappling_contested(&self) -> bool {
+        true
+    }
+
     fn has_initiative_advantage(&self, _combatant: &Combatant) -> bool {
         false
     }

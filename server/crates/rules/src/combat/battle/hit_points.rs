@@ -100,6 +100,7 @@ impl Battle {
                 combatant_id,
                 Condition::Unconscious,
                 &ConditionDuration::UntilRemoved,
+                combatant_id,
             );
         }
     }

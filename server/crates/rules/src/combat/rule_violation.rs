@@ -267,6 +267,15 @@ pub enum RuleViolation {
     DifferentActionReadied { combatant_id: CombatantID },
     #[error("Combatant {combatant_id} cannot take a reaction right now")]
     ReactionUnavailable { combatant_id: CombatantID },
+    #[error("Combatant {combatant_id} cannot do that to itself")]
+    CannotTargetItself { combatant_id: CombatantID },
+    #[error("Combatant {target_id} is too large for combatant {combatant_id} to grapple or shove")]
+    TargetTooLargeForManeuver {
+        combatant_id: CombatantID,
+        target_id: CombatantID,
+    },
+    #[error("Combatant {combatant_id} does not have enough attacks left to replace")]
+    NotEnoughAttacksToReplace { combatant_id: CombatantID },
     #[error("Combatant {combatant_id} is still taking its turn")]
     StillTakingItsTurn { combatant_id: CombatantID },
 }

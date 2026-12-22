@@ -35,24 +35,36 @@ impl Battle {
             (
                 ActionTargeting::Area {
                     shape: AreaShape::Emanation { radius_in_feet },
+                    is_sparing_allies,
                 },
                 ActionAim::Oneself,
-            ) => Ok(self.combatant_ids_around(combatant_id, radius_in_feet)),
+            ) => Ok(self.combatant_ids_around(combatant_id, radius_in_feet, is_sparing_allies)),
             (
                 ActionTargeting::Area {
                     shape: shape @ (AreaShape::Sphere { .. } | AreaShape::Square { .. }),
+                    is_sparing_allies,
                 },
                 ActionAim::Point { center },
             ) => {
                 self.require_point_within(combatant_id, *center, target_search.range_in_feet)?;
                 let center_point: MapPoint = MapPoint::at(*center);
-                Ok(self.combatant_ids_in(AreaOfEffect::new(shape, center_point, center_point)))
+                Ok(self.combatant_ids_in(
+                    AreaOfEffect::new(shape, center_point, center_point),
+                    combatant_id,
+                    is_sparing_allies,
+                ))
             }
-            (ActionTargeting::Area { shape }, ActionAim::Direction { toward })
-                if shape.has_direction() =>
-            {
-                Ok(self.combatant_ids_in(self.area_from(combatant_id, shape, *toward)?))
-            }
+            (
+                ActionTargeting::Area {
+                    shape,
+                    is_sparing_allies,
+                },
+                ActionAim::Direction { toward },
+            ) if shape.has_direction() => Ok(self.combatant_ids_in(
+                self.area_from(combatant_id, shape, *toward)?,
+                combatant_id,
+                is_sparing_allies,
+            )),
             _ => Err(RuleViolation::WrongAim {
                 combatant_id,
                 action_option: target_search.action_option,
@@ -79,14 +91,16 @@ impl Battle {
         Ok(())
     }
 
-    fn combatant_ids_around(
+    pub(super) fn combatant_ids_around(
         &self,
         combatant_id: CombatantID,
         radius_in_feet: u32,
+        is_sparing_allies: bool,
     ) -> Vec<CombatantID> {
         let mut combatant_ids: Vec<CombatantID> = Vec::new();
         for other_combatant in self.state.roster().combatants_other_than(combatant_id) {
             if other_combatant.life_state() != LifeState::Dead
+                && !(is_sparing_allies && self.are_allies(combatant_id, other_combatant.id()))
                 && self
                     .state
                     .distance_between(combatant_id, other_combatant.id())
@@ -183,10 +197,22 @@ impl Battle {
         Ok(AreaOfEffect::new(shape, nearest_own_point, aimed_point))
     }
 
-    fn combatant_ids_in(&self, area_of_effect: AreaOfEffect) -> Vec<CombatantID> {
+    fn are_allies(&self, combatant_id: CombatantID, other_combatant_id: CombatantID) -> bool {
+        self.state.roster()[combatant_id].side_id()
+            == self.state.roster()[other_combatant_id].side_id()
+    }
+
+    fn combatant_ids_in(
+        &self,
+        area_of_effect: AreaOfEffect,
+        user_id: CombatantID,
+        is_sparing_allies: bool,
+    ) -> Vec<CombatantID> {
         let mut combatant_ids: Vec<CombatantID> = Vec::new();
         for combatant in self.state.roster().combatants() {
-            if combatant.life_state() == LifeState::Dead {
+            if combatant.life_state() == LifeState::Dead
+                || (is_sparing_allies && self.are_allies(user_id, combatant.id()))
+            {
                 continue;
             }
             for point in self.state.battlefield().points_in_space(combatant.space()) {

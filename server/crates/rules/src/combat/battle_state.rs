@@ -178,10 +178,18 @@ impl BattleState {
         space: OccupiedSpace,
         moving_combatant_id: Option<CombatantID>,
     ) -> Result<(), RuleViolation> {
+        self.check_space_is_free_apart_from(space, moving_combatant_id.as_slice())
+    }
+
+    pub fn check_space_is_free_apart_from(
+        &self,
+        space: OccupiedSpace,
+        moving_combatant_ids: &[CombatantID],
+    ) -> Result<(), RuleViolation> {
         self.battlefield.check_space(space)?;
 
         for combatant in self.roster.combatants() {
-            if Some(combatant.id()) == moving_combatant_id {
+            if moving_combatant_ids.contains(&combatant.id()) {
                 continue;
             }
 
@@ -398,10 +406,16 @@ impl BattleState {
             }
             BattleEvent::CombatantMoved {
                 combatant_id,
+                path,
                 destination,
                 remaining_movement_in_feet,
                 ..
             } => {
+                if let Some(combatant) = self.roster.find(*combatant_id)
+                    && let Some(active_turn) = self.turn_tracker.find_active_turn_mut(*combatant_id)
+                {
+                    active_turn.add_walked_path(combatant.position(), path);
+                }
                 if let Some(combatant) = self.roster.find_mut(*combatant_id) {
                     combatant.set_position(*destination);
                 }
@@ -595,7 +609,12 @@ impl BattleState {
                     combatant.set_resource_count(resource, *remaining_count);
                 }
             }
+            BattleEvent::ManeuverAttempted { .. } | BattleEvent::ContestRolled { .. } => {}
             BattleEvent::CombatantPushed {
+                combatant_id,
+                destination,
+            }
+            | BattleEvent::CombatantDragged {
                 combatant_id,
                 destination,
             } => {

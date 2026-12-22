@@ -253,8 +253,8 @@ impl Battle {
             EffectEndTrigger::TargetIsAttackedBySource,
         );
 
-        if outcome == AttackOutcome::Miss {
-            self.land_attack(&pending_attack, outcome);
+        if outcome == AttackOutcome::Miss || self.parries(&pending_attack, outcome) {
+            self.land_attack(&pending_attack, AttackOutcome::Miss);
             return;
         }
         let offers: Vec<ReactionSpellOffer> =
@@ -313,6 +313,8 @@ impl Battle {
                     == AdvantageState::Advantage,
                 is_critical_hit: outcome == AttackOutcome::CriticalHit,
                 is_damage_halved: false,
+                charged_distance_in_feet: self
+                    .charged_distance_in_feet(pending_attack.attacker_id, pending_attack.target_id),
             },
         );
         self.test_concentration_after_damage_since(first_new_event_index);
@@ -320,6 +322,7 @@ impl Battle {
             && let ActionOption::Attack { .. } = pending_attack.prepared_attack.action_option
         {
             self.end_effects_when(pending_attack.attacker_id, EffectEndTrigger::TargetHits);
+            self.punish_touch(pending_attack);
         }
     }
 

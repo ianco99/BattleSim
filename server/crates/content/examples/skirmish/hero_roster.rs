@@ -172,6 +172,7 @@ impl<'library> HeroRoster<'library> {
             caster_level: HeroRoster::CASTER_LEVEL,
             spell_slots: SpellSlots::from_first_level(&HeroRoster::CASTER_SPELL_SLOTS),
             spells,
+            innate_castings: Vec::new(),
         }
     }
 
@@ -220,6 +221,7 @@ impl<'library> HeroRoster<'library> {
             is_wearing_armor: true,
             maximum_hit_points: 10,
             speed_in_feet: 30,
+            special_speeds: Vec::new(),
             damage_affinities: DamageAffinities::default(),
             condition_immunities: Vec::new(),
             is_immune_to_exhaustion: false,

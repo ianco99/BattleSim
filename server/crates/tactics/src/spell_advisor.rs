@@ -36,7 +36,7 @@ impl<'battle> SpellAdvisor<'battle> {
             if is_blocked_by_concentration || does_nothing {
                 continue;
             }
-            for casting_level in self.affordable_levels(spell) {
+            for casting_level in caster.castable_levels_of(spell) {
                 ranked_spells.extend(self.ranked_castings(
                     spell_index,
                     spell,
@@ -53,7 +53,7 @@ impl<'battle> SpellAdvisor<'battle> {
         for spell_index in spell_indices {
             if let Some(spell) = caster.spell(*spell_index)
                 && self.is_reaction_worth_it(spell)
-                && let Some(casting_level) = caster.spell_slots().lowest_level_left_for(spell.level)
+                && let Some(casting_level) = caster.lowest_casting_level_of(spell)
             {
                 return Intent::CastReactionSpell {
                     caster_id: caster.id(),
@@ -89,25 +89,6 @@ impl<'battle> SpellAdvisor<'battle> {
                 ) == AttackOutcome::Miss
             }
         }
-    }
-
-    fn affordable_levels(&self, spell: &Spell) -> Vec<u32> {
-        if spell.is_cantrip() {
-            return vec![spell.level];
-        }
-        let mut affordable_levels: Vec<u32> = Vec::new();
-        for casting_level in spell.level..=Spell::HIGHEST_LEVEL {
-            if self
-                .surroundings
-                .combatant
-                .spell_slots()
-                .count_at(casting_level)
-                > 0
-            {
-                affordable_levels.push(casting_level);
-            }
-        }
-        affordable_levels
     }
 
     fn ranked_castings(
@@ -179,10 +160,10 @@ impl<'battle> SpellAdvisor<'battle> {
             ActionTargeting::Creatures { .. } => {
                 self.aim_at_as_many_as_possible(candidate, candidates, spell_index, casting_level)
             }
-            ActionTargeting::Area { shape } if shape.has_direction() => ActionAim::Direction {
+            ActionTargeting::Area { shape, .. } if shape.has_direction() => ActionAim::Direction {
                 toward: candidate.position(),
             },
-            ActionTargeting::Area { shape } if shape.starts_at_its_user() => ActionAim::Oneself,
+            ActionTargeting::Area { shape, .. } if shape.starts_at_its_user() => ActionAim::Oneself,
             ActionTargeting::Area { .. } => ActionAim::Point {
                 center: candidate.position(),
             },

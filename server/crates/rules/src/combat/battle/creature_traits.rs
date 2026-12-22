@@ -4,14 +4,14 @@ use crate::combat::{
     Battle, BattleEvent, MovementSource, PendingAttack, PlannedMove, RuleViolation,
 };
 use crate::combatants::{
-    Ability, Combatant, CombatantID, CreatureTrait, HitPoints, LifeState, SavingThrow,
-    SavingThrowThreat,
+    Ability, Combatant, CombatantID, CreatureTrait, LifeState, SavingThrow, SavingThrowThreat,
 };
 use crate::dice::{AdvantageState, D20Roll};
 use crate::effects::Effect;
 
 impl Battle {
     const PACK_TACTICS_DISTANCE_IN_FEET: u32 = 5;
+    pub(super) const STRAIGHT_FEET_PER_ROUNDED_FOOT: u32 = 10;
     const SNEAK_ATTACK_ALLY_DISTANCE_IN_FEET: u32 = 5;
     const UNDEAD_FORTITUDE_BASE_DIFFICULTY_CLASS: u32 = 5;
     pub(super) const HIT_POINTS_AFTER_UNDEAD_FORTITUDE: u32 = 1;
@@ -105,7 +105,9 @@ impl Battle {
                 ..
             } = creature_trait
             {
-                if is_only_below_half && !self.is_below_half(combatant_id) {
+                if is_only_below_half
+                    && !self.state.roster()[combatant_id].hit_points().is_bloodied()
+                {
                     return;
                 }
                 self.record(BattleEvent::TraitUsed {
@@ -116,11 +118,6 @@ impl Battle {
                 return;
             }
         }
-    }
-
-    fn is_below_half(&self, combatant_id: CombatantID) -> bool {
-        let hit_points: HitPoints = self.state.roster()[combatant_id].hit_points();
-        hit_points.current() <= hit_points.maximum() / 2
     }
 
     pub(super) fn extra_damage_once_per_turn(

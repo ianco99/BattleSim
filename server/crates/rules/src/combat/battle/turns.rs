@@ -20,9 +20,10 @@ impl Battle {
     }
 
     pub(super) fn settle_consequences(&mut self) {
+        self.trigger_death_bursts();
         self.end_effects_on_the_dead();
         self.end_lost_concentrations();
-        self.release_grapples_of_the_incapacitated();
+        self.release_lost_grapples();
         self.end_lost_dodges();
         self.reveal_the_hidden_in_view();
         if !self.state.is_in_progress() {
@@ -63,6 +64,7 @@ impl Battle {
     }
 
     fn settle_deaths(&mut self) {
+        self.trigger_death_bursts();
         self.end_effects_on_the_dead();
         self.end_lost_concentrations();
         if self.state.is_in_progress() {
@@ -149,6 +151,7 @@ impl Battle {
                 self.roll_recharges(combatant_id);
                 self.regenerate(combatant_id);
                 self.apply_effects_each_turn(combatant_id, TurnMoment::Start);
+                self.apply_auras_as_turn_starts(combatant_id);
                 if self.state.roster()[combatant_id].is_down() {
                     self.end_turn(combatant_id);
                 }

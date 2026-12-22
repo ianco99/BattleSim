@@ -39,6 +39,7 @@ impl Showdown {
                 caster_level,
                 spell_slots: SpellSlots::from_first_level(&[4, 3, 2]),
                 spells,
+                innate_castings: Vec::new(),
             })
     }
 

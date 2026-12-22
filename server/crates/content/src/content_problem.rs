@@ -17,8 +17,8 @@ pub enum ContentProblem {
         dice_average: i64,
         written_average: u32,
     },
-    #[error("it has no attacks")]
-    NoAttacks,
+    #[error("it has no attacks, special actions, spells or notes for the DM")]
+    NothingToDo,
     #[error("the attack \"{attack_name}\" does nothing on a hit")]
     AttackWithoutEffects { attack_name: String },
     #[error("two attacks are called \"{attack_name}\"")]

@@ -2,7 +2,7 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-use crate::combatants::{AbilityCheck, SavingThrow};
+use crate::combatants::{AbilityCheck, CombatantID, SavingThrow};
 use crate::conditions::Binding;
 use crate::effects::EffectSource;
 
@@ -21,6 +21,12 @@ pub enum ConditionEnding {
         escape_check: Option<AbilityCheck>,
         binding: Binding,
     },
+    WhenEscaped {
+        difficulty_class: Option<u32>,
+    },
+    WithGrapple {
+        grappler_id: CombatantID,
+    },
     WithEffect {
         source: EffectSource,
     },
@@ -33,6 +39,8 @@ impl ConditionEnding {
             | ConditionEnding::WhenSaved { last_round, .. } => round >= last_round,
             ConditionEnding::WhenRemoved
             | ConditionEnding::WhenFreed { .. }
+            | ConditionEnding::WhenEscaped { .. }
+            | ConditionEnding::WithGrapple { .. }
             | ConditionEnding::WithEffect { .. } => false,
         }
     }
@@ -47,6 +55,17 @@ impl ConditionEnding {
     pub fn escape_check(&self) -> Option<AbilityCheck> {
         match *self {
             ConditionEnding::WhenFreed { escape_check, .. } => escape_check,
+            _ => None,
+        }
+    }
+
+    pub fn has_escape_check(&self) -> bool {
+        self.escape_check().is_some() || matches!(self, ConditionEnding::WhenEscaped { .. })
+    }
+
+    pub fn grappler_id(&self) -> Option<CombatantID> {
+        match *self {
+            ConditionEnding::WithGrapple { grappler_id } => Some(grappler_id),
             _ => None,
         }
     }
@@ -97,7 +116,20 @@ impl fmt::Display for ConditionEnding {
                 escape_check: None,
                 binding,
             } => write!(formatter, "until an attack destroys the {binding}"),
-            ConditionEnding::WithEffect { .. } => write!(formatter, "until the spell ends"),
+            ConditionEnding::WhenEscaped {
+                difficulty_class: Some(difficulty_class),
+            } => write!(
+                formatter,
+                "until a DC {difficulty_class} Athletics or Acrobatics check breaks the hold"
+            ),
+            ConditionEnding::WhenEscaped {
+                difficulty_class: None,
+            } => write!(
+                formatter,
+                "until an Athletics or Acrobatics check beats the grappler"
+            ),
+            ConditionEnding::WithGrapple { .. } => write!(formatter, "until the grapple ends"),
+            ConditionEnding::WithEffect { .. } => write!(formatter, "until the effect ends"),
         }
     }
 }

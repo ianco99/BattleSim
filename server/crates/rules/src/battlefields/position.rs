@@ -25,6 +25,13 @@ impl Position {
         self.y_in_feet.abs_diff(other.y_in_feet)
     }
 
+    pub fn moved_along(&self, start: Position, end: Position) -> Option<Position> {
+        Some(Position {
+            x_in_feet: (self.x_in_feet + end.x_in_feet).checked_sub(start.x_in_feet)?,
+            y_in_feet: (self.y_in_feet + end.y_in_feet).checked_sub(start.y_in_feet)?,
+        })
+    }
+
     pub fn interpolated_toward(
         &self,
         destination: Position,

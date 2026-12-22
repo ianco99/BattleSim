@@ -8,4 +8,7 @@ pub enum SpecialActionCost {
     BonusAction,
     Free,
     Legendary,
+    PartOfMultiattack {
+        replaced_attack_count: u32,
+    },
 }

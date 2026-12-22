@@ -3,11 +3,13 @@ use crate::combat::{
     Battle, BattleEvent, InterruptedMove, MoveStep, MovementSource, OpportunityAttackOffer,
     PlannedMove, RuleViolation, TurnState,
 };
-use crate::combatants::{Combatant, CombatantID};
+use crate::combatants::{Combatant, CombatantID, CreatureSize};
 use crate::conditions::{Condition, ConditionDuration};
 use crate::rulesets::Ruleset;
 
 impl Battle {
+    const SIZE_STEPS_TO_CARRY_WITH_EASE: u32 = 2;
+
     pub fn plan_move(
         &self,
         combatant_id: CombatantID,
@@ -32,20 +34,15 @@ impl Battle {
             return Err(RuleViolation::CannotMove { combatant_id });
         }
 
-        let other_combatants: Vec<&Combatant> =
-            self.state.roster().combatants_other_than(combatant_id);
-
         let planned_move: PlannedMove = PlannedMove::through(
             mover,
             waypoints,
-            &other_combatants,
+            &self.combatants_in_the_way_of(combatant_id),
+            self.is_dragging_a_burden(combatant_id),
             self.state.battlefield(),
             self.state.ruleset(),
         )?;
-        self.state.check_space_is_free(
-            mover.space_at(planned_move.destination()),
-            Some(combatant_id),
-        )?;
+        self.check_destination(combatant_id, planned_move.destination())?;
 
         if planned_move.movement_cost_in_feet() > available_movement_in_feet {
             return Err(RuleViolation::NotEnoughMovement {
@@ -89,6 +86,7 @@ impl Battle {
             combatant_id,
             Condition::Prone,
             &ConditionDuration::UntilRemoved,
+            combatant_id,
         );
         Ok(())
     }
@@ -158,6 +156,111 @@ impl Battle {
         self.record_walked_steps(combatant_id, steps, movement_source);
     }
 
+    fn check_destination(
+        &self,
+        combatant_id: CombatantID,
+        destination: Position,
+    ) -> Result<(), RuleViolation> {
+        let mut moving_combatant_ids: Vec<CombatantID> = self.combatant_ids_held_by(combatant_id);
+        moving_combatant_ids.push(combatant_id);
+        self.state.check_space_is_free_apart_from(
+            self.state.roster()[combatant_id].space_at(destination),
+            &moving_combatant_ids,
+        )
+    }
+
+    fn combatant_ids_held_by(&self, grappler_id: CombatantID) -> Vec<CombatantID> {
+        let mut held_combatant_ids: Vec<CombatantID> = Vec::new();
+        for combatant in self.state.roster().combatants_other_than(grappler_id) {
+            if combatant
+                .conditions()
+                .has(Condition::Grappled { grappler_id })
+            {
+                held_combatant_ids.push(combatant.id());
+            }
+        }
+        held_combatant_ids
+    }
+
+    fn combatants_in_the_way_of(&self, combatant_id: CombatantID) -> Vec<&Combatant> {
+        let held_combatant_ids: Vec<CombatantID> = self.combatant_ids_held_by(combatant_id);
+        let mut combatants_in_the_way: Vec<&Combatant> = Vec::new();
+        for other_combatant in self.state.roster().combatants_other_than(combatant_id) {
+            if !held_combatant_ids.contains(&other_combatant.id()) {
+                combatants_in_the_way.push(other_combatant);
+            }
+        }
+        combatants_in_the_way
+    }
+
+    fn is_dragging_a_burden(&self, combatant_id: CombatantID) -> bool {
+        let size: CreatureSize = self.state.roster()[combatant_id].stat_block().size;
+        for held_combatant_id in self.combatant_ids_held_by(combatant_id) {
+            let held_size: CreatureSize = self.state.roster()[held_combatant_id].stat_block().size;
+            if held_size >= size
+                || held_size.steps_apart(size) < Battle::SIZE_STEPS_TO_CARRY_WITH_EASE
+            {
+                return true;
+            }
+        }
+        false
+    }
+
+    fn drag_held_combatants(&mut self, grappler_id: CombatantID, start: Position) {
+        for held_combatant_id in self.combatant_ids_held_by(grappler_id) {
+            if let Some(destination) = self.dragged_position(grappler_id, held_combatant_id, start)
+            {
+                self.record(BattleEvent::CombatantDragged {
+                    combatant_id: held_combatant_id,
+                    destination,
+                });
+            }
+        }
+    }
+
+    fn dragged_position(
+        &self,
+        grappler_id: CombatantID,
+        held_combatant_id: CombatantID,
+        start: Position,
+    ) -> Option<Position> {
+        let grappler: &Combatant = &self.state.roster()[grappler_id];
+        let held_combatant: &Combatant = &self.state.roster()[held_combatant_id];
+        if let Some(position) = held_combatant
+            .position()
+            .moved_along(start, grappler.position())
+            && self
+                .state
+                .check_space_is_free(held_combatant.space_at(position), Some(held_combatant_id))
+                .is_ok()
+        {
+            return Some(position);
+        }
+
+        let mut nearest_position: Option<Position> = None;
+        let mut shortest_distance_in_feet: u32 = u32::MAX;
+        for position in self
+            .state
+            .battlefield()
+            .positions_next_to(grappler.space(), held_combatant.space().side_in_feet())
+        {
+            let distance_in_feet: u32 = self
+                .state
+                .battlefield()
+                .distance_in_feet(held_combatant.position(), position);
+            if distance_in_feet < shortest_distance_in_feet
+                && self
+                    .state
+                    .check_space_is_free(held_combatant.space_at(position), Some(held_combatant_id))
+                    .is_ok()
+            {
+                nearest_position = Some(position);
+                shortest_distance_in_feet = distance_in_feet;
+            }
+        }
+        nearest_position
+    }
+
     fn record_walked_steps(
         &mut self,
         combatant_id: CombatantID,
@@ -186,6 +289,7 @@ impl Battle {
                 remaining_movement_in_feet.saturating_sub(movement_cost_in_feet);
         }
 
+        let start: Position = self.state.roster()[combatant_id].position();
         self.record(BattleEvent::CombatantMoved {
             combatant_id,
             path,
@@ -193,6 +297,7 @@ impl Battle {
             movement_cost_in_feet,
             remaining_movement_in_feet,
         });
+        self.drag_held_combatants(combatant_id, start);
     }
 
     pub(super) fn settle_interrupted_move(&mut self) {
@@ -246,8 +351,7 @@ impl Battle {
 
     fn is_path_clear(&self, combatant_id: CombatantID, steps: &[MoveStep]) -> bool {
         let mover: &Combatant = &self.state.roster()[combatant_id];
-        let other_combatants: Vec<&Combatant> =
-            self.state.roster().combatants_other_than(combatant_id);
+        let other_combatants: Vec<&Combatant> = self.combatants_in_the_way_of(combatant_id);
         let mut previous_position: Position = mover.position();
         for step in steps {
             let is_passable: bool = PlannedMove::check_step(
@@ -267,8 +371,7 @@ impl Battle {
 
         match steps.last() {
             Some(last_step) => self
-                .state
-                .check_space_is_free(mover.space_at(last_step.position()), Some(combatant_id))
+                .check_destination(combatant_id, last_step.position())
                 .is_ok(),
             None => true,
         }

@@ -6,12 +6,12 @@ use crate::actions::{ActionAim, ActionOption, ReadiedAction, ReadiedResponse, Re
 use crate::attacks::{AttackBonus, AttackOutcome, DamagePart, Multiattack};
 use crate::battlefields::Position;
 use crate::combat::{
-    Battle, MoveStep, MovementSource, OpportunityAttackOffer, PendingAction, ReactionSpellOffer,
-    TurnSlot,
+    Battle, Maneuver, MoveStep, MovementSource, OpportunityAttackOffer, PendingAction,
+    ReactionSpellOffer, TurnSlot,
 };
 use crate::combatants::{
-    AbilityCheck, CombatantID, CreatureTrait, DeathSavingThrowOutcome, LifeState, SavingThrow,
-    SideID, StatBlock,
+    AbilityCheck, CombatantID, ContestedCheck, CreatureTrait, DeathSavingThrowOutcome, LifeState,
+    SavingThrow, SideID, StatBlock,
 };
 use crate::conditions::{Condition, ConditionEnding};
 use crate::dice::{D20Roll, DiceRoll};
@@ -87,6 +87,20 @@ pub enum BattleEvent {
     CombatantPushed {
         combatant_id: CombatantID,
         destination: Position,
+    },
+    CombatantDragged {
+        combatant_id: CombatantID,
+        destination: Position,
+    },
+    ManeuverAttempted {
+        combatant_id: CombatantID,
+        target_id: CombatantID,
+        maneuver: Maneuver,
+    },
+    ContestRolled {
+        challenger_check: ContestedCheck,
+        defender_check: ContestedCheck,
+        is_challenger_successful: bool,
     },
     SpellSlotExpended {
         combatant_id: CombatantID,
@@ -380,6 +394,7 @@ impl BattleEvent {
             | BattleEvent::ResourceRegained { combatant_id, .. }
             | BattleEvent::ActionRegained { combatant_id, .. }
             | BattleEvent::CombatantPushed { combatant_id, .. }
+            | BattleEvent::CombatantDragged { combatant_id, .. }
             | BattleEvent::SpellSlotExpended { combatant_id, .. }
             | BattleEvent::ConcentrationStarted { combatant_id, .. }
             | BattleEvent::ConcentrationEnded { combatant_id, .. }
@@ -429,6 +444,16 @@ impl BattleEvent {
                 target_id,
                 ..
             } => vec![*caster_id, *target_id],
+            BattleEvent::ManeuverAttempted {
+                combatant_id,
+                target_id,
+                ..
+            } => vec![*combatant_id, *target_id],
+            BattleEvent::ContestRolled {
+                challenger_check,
+                defender_check,
+                ..
+            } => vec![challenger_check.combatant_id, defender_check.combatant_id],
             BattleEvent::ActiveEffectStarted {
                 target_id,
                 active_effect,
@@ -694,6 +719,38 @@ impl BattleEvent {
                 "{} is pushed to {destination}",
                 battle.combatant_name(*combatant_id)
             ),
+            BattleEvent::CombatantDragged {
+                combatant_id,
+                destination,
+            } => format!(
+                "{} is dragged along to {destination}",
+                battle.combatant_name(*combatant_id)
+            ),
+            BattleEvent::ManeuverAttempted {
+                combatant_id,
+                target_id,
+                maneuver,
+            } => format!(
+                "{} tries to {maneuver} {}",
+                battle.combatant_name(*combatant_id),
+                battle.combatant_name(*target_id)
+            ),
+            BattleEvent::ContestRolled {
+                challenger_check,
+                defender_check,
+                is_challenger_successful,
+            } => {
+                let outcome: &str = if *is_challenger_successful {
+                    "succeeds"
+                } else {
+                    "fails"
+                };
+                format!(
+                    "{} rolls {challenger_check} against {}, who rolls {defender_check}, and {outcome}",
+                    battle.combatant_name(challenger_check.combatant_id),
+                    battle.combatant_name(defender_check.combatant_id)
+                )
+            }
             BattleEvent::SpellSlotExpended {
                 combatant_id,
                 slot_level,

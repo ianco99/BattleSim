@@ -18,6 +18,8 @@ pub trait Ruleset: Send + Sync {
 
     fn is_grappled_attacker_hindered_against_others(&self) -> bool;
 
+    fn is_grappling_contested(&self) -> bool;
+
     fn has_initiative_advantage(&self, combatant: &Combatant) -> bool;
 
     fn has_initiative_disadvantage(&self, combatant: &Combatant) -> bool;

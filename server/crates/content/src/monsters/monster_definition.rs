@@ -4,14 +4,15 @@ use rules::actions::{BasicAction, Recharge, SpecialActionDefinition};
 use rules::attacks::{AttackDefinition, DamageAffinities, Multiattack};
 use rules::combatants::{
     Ability, AbilityScores, CreatureSize, CreatureTrait, CreatureType, ResourcePool,
-    SkillProficiency, StatBlock,
+    SkillProficiency, SpecialSpeed, StatBlock,
 };
 use rules::conditions::ConditionKind;
 use rules::effects::Effect;
+use rules::spells::Spellcasting;
 use serde::Deserialize;
 
-use crate::monsters::{ChallengeRating, HitPointDefinition};
-use crate::{ContentEntry, ContentProblem, ManualFeature};
+use crate::monsters::{ChallengeRating, HitPointDefinition, MonsterSpellcasting};
+use crate::{ContentEntry, ContentLibrary, ContentProblem, ManualFeature};
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -26,6 +27,8 @@ pub struct MonsterDefinition {
     pub is_wearing_armor: bool,
     pub hit_points: HitPointDefinition,
     pub speed_in_feet: u32,
+    #[serde(default)]
+    pub special_speeds: Vec<SpecialSpeed>,
     pub ability_scores: AbilityScores,
     #[serde(default)]
     pub saving_throw_proficiencies: Vec<Ability>,
@@ -43,17 +46,34 @@ pub struct MonsterDefinition {
     pub resources: Vec<ResourcePool>,
     #[serde(default)]
     pub bonus_action_options: Vec<BasicAction>,
+    #[serde(default)]
     pub attacks: Vec<AttackDefinition>,
     #[serde(default)]
     pub multiattack: Multiattack,
     #[serde(default)]
     pub special_actions: Vec<SpecialActionDefinition>,
     #[serde(default)]
+    pub spellcasting: Option<MonsterSpellcasting>,
+    #[serde(default)]
     pub manual_features: Vec<ManualFeature>,
 }
 
 impl MonsterDefinition {
-    pub fn create_stat_block(&self) -> StatBlock {
+    pub fn mentioned_spell_ids(&self) -> Vec<&str> {
+        match &self.spellcasting {
+            Some(spellcasting) => spellcasting.mentioned_spell_ids(),
+            None => Vec::new(),
+        }
+    }
+
+    pub fn create_stat_block(&self, library: &ContentLibrary) -> StatBlock {
+        let mut resources: Vec<ResourcePool> = self.resources.clone();
+        let mut spellcasting: Option<Spellcasting> = None;
+        if let Some(monster_spellcasting) = &self.spellcasting {
+            resources.extend(monster_spellcasting.create_resource_pools(library));
+            spellcasting = Some(monster_spellcasting.create_spellcasting(library));
+        }
+
         StatBlock {
             name: self.display_name.clone(),
             size: self.size,
@@ -66,17 +86,18 @@ impl MonsterDefinition {
             is_wearing_armor: self.is_wearing_armor,
             maximum_hit_points: self.hit_points.average,
             speed_in_feet: self.speed_in_feet,
+            special_speeds: self.special_speeds.clone(),
             damage_affinities: self.damage_affinities.clone(),
             condition_immunities: self.condition_immunities.clone(),
             is_immune_to_exhaustion: self.is_immune_to_exhaustion,
             can_make_death_saving_throws: false,
             traits: self.traits.clone(),
-            resources: self.resources.clone(),
+            resources,
             bonus_action_options: self.bonus_action_options.clone(),
             attacks: self.attacks.clone(),
             multiattack: self.multiattack.clone(),
             special_actions: self.special_actions.clone(),
-            spellcasting: None,
+            spellcasting,
         }
     }
 
@@ -103,8 +124,12 @@ impl MonsterDefinition {
     }
 
     fn check_attacks(&self) -> Result<(), ContentProblem> {
-        if self.attacks.is_empty() {
-            return Err(ContentProblem::NoAttacks);
+        let is_unable_to_act: bool = self.attacks.is_empty()
+            && self.special_actions.is_empty()
+            && self.spellcasting.is_none()
+            && self.manual_features.is_empty();
+        if is_unable_to_act {
+            return Err(ContentProblem::NothingToDo);
         }
         let mut attack_names: BTreeSet<&str> = BTreeSet::new();
         for attack in &self.attacks {

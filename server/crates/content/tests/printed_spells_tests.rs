@@ -31,7 +31,7 @@ fn describe_effects(effects: &[Effect]) -> String {
 fn describe_targets(spell: &Spell, casting_level: u32, caster_level: u32) -> String {
     match spell.targeting {
         ActionTargeting::Oneself => String::from("the caster"),
-        ActionTargeting::Area { shape } => shape.to_string(),
+        ActionTargeting::Area { shape, .. } => shape.to_string(),
         ActionTargeting::Creatures {
             count,
             can_repeat_targets,

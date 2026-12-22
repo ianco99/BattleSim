@@ -116,7 +116,7 @@ impl ConditionView {
             description: combatant_names.fill_in(&condition.to_string()),
             ending: combatant_names.fill_in(&ending.to_string()),
             binding_name: ending.binding().map(|binding| binding.name.clone()),
-            has_escape_check: ending.escape_check().is_some(),
+            has_escape_check: ending.has_escape_check(),
         }
     }
 }

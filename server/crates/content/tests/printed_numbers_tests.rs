@@ -224,7 +224,7 @@ fn assert_matches_the_printed_numbers(edition: Edition, printed_monsters: &[Prin
         let combatant_id: CombatantID = battle
             .add_combatant(
                 SideID::new(0),
-                monster.create_stat_block(),
+                monster.create_stat_block(&library),
                 Position::new(0, 0),
             )
             .unwrap();

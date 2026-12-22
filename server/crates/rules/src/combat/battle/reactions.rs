@@ -35,6 +35,7 @@ impl Battle {
         if has_disengaged
             || reactor.side_id() == mover.side_id()
             || reactor.conditions().is_charmed_by(mover_id)
+            || self.is_grappled_by(reactor_id, mover_id)
             || !reactor.can_take_reaction()
             || !reactor.can_see(mover, self.state.ruleset())
             || mover.has_trait(CreatureTrait::Flyby)

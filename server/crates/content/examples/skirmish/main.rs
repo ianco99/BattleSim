@@ -68,7 +68,7 @@ fn main() {
         battle
             .add_combatant(
                 SideID::new(MONSTERS),
-                monster.create_stat_block(),
+                monster.create_stat_block(&library),
                 GridBattlefield::position_of_cell(MONSTER_COLUMN, monster_row),
             )
             .expect("a battle in setup accepts combatants");

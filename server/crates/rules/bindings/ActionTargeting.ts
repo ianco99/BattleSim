@@ -2,4 +2,4 @@
 import type { AreaShape } from "./AreaShape";
 import type { CreatureType } from "./CreatureType";
 
-export type ActionTargeting = "self" | { "creatures": { count: number, can_repeat_targets: boolean, is_sight_required: boolean, creature_type: CreatureType | null, } } | { "area": { shape: AreaShape, } };
+export type ActionTargeting = "self" | { "creatures": { count: number, can_repeat_targets: boolean, is_sight_required: boolean, creature_type: CreatureType | null, } } | { "area": { shape: AreaShape, is_sparing_allies: boolean, } };

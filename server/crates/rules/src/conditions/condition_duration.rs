@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::combatants::{AbilityCheck, SavingThrow};
+use crate::combatants::{AbilityCheck, CombatantID, SavingThrow};
 use crate::conditions::{Binding, ConditionEnding};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -17,10 +17,15 @@ pub enum ConditionDuration {
         escape_check: Option<AbilityCheck>,
         binding: Binding,
     },
+    UntilEscaped {
+        #[serde(default)]
+        difficulty_class: Option<u32>,
+    },
+    UntilGrappleEnds,
 }
 
 impl ConditionDuration {
-    pub fn ending_from(&self, round_of_next_turn: u32) -> ConditionEnding {
+    pub fn ending_from(&self, round_of_next_turn: u32, source_id: CombatantID) -> ConditionEnding {
         match self {
             ConditionDuration::UntilRemoved => ConditionEnding::WhenRemoved,
             ConditionDuration::UntilEndOfNextTurn => ConditionEnding::AfterTurnInRound {
@@ -39,6 +44,12 @@ impl ConditionDuration {
             } => ConditionEnding::WhenFreed {
                 escape_check: *escape_check,
                 binding: binding.clone(),
+            },
+            ConditionDuration::UntilEscaped { difficulty_class } => ConditionEnding::WhenEscaped {
+                difficulty_class: *difficulty_class,
+            },
+            ConditionDuration::UntilGrappleEnds => ConditionEnding::WithGrapple {
+                grappler_id: source_id,
             },
         }
     }

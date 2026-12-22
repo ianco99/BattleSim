@@ -9,6 +9,7 @@ pub struct EffectContext {
     pub had_advantage: bool,
     pub is_critical_hit: bool,
     pub is_damage_halved: bool,
+    pub charged_distance_in_feet: u32,
 }
 
 impl EffectContext {
@@ -33,6 +34,7 @@ impl EffectContext {
             had_advantage: false,
             is_critical_hit: false,
             is_damage_halved: false,
+            charged_distance_in_feet: 0,
         }
     }
 

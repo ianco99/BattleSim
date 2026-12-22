@@ -39,13 +39,8 @@ impl Battle {
             _ => return spell_indices,
         };
         for (spell_index, spell) in spellcasting.spells.iter().enumerate() {
-            let has_slot: bool = spell.is_cantrip()
-                || combatant
-                    .spell_slots()
-                    .lowest_level_left_for(spell.level)
-                    .is_some();
             if spell.reaction_triggers.contains(reaction_trigger)
-                && has_slot
+                && combatant.lowest_casting_level_of(spell).is_some()
                 && self.can_cast_after_earlier_spells(combatant_id, spell)
             {
                 spell_indices.push(spell_index);

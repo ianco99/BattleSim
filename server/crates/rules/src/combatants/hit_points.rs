@@ -32,6 +32,10 @@ impl HitPoints {
         self.maximum - self.current
     }
 
+    pub fn is_bloodied(&self) -> bool {
+        self.current <= self.maximum / 2
+    }
+
     pub fn is_at_zero(&self) -> bool {
         self.current == 0
     }

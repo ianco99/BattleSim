@@ -5,9 +5,11 @@ mod bindings;
 mod concentration;
 mod conditions;
 mod creature_traits;
+mod creature_traits_with_effects;
 mod dungeon_master_commands;
 mod effects;
 mod hit_points;
+mod maneuvers;
 mod movement;
 mod reaction_spells;
 mod reactions;
@@ -40,6 +42,7 @@ impl Battle {
     const MINIMUM_SIDES: usize = 2;
     const UNKNOWN_COMBATANT_NAME: &str = "an unknown combatant";
     const UNKNOWN_ATTACK_NAME: &str = "an unknown attack";
+    const UNKNOWN_TRAIT_NAME: &str = "an unknown trait";
     const UNKNOWN_SPECIAL_ACTION_NAME: &str = "an unknown special action";
     const UNKNOWN_SPELL_NAME: &str = "an unknown spell";
 
@@ -183,6 +186,18 @@ impl Battle {
         }
     }
 
+    pub fn trait_name(&self, combatant_id: CombatantID, trait_index: usize) -> &str {
+        let combatant: &Combatant = match self.state.roster().find(combatant_id) {
+            Some(combatant) => combatant,
+            None => return Battle::UNKNOWN_TRAIT_NAME,
+        };
+
+        match combatant.stat_block().traits.get(trait_index) {
+            Some(creature_trait) => creature_trait.name(),
+            None => Battle::UNKNOWN_TRAIT_NAME,
+        }
+    }
+
     pub fn action_option_name(
         &self,
         combatant_id: CombatantID,
@@ -197,6 +212,9 @@ impl Battle {
             } => special_action_index,
             ActionOption::Spell { spell_index } => {
                 return self.spell_name(combatant_id, spell_index);
+            }
+            ActionOption::Trait { trait_index } => {
+                return self.trait_name(combatant_id, trait_index);
             }
         };
         let combatant: &Combatant = match self.state.roster().find(combatant_id) {
@@ -289,6 +307,15 @@ impl Battle {
                 target_id,
                 attack_index,
             } => self.resolve_attack(attacker_id, target_id, attack_index)?,
+            Intent::PerformManeuver {
+                combatant_id,
+                target_id,
+                maneuver,
+            } => self.resolve_maneuver(combatant_id, target_id, maneuver)?,
+            Intent::ReleaseGrapple {
+                combatant_id,
+                target_id,
+            } => self.resolve_release_grapple(combatant_id, target_id)?,
             Intent::UseSpecialAction {
                 combatant_id,
                 special_action_index,

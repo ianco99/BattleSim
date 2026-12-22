@@ -48,6 +48,7 @@ impl SpecialActionSheet {
                 SpecialActionCost::BonusAction => "bonus action",
                 SpecialActionCost::Free => "free",
                 SpecialActionCost::Legendary => "legendary action",
+                SpecialActionCost::PartOfMultiattack { .. } => "part of the multiattack",
             }),
             targeting: special_action.targeting,
             range_in_feet: special_action.range_in_feet,

@@ -78,7 +78,7 @@ impl<'battle> SpecialActionAdvisor<'battle> {
                 can_repeat_targets,
                 ..
             } => self.creature_aims(&candidates, count, can_repeat_targets),
-            ActionTargeting::Area { shape } => {
+            ActionTargeting::Area { shape, .. } => {
                 if shape.starts_at_its_user() && !shape.has_direction() {
                     return vec![ActionAim::Oneself];
                 }

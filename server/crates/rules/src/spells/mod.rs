@@ -1,4 +1,5 @@
 mod concentration;
+mod innate_casting;
 mod spell;
 mod spell_attack_kind;
 mod spell_cast_this_turn;
@@ -9,6 +10,7 @@ mod spell_slots;
 mod spellcasting;
 
 pub use concentration::Concentration;
+pub use innate_casting::InnateCasting;
 pub use spell::Spell;
 pub use spell_attack_kind::SpellAttackKind;
 pub use spell_cast_this_turn::SpellCastThisTurn;

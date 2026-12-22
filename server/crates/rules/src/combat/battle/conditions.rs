@@ -29,7 +29,12 @@ impl Battle {
             self.state.roster().require(cause_id)?;
         }
 
-        self.apply_condition(combatant_id, condition, &ConditionDuration::UntilRemoved);
+        self.apply_condition(
+            combatant_id,
+            condition,
+            &ConditionDuration::UntilRemoved,
+            combatant_id,
+        );
         self.settle_consequences();
         Ok(())
     }
@@ -81,6 +86,25 @@ impl Battle {
             condition,
             is_kept_up_by_an_effect,
         });
+        if let Condition::Grappled { grappler_id } = condition {
+            self.end_conditions_held_by_the_grapple_of(combatant_id, grappler_id);
+        }
+    }
+
+    fn end_conditions_held_by_the_grapple_of(
+        &mut self,
+        combatant_id: CombatantID,
+        grappler_id: CombatantID,
+    ) {
+        let active_conditions: Vec<ActiveCondition> = self.state.roster()[combatant_id]
+            .conditions()
+            .all()
+            .to_vec();
+        for active_condition in active_conditions {
+            if active_condition.ending().grappler_id() == Some(grappler_id) {
+                self.end_condition(combatant_id, active_condition.condition());
+            }
+        }
     }
 
     //TODO: A speed change during a turn should change the movement left in that turn
@@ -166,6 +190,7 @@ impl Battle {
         combatant_id: CombatantID,
         condition: Condition,
         duration: &ConditionDuration,
+        source_id: CombatantID,
     ) {
         if self.state.roster()[combatant_id]
             .conditions()
@@ -181,13 +206,14 @@ impl Battle {
         self.record(BattleEvent::ConditionApplied {
             combatant_id,
             condition,
-            ending: duration.ending_from(round_of_next_turn),
+            ending: duration.ending_from(round_of_next_turn, source_id),
         });
         if condition == Condition::Unconscious {
             self.apply_condition(
                 combatant_id,
                 Condition::Prone,
                 &ConditionDuration::UntilRemoved,
+                source_id,
             );
         }
     }
@@ -216,14 +242,18 @@ impl Battle {
         }
     }
 
-    pub(super) fn release_grapples_of_the_incapacitated(&mut self) {
+    pub(super) fn release_lost_grapples(&mut self) {
         let mut released_grapples: Vec<(CombatantID, Condition)> = Vec::new();
         for combatant in self.state.roster().combatants() {
             for active_condition in combatant.conditions().all() {
-                if let Condition::Grappled { grappler_id } = active_condition.condition()
-                    && !self.state.roster()[grappler_id].can_act()
-                {
-                    released_grapples.push((combatant.id(), active_condition.condition()));
+                if let Condition::Grappled { grappler_id } = active_condition.condition() {
+                    let grappler: &Combatant = &self.state.roster()[grappler_id];
+                    let is_out_of_reach: bool = active_condition.ending().has_escape_check()
+                        && self.state.distance_between(grappler_id, combatant.id())
+                            > grappler.longest_reach_in_feet();
+                    if !grappler.can_act() || is_out_of_reach {
+                        released_grapples.push((combatant.id(), active_condition.condition()));
+                    }
                 }
             }
         }

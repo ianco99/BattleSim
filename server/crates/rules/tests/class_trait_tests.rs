@@ -160,6 +160,7 @@ fn blast(difficulty_class: u32) -> SpecialActionBuilder {
     SpecialActionBuilder::new("Blast")
         .targeting(ActionTargeting::Area {
             shape: AreaShape::Emanation { radius_in_feet: 10 },
+            is_sparing_allies: false,
         })
         .effect(Effect::RequireSavingThrow {
             saving_throw: SavingThrow {

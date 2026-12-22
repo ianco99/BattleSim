@@ -83,14 +83,14 @@ impl<'battle> AutomaticController<'battle> {
         let mut intents: Vec<Intent> = Vec::new();
         for active_condition in combatant.conditions().all() {
             let condition: Condition = active_condition.condition();
-            if active_condition.ending().binding().is_none() {
-                continue;
-            }
-            if active_condition.ending().escape_check().is_some() {
+            if active_condition.ending().has_escape_check() {
                 intents.push(Intent::BreakFree {
                     combatant_id: combatant.id(),
                     condition,
                 });
+            }
+            if active_condition.ending().binding().is_none() {
+                continue;
             }
             for (attack_index, _) in combatant.stat_block().attacks.iter().enumerate() {
                 intents.push(Intent::AttackBinding {
