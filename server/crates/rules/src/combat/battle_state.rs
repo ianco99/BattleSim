@@ -1,0 +1,316 @@
+use crate::battlefields::{Battlefield, Position};
+use crate::combat::{
+    BattleEvent, BattlePhase, CombatantRoster, InterruptedMove, RuleViolation, TurnState,
+    TurnTracker,
+};
+use crate::combatants::{Combatant, CombatantID};
+use crate::ruleset::Ruleset;
+
+pub struct BattleState {
+    ruleset: Ruleset,
+    battlefield: Box<dyn Battlefield>,
+    phase: BattlePhase,
+    roster: CombatantRoster,
+    turn_tracker: TurnTracker,
+    interrupted_move: Option<InterruptedMove>,
+}
+
+impl BattleState {
+    pub fn new(ruleset: Ruleset, battlefield: Box<dyn Battlefield>) -> BattleState {
+        BattleState {
+            ruleset,
+            battlefield,
+            phase: BattlePhase::Setup,
+            roster: CombatantRoster::new(),
+            turn_tracker: TurnTracker::new(),
+            interrupted_move: None,
+        }
+    }
+
+    pub fn ruleset(&self) -> Ruleset {
+        self.ruleset
+    }
+
+    pub fn battlefield(&self) -> &dyn Battlefield {
+        self.battlefield.as_ref()
+    }
+
+    pub fn phase(&self) -> BattlePhase {
+        self.phase
+    }
+
+    pub fn roster(&self) -> &CombatantRoster {
+        &self.roster
+    }
+
+    pub fn turn_tracker(&self) -> &TurnTracker {
+        &self.turn_tracker
+    }
+
+    pub fn interrupted_move(&self) -> Option<&InterruptedMove> {
+        self.interrupted_move.as_ref()
+    }
+
+    pub fn is_in_progress(&self) -> bool {
+        self.phase == BattlePhase::InProgress
+    }
+
+    pub fn is_move_interrupted(&self, combatant_id: CombatantID) -> bool {
+        match &self.interrupted_move {
+            Some(interrupted_move) => interrupted_move.combatant_id() == combatant_id,
+            None => false,
+        }
+    }
+
+    pub fn distance_between(
+        &self,
+        combatant_id: CombatantID,
+        other_combatant_id: CombatantID,
+    ) -> u32 {
+        self.battlefield.distance_in_feet(
+            self.roster[combatant_id].position(),
+            self.roster[other_combatant_id].position(),
+        )
+    }
+
+    pub fn has_conscious_enemy_within(
+        &self,
+        combatant_id: CombatantID,
+        distance_in_feet: u32,
+    ) -> bool {
+        let combatant: &Combatant = &self.roster[combatant_id];
+        for other_combatant in self.roster.combatants() {
+            let is_conscious_enemy: bool =
+                other_combatant.side_id() != combatant.side_id() && other_combatant.is_conscious();
+            if is_conscious_enemy
+                && self.distance_between(combatant_id, other_combatant.id()) <= distance_in_feet
+            {
+                return true;
+            }
+        }
+        false
+    }
+
+    pub fn check_space_is_free(
+        &self,
+        position: Position,
+        moving_combatant_id: Option<CombatantID>,
+    ) -> Result<(), RuleViolation> {
+        self.battlefield.check_position(position)?;
+
+        for combatant in self.roster.combatants() {
+            if Some(combatant.id()) == moving_combatant_id {
+                continue;
+            }
+
+            if combatant.occupies_space_at(position, self.battlefield.as_ref()) {
+                return Err(RuleViolation::SpaceIsOccupied {
+                    position,
+                    occupant_id: combatant.id(),
+                });
+            }
+        }
+
+        Ok(())
+    }
+
+    pub fn require_in_progress(&self) -> Result<(), RuleViolation> {
+        match self.phase {
+            BattlePhase::Setup => Err(RuleViolation::BattleNotStarted),
+            BattlePhase::Ended { .. } => Err(RuleViolation::BattleIsOver),
+            BattlePhase::InProgress => Ok(()),
+        }
+    }
+
+    pub fn require_turn_of(&self, combatant_id: CombatantID) -> Result<TurnState, RuleViolation> {
+        self.require_in_progress()?;
+        self.roster.require(combatant_id)?;
+
+        let active_turn: TurnState = match self.turn_tracker.find_active_turn(combatant_id) {
+            Some(active_turn) => active_turn,
+            None => return Err(RuleViolation::NotThisCombatantsTurn { combatant_id }),
+        };
+
+        if let Some(interrupted_move) = &self.interrupted_move
+            && let Some(offer) = interrupted_move.offers().first()
+        {
+            return Err(RuleViolation::WaitingForReaction {
+                reactor_id: offer.reactor_id(),
+            });
+        }
+
+        Ok(active_turn)
+    }
+
+    pub fn apply(&mut self, event: &BattleEvent) {
+        match event {
+            BattleEvent::CombatantJoined {
+                combatant_id,
+                side_id,
+                stat_block,
+                position,
+            } => {
+                self.roster.add(Combatant::new(
+                    *combatant_id,
+                    *side_id,
+                    stat_block.clone(),
+                    *position,
+                ));
+            }
+            BattleEvent::CombatantPlaced {
+                combatant_id,
+                position,
+            } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_position(*position);
+                }
+            }
+            BattleEvent::InitiativeRolled {
+                combatant_id,
+                initiative_total,
+                ..
+            } => {
+                self.turn_tracker
+                    .set_initiative_total(*combatant_id, *initiative_total);
+            }
+            BattleEvent::TurnOrderSet {
+                turn_order,
+                current_slot_index,
+            } => {
+                self.turn_tracker
+                    .set_turn_order(turn_order.clone(), *current_slot_index);
+            }
+            BattleEvent::RoundStarted { round } => {
+                self.turn_tracker.start_round(*round);
+                self.phase = BattlePhase::InProgress;
+            }
+            BattleEvent::TurnSlotStarted { slot_index, .. } => {
+                self.turn_tracker.start_slot(*slot_index);
+            }
+            BattleEvent::TurnStarted {
+                combatant_id,
+                movement_in_feet,
+            } => {
+                self.turn_tracker
+                    .start_turn(*combatant_id, *movement_in_feet);
+            }
+            BattleEvent::ActionUsed { combatant_id } => {
+                if let Some(active_turn) = self.turn_tracker.find_active_turn_mut(*combatant_id) {
+                    active_turn.mark_action_used();
+                }
+            }
+            BattleEvent::BonusActionUsed { combatant_id } => {
+                if let Some(active_turn) = self.turn_tracker.find_active_turn_mut(*combatant_id) {
+                    active_turn.mark_bonus_action_used();
+                }
+            }
+            BattleEvent::ReactionUsed { combatant_id } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_has_used_reaction(true);
+                }
+                if let Some(interrupted_move) = &mut self.interrupted_move {
+                    interrupted_move.remove_offer_to(*combatant_id);
+                }
+            }
+            BattleEvent::ReactionDeclined { combatant_id }
+            | BattleEvent::ReactionOfferWithdrawn { combatant_id } => {
+                if let Some(interrupted_move) = &mut self.interrupted_move {
+                    interrupted_move.remove_offer_to(*combatant_id);
+                }
+            }
+            BattleEvent::ReactionRegained { combatant_id } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_has_used_reaction(false);
+                }
+            }
+            BattleEvent::CombatantMoved {
+                combatant_id,
+                destination,
+                remaining_movement_in_feet,
+                ..
+            } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_position(*destination);
+                }
+                if let Some(active_turn) = self.turn_tracker.find_active_turn_mut(*combatant_id) {
+                    active_turn.set_remaining_movement(*remaining_movement_in_feet);
+                }
+            }
+            BattleEvent::MoveInterrupted {
+                combatant_id,
+                remaining_steps,
+                offers,
+            } => {
+                self.interrupted_move = Some(InterruptedMove::new(
+                    *combatant_id,
+                    remaining_steps.clone(),
+                    offers.clone(),
+                ));
+            }
+            BattleEvent::MoveResumed { .. } | BattleEvent::MoveStopped { .. } => {
+                self.interrupted_move = None;
+            }
+            BattleEvent::Disengaged { combatant_id } => {
+                if let Some(active_turn) = self.turn_tracker.find_active_turn_mut(*combatant_id) {
+                    active_turn.mark_disengaged();
+                }
+            }
+            BattleEvent::Dashed {
+                combatant_id,
+                remaining_movement_in_feet,
+                ..
+            } => {
+                if let Some(active_turn) = self.turn_tracker.find_active_turn_mut(*combatant_id) {
+                    active_turn.set_remaining_movement(*remaining_movement_in_feet);
+                }
+            }
+            BattleEvent::AttackRolled { .. } => {}
+            BattleEvent::DamageDealt {
+                target_id,
+                remaining_hit_points,
+                ..
+            } => {
+                if let Some(target) = self.roster.find_mut(*target_id) {
+                    target.set_current_hit_points(*remaining_hit_points);
+                }
+            }
+            BattleEvent::HitPointsRestored {
+                combatant_id,
+                remaining_hit_points,
+                ..
+            } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_current_hit_points(*remaining_hit_points);
+                }
+            }
+            BattleEvent::DeathSavingThrowRolled { .. } => {}
+            BattleEvent::LifeStateChanged {
+                combatant_id,
+                life_state,
+            } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_life_state(*life_state);
+                }
+            }
+            BattleEvent::AttackBonusChanged {
+                combatant_id,
+                attack_index,
+                attack_bonus,
+            } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.set_attack_bonus(*attack_index, *attack_bonus);
+                }
+            }
+            BattleEvent::TurnEnded { combatant_id } => {
+                self.turn_tracker.end_turn(*combatant_id);
+            }
+            BattleEvent::BattleEnded { winning_side_id } => {
+                self.phase = BattlePhase::Ended {
+                    winning_side_id: *winning_side_id,
+                };
+                self.turn_tracker.end_every_turn();
+                self.interrupted_move = None;
+            }
+        }
+    }
+}

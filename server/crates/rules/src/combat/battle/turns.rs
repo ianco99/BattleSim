@@ -1,0 +1,127 @@
+use std::collections::BTreeSet;
+
+use crate::combat::{Battle, BattleEvent, RuleViolation, TurnTracker};
+use crate::combatants::{Combatant, CombatantID, LifeState, SideID};
+
+impl Battle {
+    pub(super) fn resolve_end_turn(
+        &mut self,
+        combatant_id: CombatantID,
+    ) -> Result<(), RuleViolation> {
+        self.state.require_turn_of(combatant_id)?;
+
+        self.record(BattleEvent::TurnEnded { combatant_id });
+        if self.state.turn_tracker().active_turns().is_empty() {
+            self.advance_to_next_turn_slot();
+        }
+        Ok(())
+    }
+
+    pub(super) fn settle_after_hit_point_changes(&mut self) {
+        if !self.state.is_in_progress() {
+            return;
+        }
+
+        self.end_battle_if_one_side_remains();
+        if !self.state.is_in_progress() {
+            return;
+        }
+
+        self.settle_interrupted_move();
+
+        let mut combatant_ids_that_can_no_longer_act: Vec<CombatantID> = Vec::new();
+        for active_turn in self.state.turn_tracker().active_turns() {
+            if !self.state.roster().is_conscious(active_turn.combatant_id()) {
+                combatant_ids_that_can_no_longer_act.push(active_turn.combatant_id());
+            }
+        }
+
+        if combatant_ids_that_can_no_longer_act.is_empty() {
+            return;
+        }
+
+        for combatant_id in combatant_ids_that_can_no_longer_act {
+            self.record(BattleEvent::TurnEnded { combatant_id });
+        }
+
+        if self.state.turn_tracker().active_turns().is_empty() {
+            self.advance_to_next_turn_slot();
+        }
+    }
+
+    fn end_battle_if_one_side_remains(&mut self) {
+        let sides_still_standing: BTreeSet<SideID> =
+            self.state.roster().sides_with_conscious_combatants();
+        if sides_still_standing.len() >= Battle::MINIMUM_SIDES {
+            return;
+        }
+
+        let winning_side_id: Option<SideID> = sides_still_standing.first().copied();
+        self.record(BattleEvent::BattleEnded { winning_side_id });
+    }
+
+    fn advance_to_next_turn_slot(&mut self) {
+        let slot_count: usize = self.state.turn_tracker().turn_order().len();
+
+        for _ in 0..=slot_count {
+            let mut next_slot_index: usize = self.state.turn_tracker().current_slot_index() + 1;
+            if next_slot_index >= slot_count {
+                next_slot_index = TurnTracker::FIRST_SLOT_INDEX;
+                self.record(BattleEvent::RoundStarted {
+                    round: self.state.turn_tracker().round() + 1,
+                });
+            }
+
+            self.begin_turn_slot(next_slot_index);
+            if !self.state.turn_tracker().active_turns().is_empty() || !self.state.is_in_progress()
+            {
+                return;
+            }
+        }
+    }
+
+    pub(super) fn begin_turn_slot(&mut self, slot_index: usize) {
+        let combatant_ids: Vec<CombatantID> = self.state.turn_tracker().turn_order()[slot_index]
+            .combatant_ids()
+            .to_vec();
+        self.record(BattleEvent::TurnSlotStarted {
+            slot_index,
+            combatant_ids: combatant_ids.clone(),
+        });
+
+        for combatant_id in combatant_ids {
+            self.begin_turn(combatant_id);
+        }
+    }
+
+    pub(super) fn begin_turn(&mut self, combatant_id: CombatantID) {
+        let combatant: &Combatant = match self.state.roster().find(combatant_id) {
+            Some(combatant) => combatant,
+            None => return,
+        };
+        let life_state: LifeState = combatant.life_state();
+        let movement_in_feet: u32 = combatant.speed_in_feet();
+
+        if combatant.has_used_reaction() && life_state != LifeState::Dead {
+            self.record(BattleEvent::ReactionRegained { combatant_id });
+        }
+
+        match life_state {
+            LifeState::Conscious => self.record(BattleEvent::TurnStarted {
+                combatant_id,
+                movement_in_feet,
+            }),
+            LifeState::Dying { .. } => {
+                self.record(BattleEvent::TurnStarted {
+                    combatant_id,
+                    movement_in_feet,
+                });
+                self.resolve_death_saving_throw(combatant_id);
+                if !self.state.roster().is_conscious(combatant_id) {
+                    self.record(BattleEvent::TurnEnded { combatant_id });
+                }
+            }
+            LifeState::Stable | LifeState::Dead => {}
+        }
+    }
+}

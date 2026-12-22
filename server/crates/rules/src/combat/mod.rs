@@ -1,6 +1,8 @@
 mod battle;
 mod battle_event;
 mod battle_phase;
+mod battle_state;
+mod combatant_roster;
 mod dungeon_master_command;
 mod initiative_entry;
 mod intent;
@@ -11,10 +13,13 @@ mod planned_move;
 mod rule_violation;
 mod turn_slot;
 mod turn_state;
+mod turn_tracker;
 
 pub use battle::Battle;
 pub use battle_event::BattleEvent;
 pub use battle_phase::BattlePhase;
+pub(crate) use battle_state::BattleState;
+pub(crate) use combatant_roster::CombatantRoster;
 pub use dungeon_master_command::DungeonMasterCommand;
 pub(crate) use initiative_entry::InitiativeEntry;
 pub use intent::Intent;
@@ -25,3 +30,4 @@ pub use planned_move::PlannedMove;
 pub use rule_violation::RuleViolation;
 pub use turn_slot::TurnSlot;
 pub use turn_state::TurnState;
+pub(crate) use turn_tracker::TurnTracker;
