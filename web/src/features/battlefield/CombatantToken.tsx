@@ -13,11 +13,14 @@ export interface CombatantTokenProperties {
     onPointerDown: (event: PointerEvent<SVGGElement>) => void;
 }
 
-const tokenRadiusInFeet: number = 2.2;
-const healthBarWidthInFeet: number = 4;
+const gapToEdgeInFeet: number = 0.3;
+const healthBarWidthPerRadius: number = 1.8;
+const mediumSpaceSideInFeet: number = 5;
 
 export function CombatantToken(properties: CombatantTokenProperties): ReactElement {
     const combatant: CombatantView = properties.combatant;
+    const tokenRadiusInFeet: number = combatant.space_side_in_feet / 2 - gapToEdgeInFeet;
+    const healthBarWidthInFeet: number = tokenRadiusInFeet * healthBarWidthPerRadius;
     const classNames: string[] = ["token", `side-${Math.min(combatant.side_id, 3)}`];
     if (properties.isSelected)
         classNames.push("is-selected");
@@ -44,7 +47,11 @@ export function CombatantToken(properties: CombatantTokenProperties): ReactEleme
             </title>
             <circle className="token-ring" r={tokenRadiusInFeet + 0.35} />
             <circle className="token-body" r={tokenRadiusInFeet} />
-            <text className="token-initials" dy="0.35em">
+            <text
+                className="token-initials"
+                dy="0.35em"
+                transform={`scale(${combatant.space_side_in_feet / mediumSpaceSideInFeet})`}
+            >
                 {combatant.life_state === "dead" ? "✕" : TableModel.initialsOf(combatant.name)}
             </text>
             <rect

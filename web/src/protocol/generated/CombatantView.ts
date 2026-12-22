@@ -9,4 +9,4 @@ import type { Position } from "./Position";
 import type { PrivateView } from "./PrivateView";
 import type { SideID } from "./SideID";
 
-export type CombatantView = { id: CombatantID, name: string, side_id: SideID, size: CreatureSize, position: Position, life_state: LifeState, health: HealthView, controller: CombatantController, is_concealed: boolean, is_hiding: boolean, is_dodging: boolean, conditions: Array<ConditionView>, active_effects: Array<string>, initiative_total: number | null, private: PrivateView | null, };
+export type CombatantView = { id: CombatantID, name: string, side_id: SideID, size: CreatureSize, space_side_in_feet: number, position: Position, life_state: LifeState, health: HealthView, controller: CombatantController, is_concealed: boolean, is_hiding: boolean, is_dodging: boolean, conditions: Array<ConditionView>, active_effects: Array<string>, initiative_total: number | null, private: PrivateView | null, };

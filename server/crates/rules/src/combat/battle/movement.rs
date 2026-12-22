@@ -42,8 +42,10 @@ impl Battle {
             self.state.battlefield(),
             self.state.ruleset(),
         )?;
-        self.state
-            .check_space_is_free(planned_move.destination(), Some(combatant_id))?;
+        self.state.check_space_is_free(
+            mover.space_at(planned_move.destination()),
+            Some(combatant_id),
+        )?;
 
         if planned_move.movement_cost_in_feet() > available_movement_in_feet {
             return Err(RuleViolation::NotEnoughMovement {
@@ -266,7 +268,7 @@ impl Battle {
         match steps.last() {
             Some(last_step) => self
                 .state
-                .check_space_is_free(last_step.position(), Some(combatant_id))
+                .check_space_is_free(mover.space_at(last_step.position()), Some(combatant_id))
                 .is_ok(),
             None => true,
         }

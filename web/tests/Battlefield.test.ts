@@ -11,8 +11,21 @@ const sketch: BattlefieldGeometry = new BattlefieldGeometry({ sketch: { width_in
 
 describe("BattlefieldGeometry", () => {
     test("snaps to the square under the pointer on a grid", () => {
-        expect(grid.spaceAt(new MapVector(12.4, 9.9))).toEqual({ x_in_feet: 10, y_in_feet: 5 });
-        expect(grid.middleOf({ x_in_feet: 10, y_in_feet: 5 })).toEqual(new MapVector(12.5, 7.5));
+        expect(grid.spaceAt(new MapVector(12.4, 9.9), 5)).toEqual({ x_in_feet: 10, y_in_feet: 5 });
+        expect(grid.middleOf({ x_in_feet: 10, y_in_feet: 5 }, 5)).toEqual(new MapVector(12.5, 7.5));
+    });
+
+    test("keeps a large token centered on the pointer and inside the grid", () => {
+        expect(grid.spaceAt(new MapVector(21, 21), 10)).toEqual({ x_in_feet: 15, y_in_feet: 15 });
+        expect(grid.spaceAt(new MapVector(500, 500), 15)).toEqual({ x_in_feet: 85, y_in_feet: 35 });
+        expect(grid.middleOf({ x_in_feet: 15, y_in_feet: 15 }, 10)).toEqual(new MapVector(20, 20));
+    });
+
+    test("starts directed areas in the nearest square of a large creature", () => {
+        const position = { x_in_feet: 20, y_in_feet: 20 };
+        expect(grid.pointInSpaceNearestTo(new MapVector(60, 27), position, 15)).toEqual(new MapVector(32.5, 27.5));
+        expect(grid.pointInSpaceNearestTo(new MapVector(0, 0), position, 15)).toEqual(new MapVector(22.5, 22.5));
+        expect(sketch.pointInSpaceNearestTo(new MapVector(90, 20), position, 5)).toEqual(new MapVector(20, 20));
     });
 
     test("snaps areas to the nearest corner on a grid", () => {
@@ -20,13 +33,13 @@ describe("BattlefieldGeometry", () => {
     });
 
     test("uses whole feet on a sketch", () => {
-        expect(sketch.spaceAt(new MapVector(12.4, 9.9))).toEqual({ x_in_feet: 12, y_in_feet: 10 });
-        expect(sketch.middleOf({ x_in_feet: 12, y_in_feet: 10 })).toEqual(new MapVector(12, 10));
+        expect(sketch.spaceAt(new MapVector(12.4, 9.9), 5)).toEqual({ x_in_feet: 12, y_in_feet: 10 });
+        expect(sketch.middleOf({ x_in_feet: 12, y_in_feet: 10 }, 5)).toEqual(new MapVector(12, 10));
     });
 
     test("never leaves the battlefield", () => {
-        expect(grid.spaceAt(new MapVector(500, -20))).toEqual({ x_in_feet: 95, y_in_feet: 0 });
-        expect(sketch.spaceAt(new MapVector(500, 500))).toEqual({ x_in_feet: 90, y_in_feet: 60 });
+        expect(grid.spaceAt(new MapVector(500, -20), 5)).toEqual({ x_in_feet: 95, y_in_feet: 0 });
+        expect(sketch.spaceAt(new MapVector(500, 500), 5)).toEqual({ x_in_feet: 90, y_in_feet: 60 });
     });
 });
 
@@ -95,6 +108,7 @@ describe("AreaOutline", () => {
         const path: string = new AreaOutline({ cone: { length_in_feet: 20 } }).pathFrom(
             new MapVector(0, 0),
             new MapVector(50, 0),
+            0,
         );
         expect(path).toBe("M 0 0 L 20 10 L 20 -10 Z");
     });
@@ -103,6 +117,7 @@ describe("AreaOutline", () => {
         const path: string = new AreaOutline({ line: { length_in_feet: 30, width_in_feet: 4 } }).pathFrom(
             new MapVector(5, 5),
             new MapVector(5, 50),
+            0,
         );
         expect(path).toBe("M 3 5 L 3 35 L 7 35 L 7 5 Z");
     });

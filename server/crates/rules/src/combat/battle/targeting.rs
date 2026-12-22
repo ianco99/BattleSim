@@ -1,5 +1,5 @@
 use crate::actions::{ActionAim, ActionTargeting};
-use crate::battlefields::{AreaOfEffect, AreaShape, MapPoint, Position};
+use crate::battlefields::{AreaOfEffect, AreaShape, MapPoint, OccupiedSpace, Position};
 use crate::combat::{Battle, RuleViolation, TargetSearch};
 use crate::combatants::{Combatant, CombatantID, CreatureType, LifeState};
 
@@ -153,7 +153,7 @@ impl Battle {
         let distance_in_feet: u32 = self
             .state
             .battlefield()
-            .distance_to_point_in_feet(self.state.roster()[combatant_id].position(), point);
+            .distance_to_point_in_feet(self.state.roster()[combatant_id].space(), point);
         if distance_in_feet > range_in_feet {
             return Err(RuleViolation::PointBeyondRange {
                 point,
@@ -171,26 +171,29 @@ impl Battle {
         toward: Position,
     ) -> Result<AreaOfEffect, RuleViolation> {
         self.state.battlefield().check_position(toward)?;
-        let own_position: Position = self.state.roster()[combatant_id].position();
-        if toward == own_position {
+        let own_space: OccupiedSpace = self.state.roster()[combatant_id].space();
+        let aimed_point: MapPoint = self.state.battlefield().middle_of_space(toward);
+        let nearest_own_point: MapPoint = self
+            .state
+            .battlefield()
+            .point_nearest_to(own_space, aimed_point);
+        if nearest_own_point == aimed_point {
             return Err(RuleViolation::AimedAtOwnSpace { combatant_id });
         }
-        Ok(AreaOfEffect::new(
-            shape,
-            self.state.battlefield().middle_of_space(own_position),
-            self.state.battlefield().middle_of_space(toward),
-        ))
+        Ok(AreaOfEffect::new(shape, nearest_own_point, aimed_point))
     }
 
     fn combatant_ids_in(&self, area_of_effect: AreaOfEffect) -> Vec<CombatantID> {
         let mut combatant_ids: Vec<CombatantID> = Vec::new();
         for combatant in self.state.roster().combatants() {
-            let middle_of_space: MapPoint = self
-                .state
-                .battlefield()
-                .middle_of_space(combatant.position());
-            if combatant.life_state() != LifeState::Dead && area_of_effect.covers(middle_of_space) {
-                combatant_ids.push(combatant.id());
+            if combatant.life_state() == LifeState::Dead {
+                continue;
+            }
+            for point in self.state.battlefield().points_in_space(combatant.space()) {
+                if area_of_effect.covers(point) {
+                    combatant_ids.push(combatant.id());
+                    break;
+                }
             }
         }
         combatant_ids

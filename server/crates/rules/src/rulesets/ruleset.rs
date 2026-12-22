@@ -10,6 +10,8 @@ pub trait Ruleset: Send + Sync {
 
     fn can_move_through_incapacitated_enemies(&self) -> bool;
 
+    fn is_movement_hindered_by_tiny_creatures(&self) -> bool;
+
     fn can_drop_prone_without_speed(&self) -> bool;
 
     fn can_move_while_stunned(&self) -> bool;

@@ -143,7 +143,7 @@ export function BattlefieldView(): ReactElement {
             setCalibrationBox(null);
             setGesture({ kind: "box", firstCorner: point });
         } else if (tool.kind === "move") {
-            const destination: Position = geometry.spaceAt(point);
+            const destination: Position = geometry.spaceAt(point, spaceSideOf(tool.combatantID));
             if (event.shiftKey)
                 toolStore.addWaypoint(tool, destination);
             else
@@ -168,7 +168,7 @@ export function BattlefieldView(): ReactElement {
         if (gesture?.kind === "stroke")
             extendStroke(gesture.points, strokePointAt(point));
         else if (tool.kind === "move" && hasChangedSpace(previousPointer, point))
-            toolStore.previewMove(tool, geometry.spaceAt(point));
+            toolStore.previewMove(tool, geometry.spaceAt(point, spaceSideOf(tool.combatantID)));
         else if (tool.kind === "aim" && hasChangedSpace(previousPointer, point)) {
             const aim: ActionAim | null = AimPlanner.aimAt(tool, geometry, point);
             if (aim !== null)
@@ -179,8 +179,12 @@ export function BattlefieldView(): ReactElement {
     function hasChangedSpace(previousPoint: MapVector | null, point: MapVector): boolean {
         if (previousPoint === null)
             return true;
+        const cellSize: number = BattlefieldGeometry.cellSizeInFeet;
         return (
-            !BattlefieldGeometry.isSamePosition(geometry.spaceAt(previousPoint), geometry.spaceAt(point)) ||
+            !BattlefieldGeometry.isSamePosition(
+                geometry.spaceAt(previousPoint, cellSize),
+                geometry.spaceAt(point, cellSize),
+            ) ||
             !BattlefieldGeometry.isSamePosition(geometry.areaPointAt(previousPoint), geometry.areaPointAt(point))
         );
     }
@@ -225,7 +229,7 @@ export function BattlefieldView(): ReactElement {
     }
 
     function dropToken(combatantID: number, startPosition: Position, point: MapVector): void {
-        const position: Position = geometry.spaceAt(point);
+        const position: Position = geometry.spaceAt(point, spaceSideOf(combatantID));
         if (BattlefieldGeometry.isSamePosition(position, startPosition))
             return;
         const isMovingOnItsTurn: boolean = model.activeTurnOf(combatantID) !== null;
@@ -249,9 +253,14 @@ export function BattlefieldView(): ReactElement {
 
     function middleOf(combatant: CombatantView): MapVector {
         const isDragged: boolean = gesture?.kind === "token" && gesture.combatantID === combatant.id;
+        const spaceSide: number = combatant.space_side_in_feet;
         return isDragged && pointer !== null
-            ? geometry.middleOf(geometry.spaceAt(pointer))
-            : geometry.middleOf(combatant.position);
+            ? geometry.middleOf(geometry.spaceAt(pointer, spaceSide), spaceSide)
+            : geometry.middleOf(combatant.position, spaceSide);
+    }
+
+    function spaceSideOf(combatantID: number): number {
+        return model.combatant(combatantID)?.space_side_in_feet ?? BattlefieldGeometry.cellSizeInFeet;
     }
 
     function zoomBy(factor: number): void {
@@ -337,7 +346,7 @@ export function BattlefieldView(): ReactElement {
                     <MovementLayer
                         combatant={toolCombatant}
                         waypoints={tool.waypoints}
-                        destination={pointer === null ? null : geometry.spaceAt(pointer)}
+                        destination={pointer === null ? null : geometry.spaceAt(pointer, toolCombatant.space_side_in_feet)}
                         geometry={geometry}
                         preview={preview}
                     />
@@ -346,7 +355,7 @@ export function BattlefieldView(): ReactElement {
                     <MovementLayer
                         combatant={draggedCombatant}
                         waypoints={[]}
-                        destination={geometry.spaceAt(pointer)}
+                        destination={geometry.spaceAt(pointer, draggedCombatant.space_side_in_feet)}
                         geometry={geometry}
                         preview={null}
                     />

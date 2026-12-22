@@ -2,7 +2,7 @@ import type { ActionAim } from "../../protocol/generated/ActionAim";
 import type { AreaShape } from "../../protocol/generated/AreaShape";
 import type { AimTool, MoveTool } from "../room/TableTool";
 import { AreaOutline } from "./AreaOutline";
-import type { BattlefieldGeometry } from "./BattlefieldGeometry";
+import { BattlefieldGeometry } from "./BattlefieldGeometry";
 import type { MapVector } from "./MapVector";
 
 export class AimPlanner {
@@ -31,6 +31,6 @@ export class AimPlanner {
             return { point: { center: geometry.areaPointAt(point) } };
         if (!AreaOutline.hasDirection(shape))
             return "oneself";
-        return { direction: { toward: geometry.spaceAt(point) } };
+        return { direction: { toward: geometry.spaceAt(point, BattlefieldGeometry.cellSizeInFeet) } };
     }
 }

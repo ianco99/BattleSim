@@ -1,5 +1,5 @@
 use crate::attacks::{DamageAdjustment, DamagePart, DamageType, Multiattack};
-use crate::battlefields::Position;
+use crate::battlefields::OccupiedSpace;
 use crate::combat::{Battle, BattleEvent};
 use crate::combatants::{
     Ability, Combatant, CombatantID, CreatureTrait, HitPoints, LifeState, SavingThrow,
@@ -165,20 +165,23 @@ impl Battle {
     }
 
     fn push(&mut self, combatant_id: CombatantID, pusher_id: CombatantID, distance_in_feet: u32) {
-        let pusher_position: Position = self.state.roster()[pusher_id].position();
-        let start: Position = self.state.roster()[combatant_id].position();
-        let mut destination: Position = start;
+        let pusher_space: OccupiedSpace = self.state.roster()[pusher_id].space();
+        let start: OccupiedSpace = self.state.roster()[combatant_id].space();
+        let mut destination: OccupiedSpace = start;
         for _ in 0..distance_in_feet / Battle::PUSH_STEP_IN_FEET {
-            let next_position: Position =
-                destination.pushed_away_from(pusher_position, Battle::PUSH_STEP_IN_FEET);
+            let next_space: OccupiedSpace = destination.moved_to(
+                self.state
+                    .battlefield()
+                    .step_away_from(pusher_space, destination),
+            );
             if self
                 .state
-                .check_space_is_free(next_position, Some(combatant_id))
+                .check_space_is_free(next_space, Some(combatant_id))
                 .is_err()
             {
                 break;
             }
-            destination = next_position;
+            destination = next_space;
         }
         if destination == start {
             return;
@@ -189,7 +192,7 @@ impl Battle {
         }
         self.record(BattleEvent::CombatantPushed {
             combatant_id,
-            destination,
+            destination: destination.position(),
         });
     }
 

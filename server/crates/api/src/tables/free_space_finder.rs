@@ -1,6 +1,6 @@
-use rules::battlefields::Position;
+use rules::battlefields::{OccupiedSpace, Position};
 use rules::combat::Battle;
-use rules::combatants::{CombatantID, SideID};
+use rules::combatants::{CombatantID, CreatureSize, SideID};
 
 use crate::tables::{BattlefieldSettings, TableSettings};
 
@@ -21,7 +21,7 @@ impl<'table> FreeSpaceFinder<'table> {
         }
     }
 
-    pub fn find_starting_spots(&self, side_id: SideID, count: usize) -> Vec<Position> {
+    pub fn find_starting_spots(&self, side_id: SideID, sizes: &[CreatureSize]) -> Vec<Position> {
         let tenths: u32 = if side_id == TableSettings::party_side_id() {
             FreeSpaceFinder::PARTY_TENTHS_OF_THE_WIDTH
         } else {
@@ -31,14 +31,14 @@ impl<'table> FreeSpaceFinder<'table> {
             self.battlefield.width_in_feet() * tenths / FreeSpaceFinder::TENTHS,
             self.battlefield.height_in_feet() / 2,
         );
-        self.find_near(starting_point, None, count)
+        self.find_near(starting_point, None, sizes)
     }
 
     pub fn find_near(
         &self,
         starting_point: Position,
         moving_combatant_id: Option<CombatantID>,
-        count: usize,
+        sizes: &[CreatureSize],
     ) -> Vec<Position> {
         let mut spots: Vec<Position> = self.battlefield.standing_spots();
         spots.sort_by_key(|spot: &Position| {
@@ -47,15 +47,36 @@ impl<'table> FreeSpaceFinder<'table> {
             horizontal_distance * horizontal_distance + vertical_distance * vertical_distance
         });
 
-        let mut free_spots: Vec<Position> = Vec::new();
-        for spot in spots {
-            if free_spots.len() >= count {
-                break;
-            }
-            if self.battle.is_space_free(spot, moving_combatant_id) {
-                free_spots.push(spot);
+        let mut chosen_spaces: Vec<OccupiedSpace> = Vec::new();
+        for size in sizes {
+            for spot in &spots {
+                let space: OccupiedSpace = size.space_at(*spot);
+                if self.battle.is_space_free(space, moving_combatant_id)
+                    && !self.is_overlapping_any(space, &chosen_spaces)
+                {
+                    chosen_spaces.push(space);
+                    break;
+                }
             }
         }
+
+        let mut free_spots: Vec<Position> = Vec::new();
+        for chosen_space in chosen_spaces {
+            free_spots.push(chosen_space.position());
+        }
         free_spots
+    }
+
+    fn is_overlapping_any(&self, space: OccupiedSpace, chosen_spaces: &[OccupiedSpace]) -> bool {
+        for chosen_space in chosen_spaces {
+            if self
+                .battle
+                .battlefield()
+                .is_overlapping(space, *chosen_space)
+            {
+                return true;
+            }
+        }
+        false
     }
 }

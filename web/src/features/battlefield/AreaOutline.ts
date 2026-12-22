@@ -16,11 +16,11 @@ export class AreaOutline {
         return "cube" in shape || "cone" in shape || "line" in shape;
     }
 
-    public pathFrom(origin: MapVector, aimedAt: MapVector): string {
+    public pathFrom(origin: MapVector, aimedAt: MapVector, distanceToEdge: number): string {
         if ("sphere" in this.shape)
             return AreaOutline.circle(origin, this.shape.sphere.radius_in_feet);
         if ("emanation" in this.shape)
-            return AreaOutline.circle(origin, this.shape.emanation.radius_in_feet);
+            return AreaOutline.circle(origin, this.shape.emanation.radius_in_feet + distanceToEdge);
         if ("square" in this.shape)
             return AreaOutline.square(origin, this.shape.square.side_in_feet);
 

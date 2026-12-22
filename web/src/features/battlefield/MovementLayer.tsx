@@ -15,11 +15,11 @@ export interface MovementLayerProperties {
 
 export function MovementLayer(properties: MovementLayerProperties): ReactElement | null {
     const { combatant, waypoints, destination, geometry, preview }: MovementLayerProperties = properties;
-    const stops: MapVector[] = [geometry.middleOf(combatant.position)];
+    const stops: MapVector[] = [geometry.middleOf(combatant.position, combatant.space_side_in_feet)];
     for (const waypoint of waypoints)
-        stops.push(geometry.middleOf(waypoint));
+        stops.push(geometry.middleOf(waypoint, combatant.space_side_in_feet));
     if (destination !== null)
-        stops.push(geometry.middleOf(destination));
+        stops.push(geometry.middleOf(destination, combatant.space_side_in_feet));
     const end: MapVector | undefined = stops[stops.length - 1];
     if (stops.length < 2 || end === undefined)
         return null;

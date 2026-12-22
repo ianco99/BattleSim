@@ -75,8 +75,8 @@ fn every_monster_can_fight_automatically_until_the_battle_ends() {
 fn an_automatic_combatant_finishes_off_the_wounded_enemy() {
     let mut arena: Arena = Arena::open(Edition::Srd51, 3);
     let ogre_id: CombatantID = arena.add("ogre", 0, 5, 5);
-    arena.add("zombie", 1, 6, 5);
-    let wounded_zombie_id: CombatantID = arena.add("zombie", 1, 5, 6);
+    arena.add("zombie", 1, 7, 5);
+    let wounded_zombie_id: CombatantID = arena.add("zombie", 1, 5, 7);
     arena.battle.start().unwrap();
     arena
         .battle

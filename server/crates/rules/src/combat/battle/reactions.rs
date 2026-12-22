@@ -45,10 +45,10 @@ impl Battle {
         let attack_indices: Vec<usize> = reactor.melee_attacks_losing_reach(
             self.state
                 .battlefield()
-                .distance_in_feet(reactor.position(), from),
+                .distance_between_spaces(reactor.space(), mover.space_at(from)),
             self.state
                 .battlefield()
-                .distance_in_feet(reactor.position(), to),
+                .distance_between_spaces(reactor.space(), mover.space_at(to)),
         );
         if attack_indices.is_empty() {
             return None;

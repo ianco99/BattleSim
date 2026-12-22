@@ -1,6 +1,6 @@
 use rules::battlefields::{
-    AreaOfEffect, AreaShape, Battlefield, GridBattlefield, MapPoint, Position, PositionError,
-    SketchBattlefield,
+    AreaOfEffect, AreaShape, Battlefield, GridBattlefield, MapPoint, OccupiedSpace, Position,
+    PositionError, SketchBattlefield,
 };
 
 const FIREBALL: AreaShape = AreaShape::Sphere { radius_in_feet: 20 };
@@ -121,7 +121,7 @@ fn a_diagonal_line_covers_only_the_diagonal() {
 #[test]
 fn a_grid_measures_the_range_to_a_corner_from_the_nearest_side_of_the_space() {
     let grid: GridBattlefield = GridBattlefield::new(GRID_SIZE, GRID_SIZE);
-    let caster_position: Position = cell(10, 10);
+    let caster_space: OccupiedSpace = OccupiedSpace::new(cell(10, 10), 5);
 
     for (point, expected_distance_in_feet) in [
         (Position::new(50, 50), 0),
@@ -131,7 +131,7 @@ fn a_grid_measures_the_range_to_a_corner_from_the_nearest_side_of_the_space() {
         (Position::new(50, 100), 45),
     ] {
         assert_eq!(
-            grid.distance_to_point_in_feet(caster_position, point),
+            grid.distance_to_point_in_feet(caster_space, point),
             expected_distance_in_feet,
             "{point}"
         );

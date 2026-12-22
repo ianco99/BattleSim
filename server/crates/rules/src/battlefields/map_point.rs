@@ -27,6 +27,13 @@ impl MapPoint {
         }
     }
 
+    pub fn offset_by(&self, x_in_half_feet: i64, y_in_half_feet: i64) -> MapPoint {
+        MapPoint {
+            x_in_half_feet: self.x_in_half_feet + x_in_half_feet,
+            y_in_half_feet: self.y_in_half_feet + y_in_half_feet,
+        }
+    }
+
     pub fn vector_to(&self, other: MapPoint) -> MapVector {
         MapVector::new(
             other.x_in_half_feet - self.x_in_half_feet,

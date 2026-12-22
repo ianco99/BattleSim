@@ -1,4 +1,4 @@
-use crate::battlefields::{Battlefield, Position};
+use crate::battlefields::{Battlefield, OccupiedSpace, Position};
 use crate::combat::{MoveStep, RuleViolation};
 use crate::combatants::Combatant;
 use crate::conditions::Condition;
@@ -26,7 +26,7 @@ impl PlannedMove {
         let is_crawling: bool = mover.conditions().has(Condition::Prone);
 
         for waypoint in waypoints {
-            battlefield.check_position(*waypoint)?;
+            battlefield.check_space(mover.space_at(*waypoint))?;
 
             let mut walked_leg_distance_in_feet: u32 = 0;
             for position in battlefield.steps_between(leg_start, *waypoint) {
@@ -93,15 +93,15 @@ impl PlannedMove {
 
     pub(crate) fn is_approaching(
         &self,
-        start: Position,
-        target_position: Position,
+        start: OccupiedSpace,
+        target_space: OccupiedSpace,
         battlefield: &dyn Battlefield,
     ) -> bool {
-        let start_distance_in_feet: u32 = battlefield.distance_in_feet(start, target_position);
+        let start_distance_in_feet: u32 = battlefield.distance_between_spaces(start, target_space);
         let mut previous_distance_in_feet: u32 = start_distance_in_feet;
         for step in &self.steps {
             let distance_in_feet: u32 =
-                battlefield.distance_in_feet(step.position(), target_position);
+                battlefield.distance_between_spaces(start.moved_to(step.position()), target_space);
             if distance_in_feet > previous_distance_in_feet {
                 return false;
             }
@@ -118,8 +118,9 @@ impl PlannedMove {
         battlefield: &dyn Battlefield,
         ruleset: &dyn Ruleset,
     ) -> Result<(), RuleViolation> {
+        let space_after_step: OccupiedSpace = mover.space_at(to);
         for other_combatant in other_combatants {
-            if other_combatant.occupies_space_at(to, battlefield)
+            if other_combatant.occupies_part_of(space_after_step, battlefield)
                 && !mover.can_move_through_space_of(other_combatant, ruleset)
             {
                 return Err(RuleViolation::MovementBlocked {
@@ -132,8 +133,9 @@ impl PlannedMove {
                 source_id: other_combatant.id(),
             });
             if is_feared
-                && battlefield.distance_in_feet(to, other_combatant.position())
-                    < battlefield.distance_in_feet(from, other_combatant.position())
+                && battlefield.distance_between_spaces(space_after_step, other_combatant.space())
+                    < battlefield
+                        .distance_between_spaces(mover.space_at(from), other_combatant.space())
             {
                 return Err(RuleViolation::TooFrightenedToApproach {
                     combatant_id: mover.id(),
@@ -152,7 +154,7 @@ impl PlannedMove {
         ruleset: &dyn Ruleset,
     ) -> bool {
         for other_combatant in other_combatants {
-            if other_combatant.occupies_space_at(position, battlefield)
+            if other_combatant.occupies_part_of(mover.space_at(position), battlefield)
                 && mover.is_slowed_by_space_of(other_combatant, ruleset)
             {
                 return true;

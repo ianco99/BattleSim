@@ -5,10 +5,10 @@ use crate::attacks::{
     AttackBonus, AttackCost, AttackDefinition, AttackOutcome, DamageAdjustment, DamagePart,
     DamageType,
 };
-use crate::battlefields::{Battlefield, Position};
+use crate::battlefields::{Battlefield, OccupiedSpace, Position};
 use crate::combatants::{
-    Ability, CombatantID, CreatureTrait, HitPoints, LifeState, SavingThrowThreat, SideID, Skill,
-    StatBlock,
+    Ability, CombatantID, CreatureSize, CreatureTrait, HitPoints, LifeState, SavingThrowThreat,
+    SideID, Skill, StatBlock,
 };
 use crate::conditions::{
     ActiveCondition, ActiveConditions, Condition, ConditionEnding, Exhaustion,
@@ -43,8 +43,7 @@ pub struct Combatant {
 }
 
 impl Combatant {
-    //TODO: Space depends on creature size
-    pub const SPACE_IN_FEET: u32 = 5;
+    const SIZE_STEPS_TO_MOVE_THROUGH: u32 = 2;
     const PASSIVE_CHECK_BASE: i64 = 10;
     const PASSIVE_CHECK_DISADVANTAGE_PENALTY: i64 = 5;
 
@@ -117,6 +116,14 @@ impl Combatant {
 
     pub fn position(&self) -> Position {
         self.position
+    }
+
+    pub fn space(&self) -> OccupiedSpace {
+        self.space_at(self.position)
+    }
+
+    pub fn space_at(&self, position: Position) -> OccupiedSpace {
+        self.stat_block.size.space_at(position)
     }
 
     pub fn armor_class(&self) -> u32 {
@@ -468,19 +475,27 @@ impl Combatant {
         attack_indices
     }
 
-    pub fn occupies_space_at(&self, position: Position, battlefield: &dyn Battlefield) -> bool {
-        self.life_state != LifeState::Dead
-            && battlefield.distance_in_feet(self.position, position) < Combatant::SPACE_IN_FEET
+    pub fn occupies_part_of(&self, space: OccupiedSpace, battlefield: &dyn Battlefield) -> bool {
+        self.life_state != LifeState::Dead && battlefield.is_overlapping(self.space(), space)
     }
 
-    //TODO: Tiny creatures and creatures two sizes apart can be moved through
     pub fn can_move_through_space_of(&self, occupant: &Combatant, ruleset: &dyn Ruleset) -> bool {
+        let size: CreatureSize = self.stat_block.size;
+        let occupant_size: CreatureSize = occupant.stat_block.size;
         occupant.side_id == self.side_id
+            || size.steps_apart(occupant_size) >= Combatant::SIZE_STEPS_TO_MOVE_THROUGH
+            || !occupant.is_hindering_movement(ruleset)
             || (ruleset.can_move_through_incapacitated_enemies() && !occupant.can_act())
     }
 
     pub fn is_slowed_by_space_of(&self, occupant: &Combatant, ruleset: &dyn Ruleset) -> bool {
-        occupant.side_id != self.side_id || ruleset.is_ally_space_difficult_terrain()
+        occupant.is_hindering_movement(ruleset)
+            && (occupant.side_id != self.side_id || ruleset.is_ally_space_difficult_terrain())
+    }
+
+    fn is_hindering_movement(&self, ruleset: &dyn Ruleset) -> bool {
+        self.stat_block.size != CreatureSize::Tiny
+            || ruleset.is_movement_hindered_by_tiny_creatures()
     }
 
     pub fn life_state_after_damage(&self, amount: u32, is_critical_hit: bool) -> LifeState {

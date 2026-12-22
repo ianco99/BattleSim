@@ -17,7 +17,8 @@ impl Battle {
             return Err(RuleViolation::BattleIsOver);
         }
 
-        self.state.check_space_is_free(position, None)?;
+        self.state
+            .check_space_is_free(stat_block.size.space_at(position), None)?;
 
         let combatant_id: CombatantID = self.state.roster().next_combatant_id();
         self.record(BattleEvent::CombatantJoined {

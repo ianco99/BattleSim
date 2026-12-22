@@ -62,6 +62,7 @@ pub struct CombatantView {
     pub name: String,
     pub side_id: SideID,
     pub size: CreatureSize,
+    pub space_side_in_feet: u32,
     pub position: Position,
     pub life_state: LifeState,
     pub health: HealthView,
@@ -185,6 +186,7 @@ impl CombatantView {
             name: combatant.name().to_string(),
             side_id: combatant.side_id(),
             size: combatant.stat_block().size,
+            space_side_in_feet: combatant.space().side_in_feet(),
             position: combatant.position(),
             life_state: combatant.life_state(),
             health: HealthView::create(

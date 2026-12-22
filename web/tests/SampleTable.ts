@@ -32,6 +32,7 @@ export class SampleTable {
             name: `Combatant ${id}`,
             side_id: 0,
             size: "medium",
+            space_side_in_feet: 5,
             position: { x_in_feet: 0, y_in_feet: 0 },
             life_state: "alive",
             health: "unharmed",

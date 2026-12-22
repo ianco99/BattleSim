@@ -4,7 +4,7 @@ use std::sync::Arc;
 use content::monsters::MonsterDefinition;
 use rules::battlefields::Position;
 use rules::combat::{Battle, BattlePhase, DungeonMasterCommand, Intent, RuleViolation};
-use rules::combatants::{CombatantID, SideID, StatBlock};
+use rules::combatants::{CombatantID, CreatureSize, SideID, StatBlock};
 
 use crate::compendium::Compendium;
 use crate::rooms::{RoomMember, RoomRole};
@@ -227,18 +227,25 @@ impl RoomTable {
             return Ok(vec![TableChange::SettingsChanged]);
         }
 
-        let mut positions_by_combatant: Vec<(CombatantID, Position)> = Vec::new();
+        let mut placed_combatants: Vec<(CombatantID, CreatureSize, Position)> = Vec::new();
         for combatant in self.battle.combatants() {
             if !combatant.has_left() {
-                positions_by_combatant.push((combatant.id(), combatant.position()));
+                placed_combatants.push((
+                    combatant.id(),
+                    combatant.stat_block().size,
+                    combatant.position(),
+                ));
             }
         }
-        for (combatant_id, position) in positions_by_combatant {
-            if self.battle.is_space_free(position, Some(combatant_id)) {
+        for (combatant_id, size, position) in placed_combatants {
+            if self
+                .battle
+                .is_space_free(size.space_at(position), Some(combatant_id))
+            {
                 continue;
             }
             let free_positions: Vec<Position> = FreeSpaceFinder::new(&self.battle, &self.settings)
-                .find_near(position, Some(combatant_id), 1);
+                .find_near(position, Some(combatant_id), &[size]);
             if let Some(free_position) = free_positions.first()
                 && let Err(violation) = self.battle.submit_dungeon_master_command(
                     DungeonMasterCommand::PlaceCombatant {
@@ -275,11 +282,15 @@ impl RoomTable {
                 maximum_count: RoomTable::MAXIMUM_COMBATANTS,
             });
         }
+        let mut sizes: Vec<CreatureSize> = Vec::new();
+        for stat_block in &stat_blocks {
+            sizes.push(stat_block.size);
+        }
         let free_space_finder: FreeSpaceFinder<'_> =
             FreeSpaceFinder::new(&self.battle, &self.settings);
         let positions: Vec<Position> = match position {
-            Some(position) => free_space_finder.find_near(position, None, stat_blocks.len()),
-            None => free_space_finder.find_starting_spots(side_id, stat_blocks.len()),
+            Some(position) => free_space_finder.find_near(position, None, &sizes),
+            None => free_space_finder.find_starting_spots(side_id, &sizes),
         };
         if positions.len() < stat_blocks.len() {
             return Err(TableProblem::NoFreeSpace);

@@ -21,7 +21,7 @@ mod turns;
 use std::collections::btree_map::Values;
 
 use crate::actions::ActionOption;
-use crate::battlefields::{Battlefield, Position};
+use crate::battlefields::{Battlefield, OccupiedSpace};
 use crate::combat::{
     BattleEvent, BattlePhase, BattleState, DungeonMasterCommand, InitiativeEntry, Intent,
     InterruptedAction, InterruptedMove, RuleViolation, TurnSlot, TurnState, TurnTracker,
@@ -156,11 +156,11 @@ impl Battle {
 
     pub fn is_space_free(
         &self,
-        position: Position,
+        space: OccupiedSpace,
         moving_combatant_id: Option<CombatantID>,
     ) -> bool {
         self.state
-            .check_space_is_free(position, moving_combatant_id)
+            .check_space_is_free(space, moving_combatant_id)
             .is_ok()
     }
 

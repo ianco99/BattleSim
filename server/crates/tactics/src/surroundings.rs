@@ -38,7 +38,7 @@ impl<'battle> Surroundings<'battle> {
     pub fn distance_to(&self, other_combatant: &Combatant) -> u32 {
         self.battle
             .battlefield()
-            .distance_in_feet(self.combatant.position(), other_combatant.position())
+            .distance_between_spaces(self.combatant.space(), other_combatant.space())
     }
 
     pub fn is_next_to(&self, other_combatant: &Combatant) -> bool {
@@ -64,7 +64,7 @@ impl<'battle> Surroundings<'battle> {
             let distance_in_feet: u32 = self
                 .battle
                 .battlefield()
-                .distance_in_feet(position, enemy.position());
+                .distance_between_spaces(self.combatant.space_at(position), enemy.space());
             nearest_distance_in_feet = nearest_distance_in_feet.min(distance_in_feet);
         }
         nearest_distance_in_feet
@@ -73,7 +73,7 @@ impl<'battle> Surroundings<'battle> {
     pub fn cheapest_spot_next_to(&self, target: &Combatant) -> Option<Position> {
         let mut cheapest_spot: Option<Position> = None;
         let mut cheapest_cost_in_feet: u32 = u32::MAX;
-        for spot in Surroundings::spots_next_to(target.position()) {
+        for spot in self.spots_next_to(target) {
             if let Ok(planned_move) = self.battle.plan_move(self.combatant.id(), &[spot])
                 && planned_move.movement_cost_in_feet() < cheapest_cost_in_feet
             {
@@ -95,7 +95,7 @@ impl<'battle> Surroundings<'battle> {
             let distance_in_feet: u32 = self
                 .battle
                 .battlefield()
-                .distance_in_feet(step, target.position());
+                .distance_between_spaces(self.combatant.space_at(step), target.space());
             match self.battle.plan_move(self.combatant.id(), &[step]) {
                 Ok(_) if distance_in_feet < shortest_distance_in_feet => {
                     furthest_step = Some(step);
@@ -109,7 +109,7 @@ impl<'battle> Surroundings<'battle> {
     }
 
     pub fn closest_aggressive_spot(&self, target: &Combatant) -> Option<Position> {
-        let mut spots: Vec<Position> = Surroundings::spots_next_to(target.position());
+        let mut spots: Vec<Position> = self.spots_next_to(target);
         spots.extend(
             self.battle
                 .battlefield()
@@ -122,7 +122,7 @@ impl<'battle> Surroundings<'battle> {
             let distance_in_feet: u32 = self
                 .battle
                 .battlefield()
-                .distance_in_feet(spot, target.position());
+                .distance_between_spaces(self.combatant.space_at(spot), target.space());
             if distance_in_feet < shortest_distance_in_feet
                 && self
                     .battle
@@ -163,38 +163,9 @@ impl<'battle> Surroundings<'battle> {
         safest_spot
     }
 
-    fn spots_next_to(position: Position) -> Vec<Position> {
-        let mut columns: Vec<u32> = vec![
-            position.x_in_feet,
-            position.x_in_feet + Surroundings::SPOT_SPACING_IN_FEET,
-        ];
-        if let Some(left_column) = position
-            .x_in_feet
-            .checked_sub(Surroundings::SPOT_SPACING_IN_FEET)
-        {
-            columns.push(left_column);
-        }
-
-        let mut rows: Vec<u32> = vec![
-            position.y_in_feet,
-            position.y_in_feet + Surroundings::SPOT_SPACING_IN_FEET,
-        ];
-        if let Some(upper_row) = position
-            .y_in_feet
-            .checked_sub(Surroundings::SPOT_SPACING_IN_FEET)
-        {
-            rows.push(upper_row);
-        }
-
-        let mut spots: Vec<Position> = Vec::new();
-        for column in &columns {
-            for row in &rows {
-                let spot: Position = Position::new(*column, *row);
-                if spot != position {
-                    spots.push(spot);
-                }
-            }
-        }
-        spots
+    fn spots_next_to(&self, target: &Combatant) -> Vec<Position> {
+        self.battle
+            .battlefield()
+            .positions_next_to(target.space(), self.combatant.space().side_in_feet())
     }
 }

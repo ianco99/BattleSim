@@ -21,26 +21,51 @@ export class BattlefieldGeometry {
         }
     }
 
-    public middleOf(position: Position): MapVector {
-        const halfCell: number = this.isGrid ? BattlefieldGeometry.cellSizeInFeet / 2 : 0;
-        return new MapVector(position.x_in_feet + halfCell, position.y_in_feet + halfCell);
+    public middleOf(position: Position, spaceSideInFeet: number): MapVector {
+        const halfSide: number = this.isGrid ? spaceSideInFeet / 2 : 0;
+        return new MapVector(position.x_in_feet + halfSide, position.y_in_feet + halfSide);
     }
 
-    public spaceAt(point: MapVector): Position {
+    public spaceAt(point: MapVector, spaceSideInFeet: number): Position {
         if (!this.isGrid)
             return this.nearestFoot(point);
 
         const cellSize: number = BattlefieldGeometry.cellSizeInFeet;
+        const middleToFirstCell: number = (spaceSideInFeet - cellSize) / 2;
         return {
             x_in_feet: BattlefieldGeometry.clamp(
-                Math.floor(point.x / cellSize) * cellSize,
-                this.widthInFeet - cellSize,
+                Math.floor((point.x - middleToFirstCell) / cellSize) * cellSize,
+                this.widthInFeet - spaceSideInFeet,
             ),
             y_in_feet: BattlefieldGeometry.clamp(
-                Math.floor(point.y / cellSize) * cellSize,
-                this.heightInFeet - cellSize,
+                Math.floor((point.y - middleToFirstCell) / cellSize) * cellSize,
+                this.heightInFeet - spaceSideInFeet,
             ),
         };
+    }
+
+    public pointInSpaceNearestTo(target: MapVector, position: Position, spaceSideInFeet: number): MapVector {
+        const cellSize: number = BattlefieldGeometry.cellSizeInFeet;
+        const middle: MapVector = this.middleOf(position, spaceSideInFeet);
+        const cellsPerSide: number = spaceSideInFeet / cellSize;
+        let nearestPoint: MapVector = middle;
+        let shortestDistance: number = Number.POSITIVE_INFINITY;
+        for (let column: number = 0; column < cellsPerSide; column++) {
+            for (let row: number = 0; row < cellsPerSide; row++) {
+                const point: MapVector = middle.plus(
+                    new MapVector(
+                        (column - (cellsPerSide - 1) / 2) * cellSize,
+                        (row - (cellsPerSide - 1) / 2) * cellSize,
+                    ),
+                );
+                const distance: number = target.minus(point).length();
+                if (distance < shortestDistance) {
+                    nearestPoint = point;
+                    shortestDistance = distance;
+                }
+            }
+        }
+        return nearestPoint;
     }
 
     public areaPointAt(point: MapVector): Position {

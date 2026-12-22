@@ -270,8 +270,8 @@ impl Battle {
             combatant.speed_in_feet(self.state.ruleset()),
         )?;
         let is_approaching: bool = planned_move.is_approaching(
-            combatant.position(),
-            self.state.roster()[target_id].position(),
+            combatant.space(),
+            self.state.roster()[target_id].space(),
             self.state.battlefield(),
         );
         if !is_approaching {

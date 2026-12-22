@@ -37,9 +37,9 @@ impl Battle {
         combatant_id: CombatantID,
         position: Position,
     ) -> Result<(), RuleViolation> {
-        self.state.roster().require(combatant_id)?;
+        let combatant: &Combatant = self.state.roster().require(combatant_id)?;
         self.state
-            .check_space_is_free(position, Some(combatant_id))?;
+            .check_space_is_free(combatant.space_at(position), Some(combatant_id))?;
 
         if self.state.is_move_interrupted(combatant_id) {
             self.record(BattleEvent::MoveStopped { combatant_id });

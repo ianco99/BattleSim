@@ -317,7 +317,7 @@ async fn automatic_combatants_fight_until_the_battle_ends() {
         .request(
             json!({ "command_battle": { "command": { "place_combatant": {
                 "combatant_id": zombie_id,
-                "position": { "x_in_feet": 30, "y_in_feet": 40 },
+                "position": { "x_in_feet": 40, "y_in_feet": 40 },
             }}}}),
         )
         .await

@@ -14,7 +14,8 @@ export interface TargetingLayerProperties {
 
 export function TargetingLayer(properties: TargetingLayerProperties): ReactElement {
     const { tool, combatant, geometry, pointer }: TargetingLayerProperties = properties;
-    const origin: MapVector = geometry.middleOf(combatant.position);
+    const origin: MapVector = geometry.middleOf(combatant.position, combatant.space_side_in_feet);
+    const distanceToEdge: number = (combatant.space_side_in_feet - BattlefieldGeometry.cellSizeInFeet) / 2;
     const ranges: number[] = [];
     if (tool.normalRangeInFeet > 0)
         ranges.push(tool.normalRangeInFeet);
@@ -25,13 +26,19 @@ export function TargetingLayer(properties: TargetingLayerProperties): ReactEleme
     if (typeof tool.targeting === "object" && "area" in tool.targeting) {
         const shape = tool.targeting.area.shape;
         const areaOutline: AreaOutline = new AreaOutline(shape);
-        if (AreaOutline.startsAtItsUser(shape)) {
-            const isAimed: boolean = pointer !== null || !AreaOutline.hasDirection(shape);
-            areaPath = isAimed ? areaOutline.pathFrom(origin, pointer ?? origin) : null;
+        if (!AreaOutline.hasDirection(shape) && AreaOutline.startsAtItsUser(shape)) {
+            areaPath = areaOutline.pathFrom(origin, origin, distanceToEdge);
+        } else if (pointer !== null && AreaOutline.hasDirection(shape)) {
+            const start: MapVector = geometry.pointInSpaceNearestTo(
+                pointer,
+                combatant.position,
+                combatant.space_side_in_feet,
+            );
+            areaPath = areaOutline.pathFrom(start, pointer, 0);
         } else if (pointer !== null) {
             const center = geometry.areaPointAt(pointer);
             const centerPoint: MapVector = new MapVector(center.x_in_feet, center.y_in_feet);
-            areaPath = areaOutline.pathFrom(centerPoint, centerPoint);
+            areaPath = areaOutline.pathFrom(centerPoint, centerPoint, 0);
         }
     }
 
@@ -44,8 +51,8 @@ export function TargetingLayer(properties: TargetingLayerProperties): ReactEleme
                         className={rangeIndex === 0 ? "range" : "range is-long"}
                         x={combatant.position.x_in_feet - range}
                         y={combatant.position.y_in_feet - range}
-                        width={range * 2 + BattlefieldGeometry.cellSizeInFeet}
-                        height={range * 2 + BattlefieldGeometry.cellSizeInFeet}
+                        width={range * 2 + combatant.space_side_in_feet}
+                        height={range * 2 + combatant.space_side_in_feet}
                     />
                 ) : (
                     <circle
@@ -53,7 +60,7 @@ export function TargetingLayer(properties: TargetingLayerProperties): ReactEleme
                         className={rangeIndex === 0 ? "range" : "range is-long"}
                         cx={origin.x}
                         cy={origin.y}
-                        r={range}
+                        r={range + distanceToEdge}
                     />
                 ),
             )}

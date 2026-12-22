@@ -1,5 +1,5 @@
 use crate::actions::ActionOption;
-use crate::battlefields::{Battlefield, Position};
+use crate::battlefields::{Battlefield, OccupiedSpace};
 use crate::combat::{
     BattleEvent, BattlePhase, CombatantRoster, InterruptedAction, InterruptedMove, RuleViolation,
     TurnState, TurnTracker,
@@ -97,9 +97,9 @@ impl BattleState {
         combatant_id: CombatantID,
         other_combatant_id: CombatantID,
     ) -> u32 {
-        self.battlefield.distance_in_feet(
-            self.roster[combatant_id].position(),
-            self.roster[other_combatant_id].position(),
+        self.battlefield.distance_between_spaces(
+            self.roster[combatant_id].space(),
+            self.roster[other_combatant_id].space(),
         )
     }
 
@@ -175,19 +175,19 @@ impl BattleState {
 
     pub fn check_space_is_free(
         &self,
-        position: Position,
+        space: OccupiedSpace,
         moving_combatant_id: Option<CombatantID>,
     ) -> Result<(), RuleViolation> {
-        self.battlefield.check_position(position)?;
+        self.battlefield.check_space(space)?;
 
         for combatant in self.roster.combatants() {
             if Some(combatant.id()) == moving_combatant_id {
                 continue;
             }
 
-            if combatant.occupies_space_at(position, self.battlefield.as_ref()) {
+            if combatant.occupies_part_of(space, self.battlefield.as_ref()) {
                 return Err(RuleViolation::SpaceIsOccupied {
-                    position,
+                    position: space.position(),
                     occupant_id: combatant.id(),
                 });
             }

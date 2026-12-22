@@ -26,6 +26,10 @@ impl Ruleset for Srd52Ruleset {
         true
     }
 
+    fn is_movement_hindered_by_tiny_creatures(&self) -> bool {
+        false
+    }
+
     fn can_drop_prone_without_speed(&self) -> bool {
         false
     }
