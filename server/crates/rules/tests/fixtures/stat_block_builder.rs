@@ -1,7 +1,11 @@
 use rules::actions::BasicAction;
-use rules::attacks::{AttackBonus, AttackDefinition, AttackRange, DamageType};
-use rules::combatants::{AbilityScores, Skill, StatBlock};
+use rules::attacks::{AttackBonus, AttackDefinition, AttackRange, DamageAffinities, DamageType};
+use rules::combatants::{
+    Ability, AbilityScores, CreatureSize, CreatureType, Skill, SkillProficiency, StatBlock,
+};
+use rules::conditions::ConditionKind;
 use rules::dice::DiceExpression;
+use rules::effects::Effect;
 
 pub struct StatBlockBuilder {
     stat_block: StatBlock,
@@ -12,6 +16,8 @@ impl StatBlockBuilder {
         StatBlockBuilder {
             stat_block: StatBlock {
                 name: String::from(name),
+                size: CreatureSize::Medium,
+                creature_type: CreatureType::Humanoid,
                 ability_scores: AbilityScores {
                     strength: 10,
                     dexterity: 10,
@@ -21,18 +27,24 @@ impl StatBlockBuilder {
                     charisma: 10,
                 },
                 proficiency_bonus: 2,
+                saving_throw_proficiencies: Vec::new(),
                 skill_proficiencies: Vec::new(),
                 armor_class: 10,
                 maximum_hit_points: 10,
                 speed_in_feet: 30,
+                damage_affinities: DamageAffinities::default(),
+                condition_immunities: Vec::new(),
+                is_immune_to_exhaustion: false,
                 can_make_death_saving_throws: false,
                 bonus_action_options: Vec::new(),
                 attacks: vec![AttackDefinition {
                     name: String::from("Longsword"),
                     range: AttackRange::Melee { reach_in_feet: 5 },
                     attack_bonus: AttackBonus::Set { value: 0 },
-                    damage: DiceExpression::parse("1d8+3").unwrap(),
-                    damage_type: DamageType::Slashing,
+                    hit_effects: vec![Effect::Damage {
+                        dice: DiceExpression::parse("1d8+3").unwrap(),
+                        damage_type: DamageType::Slashing,
+                    }],
                 }],
             },
         }
@@ -74,7 +86,50 @@ impl StatBlockBuilder {
     }
 
     pub fn skill_proficiency(mut self, skill: Skill) -> StatBlockBuilder {
-        self.stat_block.skill_proficiencies.push(skill);
+        self.stat_block.skill_proficiencies.push(SkillProficiency {
+            skill,
+            is_expert: false,
+        });
+        self
+    }
+
+    pub fn constitution(mut self, constitution: u32) -> StatBlockBuilder {
+        self.stat_block.ability_scores.constitution = constitution;
+        self
+    }
+
+    pub fn saving_throw_proficiency(mut self, ability: Ability) -> StatBlockBuilder {
+        self.stat_block.saving_throw_proficiencies.push(ability);
+        self
+    }
+
+    pub fn size(mut self, size: CreatureSize) -> StatBlockBuilder {
+        self.stat_block.size = size;
+        self
+    }
+
+    pub fn creature_type(mut self, creature_type: CreatureType) -> StatBlockBuilder {
+        self.stat_block.creature_type = creature_type;
+        self
+    }
+
+    pub fn damage_affinities(mut self, damage_affinities: DamageAffinities) -> StatBlockBuilder {
+        self.stat_block.damage_affinities = damage_affinities;
+        self
+    }
+
+    pub fn immune_to(mut self, condition_kind: ConditionKind) -> StatBlockBuilder {
+        self.stat_block.condition_immunities.push(condition_kind);
+        self
+    }
+
+    pub fn immune_to_exhaustion(mut self) -> StatBlockBuilder {
+        self.stat_block.is_immune_to_exhaustion = true;
+        self
+    }
+
+    pub fn hit_effects(mut self, hit_effects: Vec<Effect>) -> StatBlockBuilder {
+        self.stat_block.attacks[0].hit_effects = hit_effects;
         self
     }
 
@@ -107,8 +162,10 @@ impl StatBlockBuilder {
             name: String::from(name),
             range: attack_range,
             attack_bonus: AttackBonus::Set { value: 0 },
-            damage: DiceExpression::parse("1d4").unwrap(),
-            damage_type: DamageType::Piercing,
+            hit_effects: vec![Effect::Damage {
+                dice: DiceExpression::parse("1d4").unwrap(),
+                damage_type: DamageType::Piercing,
+            }],
         });
         self
     }

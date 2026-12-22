@@ -4,7 +4,7 @@ use crate::combat::{
     TurnTracker,
 };
 use crate::combatants::{Combatant, CombatantID};
-use crate::conditions::{Condition, Exhaustion};
+use crate::conditions::{ActiveCondition, Condition, Exhaustion};
 use crate::rulesets::Ruleset;
 
 pub struct BattleState {
@@ -204,7 +204,7 @@ impl BattleState {
                 self.roster.add(Combatant::new(
                     *combatant_id,
                     *side_id,
-                    stat_block.clone(),
+                    stat_block.as_ref().clone(),
                     *position,
                 ));
             }
@@ -378,11 +378,18 @@ impl BattleState {
             BattleEvent::ConditionApplied {
                 combatant_id,
                 condition,
+                last_round,
+                repeated_saving_throw,
             } => {
                 if let Some(combatant) = self.roster.find_mut(*combatant_id) {
-                    combatant.add_condition(*condition);
+                    combatant.add_condition(ActiveCondition::new(
+                        *condition,
+                        *last_round,
+                        *repeated_saving_throw,
+                    ));
                 }
             }
+            BattleEvent::ConditionPrevented { .. } => {}
             BattleEvent::ConditionRemoved {
                 combatant_id,
                 condition,
@@ -421,7 +428,9 @@ impl BattleState {
                     active_turn.set_remaining_movement(*remaining_movement_in_feet);
                 }
             }
-            BattleEvent::AttackRolled { .. } => {}
+            BattleEvent::AttackRolled { .. }
+            | BattleEvent::SavingThrowRolled { .. }
+            | BattleEvent::SavingThrowFailedAutomatically { .. } => {}
             BattleEvent::DamageDealt {
                 target_id,
                 remaining_hit_points,

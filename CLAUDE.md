@@ -10,7 +10,7 @@ Multiplayer battle simulator for the 5e rules (2014 = SRD 5.1, 2024 = SRD 5.2). 
 | `server/crates/content` | Loads and validates content JSON into typed definitions. |
 | `server/crates/api` | Axum binary: composition root, HTTP, WebSocket, auth, room actors, Postgres via sqlx. |
 | `server/migrations` | SQL migrations. |
-| `content/srd-5.1`, `content/srd-5.2` | Classes, species, spells, monsters and conditions as JSON. |
+| `content/srd-5.1`, `content/srd-5.2` | Classes, species, spells and monsters as JSON, one file per entry. |
 | `web` | React + TypeScript + Vite, deployed to GitHub Pages. |
 
 ## Commands
@@ -21,7 +21,7 @@ cargo build
 cargo test --workspace
 cargo fmt --all
 cargo clippy --workspace --all-targets -- -D warnings
-cargo run -p rules --example skirmish -- --seed 16
+cargo run -p content --example skirmish -- --edition srd-5.1 --monsters ghoul,skeleton --seed 16
 cargo run -p api
 
 cd web
@@ -40,7 +40,12 @@ CI (`.github/workflows`) runs fmt, clippy and tests for `server/`, and builds an
 - Events carry their results (remaining hit points, the new life state, the new turn order). Resolution decides; `apply` only writes. The TypeScript client mirrors the same events without reimplementing any rule.
 - A rejected intent records nothing: resolution checks every rule before it records its first event.
 - DM-only actions are `DungeonMasterCommand`s, kept apart from the `Intent`s that combatants submit. The API layer decides who may send which.
-- Content is data. A spell or feature is composed from effect primitives in JSON. A new spell is new data; a new primitive is a new enum variant.
+- Content is data. A spell or feature is composed from effect primitives (`rules/src/effects`) in JSON. A new spell is new data; a new primitive is a new enum variant.
+- `ContentLibrary::load(edition, folder)` reads `content/<edition id>/<entry folder>/*.json`. Adding a file adds an entry; no code lists them. Unknown fields are errors, and each entry checks itself (`ContentEntry::check`).
+- What the engine cannot do yet for a monster goes in its `manual_features`, so the DM can see it and run it by hand. Remove it from there when the engine learns it.
+- All direct damage of one hit is one `DamageDealt` event with one `DamagePart` per damage type. Damage behind a saving throw is a separate event.
+- Conditions that wear off store the round in which they end (`last_round`) and the saving throw that ends them early. Both are checked when the creature's turn ends.
+- Damage and conditions from the DM are applied exactly as given: resistances and vulnerabilities only change damage from effects.
 - The edition belongs to the room and is a strategy. `Ruleset` is a trait with one method per mechanic that differs, implemented by `Srd51Ruleset` and `Srd52Ruleset`. `Edition::create_ruleset` is the only place that picks one. No code outside `rulesets/` names an edition: when a mechanic differs, add a method to `Ruleset`.
 - Hiding works anywhere by default. The DM can turn on `SetFieldOfViewHiding`, and then a creature an enemy can see cannot hide. `Combatant::has_in_view` answers that question.
 - Positions are in feet. The rules ask the battlefield for distances and never check whether it is a grid or a sketch.

@@ -2,6 +2,7 @@ mod attacks;
 mod basic_actions;
 mod conditions;
 mod dungeon_master_commands;
+mod effects;
 mod hit_points;
 mod movement;
 mod reactions;
@@ -146,7 +147,7 @@ impl Battle {
         self.record(BattleEvent::CombatantJoined {
             combatant_id,
             side_id,
-            stat_block,
+            stat_block: Box::new(stat_block),
             position,
         });
         Ok(combatant_id)

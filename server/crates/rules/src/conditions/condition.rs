@@ -1,6 +1,7 @@
 use std::fmt;
 
-use crate::combatants::CombatantID;
+use crate::combatants::{Ability, CombatantID};
+use crate::conditions::ConditionKind;
 use crate::rulesets::Ruleset;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -23,6 +24,48 @@ pub enum Condition {
 
 impl Condition {
     const NEARBY_DISTANCE_IN_FEET: u32 = 5;
+
+    pub fn from_kind(condition_kind: ConditionKind, source_id: CombatantID) -> Condition {
+        match condition_kind {
+            ConditionKind::Blinded => Condition::Blinded,
+            ConditionKind::Charmed => Condition::Charmed {
+                charmer_id: source_id,
+            },
+            ConditionKind::Deafened => Condition::Deafened,
+            ConditionKind::Frightened => Condition::Frightened { source_id },
+            ConditionKind::Grappled => Condition::Grappled {
+                grappler_id: source_id,
+            },
+            ConditionKind::Incapacitated => Condition::Incapacitated,
+            ConditionKind::Invisible => Condition::Invisible,
+            ConditionKind::Paralyzed => Condition::Paralyzed,
+            ConditionKind::Petrified => Condition::Petrified,
+            ConditionKind::Poisoned => Condition::Poisoned,
+            ConditionKind::Prone => Condition::Prone,
+            ConditionKind::Restrained => Condition::Restrained,
+            ConditionKind::Stunned => Condition::Stunned,
+            ConditionKind::Unconscious => Condition::Unconscious,
+        }
+    }
+
+    pub fn kind(&self) -> ConditionKind {
+        match self {
+            Condition::Blinded => ConditionKind::Blinded,
+            Condition::Charmed { .. } => ConditionKind::Charmed,
+            Condition::Deafened => ConditionKind::Deafened,
+            Condition::Frightened { .. } => ConditionKind::Frightened,
+            Condition::Grappled { .. } => ConditionKind::Grappled,
+            Condition::Incapacitated => ConditionKind::Incapacitated,
+            Condition::Invisible => ConditionKind::Invisible,
+            Condition::Paralyzed => ConditionKind::Paralyzed,
+            Condition::Petrified => ConditionKind::Petrified,
+            Condition::Poisoned => ConditionKind::Poisoned,
+            Condition::Prone => ConditionKind::Prone,
+            Condition::Restrained => ConditionKind::Restrained,
+            Condition::Stunned => ConditionKind::Stunned,
+            Condition::Unconscious => ConditionKind::Unconscious,
+        }
+    }
 
     pub fn caused_by(&self) -> Option<CombatantID> {
         match *self {
@@ -87,6 +130,21 @@ impl Condition {
 
     pub fn hinders_ability_checks(&self) -> bool {
         matches!(self, Condition::Frightened { .. } | Condition::Poisoned)
+    }
+
+    pub fn fails_saving_throws_with(&self, ability: Ability) -> bool {
+        matches!(ability, Ability::Strength | Ability::Dexterity)
+            && matches!(
+                self,
+                Condition::Paralyzed
+                    | Condition::Petrified
+                    | Condition::Stunned
+                    | Condition::Unconscious
+            )
+    }
+
+    pub fn hinders_saving_throws_with(&self, ability: Ability) -> bool {
+        *self == Condition::Restrained && ability == Ability::Dexterity
     }
 
     pub fn turns_hits_into_critical_hits(&self, distance_in_feet: u32) -> bool {

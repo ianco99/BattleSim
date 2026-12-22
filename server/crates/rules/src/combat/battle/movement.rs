@@ -4,7 +4,7 @@ use crate::combat::{
     RuleViolation, TurnState,
 };
 use crate::combatants::{Combatant, CombatantID};
-use crate::conditions::Condition;
+use crate::conditions::{Condition, ConditionDuration};
 use crate::rulesets::Ruleset;
 
 impl Battle {
@@ -83,7 +83,11 @@ impl Battle {
             return Err(RuleViolation::CannotMove { combatant_id });
         }
 
-        self.apply_condition(combatant_id, Condition::Prone);
+        self.apply_condition(
+            combatant_id,
+            Condition::Prone,
+            ConditionDuration::UntilRemoved,
+        );
         Ok(())
     }
 

@@ -1,5 +1,5 @@
 use rules::actions::{ActionCost, BasicAction};
-use rules::attacks::AttackRange;
+use rules::attacks::AttackDefinition;
 use rules::battlefields::Position;
 use rules::combat::{
     Battle, Intent, InterruptedMove, OpportunityAttackOffer, RuleViolation, TurnState,
@@ -15,7 +15,6 @@ pub struct SkirmishDirector {
 }
 
 impl SkirmishDirector {
-    const ATTACK_INDEX: usize = 0;
     const SPOT_SPACING_IN_FEET: u32 = 5;
 
     pub fn new(battle: Battle, event_printer: EventPrinter) -> SkirmishDirector {
@@ -45,34 +44,47 @@ impl SkirmishDirector {
     }
 
     fn take_turn(&mut self, combatant_id: CombatantID) {
-        self.stand_up_if_prone(combatant_id);
-        self.slip_out_of_melee(combatant_id);
-        self.hide_before_shooting(combatant_id);
-
-        if let Some(target_id) = self.choose_target_for(combatant_id) {
-            if !self.can_reach(combatant_id, target_id) {
-                self.approach(combatant_id, target_id);
-            }
-
-            if self.has_turn(combatant_id) && !self.can_reach(combatant_id, target_id) {
-                self.submit(Intent::Dash {
-                    combatant_id,
-                    action_cost: ActionCost::Action,
-                });
-                self.approach(combatant_id, target_id);
-            }
-
-            if self.can_reach(combatant_id, target_id) && !self.has_used_action(combatant_id) {
-                self.submit(Intent::Attack {
-                    attacker_id: combatant_id,
-                    target_id,
-                    attack_index: SkirmishDirector::ATTACK_INDEX,
-                });
-            }
+        if self.can_keep_acting(combatant_id) {
+            self.stand_up_if_prone(combatant_id);
+            self.slip_out_of_melee(combatant_id);
+            self.hide_before_shooting(combatant_id);
+            self.fight(combatant_id);
         }
 
         if self.has_turn(combatant_id) {
             self.submit(Intent::EndTurn { combatant_id });
+        }
+    }
+
+    fn fight(&mut self, combatant_id: CombatantID) {
+        let target_id: CombatantID = match self.choose_target_for(combatant_id) {
+            Some(target_id) => target_id,
+            None => return,
+        };
+
+        if self.attack_reaching(combatant_id, target_id).is_none() {
+            self.approach(combatant_id, target_id);
+        }
+
+        if self.can_keep_acting(combatant_id)
+            && self.attack_reaching(combatant_id, target_id).is_none()
+        {
+            self.submit(Intent::Dash {
+                combatant_id,
+                action_cost: ActionCost::Action,
+            });
+            self.approach(combatant_id, target_id);
+        }
+
+        if self.can_keep_acting(combatant_id)
+            && !self.has_used_action(combatant_id)
+            && let Some(attack_index) = self.attack_reaching(combatant_id, target_id)
+        {
+            self.submit(Intent::Attack {
+                attacker_id: combatant_id,
+                target_id,
+                attack_index,
+            });
         }
     }
 
@@ -93,6 +105,7 @@ impl SkirmishDirector {
             None => false,
         };
         if has_bonus_action
+            && self.has_ranged_attack(combatant_id)
             && combatant.can_take_as_bonus_action(BasicAction::Hide)
             && combatant.hiding_stealth_total().is_none()
         {
@@ -106,7 +119,7 @@ impl SkirmishDirector {
     fn slip_out_of_melee(&mut self, combatant_id: CombatantID) {
         let combatant: &Combatant = self.combatant(combatant_id);
         let is_nimble_archer: bool = combatant.can_take_as_bonus_action(BasicAction::Disengage)
-            && self.attack_range_of(combatant_id).is_ranged();
+            && self.has_ranged_attack(combatant_id);
         let distance_to_nearest_enemy_in_feet: u32 =
             self.distance_to_nearest_enemy_in_feet(combatant_id, combatant.position());
         if !is_nimble_archer
@@ -161,10 +174,11 @@ impl SkirmishDirector {
         let mut weakest_enemy_id: Option<CombatantID> = None;
         let mut lowest_hit_points: u32 = u32::MAX;
         for enemy in self.standing_enemies_of(combatant_id) {
-            let can_attack_this_turn: bool = self.can_reach(combatant_id, enemy.id())
-                || self
-                    .cheapest_spot_next_to(combatant_id, enemy.id())
-                    .is_some();
+            let can_attack_this_turn: bool =
+                self.attack_reaching(combatant_id, enemy.id()).is_some()
+                    || self
+                        .cheapest_spot_next_to(combatant_id, enemy.id())
+                        .is_some();
             if can_attack_this_turn && enemy.hit_points().current() < lowest_hit_points {
                 weakest_enemy_id = Some(enemy.id());
                 lowest_hit_points = enemy.hit_points().current();
@@ -313,20 +327,34 @@ impl SkirmishDirector {
         nearest_distance_in_feet
     }
 
-    fn can_reach(&self, combatant_id: CombatantID, target_id: CombatantID) -> bool {
+    fn attack_reaching(&self, combatant_id: CombatantID, target_id: CombatantID) -> Option<usize> {
         let distance_in_feet: u32 = self.battle.battlefield().distance_in_feet(
             self.combatant(combatant_id).position(),
             self.combatant(target_id).position(),
         );
-        self.attack_range_of(combatant_id)
-            .can_reach(distance_in_feet)
+        for (attack_index, attack) in self.attacks_of(combatant_id).iter().enumerate() {
+            if attack.range.can_reach(distance_in_feet) {
+                return Some(attack_index);
+            }
+        }
+        None
     }
 
-    fn attack_range_of(&self, combatant_id: CombatantID) -> AttackRange {
-        self.combatant(combatant_id)
-            .attack(SkirmishDirector::ATTACK_INDEX)
-            .expect("every skirmish combatant has an attack")
-            .range
+    fn has_ranged_attack(&self, combatant_id: CombatantID) -> bool {
+        for attack in self.attacks_of(combatant_id) {
+            if attack.range.is_ranged() {
+                return true;
+            }
+        }
+        false
+    }
+
+    fn attacks_of(&self, combatant_id: CombatantID) -> &[AttackDefinition] {
+        &self.combatant(combatant_id).stat_block().attacks
+    }
+
+    fn can_keep_acting(&self, combatant_id: CombatantID) -> bool {
+        self.has_turn(combatant_id) && self.combatant(combatant_id).can_act()
     }
 
     fn has_used_action(&self, combatant_id: CombatantID) -> bool {

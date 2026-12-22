@@ -1,0 +1,50 @@
+{
+    "id": "goblin-warrior",
+    "display_name": "Goblin Warrior",
+    "size": "small",
+    "creature_type": "fey",
+    "challenge_rating": "1/4",
+    "armor_class": 15,
+    "hit_points": { "average": 10, "dice": "3d6" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 8,
+        "dexterity": 15,
+        "constitution": 10,
+        "intelligence": 10,
+        "wisdom": 8,
+        "charisma": 8
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": true }],
+    "bonus_action_options": ["disengage", "hide"],
+    "attacks": [
+        {
+            "name": "Scimitar",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+2", "damage_type": "slashing" } },
+                {
+                    "only_if": {
+                        "requirement": "attack_had_advantage",
+                        "effects": [{ "damage": { "dice": "1d4", "damage_type": "slashing" } }]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Shortbow",
+            "range": { "ranged": { "normal_range_in_feet": 80, "long_range_in_feet": 320 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+2", "damage_type": "piercing" } },
+                {
+                    "only_if": {
+                        "requirement": "attack_had_advantage",
+                        "effects": [{ "damage": { "dice": "1d4", "damage_type": "piercing" } }]
+                    }
+                }
+            ]
+        }
+    ]
+}

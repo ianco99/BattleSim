@@ -1,12 +1,16 @@
 use std::fmt;
 
+use serde::Deserialize;
+
 use crate::combatants::{Ability, AbilityScores};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum AttackBonus {
     Calculated {
         ability: Ability,
         is_proficient: bool,
+        #[serde(default)]
         extra_bonus: i64,
     },
     Set {

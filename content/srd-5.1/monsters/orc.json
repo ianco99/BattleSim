@@ -1,0 +1,45 @@
+{
+    "id": "orc",
+    "display_name": "Orc",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "1/2",
+    "armor_class": 13,
+    "hit_points": { "average": 15, "dice": "2d8+6" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 12,
+        "constitution": 16,
+        "intelligence": 7,
+        "wisdom": 11,
+        "charisma": 10
+    },
+    "skill_proficiencies": [{ "skill": "intimidation" }],
+    "attacks": [
+        {
+            "name": "Greataxe",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d12+3", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Javelin",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+3", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Javelin (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 30, "long_range_in_feet": 120 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+3", "damage_type": "piercing" } }]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Aggressive",
+            "summary": "As a bonus action it moves up to its speed toward a hostile creature it can see."
+        }
+    ]
+}

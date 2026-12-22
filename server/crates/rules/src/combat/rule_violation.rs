@@ -114,6 +114,8 @@ pub enum RuleViolation {
     },
     #[error("Combatant {combatant_id} stays unconscious until it regains hit points")]
     StillAtZeroHitPoints { combatant_id: CombatantID },
+    #[error("Combatant {combatant_id} cannot be exhausted")]
+    ImmuneToExhaustion { combatant_id: CombatantID },
     #[error("Exhaustion level {exhaustion_level} is above the deadly level")]
     ExhaustionLevelTooHigh { exhaustion_level: u32 },
     #[error("Combatant {target_id} is not an enemy of combatant {combatant_id}")]

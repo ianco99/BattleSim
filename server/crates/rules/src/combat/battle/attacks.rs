@@ -1,7 +1,8 @@
 use crate::attacks::{AttackDefinition, AttackOutcome};
 use crate::combat::{Battle, BattleEvent, RuleViolation};
 use crate::combatants::{Combatant, CombatantID, LifeState};
-use crate::dice::{AdvantageState, D20Roll, DiceExpression, DiceRoll};
+use crate::dice::{AdvantageState, D20Roll};
+use crate::effects::EffectContext;
 use crate::rulesets::Ruleset;
 
 impl Battle {
@@ -111,27 +112,19 @@ impl Battle {
             });
         }
 
-        let damage_expression: DiceExpression = match outcome {
-            AttackOutcome::Miss => return,
-            AttackOutcome::Hit => attack.damage,
-            AttackOutcome::CriticalHit => attack.damage.with_doubled_dice(),
-        };
-
-        let damage_roll: DiceRoll = self.dice_roller.roll(damage_expression);
-        let is_halved: bool = self.state.roster()[target_id]
-            .conditions()
-            .has_damage_resistance();
-        let mut damage_amount: u32 = damage_roll.total_at_least_zero();
-        if is_halved {
-            damage_amount /= 2;
+        if outcome == AttackOutcome::Miss {
+            return;
         }
-        self.deal_damage(
-            target_id,
-            Some(damage_roll),
-            damage_amount,
-            attack.damage_type,
-            outcome == AttackOutcome::CriticalHit,
-            is_halved,
+
+        self.apply_effects(
+            &attack.hit_effects,
+            EffectContext {
+                source_id: attacker_id,
+                target_id,
+                had_advantage: advantage_state == AdvantageState::Advantage,
+                is_critical_hit: outcome == AttackOutcome::CriticalHit,
+                is_damage_halved: false,
+            },
         );
     }
 

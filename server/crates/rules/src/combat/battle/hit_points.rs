@@ -1,8 +1,8 @@
-use crate::attacks::DamageType;
+use crate::attacks::DamagePart;
 use crate::combat::{Battle, BattleEvent};
 use crate::combatants::{Combatant, CombatantID, DeathSavingThrowOutcome, HitPoints, LifeState};
-use crate::conditions::Condition;
-use crate::dice::{AdvantageState, D20Roll, DiceRoll};
+use crate::conditions::{Condition, ConditionDuration};
+use crate::dice::{AdvantageState, D20Roll};
 use crate::rulesets::Ruleset;
 
 impl Battle {
@@ -11,22 +11,21 @@ impl Battle {
     pub(super) fn deal_damage(
         &mut self,
         target_id: CombatantID,
-        damage_roll: Option<DiceRoll>,
-        amount: u32,
-        damage_type: DamageType,
+        damage_parts: Vec<DamagePart>,
         is_critical_hit: bool,
-        is_halved: bool,
     ) {
+        let mut amount: u32 = 0;
+        for damage_part in &damage_parts {
+            amount = amount.saturating_add(damage_part.amount);
+        }
         let target: &Combatant = &self.state.roster()[target_id];
         let life_state_after: LifeState = target.life_state_after_damage(amount, is_critical_hit);
         let hit_points_after: HitPoints = target.hit_points().after_damage(amount);
 
         self.record(BattleEvent::DamageDealt {
             target_id,
-            damage_roll,
-            damage_type,
+            damage_parts,
             amount,
-            is_halved,
             remaining_hit_points: hit_points_after.current(),
         });
         self.change_life_state(target_id, life_state_after);
@@ -65,7 +64,11 @@ impl Battle {
                 condition: Condition::Unconscious,
             });
         } else if is_passing_out {
-            self.apply_condition(combatant_id, Condition::Unconscious);
+            self.apply_condition(
+                combatant_id,
+                Condition::Unconscious,
+                ConditionDuration::UntilRemoved,
+            );
         }
     }
 
@@ -73,7 +76,7 @@ impl Battle {
         let ruleset: &dyn Ruleset = self.state.ruleset();
         let combatant: &Combatant = &self.state.roster()[combatant_id];
         let d20_penalty: u32 = combatant.d20_penalty(ruleset);
-        let advantage_state: AdvantageState = combatant.saving_throw_advantage_state(ruleset);
+        let advantage_state: AdvantageState = combatant.death_saving_throw_advantage_state(ruleset);
 
         let death_saving_throw_roll: D20Roll = self.dice_roller.roll_d20(advantage_state);
         let death_saving_throw_total: u32 = death_saving_throw_roll

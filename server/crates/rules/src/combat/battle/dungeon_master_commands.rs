@@ -1,4 +1,4 @@
-use crate::attacks::{AttackBonus, DamageType};
+use crate::attacks::{AttackBonus, DamageAdjustment, DamagePart, DamageType};
 use crate::battlefields::Position;
 use crate::combat::{Battle, BattleEvent, BattlePhase, RuleViolation, TurnSlot, TurnTracker};
 use crate::combatants::{Combatant, CombatantID, LifeState};
@@ -65,7 +65,17 @@ impl Battle {
             });
         }
 
-        self.deal_damage(combatant_id, None, amount, damage_type, false, false);
+        self.deal_damage(
+            combatant_id,
+            vec![DamagePart {
+                damage_type,
+                damage_roll: None,
+                is_halved_by_saving_throw: false,
+                adjustment: DamageAdjustment::Unchanged,
+                amount,
+            }],
+            false,
+        );
         self.settle_consequences();
         Ok(())
     }

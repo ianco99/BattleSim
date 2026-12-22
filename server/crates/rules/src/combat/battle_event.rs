@@ -1,17 +1,19 @@
 use crate::actions::{ReadiedAction, ReadiedResponse};
-use crate::attacks::{AttackBonus, AttackOutcome, DamageType};
+use crate::attacks::{AttackBonus, AttackOutcome, DamagePart};
 use crate::battlefields::Position;
 use crate::combat::{Battle, MoveStep, OpportunityAttackOffer, TurnSlot};
-use crate::combatants::{CombatantID, DeathSavingThrowOutcome, LifeState, SideID, StatBlock};
+use crate::combatants::{
+    CombatantID, DeathSavingThrowOutcome, LifeState, SavingThrow, SideID, StatBlock,
+};
 use crate::conditions::Condition;
-use crate::dice::{D20Roll, DiceRoll};
+use crate::dice::D20Roll;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum BattleEvent {
     CombatantJoined {
         combatant_id: CombatantID,
         side_id: SideID,
-        stat_block: StatBlock,
+        stat_block: Box<StatBlock>,
         position: Position,
     },
     CombatantPlaced {
@@ -128,6 +130,12 @@ pub enum BattleEvent {
     ConditionApplied {
         combatant_id: CombatantID,
         condition: Condition,
+        last_round: Option<u32>,
+        repeated_saving_throw: Option<SavingThrow>,
+    },
+    ConditionPrevented {
+        combatant_id: CombatantID,
+        condition: Condition,
     },
     ConditionRemoved {
         combatant_id: CombatantID,
@@ -160,11 +168,21 @@ pub enum BattleEvent {
     },
     DamageDealt {
         target_id: CombatantID,
-        damage_roll: Option<DiceRoll>,
-        damage_type: DamageType,
+        damage_parts: Vec<DamagePart>,
         amount: u32,
-        is_halved: bool,
         remaining_hit_points: u32,
+    },
+    SavingThrowRolled {
+        combatant_id: CombatantID,
+        saving_throw: SavingThrow,
+        saving_throw_roll: D20Roll,
+        saving_throw_bonus: i64,
+        saving_throw_total: i64,
+        is_successful: bool,
+    },
+    SavingThrowFailedAutomatically {
+        combatant_id: CombatantID,
+        saving_throw: SavingThrow,
     },
     HitPointsRestored {
         combatant_id: CombatantID,
@@ -197,6 +215,7 @@ pub enum BattleEvent {
 impl BattleEvent {
     const TURN_SLOT_SEPARATOR: &str = " | ";
     const SHARED_TURN_SEPARATOR: &str = " + ";
+    const DAMAGE_PART_SEPARATOR: &str = " and ";
 
     pub fn describe(&self, battle: &Battle) -> String {
         match self {
@@ -405,8 +424,29 @@ impl BattleEvent {
             BattleEvent::ConditionApplied {
                 combatant_id,
                 condition,
+                last_round,
+                repeated_saving_throw,
+            } => {
+                let mut description: String = format!(
+                    "{} is now {}",
+                    battle.combatant_name(*combatant_id),
+                    BattleEvent::describe_condition(battle, *condition)
+                );
+                if let Some(last_round) = last_round {
+                    description.push_str(&format!(" until their turn ends in round {last_round}"));
+                }
+                if let Some(repeated_saving_throw) = repeated_saving_throw {
+                    description.push_str(&format!(
+                        ", with a {repeated_saving_throw} at the end of each turn"
+                    ));
+                }
+                description
+            }
+            BattleEvent::ConditionPrevented {
+                combatant_id,
+                condition,
             } => format!(
-                "{} is now {}",
+                "{} cannot be {}",
                 battle.combatant_name(*combatant_id),
                 BattleEvent::describe_condition(battle, *condition)
             ),
@@ -459,25 +499,42 @@ impl BattleEvent {
             ),
             BattleEvent::DamageDealt {
                 target_id,
-                damage_roll,
-                damage_type,
-                amount,
-                is_halved,
+                damage_parts,
                 remaining_hit_points,
+                ..
             } => {
-                let mut description: String = format!(
-                    "{} takes {amount} {damage_type} damage",
-                    battle.combatant_name(*target_id)
-                );
-                if let Some(damage_roll) = damage_roll {
-                    description.push_str(&format!(" ({damage_roll})"));
-                }
-                if *is_halved {
-                    description.push_str(", halved by resistance");
+                let mut description: String =
+                    format!("{} takes ", battle.combatant_name(*target_id));
+                for (part_index, damage_part) in damage_parts.iter().enumerate() {
+                    if part_index > 0 {
+                        description.push_str(BattleEvent::DAMAGE_PART_SEPARATOR);
+                    }
+                    description.push_str(&damage_part.to_string());
                 }
                 description.push_str(&format!(", {remaining_hit_points} HP left"));
                 description
             }
+            BattleEvent::SavingThrowRolled {
+                combatant_id,
+                saving_throw,
+                saving_throw_roll,
+                saving_throw_bonus,
+                saving_throw_total,
+                is_successful,
+            } => {
+                let outcome: &str = if *is_successful { "success" } else { "failure" };
+                format!(
+                    "{} makes a {saving_throw}: d20 {saving_throw_roll} {saving_throw_bonus:+} = {saving_throw_total}, {outcome}",
+                    battle.combatant_name(*combatant_id)
+                )
+            }
+            BattleEvent::SavingThrowFailedAutomatically {
+                combatant_id,
+                saving_throw,
+            } => format!(
+                "{} cannot resist and fails a {saving_throw}",
+                battle.combatant_name(*combatant_id)
+            ),
             BattleEvent::HitPointsRestored {
                 combatant_id,
                 amount,

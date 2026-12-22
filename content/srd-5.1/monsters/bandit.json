@@ -1,0 +1,32 @@
+{
+    "id": "bandit",
+    "display_name": "Bandit",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "1/8",
+    "armor_class": 12,
+    "hit_points": { "average": 11, "dice": "2d8+2" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 11,
+        "dexterity": 12,
+        "constitution": 12,
+        "intelligence": 10,
+        "wisdom": 10,
+        "charisma": 10
+    },
+    "attacks": [
+        {
+            "name": "Scimitar",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+1", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Light Crossbow",
+            "range": { "ranged": { "normal_range_in_feet": 80, "long_range_in_feet": 320 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+1", "damage_type": "piercing" } }]
+        }
+    ]
+}

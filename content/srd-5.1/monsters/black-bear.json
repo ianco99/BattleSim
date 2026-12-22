@@ -1,0 +1,43 @@
+{
+    "id": "black-bear",
+    "display_name": "Black Bear",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/2",
+    "armor_class": 11,
+    "hit_points": { "average": 19, "dice": "3d8+6" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 15,
+        "dexterity": 10,
+        "constitution": 14,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 7
+    },
+    "skill_proficiencies": [{ "skill": "perception" }],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+2", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Claws",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d4+2", "damage_type": "slashing" } }]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Multiattack",
+            "summary": "It attacks once with its bite and once with its claws."
+        },
+        {
+            "display_name": "Keen Smell",
+            "summary": "It has advantage on Perception checks that use smell."
+        }
+    ]
+}

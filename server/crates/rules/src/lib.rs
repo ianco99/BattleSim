@@ -5,4 +5,5 @@ pub mod combat;
 pub mod combatants;
 pub mod conditions;
 pub mod dice;
+pub mod effects;
 pub mod rulesets;

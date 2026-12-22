@@ -1,0 +1,35 @@
+{
+    "id": "skeleton",
+    "display_name": "Skeleton",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "1/4",
+    "armor_class": 14,
+    "hit_points": { "average": 13, "dice": "2d8+4" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 10,
+        "dexterity": 16,
+        "constitution": 15,
+        "intelligence": 6,
+        "wisdom": 8,
+        "charisma": 5
+    },
+    "damage_affinities": { "vulnerabilities": ["bludgeoning"], "immunities": ["poison"] },
+    "condition_immunities": ["poisoned"],
+    "is_immune_to_exhaustion": true,
+    "attacks": [
+        {
+            "name": "Shortsword",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+3", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Shortbow",
+            "range": { "ranged": { "normal_range_in_feet": 80, "long_range_in_feet": 320 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+3", "damage_type": "piercing" } }]
+        }
+    ]
+}

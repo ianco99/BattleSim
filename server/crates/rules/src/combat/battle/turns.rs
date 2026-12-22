@@ -10,7 +10,7 @@ impl Battle {
     ) -> Result<(), RuleViolation> {
         self.state.require_turn_of(combatant_id)?;
 
-        self.record(BattleEvent::TurnEnded { combatant_id });
+        self.end_turn(combatant_id);
         if self.state.turn_tracker().active_turns().is_empty() {
             self.advance_to_next_turn_slot();
         }
@@ -45,12 +45,17 @@ impl Battle {
         }
 
         for combatant_id in downed_combatant_ids {
-            self.record(BattleEvent::TurnEnded { combatant_id });
+            self.end_turn(combatant_id);
         }
 
         if self.state.turn_tracker().active_turns().is_empty() {
             self.advance_to_next_turn_slot();
         }
+    }
+
+    fn end_turn(&mut self, combatant_id: CombatantID) {
+        self.end_conditions_after_turn_of(combatant_id);
+        self.record(BattleEvent::TurnEnded { combatant_id });
     }
 
     fn end_battle_if_one_side_remains(&mut self) {
@@ -119,7 +124,7 @@ impl Battle {
                 });
                 self.resolve_death_saving_throw(combatant_id);
                 if self.state.roster()[combatant_id].is_down() {
-                    self.record(BattleEvent::TurnEnded { combatant_id });
+                    self.end_turn(combatant_id);
                 }
             }
             LifeState::Stable | LifeState::Dead => {}

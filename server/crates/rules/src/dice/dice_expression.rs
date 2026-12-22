@@ -1,8 +1,11 @@
 use std::fmt;
 
+use serde::Deserialize;
+
 use crate::dice::DiceExpressionError;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(try_from = "String")]
 pub struct DiceExpression {
     dice_count: u32,
     die_sides: u32,
@@ -94,6 +97,12 @@ impl DiceExpression {
         self.flat_modifier
     }
 
+    pub fn average(&self) -> i64 {
+        let doubled_dice_average: i64 =
+            i64::from(self.dice_count) * (i64::from(self.die_sides) + 1);
+        doubled_dice_average.div_euclid(2) + self.flat_modifier
+    }
+
     pub fn with_doubled_dice(&self) -> DiceExpression {
         DiceExpression {
             dice_count: self
@@ -118,6 +127,14 @@ impl DiceExpression {
                 expression: text.to_string(),
             }),
         }
+    }
+}
+
+impl TryFrom<String> for DiceExpression {
+    type Error = DiceExpressionError;
+
+    fn try_from(text: String) -> Result<DiceExpression, DiceExpressionError> {
+        DiceExpression::parse(&text)
     }
 }
 

@@ -1,0 +1,56 @@
+{
+    "id": "giant-spider",
+    "display_name": "Giant Spider",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1",
+    "armor_class": 14,
+    "hit_points": { "average": 26, "dice": "4d10+4" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 14,
+        "dexterity": 16,
+        "constitution": 12,
+        "intelligence": 2,
+        "wisdom": 11,
+        "charisma": 4
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": true }],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d8+3", "damage_type": "piercing" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 11 },
+                        "failure_effects": [
+                            { "damage": { "dice": "2d8", "damage_type": "poison" } }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Paralyzing Venom",
+            "summary": "A creature its poison drops to 0 hit points is stable, but poisoned for 1 hour and paralyzed while poisoned."
+        },
+        {
+            "display_name": "Web (Recharge 5-6)",
+            "summary": "Ranged attack, +5 to hit, range 30/60 feet. The target is restrained until it bursts free with a DC 12 Strength check or the web is destroyed (AC 10, 5 hit points, vulnerable to fire, immune to bludgeoning, poison and psychic)."
+        },
+        {
+            "display_name": "Spider Climb",
+            "summary": "It climbs difficult surfaces, ceilings included, without a check."
+        },
+        {
+            "display_name": "Web Walker",
+            "summary": "Webs do not slow it, and it knows where every creature touching the same web is."
+        }
+    ]
+}

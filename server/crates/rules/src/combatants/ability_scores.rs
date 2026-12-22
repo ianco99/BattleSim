@@ -1,6 +1,9 @@
+use serde::Deserialize;
+
 use crate::combatants::Ability;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct AbilityScores {
     pub strength: u32,
     pub dexterity: u32,
@@ -11,6 +14,8 @@ pub struct AbilityScores {
 }
 
 impl AbilityScores {
+    pub const LOWEST_SCORE: u32 = 1;
+    pub const HIGHEST_SCORE: u32 = 30;
     const AVERAGE_SCORE: i64 = 10;
     const SCORE_POINTS_PER_MODIFIER_POINT: i64 = 2;
 

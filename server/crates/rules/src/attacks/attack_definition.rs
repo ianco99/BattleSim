@@ -1,11 +1,13 @@
-use crate::attacks::{AttackBonus, AttackRange, DamageType};
-use crate::dice::DiceExpression;
+use serde::Deserialize;
 
-#[derive(Clone, Debug, PartialEq, Eq)]
+use crate::attacks::{AttackBonus, AttackRange};
+use crate::effects::Effect;
+
+#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[serde(deny_unknown_fields)]
 pub struct AttackDefinition {
     pub name: String,
     pub range: AttackRange,
     pub attack_bonus: AttackBonus,
-    pub damage: DiceExpression,
-    pub damage_type: DamageType,
+    pub hit_effects: Vec<Effect>,
 }

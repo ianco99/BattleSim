@@ -1,6 +1,6 @@
 use crate::combat::{Battle, BattleEvent, RuleViolation};
-use crate::combatants::{Combatant, CombatantID, LifeState};
-use crate::conditions::{Condition, Exhaustion};
+use crate::combatants::{Combatant, CombatantID, LifeState, SavingThrow};
+use crate::conditions::{ActiveCondition, Condition, ConditionDuration, Exhaustion};
 use crate::rulesets::Ruleset;
 
 impl Battle {
@@ -16,9 +16,7 @@ impl Battle {
                 condition,
             });
         }
-        if combatant.conditions().is_immune_to(condition)
-            || condition.caused_by() == Some(combatant_id)
-        {
+        if combatant.is_immune_to(condition) || condition.caused_by() == Some(combatant_id) {
             return Err(RuleViolation::ImmuneToCondition {
                 combatant_id,
                 condition,
@@ -28,7 +26,7 @@ impl Battle {
             self.state.roster().require(cause_id)?;
         }
 
-        self.apply_condition(combatant_id, condition);
+        self.apply_condition(combatant_id, condition, ConditionDuration::UntilRemoved);
         self.settle_consequences();
         Ok(())
     }
@@ -67,6 +65,9 @@ impl Battle {
             return Err(RuleViolation::ExhaustionLevelTooHigh { exhaustion_level });
         }
         let combatant: &Combatant = self.require_living_target(combatant_id)?;
+        if combatant.stat_block().is_immune_to_exhaustion {
+            return Err(RuleViolation::ImmuneToExhaustion { combatant_id });
+        }
         let exhaustion: Exhaustion = Exhaustion::new(exhaustion_level);
         let maximum_hit_points_before: u32 = combatant.hit_points().maximum();
         let current_hit_points: u32 = combatant.hit_points().current();
@@ -131,7 +132,13 @@ impl Battle {
         }
     }
 
-    pub(super) fn apply_condition(&mut self, combatant_id: CombatantID, condition: Condition) {
+    //TODO: A longer duration should replace a shorter one
+    pub(super) fn apply_condition(
+        &mut self,
+        combatant_id: CombatantID,
+        condition: Condition,
+        duration: ConditionDuration,
+    ) {
         if self.state.roster()[combatant_id]
             .conditions()
             .has(condition)
@@ -142,23 +149,65 @@ impl Battle {
         if condition == Condition::Prone && self.state.is_move_interrupted(combatant_id) {
             self.record(BattleEvent::MoveStopped { combatant_id });
         }
+        let round_of_next_turn: u32 = self.state.turn_tracker().round_of_next_turn(combatant_id);
+        let (last_round, repeated_saving_throw): (Option<u32>, Option<SavingThrow>) = match duration
+        {
+            ConditionDuration::UntilRemoved => (None, None),
+            ConditionDuration::UntilEndOfNextTurn => (Some(round_of_next_turn), None),
+            ConditionDuration::UntilSaved {
+                saving_throw,
+                maximum_turns,
+            } => (
+                Some(round_of_next_turn + maximum_turns.saturating_sub(1)),
+                Some(saving_throw),
+            ),
+        };
         self.record(BattleEvent::ConditionApplied {
             combatant_id,
             condition,
+            last_round,
+            repeated_saving_throw,
         });
         if condition == Condition::Unconscious {
-            self.apply_condition(combatant_id, Condition::Prone);
+            self.apply_condition(
+                combatant_id,
+                Condition::Prone,
+                ConditionDuration::UntilRemoved,
+            );
         }
+    }
+
+    pub(super) fn end_conditions_after_turn_of(&mut self, combatant_id: CombatantID) {
+        let combatant: &Combatant = &self.state.roster()[combatant_id];
+        if combatant.life_state() == LifeState::Dead {
+            return;
+        }
+
+        let round: u32 = self.state.turn_tracker().round();
+        let active_conditions: Vec<ActiveCondition> = combatant.conditions().all().to_vec();
+        for active_condition in active_conditions {
+            let mut is_over: bool = active_condition.ends_with_turn_in(round);
+            if !is_over && let Some(saving_throw) = active_condition.repeated_saving_throw() {
+                is_over = self.roll_saving_throw(combatant_id, saving_throw);
+            }
+            if is_over {
+                self.record(BattleEvent::ConditionRemoved {
+                    combatant_id,
+                    condition: active_condition.condition(),
+                });
+            }
+        }
+        self.reveal_the_hidden_in_view();
     }
 
     pub(super) fn release_grapples_of_the_incapacitated(&mut self) {
         let mut released_grapples: Vec<(CombatantID, Condition)> = Vec::new();
         for combatant in self.state.roster().combatants() {
-            for condition in combatant.conditions().all() {
-                if let Condition::Grappled { grappler_id } = condition
-                    && !self.state.roster()[*grappler_id].can_act()
+            for active_condition in combatant.conditions().all() {
+                if let Condition::Grappled { grappler_id } = active_condition.condition()
+                    && !self.state.roster()[grappler_id].can_act()
                 {
-                    released_grapples.push((combatant.id(), *condition));
+                    released_grapples.push((combatant.id(), active_condition.condition()));
                 }
             }
         }

@@ -1,8 +1,10 @@
 use crate::actions::{BasicAction, ReadiedAction};
-use crate::attacks::{AttackBonus, AttackDefinition};
+use crate::attacks::{
+    AttackBonus, AttackDefinition, DamageAdjustment, DamageAffinities, DamageType,
+};
 use crate::battlefields::{Battlefield, Position};
 use crate::combatants::{Ability, CombatantID, HitPoints, LifeState, SideID, Skill, StatBlock};
-use crate::conditions::{ActiveConditions, Condition, Exhaustion};
+use crate::conditions::{ActiveCondition, ActiveConditions, Condition, Exhaustion};
 use crate::dice::AdvantageState;
 use crate::rulesets::Ruleset;
 
@@ -112,7 +114,19 @@ impl Combatant {
         )
     }
 
-    pub fn saving_throw_advantage_state(&self, ruleset: &dyn Ruleset) -> AdvantageState {
+    pub fn saving_throw_advantage_state(
+        &self,
+        ability: Ability,
+        ruleset: &dyn Ruleset,
+    ) -> AdvantageState {
+        AdvantageState::from_circumstances(
+            self.is_dodging && ability == Ability::Dexterity,
+            self.conditions
+                .is_hindered_in_saving_throws_with(ability, ruleset),
+        )
+    }
+
+    pub fn death_saving_throw_advantage_state(&self, ruleset: &dyn Ruleset) -> AdvantageState {
         AdvantageState::from_circumstances(
             false,
             ruleset.has_exhaustion_disadvantage_on_attacks_and_saving_throws(
@@ -131,10 +145,50 @@ impl Combatant {
 
     pub fn skill_bonus(&self, skill: Skill) -> i64 {
         let ability_modifier: i64 = self.stat_block.ability_scores.modifier(skill.ability());
-        if self.stat_block.skill_proficiencies.contains(&skill) {
+        for skill_proficiency in &self.stat_block.skill_proficiencies {
+            if skill_proficiency.skill == skill {
+                return ability_modifier
+                    + i64::from(skill_proficiency.bonus(self.stat_block.proficiency_bonus));
+            }
+        }
+        ability_modifier
+    }
+
+    pub fn saving_throw_bonus(&self, ability: Ability) -> i64 {
+        let ability_modifier: i64 = self.stat_block.ability_scores.modifier(ability);
+        if self
+            .stat_block
+            .saving_throw_proficiencies
+            .contains(&ability)
+        {
             return ability_modifier + i64::from(self.stat_block.proficiency_bonus);
         }
         ability_modifier
+    }
+
+    pub fn is_immune_to(&self, condition: Condition) -> bool {
+        self.conditions.is_immune_to(condition)
+            || self
+                .stat_block
+                .condition_immunities
+                .contains(&condition.kind())
+    }
+
+    pub fn damage_adjustment_for(&self, damage_type: DamageType) -> DamageAdjustment {
+        let damage_affinities: &DamageAffinities = &self.stat_block.damage_affinities;
+        if damage_affinities.immunities.contains(&damage_type) {
+            return DamageAdjustment::Ignored;
+        }
+
+        let is_resistant: bool = damage_affinities.resistances.contains(&damage_type)
+            || self.conditions.has_damage_resistance();
+        let is_vulnerable: bool = damage_affinities.vulnerabilities.contains(&damage_type);
+        match (is_resistant, is_vulnerable) {
+            (true, true) => DamageAdjustment::HalvedThenDoubled,
+            (true, false) => DamageAdjustment::Halved,
+            (false, true) => DamageAdjustment::Doubled,
+            (false, false) => DamageAdjustment::Unchanged,
+        }
     }
 
     pub fn passive_perception(&self, ruleset: &dyn Ruleset) -> i64 {
@@ -300,8 +354,8 @@ impl Combatant {
         self.hit_points = self.hit_points.with_maximum(maximum_hit_points);
     }
 
-    pub(crate) fn add_condition(&mut self, condition: Condition) {
-        self.conditions.add(condition);
+    pub(crate) fn add_condition(&mut self, active_condition: ActiveCondition) {
+        self.conditions.add(active_condition);
     }
 
     pub(crate) fn remove_condition(&mut self, condition: Condition) {

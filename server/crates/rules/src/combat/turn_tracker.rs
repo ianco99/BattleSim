@@ -64,6 +64,16 @@ impl TurnTracker {
             .find(|active_turn: &&mut TurnState| active_turn.combatant_id() == combatant_id)
     }
 
+    pub fn round_of_next_turn(&self, combatant_id: CombatantID) -> u32 {
+        if self
+            .combatants_with_a_turn_this_round
+            .contains(&combatant_id)
+        {
+            return self.round + 1;
+        }
+        self.round
+    }
+
     pub fn check_turn_order(
         turn_order: &[TurnSlot],
         roster: &CombatantRoster,

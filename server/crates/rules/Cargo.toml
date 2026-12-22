@@ -7,4 +7,5 @@ publish.workspace = true
 [dependencies]
 rand = "0.10.5"
 rand_chacha = "0.10.1"
+serde = { version = "1.0.230", features = ["derive"] }
 thiserror = "2.0.21"

@@ -2,13 +2,13 @@ mod fixtures;
 
 use fixtures::StatBlockBuilder;
 use rules::actions::{ActionCost, BasicAction};
-use rules::attacks::{AttackOutcome, AttackRange, DamageType};
+use rules::attacks::{AttackOutcome, AttackRange, DamageAdjustment, DamagePart, DamageType};
 use rules::battlefields::{GridBattlefield, Position};
 use rules::combat::{
     Battle, BattleEvent, BattlePhase, DungeonMasterCommand, Intent, RuleViolation,
 };
 use rules::combatants::{Combatant, CombatantID, LifeState, SideID};
-use rules::conditions::Condition;
+use rules::conditions::{ActiveConditions, Condition};
 use rules::dice::{AdvantageState, D20Roll, DiceRoller};
 use rules::rulesets::Edition;
 
@@ -351,11 +351,8 @@ fn a_petrified_creature_takes_half_damage_from_attacks() {
             .iter()
             .any(|event: &BattleEvent| matches!(
                 event,
-                BattleEvent::DamageDealt {
-                    amount: 3,
-                    is_halved: true,
-                    ..
-                }
+                BattleEvent::DamageDealt { damage_parts, amount: 3, .. }
+                    if damage_parts[0].adjustment == DamageAdjustment::Halved
             ))
     );
     assert_eq!(
@@ -375,10 +372,14 @@ fn a_petrified_creature_takes_exactly_the_damage_the_dungeon_master_types() {
         events,
         vec![BattleEvent::DamageDealt {
             target_id: arena.monster_id,
-            damage_roll: None,
-            damage_type: DamageType::Fire,
+            damage_parts: vec![DamagePart {
+                damage_type: DamageType::Fire,
+                damage_roll: None,
+                is_halved_by_saving_throw: false,
+                adjustment: DamageAdjustment::Unchanged,
+                amount: 15,
+            }],
             amount: 15,
-            is_halved: false,
             remaining_hit_points: HIT_POINTS - 15,
         }]
     );
@@ -654,10 +655,9 @@ fn a_character_at_zero_hit_points_is_unconscious_and_wakes_up_prone() {
         arena.combatant(arena.hero_id).life_state(),
         LifeState::Alive
     );
-    assert_eq!(
-        arena.combatant(arena.hero_id).conditions().all(),
-        &[Condition::Prone]
-    );
+    let hero_conditions: &ActiveConditions = arena.combatant(arena.hero_id).conditions();
+    assert_eq!(hero_conditions.all().len(), 1);
+    assert!(hero_conditions.has(Condition::Prone));
 }
 
 #[test]

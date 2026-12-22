@@ -1,23 +1,23 @@
-use crate::combatants::CombatantID;
-use crate::conditions::{Condition, Exhaustion};
+use crate::combatants::{Ability, CombatantID};
+use crate::conditions::{ActiveCondition, Condition, Exhaustion};
 use crate::rulesets::Ruleset;
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ActiveConditions {
-    conditions: Vec<Condition>,
+    active_conditions: Vec<ActiveCondition>,
     exhaustion: Exhaustion,
 }
 
 impl ActiveConditions {
     pub(crate) fn none() -> ActiveConditions {
         ActiveConditions {
-            conditions: Vec::new(),
+            active_conditions: Vec::new(),
             exhaustion: Exhaustion::new(0),
         }
     }
 
-    pub fn all(&self) -> &[Condition] {
-        &self.conditions
+    pub fn all(&self) -> &[ActiveCondition] {
+        &self.active_conditions
     }
 
     pub fn exhaustion(&self) -> Exhaustion {
@@ -25,12 +25,17 @@ impl ActiveConditions {
     }
 
     pub fn has(&self, condition: Condition) -> bool {
-        self.conditions.contains(&condition)
+        for active_condition in &self.active_conditions {
+            if active_condition.condition() == condition {
+                return true;
+            }
+        }
+        false
     }
 
     pub fn is_incapacitated(&self) -> bool {
-        for condition in &self.conditions {
-            if condition.is_incapacitating() {
+        for active_condition in &self.active_conditions {
+            if active_condition.condition().is_incapacitating() {
                 return true;
             }
         }
@@ -38,8 +43,8 @@ impl ActiveConditions {
     }
 
     pub fn is_unable_to_move(&self, ruleset: &dyn Ruleset) -> bool {
-        for condition in &self.conditions {
-            if condition.stops_movement(ruleset) {
+        for active_condition in &self.active_conditions {
+            if active_condition.condition().stops_movement(ruleset) {
                 return true;
             }
         }
@@ -59,8 +64,11 @@ impl ActiveConditions {
     }
 
     pub fn is_easier_to_hit(&self, distance_in_feet: u32) -> bool {
-        for condition in &self.conditions {
-            if condition.gives_attackers_advantage(distance_in_feet) {
+        for active_condition in &self.active_conditions {
+            if active_condition
+                .condition()
+                .gives_attackers_advantage(distance_in_feet)
+            {
                 return true;
             }
         }
@@ -68,8 +76,11 @@ impl ActiveConditions {
     }
 
     pub fn is_harder_to_hit(&self, distance_in_feet: u32) -> bool {
-        for condition in &self.conditions {
-            if condition.gives_attackers_disadvantage(distance_in_feet) {
+        for active_condition in &self.active_conditions {
+            if active_condition
+                .condition()
+                .gives_attackers_disadvantage(distance_in_feet)
+            {
                 return true;
             }
         }
@@ -77,8 +88,11 @@ impl ActiveConditions {
     }
 
     pub fn is_hindered_attacking(&self, target_id: CombatantID, ruleset: &dyn Ruleset) -> bool {
-        for condition in &self.conditions {
-            if condition.hinders_attack_on(target_id, ruleset) {
+        for active_condition in &self.active_conditions {
+            if active_condition
+                .condition()
+                .hinders_attack_on(target_id, ruleset)
+            {
                 return true;
             }
         }
@@ -86,32 +100,63 @@ impl ActiveConditions {
     }
 
     pub fn is_hindered_in_ability_checks(&self, ruleset: &dyn Ruleset) -> bool {
-        for condition in &self.conditions {
-            if condition.hinders_ability_checks() {
+        for active_condition in &self.active_conditions {
+            if active_condition.condition().hinders_ability_checks() {
                 return true;
             }
         }
         ruleset.has_exhaustion_disadvantage_on_ability_checks(self.exhaustion)
     }
 
-    pub fn is_critically_hit_from(&self, distance_in_feet: u32) -> bool {
-        for condition in &self.conditions {
-            if condition.turns_hits_into_critical_hits(distance_in_feet) {
+    pub fn is_failing_saving_throws_with(&self, ability: Ability) -> bool {
+        for active_condition in &self.active_conditions {
+            if active_condition
+                .condition()
+                .fails_saving_throws_with(ability)
+            {
                 return true;
             }
         }
         false
     }
 
-    pub(crate) fn add(&mut self, condition: Condition) {
-        if !self.has(condition) {
-            self.conditions.push(condition);
+    pub fn is_hindered_in_saving_throws_with(
+        &self,
+        ability: Ability,
+        ruleset: &dyn Ruleset,
+    ) -> bool {
+        for active_condition in &self.active_conditions {
+            if active_condition
+                .condition()
+                .hinders_saving_throws_with(ability)
+            {
+                return true;
+            }
+        }
+        ruleset.has_exhaustion_disadvantage_on_attacks_and_saving_throws(self.exhaustion)
+    }
+
+    pub fn is_critically_hit_from(&self, distance_in_feet: u32) -> bool {
+        for active_condition in &self.active_conditions {
+            if active_condition
+                .condition()
+                .turns_hits_into_critical_hits(distance_in_feet)
+            {
+                return true;
+            }
+        }
+        false
+    }
+
+    pub(crate) fn add(&mut self, active_condition: ActiveCondition) {
+        if !self.has(active_condition.condition()) {
+            self.active_conditions.push(active_condition);
         }
     }
 
     pub(crate) fn remove(&mut self, condition: Condition) {
-        self.conditions
-            .retain(|active_condition: &Condition| *active_condition != condition);
+        self.active_conditions
+            .retain(|active_condition: &ActiveCondition| active_condition.condition() != condition);
     }
 
     pub(crate) fn set_exhaustion(&mut self, exhaustion: Exhaustion) {

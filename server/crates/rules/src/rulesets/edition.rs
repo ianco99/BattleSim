@@ -9,6 +9,15 @@ pub enum Edition {
 }
 
 impl Edition {
+    pub const ALL: [Edition; 2] = [Edition::Srd51, Edition::Srd52];
+
+    pub fn id(&self) -> &'static str {
+        match self {
+            Edition::Srd51 => "srd-5.1",
+            Edition::Srd52 => "srd-5.2",
+        }
+    }
+
     pub fn create_ruleset(&self) -> Box<dyn Ruleset> {
         match self {
             Edition::Srd51 => Box::new(Srd51Ruleset),
