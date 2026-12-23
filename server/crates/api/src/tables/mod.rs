@@ -1,4 +1,5 @@
 mod active_effect_view;
+mod area_view;
 mod audience;
 mod battle_log;
 mod battlefield_settings;
@@ -30,6 +31,7 @@ mod table_store;
 mod table_view;
 
 pub use active_effect_view::ActiveEffectView;
+pub use area_view::AreaView;
 pub use audience::Audience;
 pub use battle_log::{BattleLog, LogEntry};
 pub use battlefield_settings::BattlefieldSettings;

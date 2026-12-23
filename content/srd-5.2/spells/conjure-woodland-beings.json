@@ -7,14 +7,18 @@
     "casting_time": "action",
     "components": { "is_verbal": true, "is_somatic": true },
     "range": "self",
-    "targeting": "self",
-    "resolution": "automatic",
+    "targeting": {
+        "area": { "shape": { "emanation": { "radius_in_feet": 10 } }, "is_sparing_allies": true }
+    },
+    "resolution": { "saving_throw": { "ability": "wisdom", "is_damage_halved_on_success": true } },
+    "effects": [{ "damage": { "dice": "5d8", "damage_type": "force" } }],
     "duration": { "concentration": { "rounds": 100 } },
-    "outlasts_its_targets": true,
+    "lasting_area": { "moments": ["area_reaches_creature", "creature_enters", "turn_ends"] },
+    "scaling": { "additional_dice": 1 },
     "manual_features": [
         {
             "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot and keeps the concentration. The DM applies what the description says."
+            "summary": "The spirits spare the whole side of the caster. Disengaging as a bonus action is run by hand."
         }
     ],
     "description": "You conjure nature spirits that flit around you in a 10-foot Emanation for the duration. Whenever the Emanation enters the space of a creature you can see and whenever a creature you can see enters the Emanation or ends its turn there, you can force that creature to make a Wisdom saving throw. The creature takes 5d8 Force damage on a failed save or half as much damage on a successful one. A creature makes this save only once per turn.\nIn addition, you can take the Disengage action as a Bonus Action for the spell's duration.\nThe damage increases by 1d8 for each spell slot level above 4."

@@ -44,6 +44,9 @@ pub enum Effect {
         condition: ConditionKind,
     },
     GrantAction,
+    LoseAction,
+    LoseBonusAction,
+    LoseConcentration,
     TakeBasicAction {
         basic_action: BasicAction,
     },
@@ -134,6 +137,9 @@ impl Effect {
                 | Effect::RolledDamage { .. }
                 | Effect::ApplyCondition { .. }
                 | Effect::RequireSavingThrow { .. }
+                | Effect::LoseAction
+                | Effect::LoseBonusAction
+                | Effect::LoseConcentration
                 | Effect::MakeAttack { .. }
                 | Effect::ReduceMaximumHitPointsByDamage { .. }
                 | Effect::Pull { .. }
@@ -324,6 +330,9 @@ impl fmt::Display for Effect {
             Effect::HealFromResource { resource } => write!(formatter, "heals from {resource}"),
             Effect::EndCondition { condition } => write!(formatter, "ends {condition:?}"),
             Effect::GrantAction => write!(formatter, "one more action"),
+            Effect::LoseAction => write!(formatter, "loses the action"),
+            Effect::LoseBonusAction => write!(formatter, "loses the bonus action"),
+            Effect::LoseConcentration => write!(formatter, "loses concentration"),
             Effect::TakeBasicAction { basic_action } => write!(formatter, "{basic_action}"),
             Effect::GrantAttacks { attack_name, count } => {
                 write!(formatter, "{count} more attacks with {attack_name}")

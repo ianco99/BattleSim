@@ -200,6 +200,44 @@
     stroke-width: 0.25;
 }
 
+.lasting-area {
+    --area-color: var(--muted);
+}
+
+.lasting-area.side-0 {
+    --area-color: var(--side-0);
+}
+
+.lasting-area.side-1 {
+    --area-color: var(--side-1);
+}
+
+.lasting-area.side-2 {
+    --area-color: var(--side-2);
+}
+
+.lasting-area.side-3 {
+    --area-color: var(--side-3);
+}
+
+.lasting-area path {
+    fill: var(--area-color);
+    fill-opacity: 0.22;
+    stroke: var(--area-color);
+    stroke-width: 0.35;
+    stroke-dasharray: 1.6 0.6;
+}
+
+.lasting-area text {
+    fill: var(--text);
+    font-size: 1.4px;
+    font-weight: 700;
+    text-anchor: middle;
+    paint-order: stroke;
+    stroke: #101216;
+    stroke-width: 0.4px;
+}
+
 .movement polyline {
     fill: none;
     stroke: var(--focus);

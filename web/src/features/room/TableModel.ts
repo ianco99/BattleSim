@@ -1,4 +1,5 @@
 import type { ActiveEffectView } from "../../protocol/generated/ActiveEffectView";
+import type { AreaView } from "../../protocol/generated/AreaView";
 import type { CombatantController } from "../../protocol/generated/CombatantController";
 import type { CombatantSheet } from "../../protocol/generated/CombatantSheet";
 import type { CombatantView } from "../../protocol/generated/CombatantView";
@@ -101,6 +102,12 @@ export class TableModel {
                 return combatant;
         }
         return null;
+    }
+
+    public movableAreasOf(combatantID: number): AreaView[] {
+        return this.table.areas.filter(
+            (area: AreaView) => area.source_combatant_id === combatantID && area.movement !== null,
+        );
     }
 
     public combatantsHeldBy(grapplerID: number): CombatantView[] {

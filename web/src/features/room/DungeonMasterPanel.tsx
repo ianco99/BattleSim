@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import type { AreaView } from "../../protocol/generated/AreaView";
 import { DrawingToolbar } from "../battlefield/DrawingToolbar";
 import { AddCombatantsForm } from "./AddCombatantsForm";
 import { BattlefieldForm } from "./BattlefieldForm";
@@ -86,6 +87,27 @@ export function DungeonMasterPanel(): ReactElement {
                     }
                 />
             </section>
+            {model.table.areas.length > 0 && (
+                <section>
+                    <h3>Lasting areas</h3>
+                    <div className="button-row">
+                        {model.table.areas.map((area: AreaView) => (
+                            <button
+                                key={area.id}
+                                type="button"
+                                className="quiet small"
+                                onClick={(): void =>
+                                    void connection.request({
+                                        command_battle: { command: { end_area: { area_id: area.id } } },
+                                    })
+                                }
+                            >
+                                End {area.name}
+                            </button>
+                        ))}
+                    </div>
+                </section>
+            )}
             <section>
                 <h3>Add combatants</h3>
                 <AddCombatantsForm />

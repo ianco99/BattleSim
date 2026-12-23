@@ -3,6 +3,7 @@ use std::collections::BTreeMap;
 use serde::{Deserialize, Serialize};
 
 use crate::actions::{ActionAim, ActionOption, ReadiedAction, ReadiedResponse, Recharge};
+use crate::areas::{ActiveArea, AreaID, AreaPlacement};
 use crate::attacks::{AttackBonus, AttackOutcome, DamagePart, Multiattack};
 use crate::battlefields::Position;
 use crate::combat::{
@@ -59,6 +60,12 @@ pub enum BattleEvent {
         combatant_id: CombatantID,
     },
     BonusActionUsed {
+        combatant_id: CombatantID,
+    },
+    ActionLost {
+        combatant_id: CombatantID,
+    },
+    BonusActionLost {
         combatant_id: CombatantID,
     },
     MultiattackProgressed {
@@ -127,6 +134,38 @@ pub enum BattleEvent {
     ActiveEffectEnded {
         target_id: CombatantID,
         source: EffectSource,
+    },
+    AreaAppeared {
+        active_area: Box<ActiveArea>,
+    },
+    AreaEnded {
+        area_id: AreaID,
+        source: EffectSource,
+    },
+    AreaMoved {
+        area_id: AreaID,
+        source: EffectSource,
+        placement: AreaPlacement,
+    },
+    AreaCarried {
+        area_id: AreaID,
+        source: EffectSource,
+        placement: AreaPlacement,
+    },
+    AreaEntered {
+        area_id: AreaID,
+        source: EffectSource,
+        combatant_id: CombatantID,
+    },
+    AreaLeft {
+        area_id: AreaID,
+        source: EffectSource,
+        combatant_id: CombatantID,
+    },
+    AreaTookEffect {
+        area_id: AreaID,
+        source: EffectSource,
+        combatant_id: CombatantID,
     },
     ConcentrationStarted {
         combatant_id: CombatantID,
@@ -393,6 +432,8 @@ impl BattleEvent {
             | BattleEvent::TurnStarted { combatant_id, .. }
             | BattleEvent::ActionUsed { combatant_id, .. }
             | BattleEvent::BonusActionUsed { combatant_id, .. }
+            | BattleEvent::ActionLost { combatant_id, .. }
+            | BattleEvent::BonusActionLost { combatant_id, .. }
             | BattleEvent::MultiattackProgressed { combatant_id, .. }
             | BattleEvent::ResourceSpent { combatant_id, .. }
             | BattleEvent::ResourceRegained { combatant_id, .. }
@@ -467,6 +508,25 @@ impl BattleEvent {
             BattleEvent::ActiveEffectEnded {
                 target_id, source, ..
             } => vec![*target_id, source.combatant_id],
+            BattleEvent::AreaAppeared { active_area } => vec![active_area.source().combatant_id],
+            BattleEvent::AreaEnded { source, .. }
+            | BattleEvent::AreaMoved { source, .. }
+            | BattleEvent::AreaCarried { source, .. } => vec![source.combatant_id],
+            BattleEvent::AreaEntered {
+                source,
+                combatant_id,
+                ..
+            }
+            | BattleEvent::AreaLeft {
+                source,
+                combatant_id,
+                ..
+            }
+            | BattleEvent::AreaTookEffect {
+                source,
+                combatant_id,
+                ..
+            } => vec![*combatant_id, source.combatant_id],
             BattleEvent::ActionInterrupted {
                 pending_action,
                 offers,
@@ -659,6 +719,16 @@ impl BattleEvent {
             BattleEvent::ActionUsed { combatant_id } => {
                 format!("{} takes an action", battle.combatant_name(*combatant_id))
             }
+            BattleEvent::ActionLost { combatant_id } => {
+                format!(
+                    "{} loses their action",
+                    battle.combatant_name(*combatant_id)
+                )
+            }
+            BattleEvent::BonusActionLost { combatant_id } => format!(
+                "{} loses their bonus action",
+                battle.combatant_name(*combatant_id)
+            ),
             BattleEvent::BonusActionUsed { combatant_id } => {
                 format!(
                     "{} takes a bonus action",
@@ -798,6 +868,50 @@ impl BattleEvent {
                 "{} ends on {}",
                 BattleEvent::describe_effect_source(battle, *source),
                 battle.combatant_name(*target_id)
+            ),
+            BattleEvent::AreaAppeared { active_area } => format!(
+                "{} stays there ({})",
+                BattleEvent::describe_effect_source(battle, active_area.source()),
+                active_area.shape()
+            ),
+            BattleEvent::AreaEnded { source, .. } => format!(
+                "{} disappears",
+                BattleEvent::describe_effect_source(battle, *source)
+            ),
+            BattleEvent::AreaMoved { source, .. } => format!(
+                "{} moves",
+                BattleEvent::describe_effect_source(battle, *source)
+            ),
+            BattleEvent::AreaCarried { source, .. } => format!(
+                "{} moves along",
+                BattleEvent::describe_effect_source(battle, *source)
+            ),
+            BattleEvent::AreaEntered {
+                source,
+                combatant_id,
+                ..
+            } => format!(
+                "{} is now in the area of {}",
+                battle.combatant_name(*combatant_id),
+                BattleEvent::describe_effect_source(battle, *source)
+            ),
+            BattleEvent::AreaLeft {
+                source,
+                combatant_id,
+                ..
+            } => format!(
+                "{} is out of the area of {}",
+                battle.combatant_name(*combatant_id),
+                BattleEvent::describe_effect_source(battle, *source)
+            ),
+            BattleEvent::AreaTookEffect {
+                source,
+                combatant_id,
+                ..
+            } => format!(
+                "{} acts on {}",
+                BattleEvent::describe_effect_source(battle, *source),
+                battle.combatant_name(*combatant_id)
             ),
             BattleEvent::ConcentrationStarted {
                 combatant_id,
@@ -1263,6 +1377,9 @@ impl BattleEvent {
             ActionAim::Creatures { .. } => format!("on {targets}"),
             ActionAim::Point { center } => format!("at {center} and catches {targets}"),
             ActionAim::Direction { toward } => format!("toward {toward} and catches {targets}"),
+            ActionAim::Wall { start, toward } => {
+                format!("from {start} toward {toward} and catches {targets}")
+            }
         }
     }
 

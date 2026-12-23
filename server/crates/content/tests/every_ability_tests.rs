@@ -3,6 +3,7 @@ use std::path::Path;
 use content::ContentLibrary;
 use content::characters::{CharacterBuilder, CharacterChoices};
 use rules::actions::{ActionAim, ActionTargeting, CastingTime, SpecialActionDefinition};
+use rules::areas::ActiveArea;
 use rules::battlefields::{AreaShape, GridBattlefield, Position};
 use rules::combat::{Battle, BattleEvent, DungeonMasterCommand, Intent, RuleViolation, TurnSlot};
 use rules::combatants::{
@@ -143,6 +144,13 @@ impl Arena {
             } => ActionAim::Point {
                 center: target_position,
             },
+            ActionTargeting::Area {
+                shape: AreaShape::Wall { .. },
+                ..
+            } => ActionAim::Wall {
+                start: target_position,
+                toward: GridBattlefield::position_of_cell(40, 30),
+            },
             ActionTargeting::Area { .. } => ActionAim::Direction {
                 toward: target_position,
             },
@@ -152,10 +160,86 @@ impl Arena {
     fn play_on(&mut self) {
         for _ in 0..ROUNDS_AFTER_THE_ACTION {
             if self.is_turn_of_the_user() {
+                if !self.battle.active_turns()[0].has_used_action() {
+                    self.move_areas_of_the_user();
+                }
                 self.attack_the_humanoid();
                 self.finish_turn();
             }
-            self.play_until_the_turn_of_the_user();
+            while !self.is_turn_of_the_user() {
+                self.walk_away_and_back();
+                self.finish_turn();
+            }
+        }
+    }
+
+    fn walk_away_and_back(&mut self) {
+        let combatant_id: CombatantID = self.battle.active_turns()[0].combatant_id();
+        let start: Position = self
+            .battle
+            .combatant(combatant_id)
+            .expect("the walker is there")
+            .position();
+        for feet_down in [10, 0] {
+            let _ = self.battle.submit(Intent::Move {
+                combatant_id,
+                waypoints: vec![Position::new(start.x_in_feet, start.y_in_feet + feet_down)],
+            });
+            while let Some(interrupted_move) = self.battle.interrupted_move() {
+                let reactor_id: CombatantID = interrupted_move.offers()[0].reactor_id();
+                self.battle
+                    .submit(Intent::DeclineReaction {
+                        combatant_id: reactor_id,
+                    })
+                    .expect("the reaction can be declined");
+            }
+            self.assert_areas_know_who_is_inside();
+        }
+    }
+
+    fn move_areas_of_the_user(&mut self) {
+        let active_areas: Vec<ActiveArea> = self.battle.active_areas().to_vec();
+        for active_area in active_areas {
+            if active_area.lasting_area().movement.is_none() {
+                continue;
+            }
+            let aim: ActionAim = if active_area.shape().has_direction() {
+                ActionAim::Direction {
+                    toward: GridBattlefield::position_of_cell(30, 20),
+                }
+            } else {
+                ActionAim::Point {
+                    center: GridBattlefield::position_of_cell(32, 32),
+                }
+            };
+            self.battle
+                .submit(Intent::MoveArea {
+                    combatant_id: self.user_id,
+                    area_id: active_area.id(),
+                    aim,
+                })
+                .unwrap_or_else(|problem: RuleViolation| {
+                    panic!("{:?} could not move: {problem}", active_area.shape())
+                });
+            self.assert_areas_know_who_is_inside();
+        }
+    }
+
+    fn assert_areas_know_who_is_inside(&self) {
+        for active_area in self.battle.active_areas() {
+            for combatant in self.battle.combatants() {
+                assert_eq!(
+                    active_area.has_occupant(combatant.id()),
+                    active_area.is_covering(
+                        combatant,
+                        combatant.space(),
+                        self.battle.battlefield()
+                    ),
+                    "combatant {} and {}",
+                    combatant.id(),
+                    active_area.shape()
+                );
+            }
         }
     }
 
@@ -195,6 +279,11 @@ impl Arena {
         assert_eq!(
             self.battle.active_turns(),
             replayed_battle.active_turns(),
+            "{subject}"
+        );
+        assert_eq!(
+            self.battle.active_areas(),
+            replayed_battle.active_areas(),
             "{subject}"
         );
     }

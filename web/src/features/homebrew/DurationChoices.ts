@@ -30,6 +30,8 @@ export class DurationChoices {
             return "until the end of its next turn";
         if (duration === "until_grapple_ends")
             return "while grappled";
+        if (duration === "until_end_of_current_turn")
+            return "special";
         if ("until_saved" in duration)
             return "until it saves";
         return "special";

@@ -1,10 +1,11 @@
 use crate::actions::ActionOption;
+use crate::areas::ActiveAreas;
 use crate::battlefields::{Battlefield, OccupiedSpace};
 use crate::combat::{
     BattleEvent, BattlePhase, CombatantRoster, InterruptedAction, InterruptedMove, RuleViolation,
     TurnState, TurnTracker,
 };
-use crate::combatants::{Combatant, CombatantID};
+use crate::combatants::{Combatant, CombatantID, LifeState};
 use crate::conditions::{ActiveCondition, Condition, Exhaustion};
 use crate::rulesets::Ruleset;
 
@@ -14,6 +15,7 @@ pub struct BattleState {
     phase: BattlePhase,
     roster: CombatantRoster,
     turn_tracker: TurnTracker,
+    active_areas: ActiveAreas,
     interrupted_action: Option<InterruptedAction>,
     interrupted_move: Option<InterruptedMove>,
     triggered_combatant_id: Option<CombatantID>,
@@ -28,6 +30,7 @@ impl BattleState {
             phase: BattlePhase::Setup,
             roster: CombatantRoster::new(),
             turn_tracker: TurnTracker::new(),
+            active_areas: ActiveAreas::default(),
             interrupted_action: None,
             interrupted_move: None,
             triggered_combatant_id: None,
@@ -53,6 +56,10 @@ impl BattleState {
 
     pub fn turn_tracker(&self) -> &TurnTracker {
         &self.turn_tracker
+    }
+
+    pub fn active_areas(&self) -> &ActiveAreas {
+        &self.active_areas
     }
 
     pub fn interrupted_action(&self) -> Option<&InterruptedAction> {
@@ -261,6 +268,7 @@ impl BattleState {
                 } else if let Some(combatant) = self.roster.find_mut(*combatant_id) {
                     combatant.leave();
                 }
+                self.active_areas.remove_occupant_everywhere(*combatant_id);
             }
             BattleEvent::InitiativeRolled {
                 combatant_id,
@@ -291,8 +299,9 @@ impl BattleState {
                 self.turn_tracker
                     .start_turn(*combatant_id, *movement_in_feet);
                 self.roster.forget_traits_used_this_turn();
+                self.active_areas.start_turn_of(*combatant_id);
             }
-            BattleEvent::ActionUsed { combatant_id } => {
+            BattleEvent::ActionUsed { combatant_id } | BattleEvent::ActionLost { combatant_id } => {
                 if let Some(active_turn) = self.turn_tracker.find_active_turn_mut(*combatant_id) {
                     active_turn.mark_action_used();
                 }
@@ -302,7 +311,8 @@ impl BattleState {
                     active_turn.regain_action();
                 }
             }
-            BattleEvent::BonusActionUsed { combatant_id } => {
+            BattleEvent::BonusActionUsed { combatant_id }
+            | BattleEvent::BonusActionLost { combatant_id } => {
                 if let Some(active_turn) = self.turn_tracker.find_active_turn_mut(*combatant_id) {
                     active_turn.mark_bonus_action_used();
                 }
@@ -363,6 +373,43 @@ impl BattleState {
                 if let Some(target) = self.roster.find_mut(*target_id) {
                     target.end_effect(*source);
                 }
+            }
+            BattleEvent::AreaAppeared { active_area } => {
+                self.active_areas.add(active_area.as_ref().clone());
+            }
+            BattleEvent::AreaEnded { area_id, .. } => {
+                self.active_areas.remove(*area_id);
+            }
+            BattleEvent::AreaMoved {
+                area_id, placement, ..
+            } => {
+                self.active_areas.place(*area_id, *placement, true);
+            }
+            BattleEvent::AreaCarried {
+                area_id, placement, ..
+            } => {
+                self.active_areas.place(*area_id, *placement, false);
+            }
+            BattleEvent::AreaEntered {
+                area_id,
+                combatant_id,
+                ..
+            } => {
+                self.active_areas.add_occupant(*area_id, *combatant_id);
+            }
+            BattleEvent::AreaLeft {
+                area_id,
+                combatant_id,
+                ..
+            } => {
+                self.active_areas.remove_occupant(*area_id, *combatant_id);
+            }
+            BattleEvent::AreaTookEffect {
+                area_id,
+                combatant_id,
+                ..
+            } => {
+                self.active_areas.mark_affected(*area_id, *combatant_id);
             }
             BattleEvent::ConcentrationStarted {
                 combatant_id,
@@ -673,6 +720,9 @@ impl BattleState {
             } => {
                 if let Some(combatant) = self.roster.find_mut(*combatant_id) {
                     combatant.set_life_state(*life_state);
+                }
+                if *life_state == LifeState::Dead {
+                    self.active_areas.remove_occupant_everywhere(*combatant_id);
                 }
             }
             BattleEvent::AttackBonusChanged {

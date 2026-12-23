@@ -1,4 +1,5 @@
 use rules::actions::ActionAim;
+use rules::areas::AreaID;
 use rules::battlefields::Position;
 use rules::combatants::CombatantID;
 use serde::{Deserialize, Serialize};
@@ -23,6 +24,11 @@ pub enum PreviewRequest {
         casting_level: u32,
         aim: ActionAim,
     },
+    MoveArea {
+        combatant_id: CombatantID,
+        area_id: AreaID,
+        aim: ActionAim,
+    },
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, TS)]
@@ -38,7 +44,8 @@ impl PreviewRequest {
         match self {
             PreviewRequest::Move { combatant_id, .. }
             | PreviewRequest::SpecialAction { combatant_id, .. }
-            | PreviewRequest::Spell { combatant_id, .. } => *combatant_id,
+            | PreviewRequest::Spell { combatant_id, .. }
+            | PreviewRequest::MoveArea { combatant_id, .. } => *combatant_id,
         }
     }
 }

@@ -1,4 +1,5 @@
 use rules::actions::{ActionTargeting, CastingTime, ReactionTrigger};
+use rules::areas::LastingArea;
 use rules::attacks::DamageType;
 use rules::battlefields::AreaShape;
 use rules::combatants::{Ability, CreatureType};
@@ -38,6 +39,8 @@ impl SpellBuilder {
                 lasting_effects: Vec::new(),
                 duration: EffectDuration::Instantaneous,
                 end_triggers: Vec::new(),
+                escape_ability: None,
+                lasting_area: None,
                 is_spellcasting_modifier_added: false,
                 scaling: SpellScaling {
                     additional_dice: 1,
@@ -148,6 +151,36 @@ impl SpellBuilder {
             SpellRange::Caster,
             AreaShape::Cone { length_in_feet: 15 },
         )
+    }
+
+    pub fn burning_ground(shape: AreaShape, lasting_area: LastingArea) -> SpellBuilder {
+        let range: SpellRange = if shape.starts_at_its_user() {
+            SpellRange::Caster
+        } else {
+            SpellRange::Distance { in_feet: 120 }
+        };
+        let mut builder: SpellBuilder = SpellBuilder::area("Burning Ground", range, shape);
+        builder.spell.duration = SpellBuilder::ONE_MINUTE_OF_CONCENTRATION;
+        builder.spell.lasting_area = Some(lasting_area);
+        builder
+    }
+
+    pub fn sparing_allies(mut self) -> SpellBuilder {
+        if let ActionTargeting::Area {
+            is_sparing_allies, ..
+        } = &mut self.spell.targeting
+        {
+            *is_sparing_allies = true;
+        }
+        self
+    }
+
+    pub fn restraining_until_freed(mut self) -> SpellBuilder {
+        self.spell.lasting_effects = vec![LastingEffect::ImposeCondition {
+            condition: ConditionKind::Restrained,
+        }];
+        self.spell.escape_ability = Some(Ability::Strength);
+        self
     }
 
     pub fn bless() -> SpellBuilder {

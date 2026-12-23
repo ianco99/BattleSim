@@ -5,7 +5,7 @@ import type { Preview } from "../../protocol/generated/Preview";
 import type { PreviewRequest } from "../../protocol/generated/PreviewRequest";
 import type { RoomConnection } from "../../services/RoomConnection";
 import { Store } from "../../services/Store";
-import type { AimTool, DrawTool, MoveTool, TableTool } from "./TableTool";
+import type { AimRequest, AimTool, DrawTool, MoveTool, TableTool } from "./TableTool";
 
 export interface TableToolState {
     tool: TableTool;
@@ -34,6 +34,14 @@ export class TableToolStore extends Store<TableToolState> {
 
     public cancel(): void {
         this.use({ kind: "select" });
+    }
+
+    public startAiming(request: AimRequest): void {
+        this.use({ ...request, kind: "aim", chosenTargetIDs: [], wallStart: null });
+    }
+
+    public startWall(tool: AimTool, wallStart: Position): void {
+        this.use({ ...tool, wallStart });
     }
 
     public startMoving(combatantID: number): void {
@@ -78,6 +86,10 @@ export class TableToolStore extends Store<TableToolState> {
                     special_action_index: tool.action.specialActionIndex,
                     aim,
                 },
+            });
+        else if (tool.action.kind === "move_area")
+            this.requestPreview({
+                move_area: { combatant_id: tool.combatantID, area_id: tool.action.areaID, aim },
             });
     }
 
@@ -146,6 +158,8 @@ export class TableToolStore extends Store<TableToolState> {
             case "spell":
                 await this.addTarget(tool, targetID);
                 break;
+            case "move_area":
+                break;
         }
     }
 
@@ -166,6 +180,10 @@ export class TableToolStore extends Store<TableToolState> {
                     special_action_index: tool.action.specialActionIndex,
                     aim,
                 },
+            });
+        else if (tool.action.kind === "move_area")
+            await this.submit({
+                move_area: { combatant_id: tool.combatantID, area_id: tool.action.areaID, aim },
             });
     }
 

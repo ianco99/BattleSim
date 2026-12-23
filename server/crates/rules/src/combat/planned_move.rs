@@ -1,3 +1,4 @@
+use crate::areas::ActiveAreas;
 use crate::battlefields::{Battlefield, OccupiedSpace, Position};
 use crate::combat::{MoveStep, RuleViolation};
 use crate::combatants::Combatant;
@@ -12,11 +13,14 @@ pub struct PlannedMove {
 }
 
 impl PlannedMove {
+    const COST_PER_FOOT_OF_DIFFICULT_TERRAIN: u32 = 2;
+
     pub(crate) fn through(
         mover: &Combatant,
         waypoints: &[Position],
         other_combatants: &[&Combatant],
         is_dragging_someone: bool,
+        active_areas: &ActiveAreas,
         battlefield: &dyn Battlefield,
         ruleset: &dyn Ruleset,
     ) -> Result<PlannedMove, RuleViolation> {
@@ -44,7 +48,8 @@ impl PlannedMove {
                     ruleset,
                 )?;
 
-                let mut step_cost_in_feet: u32 = step_distance_in_feet;
+                let mut movement_cost_per_foot: u32 =
+                    active_areas.movement_cost_per_foot_at(position, mover, battlefield);
                 if PlannedMove::is_difficult_terrain(
                     position,
                     mover,
@@ -52,14 +57,17 @@ impl PlannedMove {
                     battlefield,
                     ruleset,
                 ) {
-                    step_cost_in_feet = step_cost_in_feet.saturating_add(step_distance_in_feet);
+                    movement_cost_per_foot =
+                        movement_cost_per_foot.max(PlannedMove::COST_PER_FOOT_OF_DIFFICULT_TERRAIN);
                 }
                 if is_crawling {
-                    step_cost_in_feet = step_cost_in_feet.saturating_add(step_distance_in_feet);
+                    movement_cost_per_foot += 1;
                 }
                 if is_dragging_someone {
-                    step_cost_in_feet = step_cost_in_feet.saturating_add(step_distance_in_feet);
+                    movement_cost_per_foot += 1;
                 }
+                let step_cost_in_feet: u32 =
+                    step_distance_in_feet.saturating_mul(movement_cost_per_foot);
 
                 steps.push(MoveStep::new(position, step_cost_in_feet));
                 movement_cost_in_feet = movement_cost_in_feet.saturating_add(step_cost_in_feet);

@@ -8,6 +8,7 @@ use crate::conditions::{Binding, ConditionEnding};
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum ConditionDuration {
     UntilRemoved,
+    UntilEndOfCurrentTurn,
     UntilEndOfNextTurn,
     UntilSaved {
         saving_throw: SavingThrow,
@@ -34,6 +35,9 @@ impl ConditionDuration {
     ) -> ConditionEnding {
         match self {
             ConditionDuration::UntilRemoved => ConditionEnding::WhenRemoved,
+            ConditionDuration::UntilEndOfCurrentTurn => ConditionEnding::AfterTurnInRound {
+                last_round: round_of_next_turn.saturating_sub(1),
+            },
             ConditionDuration::UntilEndOfNextTurn => ConditionEnding::AfterTurnInRound {
                 last_round: round_of_next_turn,
             },

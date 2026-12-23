@@ -15,10 +15,12 @@
         { "damage": { "dice": "2d10", "damage_type": "bludgeoning" } },
         { "damage": { "dice": "4d6", "damage_type": "cold" } }
     ],
+    "duration": "until_end_of_next_turn",
+    "lasting_area": { "moments": ["area_appears"], "movement_cost_per_foot": 2 },
     "manual_features": [
         {
             "display_name": "Run by Hand",
-            "summary": "Add 1d10 bludgeoning damage by hand for each slot level above 4. The difficult terrain is run by hand."
+            "summary": "Add 1d10 bludgeoning damage by hand for each slot level above 4."
         }
     ],
     "description": "Hail falls in a 20-foot-radius, 40-foot-high Cylinder centered on a point within range. Each creature in the Cylinder makes a Dexterity saving throw. A creature takes 2d10 Bludgeoning damage and 4d6 Cold damage on a failed save or half as much damage on a successful one.\nHailstones turn ground in the Cylinder into Difficult Terrain until the end of your next turn.\nThe Bludgeoning damage increases by 1d10 for each spell slot level above 4."

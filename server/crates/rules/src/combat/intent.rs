@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::actions::{ActionAim, ActionCost, ReadiedAction};
+use crate::areas::AreaID;
 use crate::battlefields::Position;
 use crate::combat::Maneuver;
 use crate::combatants::CombatantID;
@@ -83,6 +84,11 @@ pub enum Intent {
     Parry {
         combatant_id: CombatantID,
     },
+    MoveArea {
+        combatant_id: CombatantID,
+        area_id: AreaID,
+        aim: ActionAim,
+    },
     EndConcentration {
         combatant_id: CombatantID,
     },
@@ -133,6 +139,7 @@ impl Intent {
             | Intent::PerformManeuver { combatant_id, .. }
             | Intent::ReleaseGrapple { combatant_id, .. }
             | Intent::UseSpecialAction { combatant_id, .. }
+            | Intent::MoveArea { combatant_id, .. }
             | Intent::EndConcentration { combatant_id, .. }
             | Intent::BreakFree { combatant_id, .. }
             | Intent::TakeOpportunityAttack { combatant_id, .. }

@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::combatants::SavingThrow;
+use crate::combatants::{AbilityCheck, SavingThrow};
 use crate::conditions::{Condition, ConditionKind};
 use crate::effects::{
     Effect, EffectEndTrigger, EffectEnding, EffectSource, LastingEffect, LastingEffectGroup,
@@ -13,6 +13,7 @@ pub struct ActiveEffect {
     effects: Vec<LastingEffect>,
     repeated_saving_throw: Option<SavingThrow>,
     effects_of_failing_again: Vec<Effect>,
+    escape_check: Option<AbilityCheck>,
     end_triggers: Vec<EffectEndTrigger>,
     ending: EffectEnding,
 }
@@ -30,6 +31,7 @@ impl ActiveEffect {
             effects,
             repeated_saving_throw: lasting_effect_group.repeated_saving_throw,
             effects_of_failing_again: lasting_effect_group.effects_of_failing_again.clone(),
+            escape_check: lasting_effect_group.escape_check,
             end_triggers: lasting_effect_group.end_triggers.clone(),
             ending,
         }
@@ -53,6 +55,10 @@ impl ActiveEffect {
 
     pub fn effects_of_failing_again(&self) -> &[Effect] {
         &self.effects_of_failing_again
+    }
+
+    pub fn escape_check(&self) -> Option<AbilityCheck> {
+        self.escape_check
     }
 
     pub fn ending(&self) -> EffectEnding {

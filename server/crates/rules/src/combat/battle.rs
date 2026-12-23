@@ -9,6 +9,7 @@ mod creature_traits_with_effects;
 mod dungeon_master_commands;
 mod effects;
 mod hit_points;
+mod lasting_areas;
 mod maneuvers;
 mod movement;
 mod multiattacks;
@@ -24,6 +25,7 @@ mod turns;
 use std::collections::btree_map::Values;
 
 use crate::actions::ActionOption;
+use crate::areas::ActiveArea;
 use crate::battlefields::{Battlefield, OccupiedSpace};
 use crate::combat::{
     BattleEvent, BattlePhase, BattleState, DungeonMasterCommand, InitiativeEntry, Intent,
@@ -121,6 +123,10 @@ impl Battle {
 
     pub fn triggered_combatant_id(&self) -> Option<CombatantID> {
         self.state.triggered_combatant_id()
+    }
+
+    pub fn active_areas(&self) -> &[ActiveArea] {
+        self.state.active_areas().all()
     }
 
     pub fn is_field_of_view_hiding_enabled(&self) -> bool {
@@ -334,6 +340,11 @@ impl Battle {
                 spell_index,
                 casting_level,
             } => self.resolve_cast_reaction_spell(caster_id, spell_index, casting_level)?,
+            Intent::MoveArea {
+                combatant_id,
+                area_id,
+                aim,
+            } => self.resolve_move_area(combatant_id, area_id, &aim)?,
             Intent::EndConcentration { combatant_id } => {
                 self.resolve_end_concentration(combatant_id)?
             }
@@ -421,6 +432,7 @@ impl Battle {
                 combatant_id,
                 source,
             } => self.resolve_end_effect(combatant_id, source)?,
+            DungeonMasterCommand::EndArea { area_id } => self.resolve_end_area(area_id)?,
             DungeonMasterCommand::SetExhaustionLevel {
                 combatant_id,
                 exhaustion_level,

@@ -27,6 +27,16 @@ impl Battle {
         if ending == EffectEnding::WithConcentration && !self.is_concentrating_on(source) {
             return;
         }
+        self.start_effects_with_ending(target_id, source, lasting_effect_group, ending);
+    }
+
+    pub(super) fn start_effects_with_ending(
+        &mut self,
+        target_id: CombatantID,
+        source: EffectSource,
+        lasting_effect_group: &LastingEffectGroup,
+        ending: EffectEnding,
+    ) {
         let effects: Vec<LastingEffect> =
             self.effects_not_prevented(target_id, source, &lasting_effect_group.effects);
         if effects.is_empty() {
@@ -162,6 +172,7 @@ impl Battle {
         for (target_id, source) in finished_effects {
             self.end_effect_on(target_id, source);
         }
+        self.end_areas_running_out_at(combatant_id, moment);
     }
 
     pub(super) fn end_effects_on_the_dead(&mut self) {

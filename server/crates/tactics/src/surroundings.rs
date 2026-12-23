@@ -72,13 +72,17 @@ impl<'battle> Surroundings<'battle> {
 
     pub fn cheapest_spot_next_to(&self, target: &Combatant) -> Option<Position> {
         let mut cheapest_spot: Option<Position> = None;
-        let mut cheapest_cost_in_feet: u32 = u32::MAX;
+        let mut cheapest_price: (bool, u32) = (true, u32::MAX);
         for spot in self.spots_next_to(target) {
-            if let Ok(planned_move) = self.battle.plan_move(self.combatant.id(), &[spot])
-                && planned_move.movement_cost_in_feet() < cheapest_cost_in_feet
-            {
-                cheapest_spot = Some(spot);
-                cheapest_cost_in_feet = planned_move.movement_cost_in_feet();
+            if let Ok(planned_move) = self.battle.plan_move(self.combatant.id(), &[spot]) {
+                let price: (bool, u32) = (
+                    self.is_in_a_harmful_area_at(spot),
+                    planned_move.movement_cost_in_feet(),
+                );
+                if price < cheapest_price {
+                    cheapest_spot = Some(spot);
+                    cheapest_price = price;
+                }
             }
         }
         cheapest_spot
@@ -86,6 +90,7 @@ impl<'battle> Surroundings<'battle> {
 
     pub fn furthest_step_toward(&self, target: &Combatant) -> Option<Position> {
         let mut furthest_step: Option<Position> = None;
+        let mut furthest_harmless_step: Option<Position> = None;
         let mut shortest_distance_in_feet: u32 = self.distance_to(target);
         for step in self
             .battle
@@ -99,13 +104,16 @@ impl<'battle> Surroundings<'battle> {
             match self.battle.plan_move(self.combatant.id(), &[step]) {
                 Ok(_) if distance_in_feet < shortest_distance_in_feet => {
                     furthest_step = Some(step);
+                    if !self.is_in_a_harmful_area_at(step) {
+                        furthest_harmless_step = Some(step);
+                    }
                     shortest_distance_in_feet = distance_in_feet;
                 }
                 Err(RuleViolation::NotEnoughMovement { .. }) => break,
                 _ => continue,
             }
         }
-        furthest_step
+        furthest_harmless_step.or(furthest_step)
     }
 
     pub fn closest_aggressive_spot(&self, target: &Combatant) -> Option<Position> {
@@ -153,6 +161,7 @@ impl<'battle> Surroundings<'battle> {
                 );
                 let distance_in_feet: u32 = self.distance_to_nearest_enemy_from(spot);
                 if distance_in_feet > greatest_distance_in_feet
+                    && !self.is_in_a_harmful_area_at(spot)
                     && self.battle.plan_move(self.combatant.id(), &[spot]).is_ok()
                 {
                     safest_spot = Some(spot);
@@ -161,6 +170,21 @@ impl<'battle> Surroundings<'battle> {
             }
         }
         safest_spot
+    }
+
+    fn is_in_a_harmful_area_at(&self, position: Position) -> bool {
+        for active_area in self.battle.active_areas() {
+            if active_area.is_harmful()
+                && active_area.is_covering(
+                    self.combatant,
+                    self.combatant.space_at(position),
+                    self.battle.battlefield(),
+                )
+            {
+                return true;
+            }
+        }
+        false
     }
 
     fn spots_next_to(&self, target: &Combatant) -> Vec<Position> {

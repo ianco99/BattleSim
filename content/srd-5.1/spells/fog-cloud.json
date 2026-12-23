@@ -7,14 +7,14 @@
     "casting_time": "action",
     "components": { "is_verbal": true, "is_somatic": true },
     "range": { "distance": { "in_feet": 120 } },
-    "targeting": "self",
+    "targeting": { "area": { "shape": { "sphere": { "radius_in_feet": 20 } } } },
     "resolution": "automatic",
     "duration": { "concentration": { "rounds": 600 } },
-    "outlasts_its_targets": true,
+    "lasting_area": { "effects_while_inside": ["heavily_obscured"] },
     "manual_features": [
         {
             "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot and keeps the concentration. The DM applies what the description says."
+            "summary": "A higher spell slot makes the cloud larger: run by hand. So is wind that disperses it."
         }
     ],
     "description": "You create a 20-foot-radius sphere of fog centered on a point within range. The sphere spreads around corners, and its area is heavily obscured. It lasts for the duration or until a wind of moderate or greater speed (at least 10 miles per hour) disperses it.\nAt Higher Levels. When you cast this spell using a spell slot of 2nd level or higher, the radius of the fog increases by 20 feet for each slot level above 1st."

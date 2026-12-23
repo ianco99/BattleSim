@@ -1,4 +1,5 @@
 use rules::actions::{ActionAim, ActionTargeting};
+use rules::battlefields::{AreaShape, Position};
 use rules::combat::{Intent, PendingAction, PlannedSpell};
 use rules::combatants::{Combatant, CombatantID};
 use rules::effects::{Effect, LastingEffect};
@@ -15,6 +16,7 @@ pub(crate) struct SpellAdvisor<'battle> {
 
 impl<'battle> SpellAdvisor<'battle> {
     const PRICE_OF_A_SLOT_LEVEL: i64 = 3;
+    const TIMES_A_LASTING_AREA_IS_EXPECTED_TO_ACT: i64 = 2;
 
     pub fn new(surroundings: Surroundings<'battle>) -> SpellAdvisor<'battle> {
         SpellAdvisor { surroundings }
@@ -154,6 +156,10 @@ impl<'battle> SpellAdvisor<'battle> {
             ActionTargeting::Creatures { .. } => {
                 self.aim_at_as_many_as_possible(candidate, candidates, spell_index, casting_level)
             }
+            ActionTargeting::Area {
+                shape: AreaShape::Wall { .. },
+                ..
+            } => self.wall_aim_from(candidate, candidates),
             ActionTargeting::Area { shape, .. } if shape.has_direction() => ActionAim::Direction {
                 toward: candidate.position(),
             },
@@ -162,6 +168,27 @@ impl<'battle> SpellAdvisor<'battle> {
                 center: candidate.position(),
             },
         }
+    }
+
+    fn wall_aim_from(&self, candidate: &Combatant, candidates: &[&Combatant]) -> ActionAim {
+        let start: Position = candidate.position();
+        let mut nearest_other_position: Option<Position> = None;
+        let mut shortest_distance_in_feet: u32 = u32::MAX;
+        for other_candidate in candidates {
+            let distance_in_feet: u32 = self
+                .surroundings
+                .battle
+                .battlefield()
+                .distance_in_feet(start, other_candidate.position());
+            if other_candidate.position() != start && distance_in_feet < shortest_distance_in_feet {
+                nearest_other_position = Some(other_candidate.position());
+                shortest_distance_in_feet = distance_in_feet;
+            }
+        }
+        let toward: Position = nearest_other_position
+            .or_else(|| start.moved_along(self.surroundings.combatant.position(), start))
+            .unwrap_or(start);
+        ActionAim::Wall { start, toward }
     }
 
     fn aim_at_as_many_as_possible(
@@ -222,6 +249,9 @@ impl<'battle> SpellAdvisor<'battle> {
                 SpellAdvisor::chances_against(target, planned_spell);
             value += appraiser.value_of(&planned_spell.effects, target, chance_of_damage);
             value += appraiser.value_of(&lasting_effects, target, chance);
+        }
+        if planned_spell.active_area.is_some() {
+            value *= SpellAdvisor::TIMES_A_LASTING_AREA_IS_EXPECTED_TO_ACT;
         }
         value
             - HitChance::CERTAIN.applied_to(

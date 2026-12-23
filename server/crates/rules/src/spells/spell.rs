@@ -1,7 +1,8 @@
 use serde::{Deserialize, Serialize};
 
 use crate::actions::{ActionTargeting, CastingTime, ReactionTrigger};
-use crate::combatants::SavingThrow;
+use crate::areas::LastingArea;
+use crate::combatants::{Ability, AbilityCheck, SavingThrow};
 use crate::effects::{Effect, EffectDuration, EffectEndTrigger, LastingEffect, LastingEffectGroup};
 use crate::spells::{SpellRange, SpellResolution, SpellScaling};
 
@@ -20,6 +21,8 @@ pub struct Spell {
     pub lasting_effects: Vec<LastingEffect>,
     pub duration: EffectDuration,
     pub end_triggers: Vec<EffectEndTrigger>,
+    pub escape_ability: Option<Ability>,
+    pub lasting_area: Option<LastingArea>,
     pub is_spellcasting_modifier_added: bool,
     pub scaling: SpellScaling,
     pub outlasts_its_targets: bool,
@@ -37,6 +40,10 @@ impl Spell {
     pub fn is_harmful(&self) -> bool {
         Effect::is_any_harmful(&self.effects)
             || LastingEffect::is_any_harmful(&self.lasting_effects)
+            || match &self.lasting_area {
+                Some(lasting_area) => lasting_area.is_harmful(),
+                None => false,
+            }
     }
 
     pub fn is_reaction_judged_by_hand(&self) -> bool {
@@ -129,6 +136,10 @@ impl Spell {
             ),
             repeated_saving_throw,
             effects_of_failing_again: Vec::new(),
+            escape_check: self.escape_ability.map(|ability: Ability| AbilityCheck {
+                ability,
+                difficulty_class,
+            }),
             end_triggers: self.end_triggers.clone(),
         })
     }

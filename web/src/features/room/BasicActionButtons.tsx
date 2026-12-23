@@ -30,8 +30,7 @@ export function BasicActionButtons(properties: BasicActionButtonsProperties): Re
     }
 
     function chooseHelpTarget(isBonusAction: boolean): void {
-        toolStore.use({
-            kind: "aim",
+        toolStore.startAiming({
             combatantID,
             name: "Help",
             action: { kind: "help", isBonusAction },
@@ -41,13 +40,11 @@ export function BasicActionButtons(properties: BasicActionButtonsProperties): Re
             normalRangeInFeet: 5,
             longestRangeInFeet: 5,
             maximumCount: 1,
-            chosenTargetIDs: [],
         });
     }
 
     function chooseManeuverTarget(name: string, maneuver: Maneuver): void {
-        toolStore.use({
-            kind: "aim",
+        toolStore.startAiming({
             combatantID,
             name,
             action: { kind: "maneuver", maneuver },
@@ -57,13 +54,11 @@ export function BasicActionButtons(properties: BasicActionButtonsProperties): Re
             normalRangeInFeet: 5,
             longestRangeInFeet: 5,
             maximumCount: 1,
-            chosenTargetIDs: [],
         });
     }
 
     function chooseChargeTarget(): void {
-        toolStore.use({
-            kind: "aim",
+        toolStore.startAiming({
             combatantID,
             name: "Aggressive",
             action: { kind: "aggressive_move" },
@@ -73,7 +68,6 @@ export function BasicActionButtons(properties: BasicActionButtonsProperties): Re
             normalRangeInFeet: 0,
             longestRangeInFeet: 0,
             maximumCount: 1,
-            chosenTargetIDs: [],
         });
     }
 

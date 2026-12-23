@@ -10,6 +10,7 @@ export type TargetName =
     | "cube"
     | "sphere at a point"
     | "square at a point"
+    | "wall"
     | "everyone near it";
 
 export class TargetChoices {
@@ -25,6 +26,7 @@ export class TargetChoices {
         "cube",
         "sphere at a point",
         "square at a point",
+        "wall",
         "everyone near it",
     ];
 
@@ -44,7 +46,7 @@ export class TargetChoices {
             return "sphere at a point";
         if ("square" in shape)
             return "square at a point";
-        return "everyone near it";
+        return "wall" in shape ? "wall" : "everyone near it";
     }
 
     public static needsRange(targetName: TargetName): boolean {
@@ -52,7 +54,8 @@ export class TargetChoices {
             targetName === "one creature" ||
             targetName === "several creatures" ||
             targetName === "sphere at a point" ||
-            targetName === "square at a point"
+            targetName === "square at a point" ||
+            targetName === "wall"
         );
     }
 
@@ -70,7 +73,7 @@ export class TargetChoices {
             return shape.sphere.radius_in_feet;
         if ("square" in shape)
             return shape.square.side_in_feet;
-        return shape.emanation.radius_in_feet;
+        return "wall" in shape ? shape.wall.length_in_feet : shape.emanation.radius_in_feet;
     }
 
     public static create(targetName: TargetName, size: number, isSparingAllies: boolean): ActionTargeting {
@@ -101,6 +104,8 @@ export class TargetChoices {
             return { sphere: { radius_in_feet: size } };
         if (targetName === "square at a point")
             return { square: { side_in_feet: size } };
+        if (targetName === "wall")
+            return { wall: { length_in_feet: size, width_in_feet: TargetChoices.usualLineWidth } };
         return { emanation: { radius_in_feet: size } };
     }
 }

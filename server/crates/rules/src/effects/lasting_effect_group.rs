@@ -2,7 +2,7 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
-use crate::combatants::SavingThrow;
+use crate::combatants::{AbilityCheck, SavingThrow};
 use crate::effects::{Effect, EffectDuration, EffectEndTrigger, LastingEffect};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -16,6 +16,8 @@ pub struct LastingEffectGroup {
     pub repeated_saving_throw: Option<SavingThrow>,
     #[serde(default)]
     pub effects_of_failing_again: Vec<Effect>,
+    #[serde(default)]
+    pub escape_check: Option<AbilityCheck>,
     #[serde(default)]
     pub end_triggers: Vec<EffectEndTrigger>,
 }

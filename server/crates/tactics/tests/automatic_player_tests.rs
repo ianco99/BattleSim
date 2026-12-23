@@ -7,9 +7,10 @@ use content::monsters::MonsterDefinition;
 use rules::attacks::DamageType;
 use rules::battlefields::GridBattlefield;
 use rules::combat::{Battle, BattleEvent, BattlePhase, DungeonMasterCommand, Intent};
-use rules::combatants::{CombatantID, SideID};
+use rules::combatants::{Ability, CombatantID, SideID, StatBlock};
 use rules::dice::DiceRoller;
 use rules::rulesets::Edition;
+use rules::spells::{SpellSlots, Spellcasting};
 use tactics::AutomaticPlayer;
 
 const CONTENT_FOLDER: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../content");
@@ -133,4 +134,63 @@ fn an_automatic_combatant_finishes_off_the_wounded_enemy() {
         }
     }
     assert_eq!(attacked_ids, vec![wounded_zombie_id]);
+}
+
+fn automatic_caster_of(library: &ContentLibrary, spell_id: &str) -> StatBlock {
+    let mut stat_block: StatBlock = library
+        .find_monster("mage")
+        .unwrap()
+        .create_stat_block(library);
+    stat_block.maximum_hit_points = 300;
+    stat_block.ability_scores.constitution = 30;
+    stat_block.spellcasting = Some(Spellcasting {
+        ability: Ability::Intelligence,
+        caster_level: 9,
+        spell_slots: SpellSlots::from_first_level(&[1, 1, 1, 1, 1]),
+        spells: vec![library.find_spell(spell_id).unwrap().create_spell()],
+        innate_castings: Vec::new(),
+    });
+    stat_block
+}
+
+fn events_of_automatic_caster(edition: Edition, spell_id: &str) -> Vec<BattleEvent> {
+    let library: ContentLibrary = Arena::load_library(edition);
+    let mut arena: Arena = Arena::open(&library, 5);
+    arena
+        .battle
+        .add_combatant(
+            SideID::new(0),
+            automatic_caster_of(&library, spell_id),
+            GridBattlefield::position_of_cell(2, 2),
+        )
+        .unwrap();
+    arena.add("ogre", 1, 10, 2);
+    arena.add("ogre", 1, 10, 6);
+    arena.add("ogre", 1, 12, 8);
+    arena.fight();
+    arena.battle.event_log().to_vec()
+}
+
+#[test]
+fn an_automatic_caster_uses_and_steers_lasting_areas() {
+    for (edition, spell_id, does_steer) in [
+        (Edition::Srd51, "flaming-sphere", true),
+        (Edition::Srd52, "flaming-sphere", true),
+        (Edition::Srd51, "wall-of-fire", false),
+        (Edition::Srd52, "wall-of-fire", false),
+        (Edition::Srd52, "cloudkill", false),
+    ] {
+        let events: Vec<BattleEvent> = events_of_automatic_caster(edition, spell_id);
+        let has_area_appeared: bool = events
+            .iter()
+            .any(|event: &BattleEvent| matches!(event, BattleEvent::AreaAppeared { .. }));
+        let has_steered: bool = events
+            .iter()
+            .any(|event: &BattleEvent| matches!(event, BattleEvent::AreaMoved { .. }));
+        assert!(has_area_appeared, "{edition} {spell_id} is never cast");
+        assert!(
+            has_steered || !does_steer,
+            "{edition} {spell_id} never moves"
+        );
+    }
 }

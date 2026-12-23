@@ -9,8 +9,8 @@ use crate::attacks::{
 };
 use crate::battlefields::{Battlefield, OccupiedSpace, Position};
 use crate::combatants::{
-    Ability, CombatantID, CreatureSize, CreatureTrait, HitPoints, LifeState, SavingThrowThreat,
-    SideID, Skill, StatBlock,
+    Ability, AbilityCheck, CombatantID, CreatureSize, CreatureTrait, HitPoints, LifeState,
+    SavingThrowThreat, SideID, Skill, StatBlock,
 };
 use crate::conditions::{
     ActiveCondition, ActiveConditions, Condition, ConditionEnding, Exhaustion,
@@ -490,11 +490,42 @@ impl Combatant {
     }
 
     pub fn has_in_view(&self, other_combatant: &Combatant) -> bool {
-        self.has_sight() && !other_combatant.conditions.has(Condition::Invisible)
+        self.has_sight()
+            && !other_combatant.conditions.has(Condition::Invisible)
+            && !other_combatant.is_heavily_obscured()
+    }
+
+    pub fn escape_from_effect(&self, condition: Condition) -> Option<(EffectSource, AbilityCheck)> {
+        for active_effect in self.active_effects.all() {
+            if let Some(escape_check) = active_effect.escape_check()
+                && active_effect.imposed_conditions().contains(&condition)
+            {
+                return Some((active_effect.source(), escape_check));
+            }
+        }
+        None
+    }
+
+    pub fn can_try_to_escape(&self, active_condition: &ActiveCondition) -> bool {
+        active_condition.ending().has_escape_check()
+            || self
+                .escape_from_effect(active_condition.condition())
+                .is_some()
     }
 
     pub fn has_sight(&self) -> bool {
-        !self.conditions.has(Condition::Blinded)
+        !self.conditions.has(Condition::Blinded) && !self.is_heavily_obscured()
+    }
+
+    pub fn is_heavily_obscured(&self) -> bool {
+        self.active_effects
+            .has_any(|effect: &LastingEffect| *effect == LastingEffect::HeavilyObscured)
+    }
+
+    pub fn can_speak_spells(&self) -> bool {
+        !self
+            .active_effects
+            .has_any(|effect: &LastingEffect| *effect == LastingEffect::NoVerbalSpells)
     }
 
     pub fn is_hidden_from(&self, observer: &Combatant, ruleset: &dyn Ruleset) -> bool {

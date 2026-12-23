@@ -1,5 +1,6 @@
 use std::collections::BTreeSet;
 
+use crate::areas::AreaMoment;
 use crate::combat::{Battle, BattleEvent, RuleViolation, TurnTracker};
 use crate::combatants::{Combatant, CombatantID, LifeState, SideID};
 use crate::effects::TurnMoment;
@@ -20,6 +21,9 @@ impl Battle {
     }
 
     pub(super) fn settle_consequences(&mut self) {
+        if self.state.interrupted_action().is_none() {
+            self.settle_areas();
+        }
         self.trigger_death_bursts();
         self.end_effects_on_the_dead();
         self.end_lost_concentrations();
@@ -42,6 +46,9 @@ impl Battle {
 
         self.withdraw_lost_trigger();
         self.settle_interrupted_move();
+        if !self.state.is_in_progress() {
+            return;
+        }
 
         let mut downed_combatant_ids: Vec<CombatantID> = Vec::new();
         for active_turn in self.state.turn_tracker().active_turns() {
@@ -64,6 +71,7 @@ impl Battle {
     }
 
     fn settle_deaths(&mut self) {
+        self.settle_areas();
         self.trigger_death_bursts();
         self.end_effects_on_the_dead();
         self.end_lost_concentrations();
@@ -74,6 +82,7 @@ impl Battle {
 
     fn end_turn(&mut self, combatant_id: CombatantID) {
         self.apply_effects_each_turn(combatant_id, TurnMoment::End);
+        self.apply_areas_during_turn(combatant_id, AreaMoment::TurnEnds);
         self.end_conditions_after_turn_of(combatant_id);
         self.repeat_saving_throws_against_effects(combatant_id);
         self.end_effects_running_out_at(combatant_id, TurnMoment::End);
@@ -152,6 +161,8 @@ impl Battle {
                 self.regenerate(combatant_id);
                 self.apply_effects_each_turn(combatant_id, TurnMoment::Start);
                 self.apply_auras_as_turn_starts(combatant_id);
+                self.drift_areas_of(combatant_id);
+                self.apply_areas_during_turn(combatant_id, AreaMoment::TurnStarts);
                 if self.state.roster()[combatant_id].is_down() {
                     self.end_turn(combatant_id);
                 }
@@ -162,6 +173,7 @@ impl Battle {
                     movement_in_feet,
                 });
                 self.resolve_death_saving_throw(combatant_id);
+                self.apply_areas_during_turn(combatant_id, AreaMoment::TurnStarts);
                 if self.state.roster()[combatant_id].is_down() {
                     self.end_turn(combatant_id);
                 }

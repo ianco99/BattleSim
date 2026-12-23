@@ -16,11 +16,10 @@
         "saving_throw": { "ability": "dexterity", "is_damage_halved_on_success": false }
     },
     "effects": [{ "apply_condition": { "condition": "prone", "duration": "until_removed" } }],
-    "manual_features": [
-        {
-            "display_name": "Run by Hand",
-            "summary": "The slippery ground stays for 1 minute: later saving throws are run by hand."
-        }
-    ],
+    "duration": { "rounds": { "count": 10 } },
+    "lasting_area": {
+        "moments": ["area_appears", "creature_enters", "turn_ends"],
+        "movement_cost_per_foot": 2
+    },
     "description": "Slick grease covers the ground in a 10-foot square centered on a point within range and turns it into difficult terrain for the duration.\nWhen the grease appears, each creature standing in its area must succeed on a dexterity saving throw or fall prone. A creature that enters the area or ends its turn there must also succeed on a dexterity saving throw or fall prone."
 }

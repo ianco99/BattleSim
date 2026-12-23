@@ -1,4 +1,5 @@
 pub mod actions;
+pub mod areas;
 pub mod attacks;
 pub mod battlefields;
 pub mod combat;

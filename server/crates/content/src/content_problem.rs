@@ -57,6 +57,12 @@ pub enum ContentProblem {
     ReactionSpellDoesNotTargetItsCaster,
     #[error("a spell needs lasting effects exactly when it has a duration")]
     SpellDurationDoesNotFitItsEffects,
+    #[error("only a spell with an area can leave a lasting area")]
+    LastingAreaWithoutArea,
+    #[error("the lasting area does nothing")]
+    LastingAreaDoesNothing,
+    #[error("the lasting area does not fit the rest of the spell")]
+    LastingAreaDoesNotFitItsSpell,
     #[error("the spell lasts no rounds")]
     SpellLastsNoRounds,
     #[error("the spell repeats a saving throw or ends early, but it does not last")]

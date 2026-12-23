@@ -42,6 +42,7 @@ impl Battle {
         for target_id in self.state.roster().combatant_ids_under(source) {
             self.end_effect_on(target_id, source);
         }
+        self.end_areas_from(source);
     }
 
     pub(super) fn is_concentrating_on(&self, source: EffectSource) -> bool {
@@ -79,18 +80,16 @@ impl Battle {
                 Some(concentration) => concentration,
                 None => continue,
             };
+            let source: EffectSource = EffectSource {
+                combatant_id: combatant.id(),
+                action_option: ActionOption::Spell {
+                    spell_index: concentration.spell_index,
+                },
+            };
             let is_affecting_no_one: bool = !is_action_unresolved
                 && !self.outlasts_its_targets(combatant.id(), concentration.spell_index)
-                && self
-                    .state
-                    .roster()
-                    .combatant_ids_under(EffectSource {
-                        combatant_id: combatant.id(),
-                        action_option: ActionOption::Spell {
-                            spell_index: concentration.spell_index,
-                        },
-                    })
-                    .is_empty();
+                && self.state.roster().combatant_ids_under(source).is_empty()
+                && self.state.active_areas().area_ids_from(source).is_empty();
             if is_affecting_no_one || !combatant.can_act() {
                 combatant_ids.push(combatant.id());
             }

@@ -44,8 +44,7 @@ export function SpellMenu(properties: SpellMenuProperties): ReactElement {
             });
             return;
         }
-        toolStore.use({
-            kind: "aim",
+        toolStore.startAiming({
             combatantID: combatant.id,
             name: chosenSpell.name,
             action: { kind: "spell", spellIndex: chosenSpell.spell_index, castingLevel: level },
@@ -53,7 +52,6 @@ export function SpellMenu(properties: SpellMenuProperties): ReactElement {
             normalRangeInFeet: chosenSpell.range_in_feet,
             longestRangeInFeet: chosenSpell.range_in_feet,
             maximumCount: SpellCastingOptions.targetCount(chosenSpell, level),
-            chosenTargetIDs: [],
         });
     }
 

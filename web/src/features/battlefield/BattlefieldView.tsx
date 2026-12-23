@@ -27,6 +27,7 @@ import { BattlefieldCamera } from "./BattlefieldCamera";
 import { BattlefieldGeometry } from "./BattlefieldGeometry";
 import { CalibrationPrompt } from "./CalibrationPrompt";
 import { CombatantToken } from "./CombatantToken";
+import { LastingAreaLayer } from "./LastingAreaLayer";
 import { MapVector } from "./MapVector";
 import { MovementLayer } from "./MovementLayer";
 import { StrokeShape } from "./StrokeShape";
@@ -148,6 +149,8 @@ export function BattlefieldView(): ReactElement {
                 toolStore.addWaypoint(tool, destination);
             else
                 void toolStore.finishMove(tool, destination);
+        } else if (tool.kind === "aim" && AimPlanner.isWaitingForWallStart(tool)) {
+            toolStore.startWall(tool, geometry.spaceAt(point, BattlefieldGeometry.cellSizeInFeet));
         } else if (tool.kind === "aim") {
             const aim: ActionAim | null = AimPlanner.aimAt(tool, geometry, point);
             if (aim !== null)
@@ -339,6 +342,9 @@ export function BattlefieldView(): ReactElement {
                     height={geometry.heightInFeet}
                     pointerEvents="none"
                 />
+                <g clipPath="url(#battlefield-edge)">
+                    <LastingAreaLayer areas={model.table.areas} geometry={geometry} />
+                </g>
                 {tool.kind === "aim" && toolCombatant !== null && (
                     <TargetingLayer tool={tool} combatant={toolCombatant} geometry={geometry} pointer={pointer} />
                 )}

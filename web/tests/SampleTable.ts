@@ -14,6 +14,7 @@ export class SampleTable {
             active_turns: [],
             decision: null,
             combatants: [],
+            areas: [],
             battlefield: { grid: { columns: 24, rows: 16 } },
             map_placement: null,
             members: [],

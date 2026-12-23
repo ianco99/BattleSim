@@ -1,5 +1,7 @@
 import type { ReactElement } from "react";
 import type { ActionOption } from "../../protocol/generated/ActionOption";
+import type { AreaMovement } from "../../protocol/generated/AreaMovement";
+import type { AreaView } from "../../protocol/generated/AreaView";
 import type { AttackSheet } from "../../protocol/generated/AttackSheet";
 import type { CombatantSheet } from "../../protocol/generated/CombatantSheet";
 import type { CombatantView } from "../../protocol/generated/CombatantView";
@@ -7,6 +9,7 @@ import type { ConditionView } from "../../protocol/generated/ConditionView";
 import type { SpecialActionSheet } from "../../protocol/generated/SpecialActionSheet";
 import type { TurnView } from "../../protocol/generated/TurnView";
 import { useStore } from "../../services/useStore";
+import { AreaMoveButtons } from "./AreaMoveButtons";
 import { BasicActionButtons } from "./BasicActionButtons";
 import { useRoom, type OpenRoom } from "./RoomContext";
 import { SpellMenu } from "./SpellMenu";
@@ -52,8 +55,7 @@ export function ActionBar(): ReactElement | null {
     }
 
     function aimAttack(attack: AttackSheet): void {
-        toolStore.use({
-            kind: "aim",
+        toolStore.startAiming({
             combatantID: attacker.id,
             name: attack.name,
             action: { kind: "attack", attackIndex: attack.attack_index },
@@ -63,7 +65,6 @@ export function ActionBar(): ReactElement | null {
             normalRangeInFeet: attack.normal_distance_in_feet,
             longestRangeInFeet: attack.longest_distance_in_feet,
             maximumCount: 1,
-            chosenTargetIDs: [],
         });
     }
 
@@ -78,8 +79,7 @@ export function ActionBar(): ReactElement | null {
             });
             return;
         }
-        toolStore.use({
-            kind: "aim",
+        toolStore.startAiming({
             combatantID: attacker.id,
             name: specialAction.name,
             action: { kind: "special_action", specialActionIndex: specialAction.special_action_index },
@@ -87,7 +87,18 @@ export function ActionBar(): ReactElement | null {
             normalRangeInFeet: specialAction.range_in_feet,
             longestRangeInFeet: specialAction.range_in_feet,
             maximumCount: "creatures" in specialAction.targeting ? specialAction.targeting.creatures.count : 1,
-            chosenTargetIDs: [],
+        });
+    }
+
+    function aimArea(area: AreaView, movement: AreaMovement): void {
+        toolStore.startAiming({
+            combatantID: attacker.id,
+            name: `Move ${area.name} (up to ${movement.distance_in_feet} ft)`,
+            action: { kind: "move_area", areaID: area.id },
+            targeting: { area: { shape: area.shape, is_sparing_allies: false } },
+            normalRangeInFeet: 0,
+            longestRangeInFeet: 0,
+            maximumCount: 1,
         });
     }
 
@@ -156,6 +167,7 @@ export function ActionBar(): ReactElement | null {
                     ))}
             </div>
             {sheet.stat_block.spells.length > 0 && <SpellMenu combatant={attacker} sheet={sheet} />}
+            <AreaMoveButtons combatantID={attacker.id} turn={turn} onMove={aimArea} />
             <BasicActionButtons combatant={attacker} sheet={sheet} />
             {attacker.conditions
                 .filter((condition: ConditionView) => condition.binding_name !== null || condition.has_escape_check)

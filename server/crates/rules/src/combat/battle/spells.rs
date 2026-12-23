@@ -73,7 +73,7 @@ impl Battle {
             range_in_feet: spell.range.in_feet(),
             is_harmful: spell.is_harmful(),
         };
-        Ok(PlannedSpell {
+        let mut planned_spell: PlannedSpell = PlannedSpell {
             spell: spell.clone(),
             casting_level,
             target_ids: self.find_targets(target_search, aim)?,
@@ -81,7 +81,10 @@ impl Battle {
             attack_bonus: caster.spell_attack_bonus(spellcasting)
                 - i64::from(caster.d20_penalty(self.state.ruleset())),
             difficulty_class,
-        })
+            active_area: None,
+        };
+        planned_spell.active_area = self.plan_area(&planned_spell, target_search, aim)?;
+        Ok(planned_spell)
     }
 
     pub(super) fn resolve_cast_spell(
@@ -123,14 +126,39 @@ impl Battle {
             target_ids: planned_spell.target_ids.clone(),
         });
         self.start_concentration(caster_id, spell_index, &planned_spell);
+        if let Some(active_area) = &planned_spell.active_area {
+            self.start_area(active_area);
+        }
 
+        if planned_spell.acts_at_once() {
+            self.resolve_spell(caster_id, spell_index, &planned_spell);
+        } else {
+            self.end_effects_when(caster_id, EffectEndTrigger::TargetCastsSpell);
+        }
+
+        let is_still_hiding: bool = self.state.roster()[caster_id]
+            .hiding_stealth_total()
+            .is_some();
+        if planned_spell.spell.is_verbal && is_still_hiding {
+            self.record(BattleEvent::HidingEnded {
+                combatant_id: caster_id,
+            });
+        }
+    }
+
+    fn resolve_spell(
+        &mut self,
+        caster_id: CombatantID,
+        spell_index: usize,
+        planned_spell: &PlannedSpell,
+    ) {
         match planned_spell.spell.resolution {
             SpellResolution::Automatic => {
                 self.end_effects_when(caster_id, EffectEndTrigger::TargetCastsSpell);
-                self.resolve_automatic_spell(caster_id, spell_index, &planned_spell);
+                self.resolve_automatic_spell(caster_id, spell_index, planned_spell);
             }
             SpellResolution::AttackRoll { kind } => {
-                self.make_spell_attacks(caster_id, spell_index, kind, &planned_spell);
+                self.make_spell_attacks(caster_id, spell_index, kind, planned_spell);
                 self.end_effects_when(caster_id, EffectEndTrigger::TargetCastsSpell);
             }
             SpellResolution::SavingThrow {
@@ -148,18 +176,9 @@ impl Battle {
                     spell_index,
                     saving_throw,
                     is_damage_halved_on_success,
-                    &planned_spell,
+                    planned_spell,
                 );
             }
-        }
-
-        let is_still_hiding: bool = self.state.roster()[caster_id]
-            .hiding_stealth_total()
-            .is_some();
-        if planned_spell.spell.is_verbal && is_still_hiding {
-            self.record(BattleEvent::HidingEnded {
-                combatant_id: caster_id,
-            });
         }
     }
 
@@ -260,6 +279,12 @@ impl Battle {
                     spell_index,
                 });
             }
+        }
+        if spell.is_verbal && !self.state.roster()[caster_id].can_speak_spells() {
+            return Err(RuleViolation::CannotSpeakSpell {
+                combatant_id: caster_id,
+                spell_index,
+            });
         }
         if !self.can_cast_after_earlier_spells(caster_id, spell) {
             return Err(RuleViolation::SpellNotAllowedThisTurn {
@@ -367,11 +392,11 @@ impl Battle {
         }
 
         self.record(BattleEvent::ActionInterrupted {
-            pending_action: Box::new(PendingAction::Spell(PendingSpell {
+            pending_action: Box::new(PendingAction::Spell(Box::new(PendingSpell {
                 caster_id,
                 spell_index,
                 planned_spell: planned_spell.clone(),
-            })),
+            }))),
             offers,
         });
     }

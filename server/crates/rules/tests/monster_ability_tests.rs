@@ -646,6 +646,7 @@ fn petrifying_gaze() -> SpecialActionBuilder {
                     condition: ConditionKind::Petrified,
                     duration: ConditionDuration::UntilRemoved,
                 }],
+                escape_check: None,
                 end_triggers: Vec::new(),
             },
         })
@@ -757,6 +758,7 @@ fn an_effect_can_end_with_the_grapple_that_causes_it() {
                 }],
                 repeated_saving_throw: None,
                 effects_of_failing_again: Vec::new(),
+                escape_check: None,
                 end_triggers: vec![EffectEndTrigger::GrappleBySourceEnds],
             },
         });

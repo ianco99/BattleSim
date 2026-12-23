@@ -25,6 +25,10 @@ pub enum AreaShape {
         length_in_feet: u32,
         width_in_feet: u32,
     },
+    Wall {
+        length_in_feet: u32,
+        width_in_feet: u32,
+    },
 }
 
 impl AreaShape {
@@ -34,10 +38,24 @@ impl AreaShape {
 
     pub fn has_direction(&self) -> bool {
         match self {
-            AreaShape::Sphere { .. } | AreaShape::Square { .. } | AreaShape::Emanation { .. } => {
-                false
-            }
+            AreaShape::Sphere { .. }
+            | AreaShape::Square { .. }
+            | AreaShape::Emanation { .. }
+            | AreaShape::Wall { .. } => false,
             AreaShape::Cube { .. } | AreaShape::Cone { .. } | AreaShape::Line { .. } => true,
+        }
+    }
+
+    pub fn reach_in_feet(&self) -> u32 {
+        match *self {
+            AreaShape::Sphere { radius_in_feet } | AreaShape::Emanation { radius_in_feet } => {
+                radius_in_feet
+            }
+            AreaShape::Square { side_in_feet } => side_in_feet / 2,
+            AreaShape::Cube { side_in_feet } => side_in_feet,
+            AreaShape::Cone { length_in_feet }
+            | AreaShape::Line { length_in_feet, .. }
+            | AreaShape::Wall { length_in_feet, .. } => length_in_feet,
         }
     }
 }
@@ -60,6 +78,13 @@ impl fmt::Display for AreaShape {
             } => write!(
                 formatter,
                 "{length_in_feet}-ft line, {width_in_feet} ft wide"
+            ),
+            AreaShape::Wall {
+                length_in_feet,
+                width_in_feet,
+            } => write!(
+                formatter,
+                "{length_in_feet}-ft wall, {width_in_feet} ft thick"
             ),
         }
     }

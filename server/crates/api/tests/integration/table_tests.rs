@@ -388,6 +388,64 @@ async fn a_preview_changes_nothing() {
     assert_eq!(room.client.log.len(), line_count);
 }
 
+#[tokio::test]
+async fn a_lasting_area_is_shown_unless_it_gives_a_concealed_caster_away() {
+    let server: TestServer = TestServer::start().await;
+    let mut room: TestRoom = TestRoom::create(&server).await;
+    let (_, mut player) = room.join(&server, false).await;
+    room.add_monsters("priest", 1, 1).await;
+    room.add_monsters("ogre", 1, 0).await;
+    room.client.request(json!("start_battle")).await.unwrap();
+    let priest_id: i64 = room.client.combatant_id("Priest");
+    let ogre_id: i64 = room.client.combatant_id("Ogre");
+    if room.client.table["active_turns"][0]["combatant_id"] == ogre_id {
+        room.client.request(end_turn(ogre_id)).await.unwrap();
+    }
+    let spells: &Vec<Value> = room.client.sheets.as_array().unwrap()[0]["stat_block"]["spells"]
+        .as_array()
+        .unwrap();
+    let spell_index: Value = spells
+        .iter()
+        .find(|spell: &&Value| spell["spell_id"] == "spirit-guardians")
+        .unwrap()["spell_index"]
+        .clone();
+    room.client
+        .request(json!({ "submit_intent": { "intent": { "cast_spell": {
+            "caster_id": priest_id,
+            "spell_index": spell_index,
+            "casting_level": 3,
+            "aim": "oneself",
+        }}}}))
+        .await
+        .unwrap();
+    let area: Value = room.client.table["areas"][0].clone();
+    assert_eq!(area["name"], "Spirit Guardians");
+    assert_eq!(area["source_combatant_id"], priest_id);
+    assert_eq!(
+        area["placement"]["around_source"]["source_space"]["side_in_feet"],
+        5
+    );
+    player
+        .wait_until(|client: &RoomClient| client.table["areas"][0] == area)
+        .await;
+
+    room.client
+        .request(json!({ "set_concealed": { "combatant_id": priest_id, "is_concealed": true } }))
+        .await
+        .unwrap();
+    player
+        .wait_until(|client: &RoomClient| client.table["areas"] == json!([]))
+        .await;
+    assert_eq!(room.client.table["areas"][0], area);
+
+    let end_area: Value = json!({ "command_battle": { "command": { "end_area": {
+        "area_id": area["id"],
+    }}}});
+    room.client.request(end_area.clone()).await.unwrap();
+    assert_eq!(room.client.table["areas"], json!([]));
+    assert!(room.client.request(end_area).await.is_err());
+}
+
 fn end_turn(combatant_id: i64) -> Value {
     json!({ "submit_intent": { "intent": { "end_turn": { "combatant_id": combatant_id } } } })
 }

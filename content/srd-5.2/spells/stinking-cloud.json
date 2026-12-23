@@ -7,14 +7,21 @@
     "casting_time": "action",
     "components": { "is_verbal": true, "is_somatic": true, "material": "a rotten egg" },
     "range": { "distance": { "in_feet": 90 } },
-    "targeting": "self",
-    "resolution": "automatic",
+    "targeting": { "area": { "shape": { "sphere": { "radius_in_feet": 20 } } } },
+    "resolution": {
+        "saving_throw": { "ability": "constitution", "is_damage_halved_on_success": false }
+    },
+    "effects": [
+        { "apply_condition": { "condition": "poisoned", "duration": "until_end_of_current_turn" } },
+        "lose_action",
+        "lose_bonus_action"
+    ],
     "duration": { "concentration": { "rounds": 10 } },
-    "outlasts_its_targets": true,
+    "lasting_area": { "moments": ["turn_starts"], "effects_while_inside": ["heavily_obscured"] },
     "manual_features": [
         {
             "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot and keeps the concentration. The DM applies what the description says."
+            "summary": "Wind that disperses the cloud is run by hand."
         }
     ],
     "description": "You create a 20-foot-radius Sphere of yellow, nauseating gas centered on a point within range. The cloud is Heavily Obscured. The cloud lingers in the air for the duration or until a strong wind (such as the one created by Gust of Wind) disperses it.\nEach creature that starts its turn in the Sphere must succeed on a Constitution saving throw or have the Poisoned condition until the end of the current turn. While Poisoned in this way, the creature can't take an action or a Bonus Action."

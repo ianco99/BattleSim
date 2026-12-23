@@ -7,14 +7,23 @@
     "casting_time": "action",
     "components": { "is_verbal": true, "is_somatic": true },
     "range": { "distance": { "in_feet": 90 } },
-    "targeting": "self",
-    "resolution": "automatic",
+    "targeting": {
+        "area": { "shape": { "sphere": { "radius_in_feet": 10 } }, "is_sparing_allies": true }
+    },
+    "resolution": {
+        "saving_throw": { "ability": "dexterity", "is_damage_halved_on_success": true }
+    },
+    "effects": [{ "damage": { "dice": "6d12", "damage_type": "radiant" } }],
     "duration": { "concentration": { "rounds": 100 } },
-    "outlasts_its_targets": true,
+    "lasting_area": {
+        "moments": ["area_appears", "area_reaches_creature", "creature_enters", "turn_ends"],
+        "movement": { "distance_in_feet": 30 }
+    },
+    "scaling": { "additional_dice": 1 },
     "manual_features": [
         {
             "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot and keeps the concentration. The DM applies what the description says."
+            "summary": "The light only burns enemies. Its healing light for allies is run by hand, and the light can move even when the caster does not."
         }
     ],
     "description": "You conjure a spirit from the Upper Planes, which manifests as a pillar of light in a 10-foot-radius, 40-foot-high Cylinder centered on a point within range. For each creature you can see in the Cylinder, choose which of these lights shines on it: Healing Light. The target regains Hit Points equal to 4d12 plus your spellcasting ability modifier. Searing Light. The target makes a Dexterity saving throw, taking 6d12 Radiant damage on a failed save or half as much damage on a successful one. Until the spell ends, Bright Light fills the Cylinder, and when you move on your turn, you can also move the Cylinder up to 30 feet.\nWhenever the Cylinder moves into the space of a creature you can see and whenever a creature you can see enters the Cylinder or ends its turn there, you can bathe it in one of the lights. A creature can be affected by this spell only once per turn.\nThe healing and damage increase by 1d12 for each spell slot level above 7."

@@ -39,6 +39,13 @@ impl AreaOfEffect {
                 self.is_ahead_within(offset, length_in_feet)
                     && self.is_inside_line_sides(offset, width_in_feet)
             }
+            AreaShape::Wall {
+                length_in_feet,
+                width_in_feet,
+            } => {
+                self.is_along_wall(offset, length_in_feet)
+                    && self.is_inside_line_sides(offset, width_in_feet)
+            }
         }
     }
 
@@ -47,6 +54,13 @@ impl AreaOfEffect {
         distance_ahead > 0
             && distance_ahead * distance_ahead
                 <= AreaOfEffect::squared_in_half_feet(length_in_feet) * self.aim.squared_length()
+    }
+
+    fn is_along_wall(&self, offset: MapVector, length_in_feet: u32) -> bool {
+        let distance_ahead: i128 = self.aim.dot_product(offset);
+        distance_ahead >= 0
+            && distance_ahead * distance_ahead
+                < AreaOfEffect::squared_in_half_feet(length_in_feet) * self.aim.squared_length()
     }
 
     fn is_inside_cone_sides(&self, offset: MapVector) -> bool {

@@ -1,4 +1,5 @@
 mod approach;
+mod area_advisor;
 mod attack_advisor;
 mod automatic_controller;
 mod automatic_player;

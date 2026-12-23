@@ -1,6 +1,7 @@
 use thiserror::Error;
 
 use crate::actions::{ActionOption, BasicAction};
+use crate::areas::AreaID;
 use crate::attacks::AttackRange;
 use crate::battlefields::{Position, PositionError};
 use crate::combatants::{CombatantID, CreatureTrait, CreatureType};
@@ -140,6 +141,32 @@ pub enum RuleViolation {
     },
     #[error("Combatant {combatant_id} has to aim away from its own space")]
     AimedAtOwnSpace { combatant_id: CombatantID },
+    #[error("A wall needs to be aimed away from where it starts, at {start}")]
+    WallWithoutDirection { start: Position },
+    #[error("There is no lasting area {area_id}")]
+    UnknownArea { area_id: AreaID },
+    #[error("Lasting area {area_id} does not belong to combatant {combatant_id}")]
+    NotTheirArea {
+        combatant_id: CombatantID,
+        area_id: AreaID,
+    },
+    #[error("Lasting area {area_id} cannot be moved")]
+    AreaCannotMove { area_id: AreaID },
+    #[error("Lasting area {area_id} was already moved this turn")]
+    AreaAlreadyMoved { area_id: AreaID },
+    #[error(
+        "Lasting area {area_id} would move {distance_in_feet} ft, and it can move {maximum_distance_in_feet} ft"
+    )]
+    AreaMovedTooFar {
+        area_id: AreaID,
+        distance_in_feet: u32,
+        maximum_distance_in_feet: u32,
+    },
+    #[error("Combatant {combatant_id} cannot say the words of spell {spell_index} here")]
+    CannotSpeakSpell {
+        combatant_id: CombatantID,
+        spell_index: usize,
+    },
     #[error("Combatant {combatant_id} does not have {creature_trait}")]
     MissingTrait {
         combatant_id: CombatantID,

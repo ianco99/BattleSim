@@ -86,6 +86,8 @@ pub enum LastingEffect {
     SpeedHalved,
     NoReactions,
     NoHealing,
+    NoVerbalSpells,
+    HeavilyObscured,
     EachTurn {
         moment: TurnMoment,
         effects: Vec<Effect>,
@@ -156,7 +158,8 @@ impl LastingEffect {
             | LastingEffect::SpeedPenalty { .. }
             | LastingEffect::SpeedHalved
             | LastingEffect::NoReactions
-            | LastingEffect::NoHealing => true,
+            | LastingEffect::NoHealing
+            | LastingEffect::NoVerbalSpells => true,
             LastingEffect::ImposeCondition { condition } => *condition != ConditionKind::Invisible,
             LastingEffect::EachTurn { effects, .. } => Effect::is_any_harmful(effects),
             LastingEffect::RollBonus { .. }
@@ -175,7 +178,8 @@ impl LastingEffect {
             | LastingEffect::WeaponDamageBonus { .. }
             | LastingEffect::WeaponHitEffects { .. }
             | LastingEffect::SpeedBonus { .. }
-            | LastingEffect::SpeedDoubled => false,
+            | LastingEffect::SpeedDoubled
+            | LastingEffect::HeavilyObscured => false,
         }
     }
 
@@ -259,6 +263,10 @@ impl fmt::Display for LastingEffect {
             LastingEffect::SpeedHalved => write!(formatter, "halved speed"),
             LastingEffect::NoReactions => write!(formatter, "no reactions"),
             LastingEffect::NoHealing => write!(formatter, "no healing"),
+            LastingEffect::NoVerbalSpells => write!(formatter, "no spells with words"),
+            LastingEffect::HeavilyObscured => {
+                write!(formatter, "hidden from sight and unable to see out")
+            }
             LastingEffect::EachTurn {
                 moment: TurnMoment::Start,
                 ..

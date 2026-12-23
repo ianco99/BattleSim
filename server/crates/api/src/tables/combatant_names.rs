@@ -1,5 +1,6 @@
 use std::collections::BTreeSet;
 
+use rules::areas::AreaID;
 use rules::combat::Battle;
 use rules::combatants::{CombatantID, SideID};
 
@@ -8,6 +9,7 @@ use crate::tables::{Audience, TableSettings};
 pub struct CombatantNames {
     names: Vec<(CombatantID, String)>,
     side_ids: BTreeSet<SideID>,
+    area_names: Vec<(AreaID, String)>,
 }
 
 impl CombatantNames {
@@ -21,7 +23,21 @@ impl CombatantNames {
             side_ids.insert(combatant.side_id());
         }
         names.reverse();
-        CombatantNames { names, side_ids }
+
+        let mut area_names: Vec<(AreaID, String)> = Vec::new();
+        for active_area in battle.active_areas() {
+            let name: &str = battle.action_option_name(
+                active_area.source().combatant_id,
+                active_area.source().action_option,
+            );
+            area_names.push((active_area.id(), name.to_string()));
+        }
+        area_names.reverse();
+        CombatantNames {
+            names,
+            side_ids,
+            area_names,
+        }
     }
 
     pub fn known_to(
@@ -47,6 +63,11 @@ impl CombatantNames {
                 &format!("side {side_id}"),
                 &TableSettings::side_name(*side_id),
             );
+        }
+        for (area_id, name) in &self.area_names {
+            filled_text = filled_text
+                .replace(&format!("Lasting area {area_id}"), name)
+                .replace(&format!("lasting area {area_id}"), name);
         }
         for (combatant_id, name) in &self.names {
             filled_text = filled_text

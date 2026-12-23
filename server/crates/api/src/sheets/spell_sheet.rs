@@ -26,6 +26,8 @@ pub struct SpellSheet {
 }
 
 impl SpellSheet {
+    const DESCRIPTION_SEPARATOR: &'static str = "; ";
+
     pub fn all_of(stat_block: &StatBlock) -> Vec<SpellSheet> {
         let mut spell_sheets: Vec<SpellSheet> = Vec::new();
         if let Some(spellcasting) = &stat_block.spellcasting {
@@ -89,6 +91,13 @@ impl SpellSheet {
                 lasting_effect_group,
             });
         }
+        let mut descriptions: Vec<String> = Vec::new();
+        if !effects.is_empty() {
+            descriptions.push(Effect::describe_all(&effects));
+        }
+        if let Some(lasting_area) = &spell.lasting_area {
+            descriptions.push(lasting_area.to_string());
+        }
         let targeting: ActionTargeting = match spell.targeting {
             ActionTargeting::Creatures {
                 count,
@@ -139,10 +148,10 @@ impl SpellSheet {
                     format!("DC {difficulty_class} {ability} save{half}")
                 }
             },
-            effects: Effect::describe_all(&effects),
+            is_run_by_hand: descriptions.is_empty(),
+            effects: descriptions.join(SpellSheet::DESCRIPTION_SEPARATOR),
             is_concentration: spell.duration.is_concentration(),
             is_castable_in_battle: spell.casting_time != CastingTime::LongerThanATurn,
-            is_run_by_hand: effects.is_empty(),
         }
     }
 }

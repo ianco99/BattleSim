@@ -11,14 +11,17 @@
         "material": "Seven sharp thorns or seven small twigs, each sharpened to a point"
     },
     "range": { "distance": { "in_feet": 150 } },
-    "targeting": "self",
+    "targeting": { "area": { "shape": { "sphere": { "radius_in_feet": 20 } } } },
     "resolution": "automatic",
     "duration": { "concentration": { "rounds": 100 } },
-    "outlasts_its_targets": true,
+    "lasting_area": {
+        "effects_per_step_inside": [{ "damage": { "dice": "2d4", "damage_type": "piercing" } }],
+        "movement_cost_per_foot": 2
+    },
     "manual_features": [
         {
             "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot and keeps the concentration. The DM applies what the description says."
+            "summary": "Noticing the thorns before walking into them is run by hand."
         }
     ],
     "description": "The ground in a 20-foot radius centered on a point within range twists and sprouts hard spikes and thorns. The area becomes difficult terrain for the duration. When a creature moves into or within the area, it takes 2d4 piercing damage for every 5 feet it travels.\nThe transformation of the ground is camouflaged to look natural. Any creature that can't see the area at the time the spell is cast can make a Wisdom (Perception) check against your spell save DC to recognize the terrain as hazardous before entering it."

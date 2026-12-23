@@ -11,14 +11,17 @@
         "material": "A rotten egg or several skunk cabbage leaves"
     },
     "range": { "distance": { "in_feet": 90 } },
-    "targeting": "self",
-    "resolution": "automatic",
+    "targeting": { "area": { "shape": { "sphere": { "radius_in_feet": 20 } } } },
+    "resolution": {
+        "saving_throw": { "ability": "constitution", "is_damage_halved_on_success": false }
+    },
+    "effects": ["lose_action"],
     "duration": { "concentration": { "rounds": 10 } },
-    "outlasts_its_targets": true,
+    "lasting_area": { "moments": ["turn_starts"], "effects_while_inside": ["heavily_obscured"] },
     "manual_features": [
         {
             "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot and keeps the concentration. The DM applies what the description says."
+            "summary": "Creatures that are immune to poison or do not breathe succeed automatically: run by hand. So is wind that disperses the cloud."
         }
     ],
     "description": "You create a 20-foot-radius sphere of yellow, nauseating gas centered on a point within range. The cloud spreads around corners, and its area is heavily obscured. The cloud lingers in the air for the duration.\nEach creature that is completely within the cloud at the start of its turn must make a constitution saving throw against poison. On a failed save, the creature spends its action that turn retching and reeling. Creatures that don't need to breathe or are immune to poison automatically succeed on this saving throw.\nA moderate wind (at least 10 miles per hour) disperses the cloud after 4 rounds. A strong wind (at least 20 miles per hour) disperses it after 1 round."

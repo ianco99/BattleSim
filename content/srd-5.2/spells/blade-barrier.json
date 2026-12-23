@@ -7,14 +7,20 @@
     "casting_time": "action",
     "components": { "is_verbal": true, "is_somatic": true },
     "range": { "distance": { "in_feet": 90 } },
-    "targeting": "self",
-    "resolution": "automatic",
+    "targeting": { "area": { "shape": { "wall": { "length_in_feet": 100, "width_in_feet": 5 } } } },
+    "resolution": {
+        "saving_throw": { "ability": "dexterity", "is_damage_halved_on_success": true }
+    },
+    "effects": [{ "damage": { "dice": "6d10", "damage_type": "force" } }],
     "duration": { "concentration": { "rounds": 100 } },
-    "outlasts_its_targets": true,
+    "lasting_area": {
+        "moments": ["area_appears", "creature_enters", "turn_ends"],
+        "movement_cost_per_foot": 2
+    },
     "manual_features": [
         {
             "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot and keeps the concentration. The DM applies what the description says."
+            "summary": "The wall is always straight. The cover it gives to creatures behind it, and the ringed wall, are run by hand."
         }
     ],
     "description": "You create a wall of whirling blades made of magical energy. The wall appears within range and lasts for the duration. You make a straight wall up to 100 feet long, 20 feet high, and 5 feet thick, or a ringed wall up to 60 feet in diameter, 20 feet high, and 5 feet thick. The wall provides Three-Quarters Cover, and its space is Difficult Terrain.\nAny creature in the wall's space makes a Dexterity saving throw, taking 6d10 Force damage on a failed save or half as much damage on a successful one. A creature also makes that save if it enters the wall's space or ends it turn there. A creature makes that save only once per turn."

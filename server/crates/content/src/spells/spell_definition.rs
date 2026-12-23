@@ -1,4 +1,6 @@
 use rules::actions::{ActionTargeting, CastingTime, ReactionTrigger};
+use rules::areas::LastingArea;
+use rules::combatants::Ability;
 use rules::effects::{Effect, EffectDuration, EffectEndTrigger, LastingEffect};
 use rules::spells::{Spell, SpellRange, SpellResolution, SpellScaling};
 use serde::Deserialize;
@@ -31,6 +33,10 @@ pub struct SpellDefinition {
     #[serde(default)]
     pub end_triggers: Vec<EffectEndTrigger>,
     #[serde(default)]
+    pub escape_ability: Option<Ability>,
+    #[serde(default)]
+    pub lasting_area: Option<LastingArea>,
+    #[serde(default)]
     pub is_spellcasting_modifier_added: bool,
     #[serde(default)]
     pub scaling: SpellScaling,
@@ -58,6 +64,8 @@ impl SpellDefinition {
             lasting_effects: self.lasting_effects.clone(),
             duration: self.duration,
             end_triggers: self.end_triggers.clone(),
+            escape_ability: self.escape_ability,
+            lasting_area: self.lasting_area.clone(),
             is_spellcasting_modifier_added: self.is_spellcasting_modifier_added,
             scaling: self.scaling,
             outlasts_its_targets: self.outlasts_its_targets,
@@ -80,7 +88,7 @@ impl SpellDefinition {
     }
 
     pub fn does_nothing(&self) -> bool {
-        self.effects.is_empty() && self.lasting_effects.is_empty()
+        self.effects.is_empty() && self.lasting_effects.is_empty() && self.lasting_area.is_none()
     }
 
     fn check_reaction(&self) -> Result<(), ContentProblem> {
@@ -108,7 +116,9 @@ impl SpellDefinition {
                 true
             }
         };
-        if does_last == self.lasting_effects.is_empty() && !self.outlasts_its_targets {
+        let is_nothing_lasting: bool =
+            self.lasting_effects.is_empty() && self.lasting_area.is_none();
+        if does_last == is_nothing_lasting && !self.outlasts_its_targets {
             return Err(ContentProblem::SpellDurationDoesNotFitItsEffects);
         }
 
@@ -121,6 +131,26 @@ impl SpellDefinition {
         );
         if !does_last && (is_saving_throw_repeated || !self.end_triggers.is_empty()) {
             return Err(ContentProblem::NothingLeftToEnd);
+        }
+        Ok(())
+    }
+
+    fn check_lasting_area(&self) -> Result<(), ContentProblem> {
+        let lasting_area: &LastingArea = match &self.lasting_area {
+            Some(lasting_area) => lasting_area,
+            None => return Ok(()),
+        };
+        if !matches!(self.targeting, ActionTargeting::Area { .. }) {
+            return Err(ContentProblem::LastingAreaWithoutArea);
+        }
+        if lasting_area.does_nothing() {
+            return Err(ContentProblem::LastingAreaDoesNothing);
+        }
+        if matches!(self.resolution, SpellResolution::AttackRoll { .. })
+            || (!self.lasting_effects.is_empty() && !lasting_area.effects_while_inside.is_empty())
+            || lasting_area.movement_cost_per_foot < LastingArea::USUAL_MOVEMENT_COST_PER_FOOT
+        {
+            return Err(ContentProblem::LastingAreaDoesNotFitItsSpell);
         }
         Ok(())
     }
@@ -166,6 +196,7 @@ impl ContentEntry for SpellDefinition {
         }
         self.check_reaction()?;
         self.check_duration()?;
+        self.check_lasting_area()?;
         self.check_targeting()
     }
 }

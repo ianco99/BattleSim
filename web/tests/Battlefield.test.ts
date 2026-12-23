@@ -1,10 +1,13 @@
 import { describe, expect, test } from "vitest";
+import { AimPlanner } from "../src/features/battlefield/AimPlanner";
 import { AreaOutline } from "../src/features/battlefield/AreaOutline";
 import { BattlefieldCamera } from "../src/features/battlefield/BattlefieldCamera";
 import { BattlefieldGeometry } from "../src/features/battlefield/BattlefieldGeometry";
 import { MapCalibration } from "../src/features/battlefield/MapCalibration";
 import { MapVector } from "../src/features/battlefield/MapVector";
+import type { AimTool } from "../src/features/room/TableTool";
 import type { MapPlacement } from "../src/protocol/generated/MapPlacement";
+import type { OccupiedSpace } from "../src/protocol/generated/OccupiedSpace";
 
 const grid: BattlefieldGeometry = new BattlefieldGeometry({ grid: { columns: 20, rows: 10 } });
 const sketch: BattlefieldGeometry = new BattlefieldGeometry({ sketch: { width_in_feet: 90, height_in_feet: 60 } });
@@ -104,21 +107,56 @@ describe("MapCalibration", () => {
 });
 
 describe("AreaOutline", () => {
+    const space: OccupiedSpace = { position: { x_in_feet: 20, y_in_feet: 20 }, side_in_feet: 5 };
+
     test("a cone is as wide at its end as it is long", () => {
-        const path: string = new AreaOutline({ cone: { length_in_feet: 20 } }).pathFrom(
-            new MapVector(0, 0),
-            new MapVector(50, 0),
-            0,
-        );
-        expect(path).toBe("M 0 0 L 20 10 L 20 -10 Z");
+        const outline: AreaOutline = new AreaOutline({ cone: { length_in_feet: 20 } }, sketch);
+        expect(outline.from(space, new MapVector(50, 20))).toBe("M 20 20 L 40 30 L 40 10 Z");
     });
 
     test("a line starts at its user", () => {
-        const path: string = new AreaOutline({ line: { length_in_feet: 30, width_in_feet: 4 } }).pathFrom(
-            new MapVector(5, 5),
-            new MapVector(5, 50),
-            0,
-        );
-        expect(path).toBe("M 3 5 L 3 35 L 7 35 L 7 5 Z");
+        const outline: AreaOutline = new AreaOutline({ line: { length_in_feet: 30, width_in_feet: 4 } }, sketch);
+        expect(outline.from(space, new MapVector(20, 50))).toBe("M 18 20 L 18 50 L 22 50 L 22 20 Z");
+    });
+
+    test("an emanation reaches every square within its distance on a grid", () => {
+        const outline: AreaOutline = new AreaOutline({ emanation: { radius_in_feet: 10 } }, grid);
+        expect(outline.around(space)).toBe("M 10 10 L 35 10 L 35 35 L 10 35 Z");
+        expect(outline.placed({ around_source: { source_space: space } })).toBe(outline.around(space));
+    });
+
+    test("a wall on a grid covers its first square completely", () => {
+        const outline: AreaOutline = new AreaOutline({ wall: { length_in_feet: 30, width_in_feet: 5 } }, grid);
+        const path: string = outline.placed({
+            along_wall: { start: { x_in_feet: 20, y_in_feet: 20 }, toward: { x_in_feet: 25, y_in_feet: 20 } },
+        });
+        expect(path).toBe("M 20 25 L 50 25 L 50 20 L 20 20 Z");
+    });
+});
+
+describe("AimPlanner", () => {
+    const wallTool: AimTool = {
+        kind: "aim",
+        combatantID: 1,
+        name: "Wall of Fire",
+        action: { kind: "spell", spellIndex: 0, castingLevel: 4 },
+        targeting: { area: { shape: { wall: { length_in_feet: 60, width_in_feet: 5 } }, is_sparing_allies: false } },
+        normalRangeInFeet: 120,
+        longestRangeInFeet: 120,
+        maximumCount: 1,
+        chosenTargetIDs: [],
+        wallStart: null,
+    };
+
+    test("a wall is aimed with two clicks", () => {
+        expect(AimPlanner.isWaitingForWallStart(wallTool)).toBe(true);
+        expect(AimPlanner.aimAt(wallTool, grid, new MapVector(12, 12))).toBeNull();
+
+        const startedTool: AimTool = { ...wallTool, wallStart: { x_in_feet: 10, y_in_feet: 10 } };
+        expect(AimPlanner.isWaitingForWallStart(startedTool)).toBe(false);
+        expect(AimPlanner.aimAt(startedTool, grid, new MapVector(12, 12))).toBeNull();
+        expect(AimPlanner.aimAt(startedTool, grid, new MapVector(33, 12))).toEqual({
+            wall: { start: { x_in_feet: 10, y_in_feet: 10 }, toward: { x_in_feet: 30, y_in_feet: 10 } },
+        });
     });
 });

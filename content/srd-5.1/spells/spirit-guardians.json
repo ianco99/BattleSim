@@ -7,14 +7,21 @@
     "casting_time": "action",
     "components": { "is_verbal": true, "is_somatic": true, "material": "A holy symbol" },
     "range": "self",
-    "targeting": "self",
-    "resolution": "automatic",
+    "targeting": {
+        "area": { "shape": { "emanation": { "radius_in_feet": 15 } }, "is_sparing_allies": true }
+    },
+    "resolution": { "saving_throw": { "ability": "wisdom", "is_damage_halved_on_success": true } },
+    "effects": [{ "damage": { "dice": "3d8", "damage_type": "radiant" } }],
     "duration": { "concentration": { "rounds": 100 } },
-    "outlasts_its_targets": true,
+    "lasting_area": {
+        "moments": ["creature_enters", "turn_starts"],
+        "effects_while_inside": ["speed_halved"]
+    },
+    "scaling": { "additional_dice": 1 },
     "manual_features": [
         {
             "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot and keeps the concentration. The DM applies what the description says."
+            "summary": "The spirits spare the whole side of the caster, and the damage is always radiant."
         }
     ],
     "description": "You call forth spirits to protect you. They flit around you to a distance of 15 feet for the duration. If you are good or neutral, their spectral form appears angelic or fey (your choice). If you are evil, they appear fiendish.\nWhen you cast this spell, you can designate any number of creatures you can see to be unaffected by it. An affected creature's speed is halved in the area, and when the creature enters the area for the first time on a turn or starts its turn there, it must make a wisdom saving throw. On a failed save, the creature takes 3d8 radiant damage (if you are good or neutral) or 3d8 necrotic damage (if you are evil). On a successful save, the creature takes half as much damage.\nAt Higher Levels. When you cast this spell using a spell slot of 4th level or higher, the damage increases by 1d8 for each slot level above 3rd."

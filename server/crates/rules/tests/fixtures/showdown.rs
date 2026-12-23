@@ -292,6 +292,7 @@ impl Showdown {
             assert_eq!(replayed_battle.combatant(combatant.id()), Some(combatant));
         }
         assert_eq!(replayed_battle.active_turns(), self.battle.active_turns());
+        assert_eq!(replayed_battle.active_areas(), self.battle.active_areas());
         assert_eq!(
             replayed_battle.interrupted_action(),
             self.battle.interrupted_action()

@@ -64,8 +64,7 @@ function ReactionOffer(properties: ReactionOfferProperties): ReactElement | null
     }
 
     function chooseReadiedTarget(): void {
-        toolStore.use({
-            kind: "aim",
+        toolStore.startAiming({
             combatantID: reactorID,
             name: "Readied attack",
             action: { kind: "readied_attack" },
@@ -75,7 +74,6 @@ function ReactionOffer(properties: ReactionOfferProperties): ReactElement | null
             normalRangeInFeet: 0,
             longestRangeInFeet: 0,
             maximumCount: 1,
-            chosenTargetIDs: [],
         });
     }
 

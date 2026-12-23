@@ -288,6 +288,7 @@ impl<'patterns> PhraseReader<'patterns> {
                     second_conditions,
                     &duration,
                 ),
+                escape_check: None,
                 end_triggers: Vec::new(),
             },
         }
@@ -430,6 +431,7 @@ impl<'patterns> PhraseReader<'patterns> {
                 effects: lasting_effects,
                 repeated_saving_throw: None,
                 effects_of_failing_again: Vec::new(),
+                escape_check: None,
                 end_triggers: Vec::new(),
             },
         }

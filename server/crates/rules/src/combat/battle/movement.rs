@@ -39,6 +39,7 @@ impl Battle {
             waypoints,
             &self.combatants_in_the_way_of(combatant_id),
             self.is_dragging_a_burden(combatant_id),
+            self.state.active_areas(),
             self.state.battlefield(),
             self.state.ruleset(),
         )?;
@@ -133,13 +134,31 @@ impl Battle {
         answered_step_count: usize,
         movement_source: MovementSource,
     ) {
+        self.walk_steps(combatant_id, steps, answered_step_count, movement_source);
+        if !self.state.active_areas().is_empty() {
+            self.settle_consequences();
+        }
+    }
+
+    fn walk_steps(
+        &mut self,
+        combatant_id: CombatantID,
+        steps: &[MoveStep],
+        answered_step_count: usize,
+        movement_source: MovementSource,
+    ) {
         let mut position: Position = self.state.roster()[combatant_id].position();
+        let mut recorded_step_count: usize = 0;
         for (step_index, step) in steps.iter().enumerate() {
             if step_index >= answered_step_count {
                 let offers: Vec<OpportunityAttackOffer> =
                     self.opportunity_attack_offers(combatant_id, position, step.position());
                 if !offers.is_empty() {
-                    self.record_walked_steps(combatant_id, &steps[..step_index], movement_source);
+                    self.record_walked_steps(
+                        combatant_id,
+                        &steps[recorded_step_count..step_index],
+                        movement_source,
+                    );
                     self.record(BattleEvent::MoveInterrupted {
                         combatant_id,
                         movement_source,
@@ -151,9 +170,23 @@ impl Battle {
             }
 
             position = step.position();
+            if self.is_step_noticed_by_an_area(combatant_id, position) {
+                self.record_walked_steps(
+                    combatant_id,
+                    &steps[recorded_step_count..=step_index],
+                    movement_source,
+                );
+                recorded_step_count = step_index + 1;
+                if !self.can_walk_on_after_areas_act(combatant_id) {
+                    if recorded_step_count < steps.len() {
+                        self.record(BattleEvent::MoveStopped { combatant_id });
+                    }
+                    return;
+                }
+            }
         }
 
-        self.record_walked_steps(combatant_id, steps, movement_source);
+        self.record_walked_steps(combatant_id, &steps[recorded_step_count..], movement_source);
     }
 
     fn check_destination(

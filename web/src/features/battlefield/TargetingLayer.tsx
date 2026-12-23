@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import type { CombatantView } from "../../protocol/generated/CombatantView";
 import type { AimTool } from "../room/TableTool";
-import { AreaOutline } from "./AreaOutline";
+import { AimPlanner } from "./AimPlanner";
 import { BattlefieldGeometry } from "./BattlefieldGeometry";
 import { MapVector } from "./MapVector";
 
@@ -22,25 +22,7 @@ export function TargetingLayer(properties: TargetingLayerProperties): ReactEleme
     if (tool.longestRangeInFeet > tool.normalRangeInFeet)
         ranges.push(tool.longestRangeInFeet);
 
-    let areaPath: string | null = null;
-    if (typeof tool.targeting === "object" && "area" in tool.targeting) {
-        const shape = tool.targeting.area.shape;
-        const areaOutline: AreaOutline = new AreaOutline(shape);
-        if (!AreaOutline.hasDirection(shape) && AreaOutline.startsAtItsUser(shape)) {
-            areaPath = areaOutline.pathFrom(origin, origin, distanceToEdge);
-        } else if (pointer !== null && AreaOutline.hasDirection(shape)) {
-            const start: MapVector = geometry.pointInSpaceNearestTo(
-                pointer,
-                combatant.position,
-                combatant.space_side_in_feet,
-            );
-            areaPath = areaOutline.pathFrom(start, pointer, 0);
-        } else if (pointer !== null) {
-            const center = geometry.areaPointAt(pointer);
-            const centerPoint: MapVector = new MapVector(center.x_in_feet, center.y_in_feet);
-            areaPath = areaOutline.pathFrom(centerPoint, centerPoint, 0);
-        }
-    }
+    const areaPath: string | null = AimPlanner.outlineFor(tool, combatant, geometry, pointer);
 
     return (
         <g className="targeting" pointerEvents="none">

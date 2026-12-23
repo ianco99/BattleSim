@@ -13,13 +13,14 @@
     },
     "effects": [{ "damage": { "dice": "5d8", "damage_type": "poison" } }],
     "duration": { "concentration": { "rounds": 100 } },
+    "lasting_area": {
+        "moments": ["area_appears", "area_reaches_creature", "creature_enters", "turn_ends"],
+        "effects_while_inside": ["heavily_obscured"],
+        "drift_in_feet": 10
+    },
     "scaling": { "additional_dice": 1 },
-    "outlasts_its_targets": true,
     "manual_features": [
-        {
-            "display_name": "Run by Hand",
-            "summary": "What the area does after the casting is run by hand."
-        }
+        { "display_name": "Run by Hand", "summary": "Wind that disperses the fog is run by hand." }
     ],
     "description": "You create a 20-foot-radius Sphere of yellow-green fog centered on a point within range. The fog lasts for the duration or until strong wind (such as the one created by Gust of Wind) disperses it, ending the spell. Its area is Heavily Obscured.\nEach creature in the Sphere makes a Constitution saving throw, taking 5d8 Poison damage on a failed save or half as much damage on a successful one. A creature must also make this save when the Sphere moves into its space and when it enters the Sphere or ends its turn there. A creature makes this save only once per turn.\nThe Sphere moves 10 feet away from you at the start of each of your turns.\nThe damage increases by 1d8 for each spell slot level above 5."
 }

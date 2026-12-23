@@ -3,4 +3,4 @@ import type { AbilityCheck } from "./AbilityCheck";
 import type { Binding } from "./Binding";
 import type { SavingThrow } from "./SavingThrow";
 
-export type ConditionDuration = "until_removed" | "until_end_of_next_turn" | { "until_saved": { saving_throw: SavingThrow, maximum_turns: number, } } | { "until_freed": { escape_check: AbilityCheck | null, binding: Binding, } } | { "until_escaped": { difficulty_class: number | null, } } | "until_grapple_ends";
+export type ConditionDuration = "until_removed" | "until_end_of_current_turn" | "until_end_of_next_turn" | { "until_saved": { saving_throw: SavingThrow, maximum_turns: number, } } | { "until_freed": { escape_check: AbilityCheck | null, binding: Binding, } } | { "until_escaped": { difficulty_class: number | null, } } | "until_grapple_ends";

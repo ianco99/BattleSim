@@ -11,4 +11,5 @@ pub enum ActionAim {
     Creatures { target_ids: Vec<CombatantID> },
     Point { center: Position },
     Direction { toward: Position },
+    Wall { start: Position, toward: Position },
 }

@@ -89,6 +89,9 @@ impl Battle {
                         combatant_id: context.target_id,
                     });
                 }
+                Effect::LoseAction => self.lose_action(context.target_id),
+                Effect::LoseBonusAction => self.lose_bonus_action(context.target_id),
+                Effect::LoseConcentration => self.end_concentration(context.target_id),
                 Effect::TakeBasicAction { basic_action } => {
                     self.take_basic_action_for_free(context.target_id, *basic_action);
                 }
@@ -127,6 +130,22 @@ impl Battle {
                 }
                 Effect::Damage { .. } | Effect::RolledDamage { .. } | Effect::OnlyIf { .. } => {}
             }
+        }
+    }
+
+    fn lose_action(&mut self, combatant_id: CombatantID) {
+        if let Some(active_turn) = self.state.turn_tracker().find_active_turn(combatant_id)
+            && !active_turn.has_used_action()
+        {
+            self.record(BattleEvent::ActionLost { combatant_id });
+        }
+    }
+
+    fn lose_bonus_action(&mut self, combatant_id: CombatantID) {
+        if let Some(active_turn) = self.state.turn_tracker().find_active_turn(combatant_id)
+            && !active_turn.has_used_bonus_action()
+        {
+            self.record(BattleEvent::BonusActionLost { combatant_id });
         }
     }
 

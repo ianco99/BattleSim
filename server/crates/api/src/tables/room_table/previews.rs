@@ -45,6 +45,16 @@ impl RoomTable {
                 .map(|planned_spell| {
                     preview.target_ids = planned_spell.target_ids;
                 }),
+            PreviewRequest::MoveArea {
+                combatant_id,
+                area_id,
+                aim,
+            } => self
+                .battle
+                .plan_area_move(*combatant_id, *area_id, aim)
+                .map(|planned_area_move| {
+                    preview.target_ids = planned_area_move.target_ids;
+                }),
         };
 
         let audience: Audience = Audience::of(member);

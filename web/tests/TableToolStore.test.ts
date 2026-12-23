@@ -37,6 +37,7 @@ describe("TableToolStore", () => {
             longestRangeInFeet: 60,
             maximumCount,
             chosenTargetIDs: [],
+            wallStart: null,
         };
     }
 

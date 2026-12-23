@@ -1,5 +1,6 @@
 use serde::{Deserialize, Serialize};
 
+use crate::areas::AreaID;
 use crate::attacks::{AttackBonus, DamageType};
 use crate::battlefields::Position;
 use crate::combat::TurnSlot;
@@ -47,6 +48,9 @@ pub enum DungeonMasterCommand {
     EndEffect {
         combatant_id: CombatantID,
         source: EffectSource,
+    },
+    EndArea {
+        area_id: AreaID,
     },
     SetExhaustionLevel {
         combatant_id: CombatantID,

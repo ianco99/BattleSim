@@ -7,6 +7,7 @@ export type AimedAction =
     | { kind: "attack"; attackIndex: number }
     | { kind: "special_action"; specialActionIndex: number }
     | { kind: "spell"; spellIndex: number; castingLevel: number }
+    | { kind: "move_area"; areaID: number }
     | { kind: "help"; isBonusAction: boolean }
     | { kind: "maneuver"; maneuver: Maneuver }
     | { kind: "aggressive_move" }
@@ -30,7 +31,10 @@ export interface AimTool {
     longestRangeInFeet: number;
     maximumCount: number;
     chosenTargetIDs: readonly number[];
+    wallStart: Position | null;
 }
+
+export type AimRequest = Omit<AimTool, "kind" | "chosenTargetIDs" | "wallStart">;
 
 export interface DrawTool {
     kind: "draw";

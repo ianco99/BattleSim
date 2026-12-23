@@ -14,6 +14,15 @@ impl Battle {
         condition: Condition,
     ) -> Result<(), RuleViolation> {
         self.require_action(combatant_id)?;
+        if let Some((source, escape_check)) =
+            self.state.roster()[combatant_id].escape_from_effect(condition)
+        {
+            if self.attempt_to_break_free(combatant_id, condition, escape_check) {
+                self.end_effect_on(combatant_id, source);
+                self.settle_consequences();
+            }
+            return Ok(());
+        }
         let ending: ConditionEnding = self
             .require_active_condition(combatant_id, condition)?
             .ending()
@@ -33,6 +42,18 @@ impl Battle {
             }
         };
 
+        if self.attempt_to_break_free(combatant_id, condition, escape_check) {
+            self.end_condition(combatant_id, condition);
+        }
+        Ok(())
+    }
+
+    fn attempt_to_break_free(
+        &mut self,
+        combatant_id: CombatantID,
+        condition: Condition,
+        escape_check: AbilityCheck,
+    ) -> bool {
         let ruleset: &dyn Ruleset = self.state.ruleset();
         let combatant: &Combatant = &self.state.roster()[combatant_id];
         let check_bonus: i64 = combatant
@@ -55,10 +76,7 @@ impl Battle {
             check_total,
             is_successful,
         });
-        if is_successful {
-            self.end_condition(combatant_id, condition);
-        }
-        Ok(())
+        is_successful
     }
 
     pub(super) fn resolve_attack_binding(

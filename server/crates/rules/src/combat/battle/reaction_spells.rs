@@ -55,6 +55,7 @@ impl Battle {
         for (spell_index, spell) in spellcasting.spells.iter().enumerate() {
             if spell.reaction_triggers.contains(reaction_trigger)
                 && combatant.lowest_casting_level_of(spell).is_some()
+                && (combatant.can_speak_spells() || !spell.is_verbal)
                 && self.can_cast_after_earlier_spells(combatant_id, spell)
             {
                 spell_indices.push(spell_index);

@@ -11,14 +11,17 @@
     "resolution": {
         "saving_throw": { "ability": "dexterity", "is_damage_halved_on_success": false }
     },
-    "duration": { "concentration": { "rounds": 600 } },
     "lasting_effects": [{ "impose_condition": { "condition": "restrained" } }],
-    "outlasts_its_targets": true,
+    "duration": { "concentration": { "rounds": 600 } },
+    "escape_ability": "strength",
+    "lasting_area": {
+        "moments": ["creature_enters", "turn_starts"],
+        "repeat": "is_spared",
+        "are_effects_lost_outside": true,
+        "movement_cost_per_foot": 2
+    },
     "manual_features": [
-        {
-            "display_name": "Run by Hand",
-            "summary": "The difficult terrain, later saving throws, burning the webs and the check to break free are run by hand."
-        }
+        { "display_name": "Run by Hand", "summary": "Burning the webs is run by hand." }
     ],
     "description": "You conjure a mass of thick, sticky webbing at a point of your choice within range. The webs fill a 20-foot cube from that point for the duration. The webs are difficult terrain and lightly obscure their area.\nIf the webs aren't anchored between two solid masses (such as walls or trees) or layered across a floor, wall, or ceiling, the conjured web collapses on itself, and the spell ends at the start of your next turn. Webs layered over a flat surface have a depth of 5 feet.\nEach creature that starts its turn in the webs or that enters them during its turn must make a dexterity saving throw. On a failed save, the creature is restrained as long as it remains in the webs or until it breaks free.\nA creature restrained by the webs can use its action to make a Strength check against your spell save DC. If it succeeds, it is no longer restrained.\nThe webs are flammable. Any 5-foot cube of webs exposed to fire burns away in 1 round, dealing 2d4 fire damage to any creature that starts its turn in the fire."
 }

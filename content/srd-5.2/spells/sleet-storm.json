@@ -7,15 +7,19 @@
     "casting_time": "action",
     "components": { "is_verbal": true, "is_somatic": true, "material": "a miniature umbrella" },
     "range": { "distance": { "in_feet": 150 } },
-    "targeting": "self",
-    "resolution": "automatic",
-    "duration": { "concentration": { "rounds": 10 } },
-    "outlasts_its_targets": true,
-    "manual_features": [
-        {
-            "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot and keeps the concentration. The DM applies what the description says."
-        }
+    "targeting": { "area": { "shape": { "sphere": { "radius_in_feet": 20 } } } },
+    "resolution": {
+        "saving_throw": { "ability": "dexterity", "is_damage_halved_on_success": false }
+    },
+    "effects": [
+        { "apply_condition": { "condition": "prone", "duration": "until_removed" } },
+        "lose_concentration"
     ],
+    "duration": { "concentration": { "rounds": 10 } },
+    "lasting_area": {
+        "moments": ["creature_enters", "turn_starts"],
+        "effects_while_inside": ["heavily_obscured"],
+        "movement_cost_per_foot": 2
+    },
     "description": "Until the spell ends, sleet falls in a 40-foot-tall, 20-foot-radius Cylinder centered on a point you choose within range. The area is Heavily Obscured, and exposed flames in the area are doused.\nGround in the Cylinder is Difficult Terrain. When a creature enters the Cylinder for the first time on a turn or starts its turn there, it must succeed on a Dexterity saving throw or have the Prone condition and lose Concentration."
 }

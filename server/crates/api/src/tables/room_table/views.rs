@@ -4,9 +4,9 @@ use rules::combatants::{Combatant, CombatantID};
 use crate::rooms::RoomMember;
 use crate::sheets::StatBlockSheet;
 use crate::tables::{
-    Audience, CombatantFeature, CombatantNames, CombatantSheet, CombatantView, DecisionView,
-    KnownLog, LogView, MemberView, PhaseView, RoomTable, RoomView, TableView, TurnSlotView,
-    TurnView,
+    AreaView, Audience, CombatantFeature, CombatantNames, CombatantSheet, CombatantView,
+    DecisionView, KnownLog, LogView, MemberView, PhaseView, RoomTable, RoomView, TableView,
+    TurnSlotView, TurnView,
 };
 
 impl RoomTable {
@@ -44,6 +44,7 @@ impl RoomTable {
             active_turns: self.active_turns_for(audience),
             decision: DecisionView::create(&self.battle, &self.settings, audience),
             combatants,
+            areas: AreaView::all_in(&self.battle, &self.settings, audience),
             battlefield: self.settings.battlefield,
             map_placement: self.settings.map_placement.clone(),
             members: self.member_views(),

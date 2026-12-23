@@ -7,12 +7,19 @@
     "casting_time": "action",
     "components": { "is_verbal": true, "is_somatic": false },
     "range": { "distance": { "in_feet": 30 } },
-    "targeting": "self",
-    "resolution": "automatic",
+    "targeting": {
+        "area": { "shape": { "square": { "side_in_feet": 30 } }, "is_sparing_allies": true }
+    },
+    "resolution": {
+        "saving_throw": { "ability": "dexterity", "is_damage_halved_on_success": true }
+    },
+    "effects": [{ "damage": { "dice": "20", "damage_type": "radiant" } }],
+    "duration": { "rounds": { "count": 4800 } },
+    "lasting_area": { "moments": ["creature_enters", "turn_starts"] },
     "manual_features": [
         {
             "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot. The DM applies what the description says."
+            "summary": "The guardian vanishes after dealing 60 damage: the DM ends the area then. The guardian does not block its own space."
         }
     ],
     "description": "A Large spectral guardian appears and hovers for the duration in an unoccupied space that you can see within range. The guardian occupies that space and is invulnerable, and it appears in a form appropriate for your deity or pantheon.\nAny enemy that moves to a space within 10 feet of the guardian for the first time on a turn or starts its turn there makes a Dexterity saving throw, taking 20 Radiant damage on a failed save or half as much damage on a successful one. The guardian vanishes when it has dealt a total of 60 damage."

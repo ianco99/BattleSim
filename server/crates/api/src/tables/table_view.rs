@@ -6,7 +6,9 @@ use ts_rs::TS;
 
 use crate::accounts::UserID;
 use crate::rooms::RoomRole;
-use crate::tables::{BattlefieldSettings, ClaimRequest, CombatantView, DecisionView, MapPlacement};
+use crate::tables::{
+    AreaView, BattlefieldSettings, ClaimRequest, CombatantView, DecisionView, MapPlacement,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
@@ -56,6 +58,7 @@ pub struct TableView {
     pub active_turns: Vec<TurnView>,
     pub decision: Option<DecisionView>,
     pub combatants: Vec<CombatantView>,
+    pub areas: Vec<AreaView>,
     pub battlefield: BattlefieldSettings,
     pub map_placement: Option<MapPlacement>,
     pub members: Vec<MemberView>,

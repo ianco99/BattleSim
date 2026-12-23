@@ -110,6 +110,7 @@ impl HealthView {
 impl ConditionView {
     fn create(
         active_condition: &ActiveCondition,
+        combatant: &Combatant,
         combatant_names: &CombatantNames,
     ) -> ConditionView {
         let condition: Condition = active_condition.condition();
@@ -119,7 +120,7 @@ impl ConditionView {
             description: combatant_names.fill_in(&condition.to_string()),
             ending: combatant_names.fill_in(&ending.to_string()),
             binding_name: ending.binding().map(|binding| binding.name.clone()),
-            has_escape_check: ending.has_escape_check(),
+            has_escape_check: combatant.can_try_to_escape(active_condition),
         }
     }
 }
@@ -176,7 +177,11 @@ impl CombatantView {
 
         let mut conditions: Vec<ConditionView> = Vec::new();
         for active_condition in combatant.conditions().all() {
-            conditions.push(ConditionView::create(active_condition, combatant_names));
+            conditions.push(ConditionView::create(
+                active_condition,
+                combatant,
+                combatant_names,
+            ));
         }
         let mut active_effects: Vec<ActiveEffectView> = Vec::new();
         for active_effect in combatant.active_effects().all() {
