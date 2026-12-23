@@ -528,6 +528,16 @@
     gap: 6px;
 }
 
+.legendary-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.legendary-actions .button-row {
+    align-items: center;
+}
+
 .action-bar-title {
     display: flex;
     flex-wrap: wrap;

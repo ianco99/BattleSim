@@ -44,6 +44,7 @@ pub struct Battle {
     state: BattleState,
     dice_roller: DiceRoller,
     event_log: Vec<BattleEvent>,
+    first_index_untested_for_concentration: usize,
 }
 
 impl Battle {
@@ -64,6 +65,7 @@ impl Battle {
             state: BattleState::new(ruleset, battlefield),
             dice_roller,
             event_log: Vec::new(),
+            first_index_untested_for_concentration: 0,
         }
     }
 
@@ -136,6 +138,10 @@ impl Battle {
             awaited_combatant_ids.push(active_turn.combatant_id());
         }
         awaited_combatant_ids
+    }
+
+    pub fn can_end_turn(&self, combatant_id: CombatantID) -> bool {
+        self.state.require_turn_of(combatant_id).is_ok()
     }
 
     pub fn interrupted_action(&self) -> Option<&InterruptedAction> {

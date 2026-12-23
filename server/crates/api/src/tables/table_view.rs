@@ -71,6 +71,7 @@ pub struct TableView {
     pub is_ending_automatic: bool,
     pub is_curtain_drawn: bool,
     pub can_players_move_freely: bool,
+    pub is_saved_battle_unreadable: bool,
     pub away_combatants: Vec<AwayCombatantView>,
     pub scenes: Vec<SceneView>,
     pub undo_label: Option<String>,

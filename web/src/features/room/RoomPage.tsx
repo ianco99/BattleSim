@@ -113,6 +113,11 @@ function OpenRoomView(properties: OpenRoomViewProperties): ReactElement {
                         Automatic combatants are paused: resume
                     </button>
                 )}
+                {model.table.is_saved_battle_unreadable && (
+                    <span className="is-problem" role="status">
+                        The saved battle comes from an older version and can't be opened, so the table starts empty.
+                    </span>
+                )}
                 {model.isDungeonMaster && model.isEnded() && (
                     <button
                         type="button"

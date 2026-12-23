@@ -100,8 +100,11 @@ impl Battle {
     }
 
     pub(super) fn test_concentration_after_damage_since(&mut self, first_event_index: usize) {
+        let first_untested_index: usize =
+            first_event_index.max(self.first_index_untested_for_concentration);
+        self.first_index_untested_for_concentration = self.event_log.len();
         let mut damage_amounts_by_target_id: BTreeMap<CombatantID, u32> = BTreeMap::new();
-        for event in &self.event_log[first_event_index..] {
+        for event in &self.event_log[first_untested_index..] {
             if let BattleEvent::DamageDealt {
                 target_id, amount, ..
             } = event

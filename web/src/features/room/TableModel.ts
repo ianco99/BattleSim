@@ -8,12 +8,14 @@ import type { ConditionView } from "../../protocol/generated/ConditionView";
 import type { HealthView } from "../../protocol/generated/HealthView";
 import type { MemberView } from "../../protocol/generated/MemberView";
 import type { ReactionOfferView } from "../../protocol/generated/ReactionOfferView";
+import type { SpecialActionSheet } from "../../protocol/generated/SpecialActionSheet";
 import type { TableView } from "../../protocol/generated/TableView";
 import type { TurnView } from "../../protocol/generated/TurnView";
 import type { RoomContent } from "../../services/RoomConnection";
 
 export class TableModel {
     public static readonly partySideID: number = 0;
+    public static readonly legendaryCost: string = "legendary action";
     public static readonly usualSideIDs: readonly number[] = [0, 1, 2, 3];
     private static readonly longestInitials: number = 3;
     private static readonly lastSideWithOwnColor: number = 3;
@@ -127,6 +129,25 @@ export class TableModel {
                 return combatant;
         }
         return null;
+    }
+
+    public legendaryActionsOf(combatantID: number): SpecialActionSheet[] {
+        const legendaryActions: SpecialActionSheet[] = [];
+        for (const specialAction of this.sheet(combatantID)?.stat_block.special_actions ?? []) {
+            if (specialAction.cost === TableModel.legendaryCost)
+                legendaryActions.push(specialAction);
+        }
+        return legendaryActions;
+    }
+
+    public legendaryCombatants(): CombatantView[] {
+        const legendaryCombatants: CombatantView[] = [];
+        for (const combatant of this.table.combatants) {
+            const isWaiting: boolean = this.activeTurnOf(combatant.id) === null && !TableModel.isDown(combatant);
+            if (isWaiting && this.canControl(combatant) && this.legendaryActionsOf(combatant.id).length > 0)
+                legendaryCombatants.push(combatant);
+        }
+        return legendaryCombatants;
     }
 
     public describeOption(combatantID: number, option: ActionOption): string {

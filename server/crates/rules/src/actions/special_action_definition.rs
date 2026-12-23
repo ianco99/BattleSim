@@ -39,6 +39,10 @@ impl SpecialActionDefinition {
                 || LastingEffect::is_any_harmful(&self.lasting_effects))
     }
 
+    pub fn is_legendary(&self) -> bool {
+        self.cost == SpecialActionCost::Legendary
+    }
+
     pub fn does_nothing(&self) -> bool {
         self.effects.is_empty()
             && self.lasting_effects.is_empty()

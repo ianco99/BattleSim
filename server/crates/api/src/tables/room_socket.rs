@@ -203,6 +203,7 @@ impl RoomSocket {
     }
 
     async fn refuse(sink: &mut SplitSink<WebSocket, Message>, error: &ApiError) {
+        error.report();
         let refusal: ServerMessage = ServerMessage::Refused {
             message: error.to_string(),
         };

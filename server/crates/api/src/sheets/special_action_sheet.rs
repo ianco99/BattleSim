@@ -53,7 +53,11 @@ impl SpecialActionSheet {
             }),
             targeting: special_action.targeting,
             range_in_feet: special_action.range_in_feet,
-            effects: Effect::describe_all(&special_action.all_effects()),
+            effects: if special_action.targeting == ActionTargeting::Space {
+                String::from("teleports to a free space")
+            } else {
+                Effect::describe_all(&special_action.all_effects())
+            },
             recharge: special_action
                 .recharge
                 .map(|recharge: Recharge| recharge.to_string()),

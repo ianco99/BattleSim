@@ -11,9 +11,11 @@ import { useStore } from "../../services/useStore";
 import { AreaMoveButtons } from "./AreaMoveButtons";
 import { BasicActionButtons } from "./BasicActionButtons";
 import { BindingButtons } from "./BindingButtons";
+import { LegendaryActionButtons } from "./LegendaryActionButtons";
 import { useRoom, type OpenRoom } from "./RoomContext";
 import { SpellMenu } from "./SpellMenu";
 import { SpellRepeatButtons } from "./SpellRepeatButtons";
+import { TableModel } from "./TableModel";
 import type { TableToolState } from "./TableToolStore";
 import { ToolStatus } from "./ToolStatus";
 import { TurnTools } from "./TurnTools";
@@ -46,6 +48,7 @@ export function ActionBar(): ReactElement | null {
                         ))}
                     </div>
                 )}
+                <LegendaryActionButtons />
                 {(tool.kind === "move" || tool.kind === "aim") && <ToolStatus />}
             </section>
         );
@@ -71,31 +74,6 @@ export function ActionBar(): ReactElement | null {
             normalRangeInFeet: attack.normal_distance_in_feet,
             longestRangeInFeet: attack.longest_distance_in_feet,
             maximumCount: 1,
-        });
-    }
-
-    function useSpecialAction(specialAction: SpecialActionSheet): void {
-        if (specialAction.targeting === "self") {
-            void toolStore.submit({
-                use_special_action: {
-                    combatant_id: attacker.id,
-                    special_action_index: specialAction.special_action_index,
-                    aim: "oneself",
-                },
-            });
-            return;
-        }
-        toolStore.startAiming({
-            combatantID: attacker.id,
-            name: specialAction.name,
-            action: { kind: "special_action", specialActionIndex: specialAction.special_action_index },
-            targeting: specialAction.targeting,
-            normalRangeInFeet: specialAction.range_in_feet,
-            longestRangeInFeet: specialAction.range_in_feet,
-            maximumCount:
-                typeof specialAction.targeting === "object" && "creatures" in specialAction.targeting
-                    ? specialAction.targeting.creatures.count
-                    : 1,
         });
     }
 
@@ -159,7 +137,7 @@ export function ActionBar(): ReactElement | null {
                 {sheet.stat_block.special_actions
                     .filter(
                         (specialAction: SpecialActionSheet) =>
-                            isIgnoringLimits || specialAction.cost !== "legendary action",
+                            isIgnoringLimits || specialAction.cost !== TableModel.legendaryCost,
                     )
                     .map((specialAction: SpecialActionSheet) => (
                         <button
@@ -173,7 +151,7 @@ export function ActionBar(): ReactElement | null {
                                     "special_action" in option &&
                                     option.special_action.special_action_index === specialAction.special_action_index,
                             )}
-                            onClick={(): void => useSpecialAction(specialAction)}
+                            onClick={(): void => toolStore.useSpecialAction(attacker.id, specialAction)}
                         >
                             {specialAction.name}
                         </button>
@@ -188,6 +166,7 @@ export function ActionBar(): ReactElement | null {
             />
             <BasicActionButtons combatant={attacker} sheet={sheet} />
             <BindingButtons combatant={attacker} attacks={sheet.stat_block.attacks} />
+            <LegendaryActionButtons />
         </section>
     );
 }

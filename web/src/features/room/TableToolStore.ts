@@ -3,6 +3,7 @@ import type { ActionAim } from "../../protocol/generated/ActionAim";
 import type { AreaPlacement } from "../../protocol/generated/AreaPlacement";
 import type { AreaShape } from "../../protocol/generated/AreaShape";
 import type { Intent } from "../../protocol/generated/Intent";
+import type { SpecialActionSheet } from "../../protocol/generated/SpecialActionSheet";
 import type { Position } from "../../protocol/generated/Position";
 import type { Preview } from "../../protocol/generated/Preview";
 import type { PreviewRequest } from "../../protocol/generated/PreviewRequest";
@@ -148,6 +149,31 @@ export class TableToolStore extends Store<TableToolState> {
 
     public startAiming(request: AimRequest): void {
         this.use({ ...request, kind: "aim", chosenTargetIDs: [], wallStart: null });
+    }
+
+    public useSpecialAction(combatantID: number, specialAction: SpecialActionSheet): void {
+        if (specialAction.targeting === "self") {
+            void this.submit({
+                use_special_action: {
+                    combatant_id: combatantID,
+                    special_action_index: specialAction.special_action_index,
+                    aim: "oneself",
+                },
+            });
+            return;
+        }
+        this.startAiming({
+            combatantID,
+            name: specialAction.name,
+            action: { kind: "special_action", specialActionIndex: specialAction.special_action_index },
+            targeting: specialAction.targeting,
+            normalRangeInFeet: specialAction.range_in_feet,
+            longestRangeInFeet: specialAction.range_in_feet,
+            maximumCount:
+                typeof specialAction.targeting === "object" && "creatures" in specialAction.targeting
+                    ? specialAction.targeting.creatures.count
+                    : 1,
+        });
     }
 
     public startWall(tool: AimTool, wallStart: Position): void {

@@ -3,13 +3,14 @@ use std::collections::BTreeMap;
 use content::ContentLibrary;
 use content::monsters::MonsterDefinition;
 use rules::battlefields::Position;
-use rules::combat::{Battle, DungeonMasterCommand, Intent};
+use rules::combat::{Battle, BattleEvent, DungeonMasterCommand, Intent, RuleViolation};
 use rules::combatants::{CombatantID, CreatureSize, SideID, StatBlock};
 
 use crate::rooms::{RoomMember, RoomRole};
 use crate::tables::{
     Audience, BattleLog, BattlefieldSettings, CombatantController, CombatantFeature,
     CombatantRecord, FreeSpaceFinder, LoadedCreature, RoomTable, TableChange, TableProblem,
+    TableSettings,
 };
 
 impl RoomTable {
@@ -25,7 +26,16 @@ impl RoomTable {
         if !member.is_dungeon_master() {
             self.require_open_curtain()?;
         }
-        if let Err(violation) = self.battle.submit(intent) {
+        let settings: &TableSettings = &self.settings;
+        let result: Result<Vec<BattleEvent>, RuleViolation> = match intent {
+            Intent::EndTurn { combatant_id } => self.automatic_player.end_turn(
+                &mut self.battle,
+                combatant_id,
+                &|combatant_id: CombatantID| settings.is_playing_automatically(combatant_id),
+            ),
+            _ => self.battle.submit(intent),
+        };
+        if let Err(violation) = result {
             return Err(self.explain(&violation, Audience::of(member)));
         }
         Ok(vec![self.record_step(false)])
@@ -43,6 +53,11 @@ impl RoomTable {
             return Err(self.explain(&violation, Audience::DungeonMaster));
         }
         Ok(vec![self.record_step(false)])
+    }
+
+    pub fn replace_unreadable_battle(&mut self) -> Result<Vec<TableChange>, TableProblem> {
+        self.is_saved_battle_unreadable = true;
+        self.restart_battle(false)
     }
 
     pub(super) fn restart_battle(

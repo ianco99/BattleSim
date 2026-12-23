@@ -1,6 +1,8 @@
+import type { CombatantSheet } from "../src/protocol/generated/CombatantSheet";
 import type { CombatantView } from "../src/protocol/generated/CombatantView";
 import type { LogLine } from "../src/protocol/generated/LogLine";
 import type { ServerMessage } from "../src/protocol/generated/ServerMessage";
+import type { SpecialActionSheet } from "../src/protocol/generated/SpecialActionSheet";
 import type { TableView } from "../src/protocol/generated/TableView";
 
 export class SampleTable {
@@ -25,6 +27,7 @@ export class SampleTable {
             is_field_of_view_hiding_enabled: false,
             is_ending_automatic: true,
             is_curtain_drawn: false,
+            is_saved_battle_unreadable: false,
             can_players_move_freely: true,
             away_combatants: [],
             scenes: [],
@@ -53,6 +56,53 @@ export class SampleTable {
             initiative_total: null,
             private: null,
             ...change,
+        };
+    }
+
+    public static legendaryAction(index: number, resourceAmount: number): SpecialActionSheet {
+        return {
+            special_action_index: index,
+            name: `Legendary ${index}`,
+            cost: "legendary action",
+            targeting: "self",
+            range_in_feet: 0,
+            effects: "",
+            recharge: null,
+            resource: "Legendary Actions",
+            resource_amount: resourceAmount,
+            manual_effect: null,
+        };
+    }
+
+    public static sheet(combatantID: number, specialActions: SpecialActionSheet[]): CombatantSheet {
+        return {
+            combatant_id: combatantID,
+            features: [],
+            stat_block: {
+                name: `Combatant ${combatantID}`,
+                size: "medium",
+                creature_type: "humanoid",
+                armor_class: 10,
+                maximum_hit_points: 10,
+                speed_in_feet: 30,
+                special_speeds: [],
+                proficiency_bonus: 2,
+                abilities: [],
+                skills: [],
+                traits: [],
+                resistances: [],
+                immunities: [],
+                vulnerabilities: [],
+                condition_immunities: [],
+                bonus_action_options: [],
+                multiattack: "",
+                attacks: [],
+                special_actions: specialActions,
+                resources: [],
+                spell_difficulty_class: null,
+                spell_slots: [],
+                spells: [],
+            },
         };
     }
 

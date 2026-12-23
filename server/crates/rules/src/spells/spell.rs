@@ -22,7 +22,9 @@ pub struct Spell {
     pub resolution: SpellResolution,
     pub effects: Vec<Effect>,
     pub lasting_effects: Vec<LastingEffect>,
+    #[serde(default)]
     pub lasting_requirements: Vec<EffectRequirement>,
+    #[serde(default)]
     pub lasting_effects_after_failing_again: Vec<LastingEffect>,
     pub later_saving_throw: Option<Ability>,
     pub duration: EffectDuration,

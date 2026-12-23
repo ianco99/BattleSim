@@ -47,6 +47,14 @@ impl ApiError {
         }
     }
 
+    pub fn report(&self) {
+        match self {
+            ApiError::Database(source) => tracing::error!(%source, "a query failed"),
+            ApiError::Internal { reason } => tracing::error!(%reason, "a request failed"),
+            _ => {}
+        }
+    }
+
     pub fn invalid_input(message: impl ToString) -> ApiError {
         ApiError::InvalidInput {
             message: message.to_string(),
@@ -74,12 +82,7 @@ impl From<JsonRejection> for ApiError {
 
 impl IntoResponse for ApiError {
     fn into_response(self) -> Response {
-        match &self {
-            ApiError::Database(source) => tracing::error!(%source, "a query failed"),
-            ApiError::Internal { reason } => tracing::error!(%reason, "a request failed"),
-            _ => {}
-        }
-
+        self.report();
         let body: Json<ErrorBody> = Json(ErrorBody {
             message: self.to_string(),
         });

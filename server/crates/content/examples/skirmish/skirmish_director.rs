@@ -22,7 +22,7 @@ impl SkirmishDirector {
     pub fn run(mut self) {
         while let Some(combatant_id) = self.next_combatant_id() {
             self.automatic_player
-                .act(&mut self.battle, combatant_id)
+                .act(&mut self.battle, combatant_id, &|_: CombatantID| true)
                 .expect("the awaited combatant can always end its turn or decline");
             self.event_printer.print_new_events(&self.battle);
         }

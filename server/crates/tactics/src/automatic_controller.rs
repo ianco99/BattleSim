@@ -9,6 +9,7 @@ use rules::conditions::Condition;
 use crate::approach::Approach;
 use crate::area_advisor::AreaAdvisor;
 use crate::attack_advisor::AttackAdvisor;
+use crate::legendary_advisor::LegendaryAdvisor;
 use crate::ranked_intent::RankedIntent;
 use crate::special_action_advisor::SpecialActionAdvisor;
 use crate::spell_advisor::SpellAdvisor;
@@ -56,6 +57,10 @@ impl<'battle> AutomaticController<'battle> {
         intents
     }
 
+    pub fn legendary_intents(&self) -> Vec<Intent> {
+        LegendaryAdvisor::new(self.surroundings).intents_by_preference()
+    }
+
     fn turn_intents(&self, turn: &'battle TurnState) -> Vec<Intent> {
         let attack_advisor: AttackAdvisor<'battle> = AttackAdvisor::new(self.surroundings, turn);
         let mut intents: Vec<Intent> = Vec::new();
@@ -67,16 +72,11 @@ impl<'battle> AutomaticController<'battle> {
         let mut ranked_intents: Vec<RankedIntent> = attack_advisor.ranked_attacks();
         ranked_intents.extend(attack_advisor.ranked_moves_into_reach());
         ranked_intents.extend(
-            SpecialActionAdvisor::new(self.surroundings, &attack_advisor).ranked_special_actions(),
+            SpecialActionAdvisor::new(self.surroundings).ranked_special_actions(&attack_advisor),
         );
         ranked_intents.extend(SpellAdvisor::new(self.surroundings).ranked_spells());
         ranked_intents.extend(AreaAdvisor::new(self.surroundings).ranked_area_moves());
-        ranked_intents.sort_by_key(|ranked_intent: &RankedIntent| -ranked_intent.value);
-        for ranked_intent in ranked_intents {
-            if ranked_intent.value > 0 {
-                intents.push(ranked_intent.intent);
-            }
-        }
+        intents.extend(RankedIntent::worthwhile_by_preference(ranked_intents));
 
         intents.extend(Approach::new(self.surroundings, turn).intents());
         intents

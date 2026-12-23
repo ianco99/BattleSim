@@ -1,10 +1,10 @@
-use crate::fixtures::{Showdown, SpellBuilder};
+use crate::fixtures::{Showdown, SpecialActionBuilder, SpellBuilder};
 use rules::actions::ActionAim;
 use rules::battlefields::Position;
 use rules::combat::{BattleEvent, Intent, RuleViolation};
 use rules::combatants::{Ability, CombatantID, StatBlock};
 use rules::conditions::Condition;
-use rules::effects::EffectDuration;
+use rules::effects::{Effect, EffectDuration};
 use rules::rulesets::Edition;
 use rules::spells::Spell;
 
@@ -71,6 +71,38 @@ fn damage_tests_concentration() {
         );
         showdown.assert_replay_matches(Edition::Srd52);
     }
+}
+
+#[test]
+fn an_attack_made_by_a_special_action_tests_concentration_once() {
+    let slam: SpecialActionBuilder = SpecialActionBuilder::new("Slam").effect(Effect::MakeAttack {
+        attack_name: String::from("Longsword"),
+    });
+    let mut enemy: (u32, StatBlock, Position) = enemy_at(11);
+    enemy.1.special_actions.push(slam.build());
+    let mut showdown: Showdown = blessing_caster(
+        Edition::Srd52,
+        Vec::new(),
+        vec![enemy],
+        &[HIT, 1, SUCCESSFUL_SAVE],
+    );
+    let caster_id: CombatantID = showdown.caster_id;
+    let enemy_id: CombatantID = showdown.other_ids[0];
+    showdown.end_turn_of(caster_id);
+
+    let events: Vec<BattleEvent> = showdown
+        .battle
+        .submit(Intent::UseSpecialAction {
+            combatant_id: enemy_id,
+            special_action_index: 0,
+            aim: ActionAim::Creatures {
+                target_ids: vec![caster_id],
+            },
+        })
+        .unwrap();
+
+    assert_eq!(concentration_difficulty_classes_in(&events), vec![10]);
+    assert!(showdown.is_concentrating(caster_id));
 }
 
 #[test]

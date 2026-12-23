@@ -39,6 +39,7 @@ pub struct RoomTable {
     scenes: Vec<Arc<Scene>>,
     history: TableHistory,
     automatic_player: AutomaticPlayer,
+    is_saved_battle_unreadable: bool,
 }
 
 impl RoomTable {
@@ -63,6 +64,7 @@ impl RoomTable {
             scenes,
             history: TableHistory::default(),
             automatic_player: AutomaticPlayer::default(),
+            is_saved_battle_unreadable: false,
         }
     }
 
@@ -436,7 +438,10 @@ impl RoomTable {
             .awaited_combatant_ids()
             .into_iter()
             .find(|combatant_id: &CombatantID| {
-                self.settings.controller_of(*combatant_id) == CombatantController::Automatic
+                self.settings.is_playing_automatically(*combatant_id)
+                    || self
+                        .automatic_player
+                        .is_ending_turn_of(&self.battle, *combatant_id)
             })
     }
 
@@ -446,7 +451,12 @@ impl RoomTable {
             None => return Ok(Vec::new()),
         };
         let moment: TableMoment = self.take_moment(false);
-        match self.automatic_player.act(&mut self.battle, combatant_id) {
+        let settings: &TableSettings = &self.settings;
+        match self.automatic_player.act(
+            &mut self.battle,
+            combatant_id,
+            &|combatant_id: CombatantID| settings.is_playing_automatically(combatant_id),
+        ) {
             Ok(_) => {
                 let step_recorded: TableChange = self.record_step(false);
                 self.remember_since(moment, None);

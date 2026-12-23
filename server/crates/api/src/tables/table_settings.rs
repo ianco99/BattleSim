@@ -79,6 +79,11 @@ impl TableSettings {
         }
     }
 
+    pub fn is_playing_automatically(&self, combatant_id: CombatantID) -> bool {
+        !self.is_automatic_play_paused
+            && self.controller_of(combatant_id) == CombatantController::Automatic
+    }
+
     pub fn is_concealed(&self, combatant_id: CombatantID) -> bool {
         match self.records_by_combatant_id.get(&combatant_id) {
             Some(record) => record.is_concealed,

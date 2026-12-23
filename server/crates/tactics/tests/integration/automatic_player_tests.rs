@@ -125,7 +125,7 @@ fn an_automatic_combatant_finishes_off_the_wounded_enemy() {
     }
 
     let events: Vec<BattleEvent> = AutomaticPlayer::default()
-        .act(&mut arena.battle, ogre_id)
+        .act(&mut arena.battle, ogre_id, &|_: CombatantID| true)
         .unwrap();
     let mut attacked_ids: Vec<CombatantID> = Vec::new();
     for event in &events {
@@ -134,6 +134,142 @@ fn an_automatic_combatant_finishes_off_the_wounded_enemy() {
         }
     }
     assert_eq!(attacked_ids, vec![wounded_zombie_id]);
+}
+
+fn legendary_uses_in(battle: &Battle, events: &[BattleEvent], dragon_id: CombatantID) -> usize {
+    let mut legendary_use_count: usize = 0;
+    for event in events {
+        if let BattleEvent::SpecialActionUsed {
+            combatant_id,
+            special_action_index,
+            ..
+        } = event
+            && *combatant_id == dragon_id
+            && battle
+                .combatant(dragon_id)
+                .unwrap()
+                .stat_block()
+                .special_actions[*special_action_index]
+                .is_legendary()
+        {
+            legendary_use_count += 1;
+        }
+    }
+    legendary_use_count
+}
+
+fn wait_for_turn_of(battle: &mut Battle, combatant_id: CombatantID) {
+    while battle.awaited_combatant_ids() != vec![combatant_id] {
+        let awaited_combatant_id: CombatantID = battle.awaited_combatant_ids()[0];
+        battle
+            .submit(Intent::EndTurn {
+                combatant_id: awaited_combatant_id,
+            })
+            .unwrap();
+    }
+}
+
+#[test]
+fn a_legendary_monster_acts_when_the_turn_of_another_creature_ends() {
+    for edition in [Edition::Srd51, Edition::Srd52] {
+        let library: ContentLibrary = Arena::load_library(edition);
+        let mut arena: Arena = Arena::open(&library, 5);
+        let dragon_id: CombatantID = arena.add("adult-red-dragon", 0, 5, 5);
+        let ogre_id: CombatantID = arena.add("ogre", 1, 9, 5);
+        arena.add("ogre", 1, 9, 8);
+        arena.battle.start().unwrap();
+        wait_for_turn_of(&mut arena.battle, ogre_id);
+
+        let events: Vec<BattleEvent> = AutomaticPlayer::default()
+            .end_turn(&mut arena.battle, ogre_id, &|combatant_id: CombatantID| {
+                combatant_id == dragon_id
+            })
+            .unwrap();
+        assert_eq!(legendary_uses_in(&arena.battle, &events, dragon_id), 1);
+        let first_use: usize = events
+            .iter()
+            .position(|event: &BattleEvent| matches!(event, BattleEvent::SpecialActionUsed { .. }))
+            .unwrap();
+        let turn_end: usize = events
+            .iter()
+            .position(|event: &BattleEvent| matches!(event, BattleEvent::TurnEnded { .. }))
+            .unwrap();
+        assert!(first_use < turn_end);
+    }
+}
+
+#[test]
+fn a_legendary_monster_run_by_hand_is_left_alone() {
+    let library: ContentLibrary = Arena::load_library(Edition::Srd51);
+    let mut arena: Arena = Arena::open(&library, 5);
+    let dragon_id: CombatantID = arena.add("adult-red-dragon", 0, 5, 5);
+    let ogre_id: CombatantID = arena.add("ogre", 1, 9, 5);
+    arena.battle.start().unwrap();
+    wait_for_turn_of(&mut arena.battle, ogre_id);
+    let events: Vec<BattleEvent> = AutomaticPlayer::default()
+        .end_turn(&mut arena.battle, ogre_id, &|_: CombatantID| false)
+        .unwrap();
+    assert_eq!(legendary_uses_in(&arena.battle, &events, dragon_id), 0);
+}
+
+#[test]
+fn a_legendary_monster_uses_all_its_actions_in_a_round() {
+    let library: ContentLibrary = Arena::load_library(Edition::Srd51);
+    let mut arena: Arena = Arena::open(&library, 9);
+    let dragon_id: CombatantID = arena.add("adult-red-dragon", 0, 5, 5);
+    for row in [2, 5, 8, 11] {
+        arena.add("ogre", 1, 9, row);
+    }
+    arena.battle.start().unwrap();
+    AutomaticPlayer::default()
+        .play_until(&mut arena.battle, 1)
+        .unwrap();
+    let events: Vec<BattleEvent> = arena.battle.event_log().to_vec();
+    let legendary_use_count: usize = legendary_uses_in(&arena.battle, &events, dragon_id);
+    assert!(
+        (2..=3).contains(&legendary_use_count),
+        "{legendary_use_count} legendary actions"
+    );
+}
+
+#[test]
+fn a_turn_ends_by_itself_after_an_answer_to_a_legendary_action() {
+    let library: ContentLibrary = Arena::load_library(Edition::Srd51);
+    let mut interrupted_count: u32 = 0;
+    for seed in 0..12 {
+        let mut arena: Arena = Arena::open(&library, seed);
+        let dragon_id: CombatantID = arena.add("adult-red-dragon", 0, 5, 5);
+        let mage_id: CombatantID = arena.add("mage", 1, 9, 5);
+        arena.battle.start().unwrap();
+        wait_for_turn_of(&mut arena.battle, mage_id);
+        let is_automatic: &dyn Fn(CombatantID) -> bool =
+            &|combatant_id: CombatantID| combatant_id == dragon_id;
+        let mut automatic_player: AutomaticPlayer = AutomaticPlayer::default();
+        let round: u32 = arena.battle.round();
+        automatic_player
+            .end_turn(&mut arena.battle, mage_id, is_automatic)
+            .unwrap();
+        if arena.battle.interrupted_action().is_none() {
+            continue;
+        }
+
+        interrupted_count += 1;
+        assert!(!automatic_player.is_ending_turn_of(&arena.battle, mage_id));
+        arena
+            .battle
+            .submit(Intent::DeclineReaction {
+                combatant_id: mage_id,
+            })
+            .unwrap();
+        assert!(automatic_player.is_ending_turn_of(&arena.battle, mage_id));
+        let events: Vec<BattleEvent> = automatic_player
+            .act(&mut arena.battle, mage_id, is_automatic)
+            .unwrap();
+        assert_eq!(legendary_uses_in(&arena.battle, &events, dragon_id), 0);
+        assert!(!automatic_player.is_ending_turn_of(&arena.battle, mage_id));
+        assert!(arena.battle.round() > round || arena.battle.awaited_combatant_ids() != [mage_id]);
+    }
+    assert!(interrupted_count > 0);
 }
 
 fn automatic_caster_of(library: &ContentLibrary, spell_id: &str) -> StatBlock {

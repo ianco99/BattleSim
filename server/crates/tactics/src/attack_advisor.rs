@@ -216,7 +216,7 @@ impl<'battle> AttackAdvisor<'battle> {
             * i64::from(attack_count)
     }
 
-    fn value_of_one_attack(
+    pub fn value_of_one_attack(
         surroundings: Surroundings<'battle>,
         attack: &AttackDefinition,
         target: &Combatant,

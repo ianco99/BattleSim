@@ -1,6 +1,7 @@
 import { describe, expect, test } from "vitest";
 import { TableModel } from "../src/features/room/TableModel";
 import { TurnOrderDraft } from "../src/features/room/TurnOrderDraft";
+import type { CombatantSheet } from "../src/protocol/generated/CombatantSheet";
 import type { CombatantView } from "../src/protocol/generated/CombatantView";
 import type { RoomRole } from "../src/protocol/generated/RoomRole";
 import type { TurnView } from "../src/protocol/generated/TurnView";
@@ -18,12 +19,17 @@ function turnOf(combatantID: number): TurnView {
     };
 }
 
-function modelOf(role: RoomRole, combatants: CombatantView[], activeTurns: TurnView[]): TableModel {
+function modelOf(
+    role: RoomRole,
+    combatants: CombatantView[],
+    activeTurns: TurnView[],
+    sheets: CombatantSheet[] = [],
+): TableModel {
     return new TableModel({
         member: { user_id: 7, username: "someone", role },
         room: { id: 3, name: "Sample room", invite_code: null },
         table: SampleTable.view({ combatants, active_turns: activeTurns }),
-        sheets: [],
+        sheets,
         logLines: [],
         strokes: [],
     });
@@ -49,6 +55,18 @@ describe("TableModel", () => {
 
         expect(model.findActor(null, false)).toBeNull();
         expect(model.findActor(4, false)).toBe(otherHero);
+    });
+
+    test("legendary actions are offered while another creature acts", () => {
+        const sheets: CombatantSheet[] = [
+            SampleTable.sheet(1, [SampleTable.legendaryAction(0, 1)]),
+            SampleTable.sheet(2, [SampleTable.legendaryAction(0, 1), SampleTable.legendaryAction(1, 2)]),
+            SampleTable.sheet(3, []),
+        ];
+
+        expect(modelOf("dungeon_master", everyone, [turnOf(3)], sheets).legendaryCombatants()).toEqual([goblin, ogre]);
+        expect(modelOf("dungeon_master", everyone, [turnOf(2)], sheets).legendaryCombatants()).toEqual([goblin]);
+        expect(modelOf("player", everyone, [turnOf(4)], sheets).legendaryCombatants()).toEqual([]);
     });
 
     test("in a shared turn the selected combatant acts", () => {

@@ -1,6 +1,7 @@
-use rules::actions::{ActionAim, ActionTargeting, SpecialActionCost, SpecialActionDefinition};
+use rules::actions::{ActionAim, ActionTargeting, SpecialActionDefinition};
 use rules::combat::Intent;
 use rules::combatants::{Combatant, CombatantID};
+use rules::effects::Effect;
 
 use crate::attack_advisor::AttackAdvisor;
 use crate::effect_appraiser::EffectAppraiser;
@@ -10,51 +11,61 @@ use crate::surroundings::Surroundings;
 
 pub(crate) struct SpecialActionAdvisor<'battle> {
     surroundings: Surroundings<'battle>,
-    attack_advisor: &'battle AttackAdvisor<'battle>,
 }
 
 impl<'battle> SpecialActionAdvisor<'battle> {
-    pub fn new(
-        surroundings: Surroundings<'battle>,
-        attack_advisor: &'battle AttackAdvisor<'battle>,
-    ) -> SpecialActionAdvisor<'battle> {
-        SpecialActionAdvisor {
-            surroundings,
-            attack_advisor,
-        }
+    pub fn new(surroundings: Surroundings<'battle>) -> SpecialActionAdvisor<'battle> {
+        SpecialActionAdvisor { surroundings }
     }
 
-    pub fn ranked_special_actions(&self) -> Vec<RankedIntent> {
+    pub fn ranked_special_actions(
+        &self,
+        attack_advisor: &AttackAdvisor<'battle>,
+    ) -> Vec<RankedIntent> {
         let combatant: &Combatant = self.surroundings.combatant;
         let mut ranked_special_actions: Vec<RankedIntent> = Vec::new();
         for (special_action_index, special_action) in
             combatant.stat_block().special_actions.iter().enumerate()
         {
-            if special_action.cost == SpecialActionCost::Legendary {
+            if special_action.is_legendary() {
                 continue;
             }
-            for aim in self.possible_aims(special_action) {
-                let value: i64 = match self.surroundings.battle.plan_special_action(
-                    combatant.id(),
-                    special_action_index,
-                    &aim,
-                ) {
-                    Ok(planned_special_action) => {
-                        self.value_of(special_action, &planned_special_action.target_ids)
-                    }
-                    Err(_) => continue,
-                };
-                ranked_special_actions.push(RankedIntent {
-                    value,
-                    intent: Intent::UseSpecialAction {
-                        combatant_id: combatant.id(),
-                        special_action_index,
-                        aim,
-                    },
-                });
+            for mut ranked_use in self.ranked_uses(special_action_index) {
+                if ranked_use.value > 0 {
+                    ranked_use.value += attack_advisor.value_of_attacks_after(&special_action.name);
+                }
+                ranked_special_actions.push(ranked_use);
             }
         }
         ranked_special_actions
+    }
+
+    pub fn ranked_uses(&self, special_action_index: usize) -> Vec<RankedIntent> {
+        let combatant: &Combatant = self.surroundings.combatant;
+        let special_action: &SpecialActionDefinition =
+            &combatant.stat_block().special_actions[special_action_index];
+        let mut ranked_uses: Vec<RankedIntent> = Vec::new();
+        for aim in self.possible_aims(special_action) {
+            let value: i64 = match self.surroundings.battle.plan_special_action(
+                combatant.id(),
+                special_action_index,
+                &aim,
+            ) {
+                Ok(planned_special_action) => {
+                    self.value_of(special_action, &planned_special_action.target_ids)
+                }
+                Err(_) => continue,
+            };
+            ranked_uses.push(RankedIntent {
+                value,
+                intent: Intent::UseSpecialAction {
+                    combatant_id: combatant.id(),
+                    special_action_index,
+                    aim,
+                },
+            });
+        }
+        ranked_uses
     }
 
     fn value_of(
@@ -68,12 +79,27 @@ impl<'battle> SpecialActionAdvisor<'battle> {
             if let Some(target) = self.surroundings.battle.combatant(*target_id) {
                 value +=
                     appraiser.value_of(&special_action.all_effects(), target, HitChance::CERTAIN);
+                value += self.value_of_attacks_in(special_action, target);
             }
         }
-        if value > 0 {
-            value += self
-                .attack_advisor
-                .value_of_attacks_after(&special_action.name);
+        value
+    }
+
+    fn value_of_attacks_in(
+        &self,
+        special_action: &SpecialActionDefinition,
+        target: &Combatant,
+    ) -> i64 {
+        let mut value: i64 = 0;
+        for effect in &special_action.effects {
+            let Effect::MakeAttack { attack_name } = effect else {
+                continue;
+            };
+            for attack in &self.surroundings.combatant.stat_block().attacks {
+                if attack.name == *attack_name {
+                    value += AttackAdvisor::value_of_one_attack(self.surroundings, attack, target);
+                }
+            }
         }
         value
     }

@@ -52,6 +52,46 @@ async fn undo_and_redo_cover_drawings_maps_and_the_battle() {
 }
 
 #[tokio::test]
+async fn a_battle_that_can_no_longer_be_read_does_not_close_the_room() {
+    let server: TestServer = TestServer::start().await;
+    let mut room: TestRoom = TestRoom::create(&server).await;
+    room.add_monsters("ogre", 1, 0).await;
+    let unreadable_battle_id: i64 = sqlx::query_scalar(
+        "UPDATE battle_events SET payload = '{\"forgotten_event\": {}}'
+         WHERE battle_id = (SELECT MAX(id) FROM battles WHERE room_id = $1)
+         RETURNING battle_id",
+    )
+    .bind(room.id)
+    .fetch_one(&server.database)
+    .await
+    .unwrap();
+
+    let restarted_server: TestServer = TestServer::start().await;
+    let mut client: RoomClient =
+        RoomClient::connect(&restarted_server, &room.dungeon_master, room.id).await;
+    assert!(client.combatant_names().is_empty());
+    assert_eq!(client.table["is_saved_battle_unreadable"], true);
+    client
+        .request(TestRoom::monsters("wolf", 1, 1, false))
+        .await
+        .unwrap();
+    assert_eq!(client.table["is_saved_battle_unreadable"], false);
+
+    let kept_event_count: i64 =
+        sqlx::query_scalar("SELECT COUNT(*) FROM battle_events WHERE battle_id = $1")
+            .bind(unreadable_battle_id)
+            .fetch_one(&server.database)
+            .await
+            .unwrap();
+    assert!(kept_event_count > 0);
+
+    let later_server: TestServer = TestServer::start().await;
+    let later_client: RoomClient =
+        RoomClient::connect(&later_server, &room.dungeon_master, room.id).await;
+    assert_eq!(later_client.combatant_names(), ["Wolf"]);
+}
+
+#[tokio::test]
 async fn starting_over_can_be_undone() {
     let server: TestServer = TestServer::start().await;
     let mut room: TestRoom = TestRoom::create(&server).await;

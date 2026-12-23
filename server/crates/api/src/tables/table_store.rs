@@ -60,14 +60,6 @@ impl TableStore {
         .bind(room_id)
         .fetch_one(&self.database)
         .await?;
-        let stored_events: Vec<StoredEvent> = sqlx::query_as::<_, StoredEvent>(
-            "SELECT step_number, is_concealed, payload FROM battle_events
-             WHERE battle_id = $1 ORDER BY event_index",
-        )
-        .bind(battle_id)
-        .fetch_all(&self.database)
-        .await?;
-
         let mut table: RoomTable = RoomTable::new(
             room,
             Arc::clone(&self.compendium),
@@ -76,14 +68,30 @@ impl TableStore {
             self.load_strokes(room_id).await?,
             self.load_scenes(room_id).await?,
         );
-        for stored_event in stored_events {
-            table.repeat(
-                stored_event.payload.0,
-                u32::try_from(stored_event.step_number).map_err(ApiError::internal)?,
-                stored_event.is_concealed,
-            );
+        match self.load_events(battle_id).await {
+            Ok(stored_events) => {
+                for stored_event in stored_events {
+                    table.repeat(
+                        stored_event.payload.0,
+                        u32::try_from(stored_event.step_number).map_err(ApiError::internal)?,
+                        stored_event.is_concealed,
+                    );
+                }
+                Ok(LoadedTable { table, battle_id })
+            }
+            Err(sqlx::Error::ColumnDecode { source, .. }) => {
+                tracing::error!(battle_id, %source, "a saved battle could not be read");
+                let changes: Vec<TableChange> = table
+                    .replace_unreadable_battle()
+                    .map_err(ApiError::internal)?;
+                let new_battle_id: i64 = self.save(room_id, battle_id, &table, &changes).await?;
+                Ok(LoadedTable {
+                    table,
+                    battle_id: new_battle_id,
+                })
+            }
+            Err(error) => Err(ApiError::from(error)),
         }
-        Ok(LoadedTable { table, battle_id })
     }
 
     pub async fn load_members(&self, room_id: RoomID) -> Result<Vec<RoomMember>, ApiError> {
@@ -168,6 +176,16 @@ impl TableStore {
         }
         transaction.commit().await?;
         Ok(current_battle_id)
+    }
+
+    async fn load_events(&self, battle_id: i64) -> Result<Vec<StoredEvent>, sqlx::Error> {
+        sqlx::query_as::<_, StoredEvent>(
+            "SELECT step_number, is_concealed, payload FROM battle_events
+             WHERE battle_id = $1 ORDER BY event_index",
+        )
+        .bind(battle_id)
+        .fetch_all(&self.database)
+        .await
     }
 
     async fn load_strokes(&self, room_id: RoomID) -> Result<Vec<Arc<Stroke>>, ApiError> {

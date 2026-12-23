@@ -70,6 +70,9 @@ impl RoomTable {
             is_ending_automatic: self.battle.is_ending_automatic(),
             is_curtain_drawn: self.settings.is_curtain_drawn,
             can_players_move_freely: self.settings.can_players_move_freely,
+            is_saved_battle_unreadable: self.is_saved_battle_unreadable
+                && is_for_dungeon_master
+                && self.battle.event_log().is_empty(),
             away_combatants: if is_for_dungeon_master {
                 self.away_combatant_views()
             } else {

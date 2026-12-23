@@ -333,6 +333,38 @@ async fn automatic_combatants_fight_until_the_battle_ends() {
 }
 
 #[tokio::test]
+async fn an_automatic_legendary_monster_acts_when_the_dungeon_master_ends_a_turn() {
+    let server: TestServer = TestServer::start().await;
+    let mut room: TestRoom = TestRoom::create(&server).await;
+    room.add_monsters("adult-red-dragon", 1, 1).await;
+    room.add_monsters("tarrasque", 1, 0).await;
+    room.give_to("Adult Red Dragon", json!("automatic")).await;
+    let tarrasque_id: i64 = room.client.combatant_id("Tarrasque");
+    for (name, x_in_feet) in [("Adult Red Dragon", 20), ("Tarrasque", 40)] {
+        let combatant_id: i64 = room.client.combatant_id(name);
+        room.client
+            .command(json!({ "place_combatant": {
+                "combatant_id": combatant_id,
+                "position": { "x_in_feet": x_in_feet, "y_in_feet": 20 },
+            }}))
+            .await
+            .unwrap();
+    }
+    room.client.request(json!("start_battle")).await.unwrap();
+    room.client
+        .wait_until(|client: &RoomClient| {
+            client.table["active_turns"][0]["combatant_id"] == tarrasque_id
+        })
+        .await;
+    room.client.request(end_turn(tarrasque_id)).await.unwrap();
+    let log_text: String = room.client.log_text();
+    assert!(
+        log_text.contains("uses Tail Attack") || log_text.contains("uses Wing Attack"),
+        "{log_text}"
+    );
+}
+
+#[tokio::test]
 async fn a_smaller_battlefield_moves_everyone_inside() {
     let server: TestServer = TestServer::start().await;
     let mut room: TestRoom = TestRoom::create(&server).await;

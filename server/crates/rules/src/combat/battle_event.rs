@@ -1630,7 +1630,7 @@ impl BattleEvent {
             ActionAim::Wall { start, toward } => {
                 format!("from {start} toward {toward} and catches {targets}")
             }
-            ActionAim::Space { position } => format!("to {position}"),
+            ActionAim::Space { .. } => String::from("and vanishes"),
         }
     }
 

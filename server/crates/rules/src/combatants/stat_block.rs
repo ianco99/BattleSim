@@ -40,6 +40,15 @@ pub struct StatBlock {
 }
 
 impl StatBlock {
+    pub fn has_legendary_actions(&self) -> bool {
+        for special_action in &self.special_actions {
+            if special_action.is_legendary() {
+                return true;
+            }
+        }
+        false
+    }
+
     pub fn usual_speed_in_feet(&self) -> u32 {
         let mut usual_speed_in_feet: u32 = self.speed_in_feet;
         let mut fastest_speed_in_feet: u32 = self.speed_in_feet;
