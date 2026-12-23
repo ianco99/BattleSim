@@ -1,0 +1,87 @@
+{
+    "id": "unicorn",
+    "display_name": "Unicorn",
+    "size": "large",
+    "creature_type": "celestial",
+    "challenge_rating": "5",
+    "armor_class": 12,
+    "initiative_bonus": 8,
+    "hit_points": { "average": 97, "dice": "13d10+26" },
+    "speed_in_feet": 50,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 14,
+        "constitution": 15,
+        "intelligence": 11,
+        "wisdom": 17,
+        "charisma": 16
+    },
+    "damage_affinities": { "immunities": ["poison"] },
+    "condition_immunities": ["charmed", "paralyzed", "poisoned"],
+    "traits": ["legendary_resistance", "magic_resistance"],
+    "resources": [
+        { "name": "Legendary Resistance", "maximum": 3 },
+        { "name": "Legendary Actions", "maximum": 3, "is_regained_each_turn": true }
+    ],
+    "attacks": [
+        {
+            "name": "Hooves",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+4", "damage_type": "bludgeoning" } }]
+        },
+        {
+            "name": "Radiant Horn",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d10+4", "damage_type": "radiant" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Hooves"], "count": 1 },
+        { "option_names": ["Radiant Horn"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Charging Horn",
+            "cost": "legendary",
+            "range_in_feet": 5,
+            "effects": [{ "make_attack": { "attack_name": "Radiant Horn" } }],
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "manual_effect": "It first moves up to half its speed without provoking opportunity attacks.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Shimmering Shield",
+            "cost": "legendary",
+            "range_in_feet": 60,
+            "effects": [
+                { "grant_temporary_hit_points": { "dice": "3d6" } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Shimmering Shield",
+                            "duration": "until_end_of_next_turn",
+                            "effects": [{ "armor_class_bonus": { "amount": 2 } }]
+                        }
+                    }
+                }
+            ],
+            "manual_effect": "Only once per round.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 5,
+        "innate_castings": [
+            { "spell_id": "detect-evil-and-good" },
+            { "spell_id": "druidcraft" },
+            { "spell_id": "calm-emotions", "daily_uses": 1 },
+            { "spell_id": "dispel-evil-and-good", "daily_uses": 1 },
+            { "spell_id": "entangle", "daily_uses": 1 },
+            { "spell_id": "pass-without-trace", "daily_uses": 1 },
+            { "spell_id": "word-of-recall", "daily_uses": 1 }
+        ]
+    }
+}

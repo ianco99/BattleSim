@@ -1,0 +1,25 @@
+{
+    "id": "shrieker-fungus",
+    "display_name": "Shrieker Fungus",
+    "size": "medium",
+    "creature_type": "plant",
+    "challenge_rating": "0",
+    "armor_class": 5,
+    "hit_points": { "average": 13, "dice": "3d8" },
+    "speed_in_feet": 5,
+    "ability_scores": {
+        "strength": 1,
+        "dexterity": 1,
+        "constitution": 10,
+        "intelligence": 1,
+        "wisdom": 3,
+        "charisma": 1
+    },
+    "condition_immunities": ["blinded", "charmed", "deafened", "frightened"],
+    "manual_features": [
+        {
+            "display_name": "Shriek",
+            "summary": "Light or movement within 30 ft makes it shriek; everyone within 300 ft hears it."
+        }
+    ]
+}

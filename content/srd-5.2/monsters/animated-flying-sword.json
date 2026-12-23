@@ -1,0 +1,40 @@
+{
+    "id": "animated-flying-sword",
+    "display_name": "Animated Flying Sword",
+    "size": "small",
+    "creature_type": "construct",
+    "challenge_rating": "1/4",
+    "armor_class": 17,
+    "initiative_bonus": 4,
+    "hit_points": { "average": 14, "dice": "4d6" },
+    "speed_in_feet": 5,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 50 }],
+    "ability_scores": {
+        "strength": 12,
+        "dexterity": 15,
+        "constitution": 11,
+        "intelligence": 1,
+        "wisdom": 5,
+        "charisma": 1
+    },
+    "saving_throw_proficiencies": ["dexterity"],
+    "damage_affinities": { "immunities": ["poison", "psychic"] },
+    "condition_immunities": [
+        "charmed",
+        "deafened",
+        "frightened",
+        "paralyzed",
+        "petrified",
+        "poisoned"
+    ],
+    "is_immune_to_exhaustion": true,
+    "attacks": [
+        {
+            "name": "Slash",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d8+2", "damage_type": "slashing" } }]
+        }
+    ]
+}

@@ -1,0 +1,36 @@
+{
+    "id": "thug",
+    "display_name": "Thug",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "1/2",
+    "armor_class": 11,
+    "is_wearing_armor": true,
+    "hit_points": { "average": 32, "dice": "5d8+10" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 15,
+        "dexterity": 11,
+        "constitution": 14,
+        "intelligence": 10,
+        "wisdom": 10,
+        "charisma": 11
+    },
+    "skill_proficiencies": [{ "skill": "intimidation", "is_expert": false }],
+    "traits": ["pack_tactics"],
+    "attacks": [
+        {
+            "name": "Mace",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+2", "damage_type": "bludgeoning" } }]
+        },
+        {
+            "name": "Heavy Crossbow",
+            "range": { "ranged": { "normal_range_in_feet": 100, "long_range_in_feet": 400 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d10", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Mace"], "count": 2 }]
+}

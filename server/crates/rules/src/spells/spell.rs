@@ -128,6 +128,7 @@ impl Spell {
                 ),
             ),
             repeated_saving_throw,
+            effects_of_failing_again: Vec::new(),
             end_triggers: self.end_triggers.clone(),
         })
     }

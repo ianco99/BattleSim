@@ -1,0 +1,90 @@
+{
+    "id": "cloaker",
+    "display_name": "Cloaker",
+    "size": "large",
+    "creature_type": "aberration",
+    "challenge_rating": "8",
+    "armor_class": 14,
+    "initiative_bonus": 5,
+    "hit_points": { "average": 91, "dice": "14d10+14" },
+    "speed_in_feet": 10,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 17,
+        "dexterity": 15,
+        "constitution": 12,
+        "intelligence": 13,
+        "wisdom": 14,
+        "charisma": 7
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": false }],
+    "condition_immunities": ["frightened"],
+    "resources": [{ "name": "Phantasms", "maximum": 1 }],
+    "attacks": [
+        {
+            "name": "Attach",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "3d6+3", "damage_type": "piercing" } },
+                { "apply_condition": { "condition": "blinded", "duration": "until_removed" } }
+            ]
+        },
+        {
+            "name": "Tail",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d10+3", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Attach"], "count": 1 },
+        { "option_names": ["Tail"], "count": 2 }
+    ],
+    "special_actions": [
+        {
+            "name": "Moan",
+            "cost": "bonus_action",
+            "targeting": { "area": { "shape": { "emanation": { "radius_in_feet": 60 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "wisdom", "difficulty_class": 13 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Moan",
+                                        "duration": "until_end_of_next_turn",
+                                        "effects": [
+                                            { "impose_condition": { "condition": "frightened" } }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "A creature that saves is immune to it for 24 hours."
+        },
+        {
+            "name": "Phantasms",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It makes three illusory copies outside bright light; attackers roll at random between it and its copies, and a hit copy vanishes.",
+            "resource_cost": { "resource": "Phantasms", "amount": 1 }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Attach",
+            "summary": "It attaches to the target and moves with it. While attached it only attacks that creature. Detaching it takes an action and a Strength check, or its own movement. While attached, it takes half of any damage and the target takes the other half."
+        },
+        {
+            "display_name": "Light Sensitivity",
+            "summary": "In bright light it has disadvantage on attack rolls and on Perception checks that use sight."
+        }
+    ]
+}

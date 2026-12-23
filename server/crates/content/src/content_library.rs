@@ -42,12 +42,15 @@ impl ContentLibrary {
             )?;
         }
         for monster in monsters_by_id.values() {
-            ContentLibrary::check_mentioned_spells(
-                &edition_folder,
-                monster,
-                &monster.mentioned_spell_ids(),
-                &spells_by_id,
-            )?;
+            if let Err(source) = monster.check_against_spells(&spells_by_id) {
+                return Err(ContentError::InvalidEntry {
+                    path: ContentLibrary::entry_path::<MonsterDefinition>(
+                        &edition_folder,
+                        monster.id(),
+                    ),
+                    source,
+                });
+            }
         }
 
         Ok(ContentLibrary {
@@ -62,6 +65,11 @@ impl ContentLibrary {
             weapons_by_id: ContentLibrary::load_entries::<WeaponDefinition>(&edition_folder)?,
             armors_by_id: ContentLibrary::load_entries::<ArmorDefinition>(&edition_folder)?,
         })
+    }
+
+    pub fn check_monster(&self, monster: &MonsterDefinition) -> Result<(), ContentProblem> {
+        monster.check()?;
+        monster.check_against_spells(&self.spells_by_id)
     }
 
     pub fn edition(&self) -> Edition {

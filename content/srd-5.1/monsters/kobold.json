@@ -1,0 +1,40 @@
+{
+    "id": "kobold",
+    "display_name": "Kobold",
+    "size": "small",
+    "creature_type": "humanoid",
+    "challenge_rating": "1/8",
+    "armor_class": 12,
+    "hit_points": { "average": 5, "dice": "2d6-2" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 7,
+        "dexterity": 15,
+        "constitution": 9,
+        "intelligence": 8,
+        "wisdom": 7,
+        "charisma": 8
+    },
+    "traits": ["pack_tactics"],
+    "attacks": [
+        {
+            "name": "Dagger",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d4+2", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Sling",
+            "range": { "ranged": { "normal_range_in_feet": 30, "long_range_in_feet": 120 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d4+2", "damage_type": "bludgeoning" } }]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Sunlight Sensitivity",
+            "summary": "In sunlight it has disadvantage on attack rolls and on Perception checks that use sight."
+        }
+    ]
+}

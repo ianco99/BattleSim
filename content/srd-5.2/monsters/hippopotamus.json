@@ -1,0 +1,33 @@
+{
+    "id": "hippopotamus",
+    "display_name": "Hippopotamus",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "4",
+    "armor_class": 14,
+    "hit_points": { "average": 82, "dice": "11d10+22" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 21,
+        "dexterity": 7,
+        "constitution": 15,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 4
+    },
+    "saving_throw_proficiencies": ["strength"],
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d10+5", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Bite"], "count": 2 }],
+    "manual_features": [
+        { "display_name": "Hold Breath", "summary": "It can hold its breath for 10 minutes." }
+    ]
+}

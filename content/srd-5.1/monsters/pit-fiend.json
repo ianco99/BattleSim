@@ -1,0 +1,153 @@
+{
+    "id": "pit-fiend",
+    "display_name": "Pit Fiend",
+    "size": "large",
+    "creature_type": "fiend",
+    "challenge_rating": "20",
+    "armor_class": 19,
+    "hit_points": { "average": 300, "dice": "24d10+168" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 60 }],
+    "ability_scores": {
+        "strength": 26,
+        "dexterity": 14,
+        "constitution": 24,
+        "intelligence": 22,
+        "wisdom": 18,
+        "charisma": 24
+    },
+    "saving_throw_proficiencies": ["dexterity", "constitution", "wisdom"],
+    "damage_affinities": {
+        "resistances": ["cold"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["fire", "poison"]
+    },
+    "condition_immunities": ["poisoned"],
+    "traits": [
+        {
+            "aura": {
+                "name": "Fear Aura",
+                "radius_in_feet": 20,
+                "is_sparing_allies": true,
+                "effects": [
+                    {
+                        "require_saving_throw": {
+                            "saving_throw": { "ability": "wisdom", "difficulty_class": 21 },
+                            "is_damage_halved_on_success": false,
+                            "failure_effects": [
+                                {
+                                    "start_lasting_effects": {
+                                        "lasting_effect_group": {
+                                            "effect_id": "Fear Aura",
+                                            "duration": { "rounds": { "count": 1 } },
+                                            "effects": [
+                                                {
+                                                    "impose_condition": {
+                                                        "condition": "frightened"
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        "magic_resistance",
+        "magic_weapons"
+    ],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "4d6+8", "damage_type": "piercing" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 21 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Bite",
+                                        "duration": { "rounds": { "count": 10 } },
+                                        "effects": [
+                                            { "impose_condition": { "condition": "poisoned" } },
+                                            "no_healing",
+                                            {
+                                                "each_turn": {
+                                                    "moment": "start",
+                                                    "effects": [
+                                                        {
+                                                            "damage": {
+                                                                "dice": "6d6",
+                                                                "damage_type": "poison"
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ],
+                                        "repeated_saving_throw": {
+                                            "ability": "constitution",
+                                            "difficulty_class": 21
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d8+8", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Mace",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+8", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "6d6", "damage_type": "fire" } }
+            ]
+        },
+        {
+            "name": "Tail",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d10+8", "damage_type": "bludgeoning" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bite"], "count": 1 },
+        { "option_names": ["Claw"], "count": 1 },
+        { "option_names": ["Mace"], "count": 1 },
+        { "option_names": ["Tail"], "count": 1 }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 20,
+        "innate_castings": [
+            { "spell_id": "detect-magic" },
+            { "spell_id": "fireball" },
+            { "spell_id": "hold-monster", "daily_uses": 3 },
+            { "spell_id": "wall-of-fire", "daily_uses": 3 }
+        ]
+    },
+    "manual_features": [
+        { "display_name": "Silver", "summary": "Silvered weapons count as magical against it." },
+        {
+            "display_name": "Fear Aura",
+            "summary": "It has no effect while its owner is incapacitated. A creature that saves is immune to it for 24 hours."
+        }
+    ]
+}

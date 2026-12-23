@@ -1,0 +1,47 @@
+{
+    "id": "cultist-fanatic",
+    "display_name": "Cultist Fanatic",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "2",
+    "armor_class": 13,
+    "hit_points": { "average": 44, "dice": "8d8+8" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 11,
+        "dexterity": 14,
+        "constitution": 12,
+        "intelligence": 10,
+        "wisdom": 14,
+        "charisma": 13
+    },
+    "saving_throw_proficiencies": ["wisdom"],
+    "skill_proficiencies": [
+        { "skill": "deception", "is_expert": false },
+        { "skill": "persuasion", "is_expert": false },
+        { "skill": "religion", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Pact Blade",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "1d8+2", "damage_type": "slashing" } },
+                { "damage": { "dice": "2d6", "damage_type": "necrotic" } }
+            ]
+        }
+    ],
+    "spellcasting": {
+        "ability": "wisdom",
+        "caster_level": 2,
+        "innate_castings": [
+            { "spell_id": "light" },
+            { "spell_id": "thaumaturgy" },
+            { "spell_id": "command", "daily_uses": 2 },
+            { "spell_id": "hold-person", "daily_uses": 1 },
+            { "spell_id": "spiritual-weapon", "daily_uses": 2 }
+        ]
+    }
+}

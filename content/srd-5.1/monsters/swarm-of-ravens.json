@@ -1,0 +1,58 @@
+{
+    "id": "swarm-of-ravens",
+    "display_name": "Swarm of Ravens",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "armor_class": 12,
+    "hit_points": { "average": 24, "dice": "7d8-7" },
+    "speed_in_feet": 10,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 50 }],
+    "ability_scores": {
+        "strength": 6,
+        "dexterity": 14,
+        "constitution": 8,
+        "intelligence": 3,
+        "wisdom": 12,
+        "charisma": 6
+    },
+    "damage_affinities": { "resistances": ["bludgeoning", "piercing", "slashing"] },
+    "condition_immunities": [
+        "charmed",
+        "frightened",
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "prone",
+        "restrained",
+        "stunned"
+    ],
+    "attacks": [
+        {
+            "name": "Beaks",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                {
+                    "only_if": {
+                        "requirement": { "not": { "requirement": "source_is_bloodied" } },
+                        "effects": [{ "damage": { "dice": "2d6", "damage_type": "piercing" } }]
+                    }
+                },
+                {
+                    "only_if": {
+                        "requirement": "source_is_bloodied",
+                        "effects": [{ "damage": { "dice": "1d6", "damage_type": "piercing" } }]
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Swarm",
+            "summary": "It shares spaces with other creatures, fits through tiny gaps, and cannot regain hit points or gain temporary ones."
+        }
+    ]
+}

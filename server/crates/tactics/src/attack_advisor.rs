@@ -1,5 +1,5 @@
 use rules::actions::ActionOption;
-use rules::attacks::{AttackCost, AttackDefinition};
+use rules::attacks::{AttackCost, AttackDefinition, Multiattack};
 use rules::battlefields::Position;
 use rules::combat::{Intent, TurnState};
 use rules::combatants::{Combatant, CreatureTrait};
@@ -45,6 +45,29 @@ impl<'battle> AttackAdvisor<'battle> {
             }
         }
         ranked_attacks
+    }
+
+    pub fn value_of_attacks_after(&self, option_name: &str) -> i64 {
+        let multiattack: &Multiattack = &self.surroundings.combatant.stat_block().multiattack;
+        if self.turn.has_used_action() || !multiattack.includes(option_name) {
+            return 0;
+        }
+        let following_attacks: Multiattack = multiattack.after_use_of(option_name);
+        let mut best_value: i64 = 0;
+        for enemy in self.surroundings.standing_enemies() {
+            for (_, attack) in self.usable_attacks() {
+                if following_attacks.includes(&attack.name)
+                    && attack.range.can_reach(self.surroundings.distance_to(enemy))
+                {
+                    best_value = best_value.max(AttackAdvisor::value_of_one_attack(
+                        self.surroundings,
+                        attack,
+                        enemy,
+                    ));
+                }
+            }
+        }
+        best_value * i64::from(following_attacks.attack_count())
     }
 
     pub fn ranked_moves_into_reach(&self) -> Vec<RankedIntent> {

@@ -1,0 +1,75 @@
+{
+    "id": "gladiator",
+    "display_name": "Gladiator",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "5",
+    "armor_class": 16,
+    "initiative_bonus": 5,
+    "hit_points": { "average": 112, "dice": "15d8+45" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 15,
+        "constitution": 16,
+        "intelligence": 10,
+        "wisdom": 12,
+        "charisma": 15
+    },
+    "saving_throw_proficiencies": ["strength", "dexterity", "constitution", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "athletics", "is_expert": true },
+        { "skill": "performance", "is_expert": false }
+    ],
+    "traits": [{ "parry": { "armor_class_bonus": 3 } }],
+    "attacks": [
+        {
+            "name": "Spear",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+4", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Spear (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 20, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+4", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Spear", "Spear (thrown)"], "count": 2 },
+        { "option_names": ["Spear", "Spear (thrown)", "Shield Bash"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Shield Bash",
+            "range_in_feet": 5,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "strength", "difficulty_class": 15 },
+                        "failure_effects": [
+                            { "damage": { "dice": "2d4+4", "damage_type": "bludgeoning" } },
+                            {
+                                "only_if": {
+                                    "requirement": {
+                                        "target_is_no_larger_than": { "size": "medium" }
+                                    },
+                                    "effects": [
+                                        {
+                                            "apply_condition": {
+                                                "condition": "prone",
+                                                "duration": "until_removed"
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        }
+    ]
+}

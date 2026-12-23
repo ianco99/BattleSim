@@ -1,0 +1,78 @@
+{
+    "id": "hezrou",
+    "display_name": "Hezrou",
+    "size": "large",
+    "creature_type": "fiend",
+    "challenge_rating": "8",
+    "armor_class": 18,
+    "initiative_bonus": 6,
+    "hit_points": { "average": 157, "dice": "15d10+75" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 19,
+        "dexterity": 17,
+        "constitution": 20,
+        "intelligence": 5,
+        "wisdom": 12,
+        "charisma": 13
+    },
+    "saving_throw_proficiencies": ["strength", "constitution", "wisdom"],
+    "damage_affinities": { "resistances": ["cold", "fire", "lightning"], "immunities": ["poison"] },
+    "condition_immunities": ["poisoned"],
+    "traits": [
+        "magic_resistance",
+        {
+            "aura": {
+                "name": "Stench",
+                "radius_in_feet": 10,
+                "effects": [
+                    {
+                        "require_saving_throw": {
+                            "saving_throw": { "ability": "constitution", "difficulty_class": 16 },
+                            "failure_effects": [
+                                {
+                                    "start_lasting_effects": {
+                                        "lasting_effect_group": {
+                                            "effect_id": "Stench",
+                                            "duration": { "rounds": { "count": 1 } },
+                                            "effects": [
+                                                { "impose_condition": { "condition": "poisoned" } }
+                                            ]
+                                        }
+                                    }
+                                }
+                            ],
+                            "is_damage_halved_on_success": false
+                        }
+                    }
+                ]
+            }
+        }
+    ],
+    "attacks": [
+        {
+            "name": "Rend",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d4+4", "damage_type": "slashing" } },
+                { "damage": { "dice": "2d8", "damage_type": "poison" } }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Rend"], "count": 3 }],
+    "special_actions": [
+        {
+            "name": "Leap",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It jumps up to 30 ft for 10 ft of movement."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Demonic Restoration",
+            "summary": "Killed outside the Abyss, it reforms there with all its hit points."
+        }
+    ]
+}

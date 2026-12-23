@@ -11,6 +11,7 @@ mod effects;
 mod hit_points;
 mod maneuvers;
 mod movement;
+mod multiattacks;
 mod reaction_spells;
 mod reactions;
 mod readied_actions;
@@ -416,6 +417,10 @@ impl Battle {
                 combatant_id,
                 condition,
             } => self.resolve_remove_condition(combatant_id, condition)?,
+            DungeonMasterCommand::EndEffect {
+                combatant_id,
+                source,
+            } => self.resolve_end_effect(combatant_id, source)?,
             DungeonMasterCommand::SetExhaustionLevel {
                 combatant_id,
                 exhaustion_level,

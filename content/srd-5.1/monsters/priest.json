@@ -1,0 +1,55 @@
+{
+    "id": "priest",
+    "display_name": "Priest",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "2",
+    "armor_class": 13,
+    "is_wearing_armor": true,
+    "hit_points": { "average": 27, "dice": "5d8+5" },
+    "speed_in_feet": 25,
+    "ability_scores": {
+        "strength": 10,
+        "dexterity": 10,
+        "constitution": 12,
+        "intelligence": 13,
+        "wisdom": 16,
+        "charisma": 13
+    },
+    "skill_proficiencies": [
+        { "skill": "medicine", "is_expert": true },
+        { "skill": "persuasion", "is_expert": false },
+        { "skill": "religion", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Mace",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6", "damage_type": "bludgeoning" } }]
+        }
+    ],
+    "spellcasting": {
+        "ability": "wisdom",
+        "caster_level": 5,
+        "spell_slots": [4, 3, 2],
+        "spell_ids": [
+            "light",
+            "sacred-flame",
+            "thaumaturgy",
+            "cure-wounds",
+            "guiding-bolt",
+            "sanctuary",
+            "lesser-restoration",
+            "spiritual-weapon",
+            "dispel-magic",
+            "spirit-guardians"
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Divine Eminence",
+            "summary": "As a bonus action it can spend a spell slot to add 3d6 radiant damage to its melee hits this turn (1d6 more for each slot level above 1st)."
+        }
+    ]
+}

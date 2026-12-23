@@ -1,0 +1,37 @@
+{
+    "id": "weasel",
+    "display_name": "Weasel",
+    "size": "tiny",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "armor_class": 13,
+    "hit_points": { "average": 1, "dice": "1d4-1" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 3,
+        "dexterity": 16,
+        "constitution": 8,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 3
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1", "damage_type": "piercing" } }]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Keen Hearing and Smell",
+            "summary": "Advantage on Perception checks that use hearing or smell."
+        }
+    ]
+}

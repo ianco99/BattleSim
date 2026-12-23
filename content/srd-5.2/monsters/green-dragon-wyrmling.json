@@ -1,0 +1,63 @@
+{
+    "id": "green-dragon-wyrmling",
+    "display_name": "Green Dragon Wyrmling",
+    "size": "medium",
+    "creature_type": "dragon",
+    "challenge_rating": "2",
+    "armor_class": 17,
+    "initiative_bonus": 3,
+    "hit_points": { "average": 38, "dice": "7d8+7" },
+    "speed_in_feet": 30,
+    "special_speeds": [
+        { "movement_kind": "flying", "in_feet": 60 },
+        { "movement_kind": "swimming", "in_feet": 30 }
+    ],
+    "ability_scores": {
+        "strength": 15,
+        "dexterity": 12,
+        "constitution": 13,
+        "intelligence": 14,
+        "wisdom": 11,
+        "charisma": 13
+    },
+    "saving_throw_proficiencies": ["dexterity", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": true },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": { "immunities": ["poison"] },
+    "condition_immunities": ["poisoned"],
+    "attacks": [
+        {
+            "name": "Rend",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d10+2", "damage_type": "slashing" } },
+                { "damage": { "dice": "1d6", "damage_type": "poison" } }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Rend"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Poison Breath",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 15 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 11 },
+                        "failure_effects": [
+                            { "damage": { "dice": "6d6", "damage_type": "poison" } }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 5 }
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Amphibious", "summary": "It breathes both air and water." }
+    ]
+}

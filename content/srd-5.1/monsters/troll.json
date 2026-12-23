@@ -1,0 +1,48 @@
+{
+    "id": "troll",
+    "display_name": "Troll",
+    "size": "large",
+    "creature_type": "giant",
+    "challenge_rating": "5",
+    "armor_class": 15,
+    "hit_points": { "average": 84, "dice": "8d10+40" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 13,
+        "constitution": 20,
+        "intelligence": 7,
+        "wisdom": 9,
+        "charisma": 7
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "traits": [{ "regeneration": { "amount": 10, "stopped_by": ["acid", "fire"] } }],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+4", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+4", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bite"], "count": 1 },
+        { "option_names": ["Claw"], "count": 2 }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Keen Smell",
+            "summary": "Advantage on Perception checks that use smell."
+        },
+        {
+            "display_name": "Regeneration",
+            "summary": "At 0 hit points it only dies if it starts its turn without regenerating."
+        }
+    ]
+}

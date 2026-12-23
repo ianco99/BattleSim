@@ -1,0 +1,55 @@
+{
+    "id": "azer",
+    "display_name": "Azer",
+    "size": "medium",
+    "creature_type": "elemental",
+    "challenge_rating": "2",
+    "armor_class": 15,
+    "hit_points": { "average": 39, "dice": "6d8+12" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 17,
+        "dexterity": 12,
+        "constitution": 15,
+        "intelligence": 12,
+        "wisdom": 13,
+        "charisma": 10
+    },
+    "saving_throw_proficiencies": ["constitution"],
+    "damage_affinities": { "immunities": ["fire", "poison"] },
+    "condition_immunities": ["poisoned"],
+    "traits": [
+        {
+            "punishing_touch": {
+                "name": "Heated Body",
+                "effects": [{ "damage": { "dice": "1d10", "damage_type": "fire" } }]
+            }
+        }
+    ],
+    "attacks": [
+        {
+            "name": "Warhammer",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d8+3", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "1d6", "damage_type": "fire" } }
+            ]
+        },
+        {
+            "name": "Warhammer (two hands)",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d10+3", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "1d6", "damage_type": "fire" } }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Illumination",
+            "summary": "It sheds bright light for 10 ft and dim light as far again."
+        }
+    ]
+}

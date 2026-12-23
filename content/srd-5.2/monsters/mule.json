@@ -1,0 +1,35 @@
+{
+    "id": "mule",
+    "display_name": "Mule",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/8",
+    "armor_class": 10,
+    "hit_points": { "average": 11, "dice": "2d8+2" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 14,
+        "dexterity": 10,
+        "constitution": 13,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 5
+    },
+    "saving_throw_proficiencies": ["strength"],
+    "attacks": [
+        {
+            "name": "Tentacles",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1", "damage_type": "bludgeoning" } }]
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Compression", "summary": "It fits through a 1-inch gap at full speed." },
+        { "display_name": "Water Breathing", "summary": "It breathes only underwater." },
+        {
+            "display_name": "Ink Cloud",
+            "summary": "Underwater, ink fills the water around it and hides everything for 1 minute. It can then dash away."
+        }
+    ]
+}

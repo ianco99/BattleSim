@@ -1,0 +1,90 @@
+{
+    "id": "vampire-mist",
+    "display_name": "Vampire, Mist Form",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "13",
+    "armor_class": 16,
+    "initiative_bonus": 14,
+    "hit_points": { "average": 195, "dice": "23d8+92" },
+    "speed_in_feet": 5,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 20 }],
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 18,
+        "constitution": 18,
+        "intelligence": 17,
+        "wisdom": 15,
+        "charisma": 18
+    },
+    "saving_throw_proficiencies": ["dexterity", "constitution", "wisdom", "charisma"],
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": { "resistances": ["necrotic"] },
+    "traits": ["legendary_resistance"],
+    "resources": [
+        { "name": "Legendary Resistance", "maximum": 3 },
+        { "name": "Legendary Actions", "maximum": 3, "is_regained_each_turn": true }
+    ],
+    "special_actions": [
+        {
+            "name": "Charm",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It casts Charm Person (save DC 17) for 24 hours.",
+            "recharge": { "lowest_roll": 5 }
+        },
+        {
+            "name": "Shape-Shift",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It changes into one of its other forms or back. Only its speed and size change."
+        },
+        {
+            "name": "Beguile",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It casts Command (save DC 17). Only once per round.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Deathless Strike",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It first moves up to half its speed.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Misty Escape",
+            "summary": "At 0 hit points away from its resting place it turns to mist instead of dying, unless sunlight or running water stops it, and must reach its resting place within 2 hours."
+        },
+        {
+            "display_name": "Spider Climb",
+            "summary": "It climbs difficult surfaces, ceilings included, without a check."
+        },
+        {
+            "display_name": "Vampire Weakness",
+            "summary": "No entry without an invitation; 20 acid damage when it ends its turn in running water; 20 radiant damage when it starts its turn in sunlight, with disadvantage on attacks and checks; a stake through the heart destroys it while incapacitated."
+        },
+        {
+            "display_name": "Forbiddance",
+            "summary": "It cannot enter a home without an invitation."
+        },
+        {
+            "display_name": "Running Water",
+            "summary": "It takes 20 acid damage when it ends its turn in running water."
+        },
+        {
+            "display_name": "Stake to the Heart",
+            "summary": "A piercing weapon through the heart destroys it while it is incapacitated."
+        },
+        {
+            "display_name": "Sunlight",
+            "summary": "It takes 20 radiant damage when it starts its turn in sunlight, and has disadvantage on attack rolls and ability checks there."
+        }
+    ]
+}

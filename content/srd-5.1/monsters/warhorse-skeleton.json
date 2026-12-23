@@ -1,0 +1,30 @@
+{
+    "id": "warhorse-skeleton",
+    "display_name": "Warhorse Skeleton",
+    "size": "large",
+    "creature_type": "undead",
+    "challenge_rating": "1/2",
+    "armor_class": 13,
+    "is_wearing_armor": true,
+    "hit_points": { "average": 22, "dice": "3d10+6" },
+    "speed_in_feet": 60,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 12,
+        "constitution": 15,
+        "intelligence": 2,
+        "wisdom": 8,
+        "charisma": 5
+    },
+    "damage_affinities": { "vulnerabilities": ["bludgeoning"], "immunities": ["poison"] },
+    "condition_immunities": ["poisoned"],
+    "is_immune_to_exhaustion": true,
+    "attacks": [
+        {
+            "name": "Hooves",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+4", "damage_type": "bludgeoning" } }]
+        }
+    ]
+}

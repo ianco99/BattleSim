@@ -65,8 +65,9 @@ impl<'battle> AutomaticController<'battle> {
 
         let mut ranked_intents: Vec<RankedIntent> = attack_advisor.ranked_attacks();
         ranked_intents.extend(attack_advisor.ranked_moves_into_reach());
-        ranked_intents
-            .extend(SpecialActionAdvisor::new(self.surroundings).ranked_special_actions());
+        ranked_intents.extend(
+            SpecialActionAdvisor::new(self.surroundings, &attack_advisor).ranked_special_actions(),
+        );
         ranked_intents.extend(SpellAdvisor::new(self.surroundings).ranked_spells());
         ranked_intents.sort_by_key(|ranked_intent: &RankedIntent| -ranked_intent.value);
         for ranked_intent in ranked_intents {

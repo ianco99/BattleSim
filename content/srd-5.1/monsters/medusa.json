@@ -1,0 +1,107 @@
+{
+    "id": "medusa",
+    "display_name": "Medusa",
+    "size": "medium",
+    "creature_type": "monstrosity",
+    "challenge_rating": "6",
+    "armor_class": 15,
+    "hit_points": { "average": 127, "dice": "17d8+51" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 10,
+        "dexterity": 15,
+        "constitution": 16,
+        "intelligence": 12,
+        "wisdom": 13,
+        "charisma": 15
+    },
+    "skill_proficiencies": [
+        { "skill": "deception", "is_expert": false },
+        { "skill": "insight", "is_expert": false },
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "traits": [
+        {
+            "aura": {
+                "name": "Petrifying Gaze",
+                "radius_in_feet": 30,
+                "effects": [
+                    {
+                        "require_saving_throw": {
+                            "saving_throw": { "ability": "constitution", "difficulty_class": 14 },
+                            "is_damage_halved_on_success": false,
+                            "failure_effects": [
+                                {
+                                    "start_lasting_effects": {
+                                        "lasting_effect_group": {
+                                            "effect_id": "Petrifying Gaze",
+                                            "duration": { "rounds": { "count": 10 } },
+                                            "effects": [
+                                                {
+                                                    "impose_condition": {
+                                                        "condition": "restrained"
+                                                    }
+                                                }
+                                            ],
+                                            "repeated_saving_throw": {
+                                                "ability": "constitution",
+                                                "difficulty_class": 14
+                                            },
+                                            "effects_of_failing_again": [
+                                                {
+                                                    "apply_condition": {
+                                                        "condition": "petrified",
+                                                        "duration": "until_removed"
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ],
+    "attacks": [
+        {
+            "name": "Snake Hair",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "1d4+2", "damage_type": "piercing" } },
+                { "damage": { "dice": "4d6", "damage_type": "poison" } }
+            ]
+        },
+        {
+            "name": "Shortsword",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d6+2", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Longbow",
+            "range": { "ranged": { "normal_range_in_feet": 150, "long_range_in_feet": 600 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d8+2", "damage_type": "piercing" } },
+                { "damage": { "dice": "2d6", "damage_type": "poison" } }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Snake Hair"], "count": 1 },
+        { "option_names": ["Shortsword", "Longbow"], "count": 2 }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Petrifying Gaze",
+            "summary": "Both must see each other. A creature that fails by 5 or more is petrified at once. Averting its eyes, a creature skips the save but cannot see the gazer until its next turn. Its own reflection can petrify it."
+        }
+    ]
+}

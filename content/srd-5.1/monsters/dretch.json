@@ -1,0 +1,69 @@
+{
+    "id": "dretch",
+    "display_name": "Dretch",
+    "size": "small",
+    "creature_type": "fiend",
+    "challenge_rating": "1/4",
+    "armor_class": 11,
+    "hit_points": { "average": 18, "dice": "4d6+4" },
+    "speed_in_feet": 20,
+    "ability_scores": {
+        "strength": 11,
+        "dexterity": 11,
+        "constitution": 12,
+        "intelligence": 5,
+        "wisdom": 8,
+        "charisma": 3
+    },
+    "damage_affinities": { "resistances": ["cold", "fire", "lightning"], "immunities": ["poison"] },
+    "condition_immunities": ["poisoned"],
+    "resources": [{ "name": "Fetid Cloud", "maximum": 1 }],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Claws",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d4", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bite"], "count": 1 },
+        { "option_names": ["Claws"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Fetid Cloud",
+            "targeting": { "area": { "shape": { "emanation": { "radius_in_feet": 10 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 11 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Fetid Cloud",
+                                        "duration": { "rounds": { "count": 1 } },
+                                        "effects": [
+                                            { "impose_condition": { "condition": "poisoned" } },
+                                            "no_reactions"
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "The cloud stays for 1 minute: creatures that start their turn in it save again. While poisoned this way a creature takes an action or a bonus action, not both.",
+            "resource_cost": { "resource": "Fetid Cloud", "amount": 1 }
+        }
+    ]
+}

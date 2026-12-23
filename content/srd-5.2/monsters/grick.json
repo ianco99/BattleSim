@@ -1,0 +1,53 @@
+{
+    "id": "grick",
+    "display_name": "Grick",
+    "size": "medium",
+    "creature_type": "aberration",
+    "challenge_rating": "2",
+    "armor_class": 14,
+    "hit_points": { "average": 54, "dice": "12d8" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 14,
+        "dexterity": 14,
+        "constitution": 11,
+        "intelligence": 3,
+        "wisdom": 14,
+        "charisma": 5
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": false }],
+    "attacks": [
+        {
+            "name": "Beak",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+2", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Tentacles",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d10+2", "damage_type": "slashing" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "medium" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "grappled",
+                                    "duration": { "until_escaped": { "difficulty_class": 12 } }
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Beak"], "count": 1 },
+        { "option_names": ["Tentacles"], "count": 1 }
+    ]
+}

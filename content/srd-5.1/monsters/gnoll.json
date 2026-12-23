@@ -1,0 +1,57 @@
+{
+    "id": "gnoll",
+    "display_name": "Gnoll",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "1/2",
+    "armor_class": 15,
+    "is_wearing_armor": true,
+    "hit_points": { "average": 22, "dice": "5d8" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 14,
+        "dexterity": 12,
+        "constitution": 11,
+        "intelligence": 6,
+        "wisdom": 10,
+        "charisma": 7
+    },
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d4+2", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Spear",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+2", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Spear (two hands)",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+2", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Spear (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 20, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+2", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Longbow",
+            "range": { "ranged": { "normal_range_in_feet": 150, "long_range_in_feet": 600 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+1", "damage_type": "piercing" } }]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Rampage",
+            "summary": "When it drops a creature with a melee attack on its turn, it can move half its speed and bite as a bonus action."
+        }
+    ]
+}

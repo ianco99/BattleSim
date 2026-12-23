@@ -1,0 +1,102 @@
+{
+    "id": "androsphinx",
+    "display_name": "Androsphinx",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "17",
+    "armor_class": 17,
+    "hit_points": { "average": 199, "dice": "19d10+95" },
+    "speed_in_feet": 40,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 60 }],
+    "ability_scores": {
+        "strength": 22,
+        "dexterity": 10,
+        "constitution": 20,
+        "intelligence": 16,
+        "wisdom": 18,
+        "charisma": 23
+    },
+    "saving_throw_proficiencies": ["dexterity", "constitution", "intelligence", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "arcana", "is_expert": false },
+        { "skill": "perception", "is_expert": false },
+        { "skill": "religion", "is_expert": true }
+    ],
+    "damage_affinities": {
+        "immunities": ["psychic"],
+        "immunities_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"]
+    },
+    "condition_immunities": ["charmed", "frightened"],
+    "traits": ["magic_weapons"],
+    "resources": [
+        { "name": "Roar", "maximum": 3 },
+        { "name": "Legendary Actions", "maximum": 3, "is_regained_each_turn": true }
+    ],
+    "attacks": [
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d10+6", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Claw"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Roar",
+            "targeting": "self",
+            "manual_effect": "It roars up to three times a day, each time louder, and every creature within 500 ft that hears it saves. First (Wisdom DC 18): frightened for 1 minute. Second (Wisdom DC 18): deafened and frightened for 1 minute, and paralyzed while frightened. Third (Constitution DC 18): 8d10 thunder damage and prone, or half the damage only. The save against fear is repeated each turn.",
+            "resource_cost": { "resource": "Roar", "amount": 1 }
+        },
+        {
+            "name": "Claw Attack",
+            "cost": "legendary",
+            "range_in_feet": 5,
+            "effects": [{ "make_attack": { "attack_name": "Claw" } }],
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Teleport",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It teleports up to 120 ft to a free space it can see.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 2 }
+        },
+        {
+            "name": "Cast a Spell",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It casts one of its spells, using a slot as usual.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 3 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "wisdom",
+        "caster_level": 12,
+        "spell_slots": [4, 3, 3, 3, 2, 1],
+        "spell_ids": [
+            "sacred-flame",
+            "spare-the-dying",
+            "thaumaturgy",
+            "command",
+            "detect-evil-and-good",
+            "detect-magic",
+            "lesser-restoration",
+            "zone-of-truth",
+            "dispel-magic",
+            "tongues",
+            "banishment",
+            "freedom-of-movement",
+            "flame-strike",
+            "greater-restoration",
+            "heroes-feast"
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Inscrutable",
+            "summary": "Nothing can read its mind or feelings, and Insight checks about it have disadvantage."
+        }
+    ]
+}

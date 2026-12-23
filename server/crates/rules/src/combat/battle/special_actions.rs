@@ -23,7 +23,7 @@ impl Battle {
         let action_option: ActionOption = ActionOption::SpecialAction {
             special_action_index,
         };
-        self.require_time_for_special_action(combatant_id, special_action.cost)?;
+        self.require_time_for_special_action(combatant_id, &special_action)?;
         self.require_recharged(combatant_id, action_option)?;
         self.require_resource(combatant_id, special_action.resource_cost.as_ref())?;
         if let Some(slot_level) = special_action.spell_slot_level {
@@ -54,11 +54,11 @@ impl Battle {
     fn require_time_for_special_action(
         &self,
         combatant_id: CombatantID,
-        cost: SpecialActionCost,
+        special_action: &SpecialActionDefinition,
     ) -> Result<(), RuleViolation> {
-        match cost {
+        match special_action.cost {
             SpecialActionCost::Action => {
-                self.require_action(combatant_id)?;
+                self.require_action_for(combatant_id, &special_action.name)?;
             }
             SpecialActionCost::BonusAction => {
                 self.require_unused_bonus_action(combatant_id)?;
@@ -204,7 +204,9 @@ impl Battle {
         };
 
         match special_action.cost {
-            SpecialActionCost::Action => self.record(BattleEvent::ActionUsed { combatant_id }),
+            SpecialActionCost::Action => {
+                self.record_action_with(combatant_id, &special_action.name);
+            }
             SpecialActionCost::BonusAction => {
                 self.record(BattleEvent::BonusActionUsed { combatant_id });
             }

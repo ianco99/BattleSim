@@ -1,0 +1,32 @@
+{
+    "id": "berserker",
+    "display_name": "Berserker",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "2",
+    "armor_class": 13,
+    "hit_points": { "average": 67, "dice": "9d8+27" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 12,
+        "constitution": 17,
+        "intelligence": 9,
+        "wisdom": 11,
+        "charisma": 9
+    },
+    "attacks": [
+        {
+            "name": "Greataxe",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d12+3", "damage_type": "slashing" } }]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Bloodied Frenzy",
+            "summary": "At half its hit points or fewer it has advantage on attack rolls and saving throws."
+        }
+    ]
+}

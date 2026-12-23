@@ -1,0 +1,57 @@
+{
+    "id": "air-elemental",
+    "display_name": "Air Elemental",
+    "size": "large",
+    "creature_type": "elemental",
+    "challenge_rating": "5",
+    "armor_class": 15,
+    "hit_points": { "average": 90, "dice": "12d10+24" },
+    "speed_in_feet": 10,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 90 }],
+    "ability_scores": {
+        "strength": 14,
+        "dexterity": 20,
+        "constitution": 14,
+        "intelligence": 6,
+        "wisdom": 10,
+        "charisma": 6
+    },
+    "damage_affinities": {
+        "resistances": ["bludgeoning", "lightning", "piercing", "slashing"],
+        "immunities": ["poison", "thunder"]
+    },
+    "condition_immunities": [
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "poisoned",
+        "prone",
+        "restrained",
+        "unconscious"
+    ],
+    "is_immune_to_exhaustion": true,
+    "attacks": [
+        {
+            "name": "Thunderous Slam",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "2d8+5", "damage_type": "thunder" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Thunderous Slam"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Whirlwind",
+            "targeting": "self",
+            "manual_effect": "One Medium or smaller creature in its space saves (Strength DC 13): 4d10+2 thunder damage, pushed up to 20 ft and prone, or half the damage only.",
+            "recharge": { "lowest_roll": 4 }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Air Form",
+            "summary": "It can share a space with a hostile creature and slip through a 1-inch gap."
+        }
+    ]
+}

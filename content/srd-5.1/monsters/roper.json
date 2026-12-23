@@ -1,0 +1,80 @@
+{
+    "id": "roper",
+    "display_name": "Roper",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "5",
+    "armor_class": 20,
+    "hit_points": { "average": 93, "dice": "11d10+33" },
+    "speed_in_feet": 10,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 10 }],
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 8,
+        "constitution": 17,
+        "intelligence": 7,
+        "wisdom": 16,
+        "charisma": 6
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": true }
+    ],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "4d8+4", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Tendril",
+            "range": { "melee": { "reach_in_feet": 50 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                {
+                    "apply_condition": {
+                        "condition": "grappled",
+                        "duration": { "until_escaped": { "difficulty_class": 15 } }
+                    }
+                },
+                {
+                    "apply_condition": {
+                        "condition": "restrained",
+                        "duration": "until_grapple_ends"
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Tendril"], "count": 4 },
+        { "option_names": ["Reel"], "count": 1 },
+        { "option_names": ["Bite"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Reel",
+            "targeting": "self",
+            "manual_effect": "It pulls each creature it is holding straight toward itself, up to 25 or 30 ft."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Tendril",
+            "summary": "While it holds a creature, it cannot use this against another (one creature for each limb). A creature it holds has disadvantage on Strength checks and saves."
+        },
+        {
+            "display_name": "False Appearance",
+            "summary": "While it stays still it looks like an ordinary object or plant."
+        },
+        {
+            "display_name": "Grasping Tendrils",
+            "summary": "It has up to six tendrils (AC 20, 10 hit points each, immune to poison and psychic). Cutting one frees what it holds; it grows back on its next turn."
+        },
+        {
+            "display_name": "Spider Climb",
+            "summary": "It climbs difficult surfaces, ceilings included, without a check."
+        }
+    ]
+}

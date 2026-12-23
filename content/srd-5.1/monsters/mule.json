@@ -1,0 +1,31 @@
+{
+    "id": "mule",
+    "display_name": "Mule",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/8",
+    "armor_class": 10,
+    "hit_points": { "average": 11, "dice": "2d8+2" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 14,
+        "dexterity": 10,
+        "constitution": 13,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 5
+    },
+    "traits": [{ "saving_throw_advantage_against": { "condition": "prone" } }],
+    "attacks": [
+        {
+            "name": "Hooves",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d4+2", "damage_type": "bludgeoning" } }]
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Beast of Burden", "summary": "It carries weight as if it were Large." }
+    ]
+}

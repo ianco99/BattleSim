@@ -1,0 +1,81 @@
+{
+    "id": "magmin",
+    "display_name": "Magmin",
+    "size": "small",
+    "creature_type": "elemental",
+    "challenge_rating": "1/2",
+    "armor_class": 14,
+    "hit_points": { "average": 9, "dice": "2d6+2" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 7,
+        "dexterity": 15,
+        "constitution": 12,
+        "intelligence": 8,
+        "wisdom": 11,
+        "charisma": 10
+    },
+    "damage_affinities": {
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["fire"]
+    },
+    "traits": [
+        {
+            "death_burst": {
+                "name": "Death Burst",
+                "radius_in_feet": 10,
+                "effects": [
+                    {
+                        "require_saving_throw": {
+                            "saving_throw": { "ability": "dexterity", "difficulty_class": 11 },
+                            "failure_effects": [
+                                { "damage": { "dice": "2d6", "damage_type": "fire" } }
+                            ],
+                            "is_damage_halved_on_success": true
+                        }
+                    }
+                ]
+            }
+        }
+    ],
+    "attacks": [
+        {
+            "name": "Touch",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "2d6", "damage_type": "fire" } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Touch",
+                            "duration": { "rounds": { "count": 600 } },
+                            "effects": [
+                                {
+                                    "each_turn": {
+                                        "moment": "end",
+                                        "effects": [
+                                            { "damage": { "dice": "1d6", "damage_type": "fire" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Touch", "summary": "Loose flammable objects catch fire." },
+        {
+            "display_name": "Death Burst",
+            "summary": "The burst sets loose flammable objects on fire."
+        },
+        {
+            "display_name": "Ignited Illumination",
+            "summary": "As a bonus action it bursts into flame or puts itself out: bright light for 10 ft and dim light for 10 ft more."
+        }
+    ]
+}

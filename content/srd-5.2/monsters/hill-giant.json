@@ -1,0 +1,58 @@
+{
+    "id": "hill-giant",
+    "display_name": "Hill Giant",
+    "size": "huge",
+    "creature_type": "giant",
+    "challenge_rating": "5",
+    "armor_class": 13,
+    "initiative_bonus": 2,
+    "hit_points": { "average": 105, "dice": "10d12+40" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 21,
+        "dexterity": 8,
+        "constitution": 19,
+        "intelligence": 5,
+        "wisdom": 9,
+        "charisma": 6
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "attacks": [
+        {
+            "name": "Tree Club",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "3d8+5", "damage_type": "bludgeoning" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "large" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "prone",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Trash Lob",
+            "range": { "ranged": { "normal_range_in_feet": 60, "long_range_in_feet": 240 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d10+5", "damage_type": "bludgeoning" } },
+                {
+                    "apply_condition": {
+                        "condition": "poisoned",
+                        "duration": "until_end_of_next_turn"
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Tree Club", "Trash Lob"], "count": 2 }]
+}

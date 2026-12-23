@@ -1,0 +1,40 @@
+{
+    "id": "rust-monster",
+    "display_name": "Rust Monster",
+    "size": "medium",
+    "creature_type": "monstrosity",
+    "challenge_rating": "1/2",
+    "armor_class": 14,
+    "hit_points": { "average": 27, "dice": "5d8+5" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 13,
+        "dexterity": 12,
+        "constitution": 13,
+        "intelligence": 2,
+        "wisdom": 13,
+        "charisma": 6
+    },
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+1", "damage_type": "piercing" } }]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Antennae",
+            "targeting": "self",
+            "manual_effect": "Within 5 ft it corrodes nonmagical metal: worn armor or a carried weapon loses 1 AC or 1 to hit unless its owner passes a Dexterity save (DC 11)."
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Iron Scent", "summary": "It smells iron within 30 ft." },
+        {
+            "display_name": "Rust Metal",
+            "summary": "Nonmagical metal weapons that hit it lose 1 from their damage rolls each time and break at -5."
+        }
+    ]
+}

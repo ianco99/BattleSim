@@ -1,0 +1,76 @@
+{
+    "id": "wight",
+    "display_name": "Wight",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "3",
+    "armor_class": 14,
+    "initiative_bonus": 4,
+    "hit_points": { "average": 82, "dice": "11d8+33" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 15,
+        "dexterity": 14,
+        "constitution": 16,
+        "intelligence": 10,
+        "wisdom": 13,
+        "charisma": 15
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": { "resistances": ["necrotic"], "immunities": ["poison"] },
+    "condition_immunities": ["poisoned"],
+    "is_immune_to_exhaustion": true,
+    "attacks": [
+        {
+            "name": "Necrotic Sword",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d8+2", "damage_type": "slashing" } },
+                { "damage": { "dice": "1d8", "damage_type": "necrotic" } }
+            ]
+        },
+        {
+            "name": "Necrotic Bow",
+            "range": { "ranged": { "normal_range_in_feet": 150, "long_range_in_feet": 600 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d8+2", "damage_type": "piercing" } },
+                { "damage": { "dice": "1d8", "damage_type": "necrotic" } }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Necrotic Sword", "Necrotic Bow"], "count": 1 },
+        { "option_names": ["Necrotic Sword", "Necrotic Bow", "Life Drain"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Life Drain",
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "range_in_feet": 5,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 13 },
+                        "failure_effects": [
+                            { "damage": { "dice": "1d8+2", "damage_type": "necrotic" } },
+                            { "reduce_maximum_hit_points_by_damage": {} }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "A humanoid it kills rises as a zombie under its control 24 hours later."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Sunlight Sensitivity",
+            "summary": "In sunlight it has disadvantage on attack rolls and on Perception checks that use sight."
+        }
+    ]
+}

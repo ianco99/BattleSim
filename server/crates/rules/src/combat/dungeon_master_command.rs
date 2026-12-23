@@ -5,6 +5,7 @@ use crate::battlefields::Position;
 use crate::combat::TurnSlot;
 use crate::combatants::CombatantID;
 use crate::conditions::Condition;
+use crate::effects::EffectSource;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS), ts(export))]
@@ -42,6 +43,10 @@ pub enum DungeonMasterCommand {
     RemoveCondition {
         combatant_id: CombatantID,
         condition: Condition,
+    },
+    EndEffect {
+        combatant_id: CombatantID,
+        source: EffectSource,
     },
     SetExhaustionLevel {
         combatant_id: CombatantID,

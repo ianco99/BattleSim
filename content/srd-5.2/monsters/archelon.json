@@ -1,0 +1,32 @@
+{
+    "id": "archelon",
+    "display_name": "Archelon",
+    "size": "huge",
+    "creature_type": "beast",
+    "challenge_rating": "4",
+    "armor_class": 17,
+    "hit_points": { "average": 90, "dice": "12d12+12" },
+    "speed_in_feet": 20,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 80 }],
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 16,
+        "constitution": 13,
+        "intelligence": 4,
+        "wisdom": 14,
+        "charisma": 6
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": false }],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d6+4", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Bite"], "count": 2 }],
+    "manual_features": [
+        { "display_name": "Amphibious", "summary": "It breathes both air and water." }
+    ]
+}

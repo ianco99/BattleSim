@@ -1,0 +1,34 @@
+{
+    "id": "plesiosaurus",
+    "display_name": "Plesiosaurus",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "2",
+    "armor_class": 13,
+    "hit_points": { "average": 68, "dice": "8d10+24" },
+    "speed_in_feet": 20,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 15,
+        "constitution": 16,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 5
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d6+4", "damage_type": "piercing" } }]
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Hold Breath", "summary": "It can hold its breath for 1 hour." }
+    ]
+}

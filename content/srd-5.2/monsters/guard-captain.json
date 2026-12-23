@@ -1,0 +1,44 @@
+{
+    "id": "guard-captain",
+    "display_name": "Guard Captain",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "4",
+    "armor_class": 18,
+    "initiative_bonus": 4,
+    "hit_points": { "average": 75, "dice": "10d8+30" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 14,
+        "constitution": 16,
+        "intelligence": 12,
+        "wisdom": 14,
+        "charisma": 13
+    },
+    "skill_proficiencies": [
+        { "skill": "athletics", "is_expert": false },
+        { "skill": "perception", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Javelin",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d6+4", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Javelin (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 30, "long_range_in_feet": 120 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d6+4", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Longsword",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d10+4", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Javelin", "Javelin (thrown)", "Longsword"], "count": 2 }]
+}

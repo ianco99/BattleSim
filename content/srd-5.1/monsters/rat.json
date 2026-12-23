@@ -1,0 +1,33 @@
+{
+    "id": "rat",
+    "display_name": "Rat",
+    "size": "tiny",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "armor_class": 10,
+    "hit_points": { "average": 1, "dice": "1d4-1" },
+    "speed_in_feet": 20,
+    "ability_scores": {
+        "strength": 2,
+        "dexterity": 11,
+        "constitution": 9,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 4
+    },
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": false } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1", "damage_type": "piercing" } }]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Keen Smell",
+            "summary": "Advantage on Perception checks that use smell."
+        }
+    ]
+}

@@ -1,0 +1,81 @@
+{
+    "id": "giant-crocodile",
+    "display_name": "Giant Crocodile",
+    "size": "huge",
+    "creature_type": "beast",
+    "challenge_rating": "5",
+    "armor_class": 14,
+    "hit_points": { "average": 85, "dice": "9d12+27" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 50 }],
+    "ability_scores": {
+        "strength": 21,
+        "dexterity": 9,
+        "constitution": 17,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 7
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": true }],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "3d10+5", "damage_type": "piercing" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "large" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "grappled",
+                                    "duration": { "until_escaped": { "difficulty_class": 15 } }
+                                }
+                            },
+                            {
+                                "apply_condition": {
+                                    "condition": "restrained",
+                                    "duration": "until_grapple_ends"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Tail",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "3d8+5", "damage_type": "bludgeoning" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "large" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "prone",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bite"], "count": 1 },
+        { "option_names": ["Tail"], "count": 1 }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Bite",
+            "summary": "It cannot bite and use its tail on the same creature."
+        },
+        { "display_name": "Hold Breath", "summary": "It can hold its breath for 1 hour." }
+    ]
+}

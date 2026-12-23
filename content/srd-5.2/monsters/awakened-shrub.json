@@ -1,0 +1,28 @@
+{
+    "id": "awakened-shrub",
+    "display_name": "Awakened Shrub",
+    "size": "small",
+    "creature_type": "plant",
+    "challenge_rating": "0",
+    "armor_class": 9,
+    "hit_points": { "average": 10, "dice": "3d6" },
+    "speed_in_feet": 20,
+    "ability_scores": {
+        "strength": 3,
+        "dexterity": 8,
+        "constitution": 11,
+        "intelligence": 10,
+        "wisdom": 10,
+        "charisma": 6
+    },
+    "damage_affinities": { "vulnerabilities": ["fire"], "resistances": ["piercing"] },
+    "attacks": [
+        {
+            "name": "Rake",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1", "damage_type": "slashing" } }]
+        }
+    ]
+}

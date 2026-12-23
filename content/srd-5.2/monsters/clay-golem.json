@@ -1,0 +1,55 @@
+{
+    "id": "clay-golem",
+    "display_name": "Clay Golem",
+    "size": "large",
+    "creature_type": "construct",
+    "challenge_rating": "9",
+    "armor_class": 14,
+    "initiative_bonus": 3,
+    "hit_points": { "average": 123, "dice": "13d10+52" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 20,
+        "dexterity": 9,
+        "constitution": 18,
+        "intelligence": 3,
+        "wisdom": 8,
+        "charisma": 1
+    },
+    "damage_affinities": {
+        "resistances": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["acid", "poison", "psychic"]
+    },
+    "condition_immunities": ["charmed", "frightened", "paralyzed", "petrified", "poisoned"],
+    "is_immune_to_exhaustion": true,
+    "traits": ["magic_resistance"],
+    "bonus_action_options": ["dash", "disengage"],
+    "attacks": [
+        {
+            "name": "Slam",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d10+5", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "1d12", "damage_type": "acid" } },
+                { "reduce_maximum_hit_points_by_damage": { "damage_type": "acid" } }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Slam"], "count": 2 }],
+    "manual_features": [
+        {
+            "display_name": "Acid Absorption",
+            "summary": "Acid heals it by the damage it would have dealt."
+        },
+        {
+            "display_name": "Berserk",
+            "summary": "At half its hit points or fewer, roll a d6 at the start of its turns: on a 6 it goes berserk and attacks whoever is nearest until it is destroyed, healed or calmed."
+        },
+        { "display_name": "Immutable Form", "summary": "Magic cannot change its shape." },
+        {
+            "display_name": "Hasten",
+            "summary": "As one bonus action it both dashes and disengages."
+        }
+    ]
+}

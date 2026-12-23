@@ -1,0 +1,68 @@
+{
+    "id": "roper",
+    "display_name": "Roper",
+    "size": "large",
+    "creature_type": "aberration",
+    "challenge_rating": "5",
+    "armor_class": 20,
+    "initiative_bonus": 5,
+    "hit_points": { "average": 93, "dice": "11d10+33" },
+    "speed_in_feet": 10,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 20 }],
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 8,
+        "constitution": 17,
+        "intelligence": 7,
+        "wisdom": 16,
+        "charisma": 6
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": true }
+    ],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d8+4", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Tentacle",
+            "range": { "melee": { "reach_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                {
+                    "apply_condition": {
+                        "condition": "grappled",
+                        "duration": { "until_escaped": { "difficulty_class": 14 } }
+                    }
+                },
+                { "apply_condition": { "condition": "poisoned", "duration": "until_grapple_ends" } }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Tentacle"], "count": 2 },
+        { "option_names": ["Reel"], "count": 1 },
+        { "option_names": ["Bite"], "count": 2 }
+    ],
+    "special_actions": [
+        {
+            "name": "Reel",
+            "targeting": "self",
+            "manual_effect": "It pulls each creature it is holding straight toward itself, up to 25 or 30 ft."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Tentacle",
+            "summary": "Its tentacle can be cut (AC 20, 10 hit points), which frees the creature it holds."
+        },
+        {
+            "display_name": "Spider Climb",
+            "summary": "It climbs difficult surfaces, ceilings included, without a check."
+        }
+    ]
+}

@@ -1,0 +1,42 @@
+{
+    "id": "earth-elemental",
+    "display_name": "Earth Elemental",
+    "size": "large",
+    "creature_type": "elemental",
+    "challenge_rating": "5",
+    "armor_class": 17,
+    "hit_points": { "average": 126, "dice": "12d10+60" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "burrowing", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 20,
+        "dexterity": 8,
+        "constitution": 20,
+        "intelligence": 5,
+        "wisdom": 10,
+        "charisma": 5
+    },
+    "damage_affinities": {
+        "vulnerabilities": ["thunder"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["poison"]
+    },
+    "condition_immunities": ["paralyzed", "petrified", "poisoned", "unconscious"],
+    "is_immune_to_exhaustion": true,
+    "attacks": [
+        {
+            "name": "Slam",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d8+5", "damage_type": "bludgeoning" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Slam"], "count": 2 }],
+    "manual_features": [
+        {
+            "display_name": "Earth Glide",
+            "summary": "It burrows through unworked earth and stone without leaving a trace."
+        },
+        { "display_name": "Siege Monster", "summary": "Double damage to objects and structures." }
+    ]
+}

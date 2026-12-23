@@ -1,0 +1,90 @@
+{
+    "id": "sea-hag",
+    "display_name": "Sea Hag",
+    "size": "medium",
+    "creature_type": "fey",
+    "challenge_rating": "2",
+    "armor_class": 14,
+    "hit_points": { "average": 52, "dice": "7d8+21" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 13,
+        "constitution": 16,
+        "intelligence": 12,
+        "wisdom": 12,
+        "charisma": 13
+    },
+    "traits": [
+        {
+            "aura": {
+                "name": "Horrific Appearance",
+                "radius_in_feet": 30,
+                "effects": [
+                    {
+                        "only_if": {
+                            "requirement": {
+                                "target_is_one_of": { "creature_types": ["humanoid"] }
+                            },
+                            "effects": [
+                                {
+                                    "require_saving_throw": {
+                                        "saving_throw": {
+                                            "ability": "wisdom",
+                                            "difficulty_class": 11
+                                        },
+                                        "failure_effects": [
+                                            {
+                                                "apply_condition": {
+                                                    "condition": "frightened",
+                                                    "duration": {
+                                                        "until_saved": {
+                                                            "saving_throw": {
+                                                                "ability": "wisdom",
+                                                                "difficulty_class": 11
+                                                            },
+                                                            "maximum_turns": 10
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        ],
+                                        "is_damage_halved_on_success": false
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ],
+    "attacks": [
+        {
+            "name": "Claws",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+3", "damage_type": "slashing" } }]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Death Glare",
+            "targeting": "self",
+            "manual_effect": "A frightened creature within 30 ft that sees it and fails a DC 11 Wisdom save drops to 0 hit points."
+        },
+        {
+            "name": "Illusory Appearance",
+            "targeting": "self",
+            "manual_effect": "It looks like another creature of its size until it ends the illusion or dies."
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Amphibious", "summary": "It breathes both air and water." },
+        {
+            "display_name": "Horrific Appearance",
+            "summary": "Only humanoids that see its true form are affected, and those that save are immune for 24 hours. A creature can avert its eyes to skip the save, and then cannot see it until its next turn."
+        }
+    ]
+}

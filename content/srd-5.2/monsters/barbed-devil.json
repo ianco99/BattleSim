@@ -1,0 +1,98 @@
+{
+    "id": "barbed-devil",
+    "display_name": "Barbed Devil",
+    "size": "medium",
+    "creature_type": "fiend",
+    "challenge_rating": "5",
+    "armor_class": 15,
+    "hit_points": { "average": 110, "dice": "13d8+52" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 17,
+        "constitution": 18,
+        "intelligence": 12,
+        "wisdom": 14,
+        "charisma": 14
+    },
+    "saving_throw_proficiencies": ["strength", "constitution", "wisdom", "charisma"],
+    "skill_proficiencies": [
+        { "skill": "deception", "is_expert": false },
+        { "skill": "insight", "is_expert": false },
+        { "skill": "perception", "is_expert": true }
+    ],
+    "damage_affinities": { "resistances": ["cold"], "immunities": ["fire", "poison"] },
+    "condition_immunities": ["poisoned"],
+    "traits": ["magic_resistance"],
+    "attacks": [
+        {
+            "name": "Claws",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+3", "damage_type": "piercing" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "large" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "grappled",
+                                    "duration": { "until_escaped": { "difficulty_class": 13 } }
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Tail",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d10+3", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Hurl Flame",
+            "range": { "ranged": { "normal_range_in_feet": 150, "long_range_in_feet": 150 } },
+            "attack_bonus": { "calculated": { "ability": "charisma", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "5d6", "damage_type": "fire" } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Burning",
+                            "duration": { "rounds": { "count": 600 } },
+                            "effects": [
+                                {
+                                    "each_turn": {
+                                        "moment": "start",
+                                        "effects": [
+                                            { "damage": { "dice": "1d4", "damage_type": "fire" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Claws", "Hurl Flame"], "count": 1 },
+        { "option_names": ["Tail", "Hurl Flame"], "count": 1 }
+    ],
+    "manual_features": [
+        { "display_name": "Hurl Flame", "summary": "Loose flammable objects catch fire." },
+        {
+            "display_name": "Barbed Hide",
+            "summary": "At the start of its turn, any creature grappling it takes 1d10 piercing damage."
+        },
+        {
+            "display_name": "Diabolical Restoration",
+            "summary": "Killed outside the Nine Hells, it reforms there with all its hit points."
+        }
+    ]
+}

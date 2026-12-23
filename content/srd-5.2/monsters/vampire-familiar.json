@@ -1,0 +1,64 @@
+{
+    "id": "vampire-familiar",
+    "display_name": "Vampire Familiar",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "3",
+    "armor_class": 15,
+    "initiative_bonus": 5,
+    "hit_points": { "average": 65, "dice": "10d8+20" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 17,
+        "dexterity": 16,
+        "constitution": 15,
+        "intelligence": 10,
+        "wisdom": 10,
+        "charisma": 14
+    },
+    "saving_throw_proficiencies": ["dexterity", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": true },
+        { "skill": "persuasion", "is_expert": false },
+        { "skill": "stealth", "is_expert": true }
+    ],
+    "damage_affinities": { "resistances": ["necrotic"] },
+    "condition_immunities": ["charmed"],
+    "bonus_action_options": ["dash", "disengage"],
+    "attacks": [
+        {
+            "name": "Umbral Dagger",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d4+3", "damage_type": "piercing" } },
+                { "damage": { "dice": "3d4", "damage_type": "necrotic" } },
+                { "apply_condition": { "condition": "poisoned", "duration": "until_removed" } },
+                { "apply_condition": { "condition": "paralyzed", "duration": "until_removed" } }
+            ]
+        },
+        {
+            "name": "Umbral Dagger (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 20, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d4+3", "damage_type": "piercing" } },
+                { "damage": { "dice": "3d4", "damage_type": "necrotic" } },
+                { "apply_condition": { "condition": "poisoned", "duration": "until_removed" } },
+                { "apply_condition": { "condition": "paralyzed", "duration": "until_removed" } }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Umbral Dagger", "Umbral Dagger (thrown)"], "count": 2 }],
+    "manual_features": [
+        {
+            "display_name": "Umbral Dagger",
+            "summary": "A creature its poison drops to 0 hit points is stable, but poisoned and paralyzed for 1 hour. A creature this drops to 0 hit points is stable, but poisoned and paralyzed for 1 hour."
+        },
+        {
+            "display_name": "Vampiric Connection",
+            "summary": "Its vampire master can speak to it by telepathy and use its senses on the same plane."
+        }
+    ]
+}

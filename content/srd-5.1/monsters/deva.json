@@ -1,0 +1,72 @@
+{
+    "id": "deva",
+    "display_name": "Deva",
+    "size": "medium",
+    "creature_type": "celestial",
+    "challenge_rating": "10",
+    "armor_class": 17,
+    "hit_points": { "average": 136, "dice": "16d8+64" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 90 }],
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 18,
+        "constitution": 18,
+        "intelligence": 17,
+        "wisdom": 20,
+        "charisma": 20
+    },
+    "saving_throw_proficiencies": ["wisdom", "charisma"],
+    "skill_proficiencies": [
+        { "skill": "insight", "is_expert": false },
+        { "skill": "perception", "is_expert": false }
+    ],
+    "damage_affinities": {
+        "resistances": ["radiant"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"]
+    },
+    "condition_immunities": ["charmed", "frightened"],
+    "is_immune_to_exhaustion": true,
+    "traits": ["magic_weapons", "magic_resistance"],
+    "resources": [{ "name": "Healing Touch", "maximum": 3 }],
+    "attacks": [
+        {
+            "name": "Mace",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+4", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "4d8", "damage_type": "radiant" } }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Mace"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Healing Touch",
+            "range_in_feet": 5,
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "effects": [
+                { "heal": { "dice": "4d8+2" } },
+                { "end_condition": { "condition": "poisoned" } },
+                { "end_condition": { "condition": "blinded" } }
+            ],
+            "manual_effect": "It also ends diseases and curses.",
+            "resource_cost": { "resource": "Healing Touch", "amount": 1 }
+        },
+        {
+            "name": "Change Shape",
+            "targeting": "self",
+            "manual_effect": "It turns into a humanoid or beast of its challenge rating or lower, or back, keeping its hit points and mental scores."
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 10,
+        "innate_castings": [
+            { "spell_id": "detect-evil-and-good" },
+            { "spell_id": "commune", "daily_uses": 1 },
+            { "spell_id": "raise-dead", "daily_uses": 1 }
+        ]
+    }
+}

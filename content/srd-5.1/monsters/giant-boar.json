@@ -1,0 +1,59 @@
+{
+    "id": "giant-boar",
+    "display_name": "Giant Boar",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "2",
+    "armor_class": 12,
+    "hit_points": { "average": 42, "dice": "5d10+15" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 17,
+        "dexterity": 10,
+        "constitution": 16,
+        "intelligence": 2,
+        "wisdom": 7,
+        "charisma": 5
+    },
+    "attacks": [
+        {
+            "name": "Tusk",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+3", "damage_type": "slashing" } },
+                {
+                    "only_if": {
+                        "requirement": { "attacker_moved_straight": { "distance_in_feet": 20 } },
+                        "effects": [
+                            { "damage": { "dice": "2d6", "damage_type": "slashing" } },
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "strength",
+                                        "difficulty_class": 13
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "apply_condition": {
+                                                "condition": "prone",
+                                                "duration": "until_removed"
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Relentless",
+            "summary": "Once per rest, 10 damage or less that would drop it to 0 hit points leaves it at 1."
+        }
+    ]
+}

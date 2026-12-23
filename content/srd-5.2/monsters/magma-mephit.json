@@ -1,0 +1,70 @@
+{
+    "id": "magma-mephit",
+    "display_name": "Magma Mephit",
+    "size": "small",
+    "creature_type": "elemental",
+    "challenge_rating": "1/2",
+    "armor_class": 11,
+    "hit_points": { "average": 18, "dice": "4d6+4" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 8,
+        "dexterity": 12,
+        "constitution": 12,
+        "intelligence": 7,
+        "wisdom": 10,
+        "charisma": 10
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": false }],
+    "damage_affinities": { "vulnerabilities": ["cold"], "immunities": ["fire", "poison"] },
+    "condition_immunities": ["poisoned"],
+    "is_immune_to_exhaustion": true,
+    "traits": [
+        {
+            "death_burst": {
+                "name": "Death Burst",
+                "radius_in_feet": 5,
+                "effects": [
+                    {
+                        "require_saving_throw": {
+                            "saving_throw": { "ability": "dexterity", "difficulty_class": 11 },
+                            "failure_effects": [
+                                { "damage": { "dice": "2d6", "damage_type": "fire" } }
+                            ],
+                            "is_damage_halved_on_success": true
+                        }
+                    }
+                ]
+            }
+        }
+    ],
+    "attacks": [
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "1d4+1", "damage_type": "slashing" } },
+                { "damage": { "dice": "1d6", "damage_type": "fire" } }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Fire Breath",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 15 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 11 },
+                        "failure_effects": [{ "damage": { "dice": "2d6", "damage_type": "fire" } }],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 6 }
+        }
+    ]
+}

@@ -1,0 +1,70 @@
+{
+    "id": "night-hag",
+    "display_name": "Night Hag",
+    "size": "medium",
+    "creature_type": "fiend",
+    "challenge_rating": "5",
+    "armor_class": 17,
+    "initiative_bonus": 5,
+    "hit_points": { "average": 112, "dice": "15d8+45" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 15,
+        "constitution": 16,
+        "intelligence": 16,
+        "wisdom": 14,
+        "charisma": 16
+    },
+    "skill_proficiencies": [
+        { "skill": "deception", "is_expert": false },
+        { "skill": "insight", "is_expert": false },
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": { "resistances": ["cold", "fire"] },
+    "condition_immunities": ["charmed"],
+    "traits": ["magic_resistance"],
+    "attacks": [
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d8+4", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Claw"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Shape-Shift",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It changes into one of its other forms or back. Only its speed and size change."
+        }
+    ],
+    "spellcasting": {
+        "ability": "intelligence",
+        "caster_level": 5,
+        "innate_castings": [
+            { "spell_id": "augury" },
+            { "spell_id": "find-familiar" },
+            { "spell_id": "identify" },
+            { "spell_id": "locate-object" },
+            { "spell_id": "scrying" },
+            { "spell_id": "unseen-servant" },
+            { "spell_id": "dream" },
+            { "spell_id": "detect-magic" },
+            { "spell_id": "etherealness" },
+            { "spell_id": "magic-missile", "casting_level": 4 },
+            { "spell_id": "phantasmal-killer", "daily_uses": 2 },
+            { "spell_id": "plane-shift", "daily_uses": 2 }
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Soul Bag",
+            "summary": "Its soul bag (AC 15, 20 hit points, resistant to all damage) powers Nightmare Haunting."
+        },
+        { "display_name": "Spells", "summary": "Plane Shift only on itself." }
+    ]
+}

@@ -1,0 +1,49 @@
+{
+    "id": "flesh-golem",
+    "display_name": "Flesh Golem",
+    "size": "medium",
+    "creature_type": "construct",
+    "challenge_rating": "5",
+    "armor_class": 9,
+    "hit_points": { "average": 127, "dice": "15d8+60" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 19,
+        "dexterity": 9,
+        "constitution": 18,
+        "intelligence": 6,
+        "wisdom": 10,
+        "charisma": 5
+    },
+    "damage_affinities": { "immunities": ["lightning", "poison"] },
+    "condition_immunities": ["charmed", "frightened", "paralyzed", "petrified", "poisoned"],
+    "is_immune_to_exhaustion": true,
+    "traits": ["magic_resistance"],
+    "attacks": [
+        {
+            "name": "Slam",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d8+4", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "1d8", "damage_type": "lightning" } }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Slam"], "count": 2 }],
+    "manual_features": [
+        {
+            "display_name": "Aversion to Fire",
+            "summary": "After taking fire damage it has disadvantage on attack rolls and ability checks until the end of its next turn."
+        },
+        {
+            "display_name": "Berserk",
+            "summary": "At half its hit points or fewer, roll a d6 at the start of its turns: on a 6 it goes berserk and attacks whoever is nearest until it is destroyed, healed or calmed."
+        },
+        { "display_name": "Immutable Form", "summary": "Magic cannot change its shape." },
+        {
+            "display_name": "Lightning Absorption",
+            "summary": "Lightning heals it by the damage it would have dealt."
+        }
+    ]
+}

@@ -1,0 +1,60 @@
+{
+    "id": "phase-spider",
+    "display_name": "Phase Spider",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "3",
+    "armor_class": 13,
+    "hit_points": { "average": 32, "dice": "5d10+5" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 15,
+        "dexterity": 15,
+        "constitution": 12,
+        "intelligence": 6,
+        "wisdom": 10,
+        "charisma": 6
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": true }],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d10+2", "damage_type": "piercing" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 11 },
+                        "failure_effects": [
+                            { "damage": { "dice": "4d8", "damage_type": "poison" } },
+                            {
+                                "apply_condition": {
+                                    "condition": "paralyzed",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Bite",
+            "summary": "A creature its poison drops to 0 hit points is stable, but poisoned and paralyzed for 1 hour."
+        },
+        {
+            "display_name": "Ethereal Jaunt",
+            "summary": "As a bonus action it steps into the Ethereal Plane or back."
+        },
+        {
+            "display_name": "Spider Climb",
+            "summary": "It climbs difficult surfaces, ceilings included, without a check."
+        },
+        { "display_name": "Web Walker", "summary": "Webs do not slow it." }
+    ]
+}

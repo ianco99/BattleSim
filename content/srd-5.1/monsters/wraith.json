@@ -1,0 +1,70 @@
+{
+    "id": "wraith",
+    "display_name": "Wraith",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "5",
+    "armor_class": 13,
+    "hit_points": { "average": 67, "dice": "9d8+27" },
+    "speed_in_feet": 0,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 60 }],
+    "ability_scores": {
+        "strength": 6,
+        "dexterity": 16,
+        "constitution": 16,
+        "intelligence": 12,
+        "wisdom": 14,
+        "charisma": 15
+    },
+    "damage_affinities": {
+        "resistances": ["acid", "cold", "fire", "lightning", "thunder"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["necrotic", "poison"]
+    },
+    "condition_immunities": [
+        "charmed",
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "poisoned",
+        "prone",
+        "restrained"
+    ],
+    "is_immune_to_exhaustion": true,
+    "attacks": [
+        {
+            "name": "Life Drain",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "4d8+3", "damage_type": "necrotic" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 14 },
+                        "failure_effects": [{ "reduce_maximum_hit_points_by_damage": {} }],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Create Specter",
+            "targeting": "self",
+            "manual_effect": "A humanoid within 10 ft that died violently in the last minute rises as a specter under its control (seven at most). Add it as a combatant."
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Silver", "summary": "Silvered weapons count as magical against it." },
+        {
+            "display_name": "Incorporeal Movement",
+            "summary": "It passes through creatures and objects as difficult terrain, and takes 1d10 force damage if it ends its turn inside an object."
+        },
+        {
+            "display_name": "Sunlight Sensitivity",
+            "summary": "In sunlight it has disadvantage on attack rolls and on Perception checks that use sight."
+        }
+    ]
+}

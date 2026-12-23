@@ -1,0 +1,47 @@
+{
+    "id": "troll",
+    "display_name": "Troll",
+    "size": "large",
+    "creature_type": "giant",
+    "challenge_rating": "5",
+    "armor_class": 15,
+    "hit_points": { "average": 94, "dice": "9d10+45" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 13,
+        "constitution": 20,
+        "intelligence": 7,
+        "wisdom": 9,
+        "charisma": 7
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": true }],
+    "traits": [{ "regeneration": { "amount": 15, "stopped_by": ["acid", "fire"] } }],
+    "attacks": [
+        {
+            "name": "Rend",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+4", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Rend"], "count": 3 }],
+    "special_actions": [
+        {
+            "name": "Charge",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It moves up to half its speed straight at an enemy it can see."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Loathsome Limbs",
+            "summary": "If it ends a turn bloodied after taking 15 or more slashing damage in it, a limb falls off and fights on its own; it takes 1 exhaustion level for each missing limb until they regrow."
+        },
+        {
+            "display_name": "Regeneration",
+            "summary": "At 0 hit points it only dies if it starts its turn without regenerating."
+        }
+    ]
+}

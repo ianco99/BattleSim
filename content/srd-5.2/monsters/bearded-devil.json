@@ -1,0 +1,93 @@
+{
+    "id": "bearded-devil",
+    "display_name": "Bearded Devil",
+    "size": "medium",
+    "creature_type": "fiend",
+    "challenge_rating": "3",
+    "armor_class": 13,
+    "hit_points": { "average": 58, "dice": "9d8+18" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 15,
+        "constitution": 15,
+        "intelligence": 9,
+        "wisdom": 11,
+        "charisma": 14
+    },
+    "saving_throw_proficiencies": ["strength", "constitution", "charisma"],
+    "damage_affinities": { "resistances": ["cold"], "immunities": ["fire", "poison"] },
+    "condition_immunities": ["frightened", "poisoned"],
+    "traits": ["magic_resistance"],
+    "attacks": [
+        {
+            "name": "Beard",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d8+3", "damage_type": "piercing" } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Beard",
+                            "duration": { "rounds": { "count": 1 } },
+                            "effects": [
+                                { "impose_condition": { "condition": "poisoned" } },
+                                "no_healing"
+                            ]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Infernal Glaive",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d10+3", "damage_type": "slashing" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 12 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Infernal Glaive",
+                                        "duration": { "rounds": { "count": 10 } },
+                                        "effects": [
+                                            {
+                                                "each_turn": {
+                                                    "moment": "start",
+                                                    "effects": [
+                                                        {
+                                                            "damage": {
+                                                                "dice": "1d10",
+                                                                "damage_type": "necrotic"
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Beard"], "count": 1 },
+        { "option_names": ["Infernal Glaive"], "count": 1 }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Infernal Glaive",
+            "summary": "The wound bleeds at the start of each of the target's turns, and each new hit makes it worse. Magical healing or a DC 12 Medicine check as an action closes it. The bleeding counts as necrotic damage here."
+        }
+    ]
+}

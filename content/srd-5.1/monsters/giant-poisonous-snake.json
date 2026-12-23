@@ -1,0 +1,40 @@
+{
+    "id": "giant-poisonous-snake",
+    "display_name": "Giant Poisonous Snake",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "armor_class": 14,
+    "hit_points": { "average": 11, "dice": "2d8+2" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 10,
+        "dexterity": 18,
+        "constitution": 13,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 3
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "1d4+4", "damage_type": "piercing" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 11 },
+                        "failure_effects": [
+                            { "damage": { "dice": "3d6", "damage_type": "poison" } }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ]
+        }
+    ]
+}

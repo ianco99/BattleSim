@@ -31,8 +31,8 @@
         }
     ],
     "multiattack": [
-        { "attack_names": ["Bite"], "count": 1 },
-        { "attack_names": ["Claws"], "count": 1 }
+        { "option_names": ["Bite"], "count": 1 },
+        { "option_names": ["Claws"], "count": 1 }
     ],
     "manual_features": [
         {

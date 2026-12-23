@@ -1,0 +1,82 @@
+{
+    "id": "marilith",
+    "display_name": "Marilith",
+    "size": "large",
+    "creature_type": "fiend",
+    "challenge_rating": "16",
+    "armor_class": 18,
+    "hit_points": { "average": 189, "dice": "18d10+90" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 20,
+        "constitution": 20,
+        "intelligence": 18,
+        "wisdom": 16,
+        "charisma": 20
+    },
+    "saving_throw_proficiencies": ["strength", "constitution", "wisdom", "charisma"],
+    "damage_affinities": {
+        "resistances": ["cold", "fire", "lightning"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["poison"]
+    },
+    "condition_immunities": ["poisoned"],
+    "traits": ["magic_resistance", "magic_weapons", { "parry": { "armor_class_bonus": 5 } }],
+    "attacks": [
+        {
+            "name": "Longsword",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d8+4", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Tail",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d10+4", "damage_type": "bludgeoning" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "medium" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "grappled",
+                                    "duration": { "until_escaped": { "difficulty_class": 19 } }
+                                }
+                            },
+                            {
+                                "apply_condition": {
+                                    "condition": "restrained",
+                                    "duration": "until_grapple_ends"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Longsword"], "count": 6 },
+        { "option_names": ["Tail"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Teleport",
+            "targeting": "self",
+            "manual_effect": "It teleports up to 120 ft to a free space it can see."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Tail",
+            "summary": "While it holds a creature, it cannot use this against another (one creature for each limb). It hits the creature it is holding automatically."
+        },
+        {
+            "display_name": "Reactive",
+            "summary": "It gets one reaction on every turn, not just one per round."
+        }
+    ]
+}

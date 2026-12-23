@@ -1,0 +1,53 @@
+{
+    "id": "gargoyle",
+    "display_name": "Gargoyle",
+    "size": "medium",
+    "creature_type": "elemental",
+    "challenge_rating": "2",
+    "armor_class": 15,
+    "hit_points": { "average": 52, "dice": "7d8+21" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 60 }],
+    "ability_scores": {
+        "strength": 15,
+        "dexterity": 11,
+        "constitution": 16,
+        "intelligence": 6,
+        "wisdom": 11,
+        "charisma": 7
+    },
+    "damage_affinities": {
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["poison"]
+    },
+    "condition_immunities": ["petrified", "poisoned"],
+    "is_immune_to_exhaustion": true,
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+2", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Claws",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+2", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bite"], "count": 1 },
+        { "option_names": ["Claws"], "count": 1 }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Adamantine",
+            "summary": "Adamantine weapons count as magical against it."
+        },
+        {
+            "display_name": "False Appearance",
+            "summary": "While it stays still it looks like an ordinary object or plant."
+        }
+    ]
+}

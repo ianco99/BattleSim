@@ -1,0 +1,171 @@
+{
+    "id": "tarrasque",
+    "display_name": "Tarrasque",
+    "size": "gargantuan",
+    "creature_type": "monstrosity",
+    "challenge_rating": "30",
+    "armor_class": 25,
+    "hit_points": { "average": 676, "dice": "33d20+330" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 30,
+        "dexterity": 11,
+        "constitution": 30,
+        "intelligence": 3,
+        "wisdom": 11,
+        "charisma": 11
+    },
+    "saving_throw_proficiencies": ["intelligence", "wisdom", "charisma"],
+    "damage_affinities": {
+        "immunities": ["fire", "poison"],
+        "immunities_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"]
+    },
+    "condition_immunities": ["charmed", "frightened", "paralyzed", "poisoned"],
+    "traits": ["legendary_resistance", "magic_resistance"],
+    "resources": [
+        { "name": "Legendary Resistance", "maximum": 3 },
+        { "name": "Legendary Actions", "maximum": 3, "is_regained_each_turn": true }
+    ],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "4d12+10", "damage_type": "piercing" } },
+                {
+                    "apply_condition": {
+                        "condition": "grappled",
+                        "duration": { "until_escaped": { "difficulty_class": 20 } }
+                    }
+                },
+                {
+                    "apply_condition": {
+                        "condition": "restrained",
+                        "duration": "until_grapple_ends"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 15 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "4d8+10", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Horns",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "4d10+10", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Tail",
+            "range": { "melee": { "reach_in_feet": 20 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "4d6+10", "damage_type": "bludgeoning" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "strength", "difficulty_class": 20 },
+                        "failure_effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "prone",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Frightful Presence"], "count": 1 },
+        { "option_names": ["Bite", "Swallow"], "count": 1 },
+        { "option_names": ["Claw"], "count": 2 },
+        { "option_names": ["Horns"], "count": 1 },
+        { "option_names": ["Tail"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Frightful Presence",
+            "targeting": {
+                "area": {
+                    "shape": { "emanation": { "radius_in_feet": 120 } },
+                    "is_sparing_allies": true
+                }
+            },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "wisdom", "difficulty_class": 17 },
+                        "failure_effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "frightened",
+                                    "duration": {
+                                        "until_saved": {
+                                            "saving_throw": {
+                                                "ability": "wisdom",
+                                                "difficulty_class": 17
+                                            },
+                                            "maximum_turns": 10
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "A creature that saves is immune to it for 24 hours."
+        },
+        {
+            "name": "Swallow",
+            "range_in_feet": 10,
+            "effects": [{ "make_attack": { "attack_name": "Bite" } }],
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "manual_effect": "A swallowed creature is blinded and restrained, has total cover, and keeps taking acid damage at the start of each turn. If 60 or more damage in one turn comes from inside, a failed DC 20 Constitution save makes it spit everyone out."
+        },
+        {
+            "name": "Attack",
+            "cost": "legendary",
+            "range_in_feet": 15,
+            "effects": [{ "make_attack": { "attack_name": "Claw" } }],
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "manual_effect": "It can use its tail instead.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Move",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It moves up to half its speed.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Chomp",
+            "cost": "legendary",
+            "range_in_feet": 10,
+            "effects": [{ "make_attack": { "attack_name": "Bite" } }],
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "manual_effect": "It bites, or uses Swallow.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 2 }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Bite",
+            "summary": "While it holds a creature, it cannot use this against another (one creature for each limb)."
+        },
+        {
+            "display_name": "Reflective Carapace",
+            "summary": "When a line spell, Magic Missile or a ranged spell attack targets it, roll a d6: on 1-5 nothing happens to it, on a 6 it bounces back at the caster."
+        },
+        { "display_name": "Siege Monster", "summary": "Double damage to objects and structures." }
+    ]
+}

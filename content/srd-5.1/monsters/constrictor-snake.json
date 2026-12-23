@@ -1,0 +1,53 @@
+{
+    "id": "constrictor-snake",
+    "display_name": "Constrictor Snake",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "armor_class": 12,
+    "hit_points": { "average": 13, "dice": "2d10+2" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 15,
+        "dexterity": 14,
+        "constitution": 12,
+        "intelligence": 1,
+        "wisdom": 10,
+        "charisma": 3
+    },
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+2", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Constrict",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d8+2", "damage_type": "bludgeoning" } },
+                {
+                    "apply_condition": {
+                        "condition": "grappled",
+                        "duration": { "until_escaped": { "difficulty_class": 14 } }
+                    }
+                },
+                {
+                    "apply_condition": {
+                        "condition": "restrained",
+                        "duration": "until_grapple_ends"
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Constrict",
+            "summary": "While it holds a creature, it cannot use this against another (one creature for each limb)."
+        }
+    ]
+}

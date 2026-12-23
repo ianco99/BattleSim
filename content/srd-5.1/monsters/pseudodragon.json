@@ -1,0 +1,88 @@
+{
+    "id": "pseudodragon",
+    "display_name": "Pseudodragon",
+    "size": "tiny",
+    "creature_type": "dragon",
+    "challenge_rating": "1/4",
+    "armor_class": 13,
+    "hit_points": { "average": 7, "dice": "2d4+2" },
+    "speed_in_feet": 15,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 60 }],
+    "ability_scores": {
+        "strength": 6,
+        "dexterity": 15,
+        "constitution": 13,
+        "intelligence": 10,
+        "wisdom": 12,
+        "charisma": 10
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "traits": ["magic_resistance"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d4+2", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Sting",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "1d4+2", "damage_type": "piercing" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 11 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Sting",
+                                        "duration": { "rounds": { "count": 100 } },
+                                        "effects": [
+                                            { "impose_condition": { "condition": "poisoned" } }
+                                        ],
+                                        "end_triggers": ["target_is_damaged"]
+                                    }
+                                }
+                            },
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Sting",
+                                        "duration": { "rounds": { "count": 100 } },
+                                        "effects": [
+                                            { "impose_condition": { "condition": "unconscious" } }
+                                        ],
+                                        "end_triggers": ["target_is_damaged"]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Sting",
+            "summary": "A target that fails its save by 5 or more also falls unconscious until it is hurt or shaken awake."
+        },
+        {
+            "display_name": "Keen Senses",
+            "summary": "Advantage on Perception checks that use sight, hearing or smell."
+        },
+        {
+            "display_name": "Limited Telepathy",
+            "summary": "It can send simple thoughts to creatures within 120 ft that know a language."
+        }
+    ]
+}

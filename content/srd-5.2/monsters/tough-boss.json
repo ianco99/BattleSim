@@ -1,0 +1,43 @@
+{
+    "id": "tough-boss",
+    "display_name": "Tough Boss",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "4",
+    "armor_class": 16,
+    "hit_points": { "average": 82, "dice": "11d8+33" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 17,
+        "dexterity": 14,
+        "constitution": 16,
+        "intelligence": 11,
+        "wisdom": 10,
+        "charisma": 11
+    },
+    "saving_throw_proficiencies": ["strength", "constitution", "charisma"],
+    "traits": ["pack_tactics"],
+    "attacks": [
+        {
+            "name": "Warhammer",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d8+3", "damage_type": "bludgeoning" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "large" } },
+                        "effects": [{ "push": { "distance_in_feet": 10 } }]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Heavy Crossbow",
+            "range": { "ranged": { "normal_range_in_feet": 100, "long_range_in_feet": 400 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d10+2", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Warhammer", "Heavy Crossbow"], "count": 2 }]
+}

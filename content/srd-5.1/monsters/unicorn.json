@@ -1,0 +1,124 @@
+{
+    "id": "unicorn",
+    "display_name": "Unicorn",
+    "size": "large",
+    "creature_type": "celestial",
+    "challenge_rating": "5",
+    "armor_class": 12,
+    "hit_points": { "average": 67, "dice": "9d10+18" },
+    "speed_in_feet": 50,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 14,
+        "constitution": 15,
+        "intelligence": 11,
+        "wisdom": 17,
+        "charisma": 16
+    },
+    "damage_affinities": { "immunities": ["poison"] },
+    "condition_immunities": ["charmed", "paralyzed", "poisoned"],
+    "traits": ["magic_resistance", "magic_weapons"],
+    "resources": [
+        { "name": "Healing Touch", "maximum": 3 },
+        { "name": "Teleport", "maximum": 1 },
+        { "name": "Legendary Actions", "maximum": 3, "is_regained_each_turn": true }
+    ],
+    "attacks": [
+        {
+            "name": "Hooves",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+4", "damage_type": "bludgeoning" } }]
+        },
+        {
+            "name": "Horn",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d8+4", "damage_type": "piercing" } },
+                {
+                    "only_if": {
+                        "requirement": { "attacker_moved_straight": { "distance_in_feet": 20 } },
+                        "effects": [
+                            { "damage": { "dice": "2d8", "damage_type": "piercing" } },
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "strength",
+                                        "difficulty_class": 15
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "apply_condition": {
+                                                "condition": "prone",
+                                                "duration": "until_removed"
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Hooves"], "count": 1 },
+        { "option_names": ["Horn"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Healing Touch",
+            "range_in_feet": 5,
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "effects": [
+                { "heal": { "dice": "2d8+2" } },
+                { "end_condition": { "condition": "poisoned" } }
+            ],
+            "manual_effect": "It also ends diseases.",
+            "resource_cost": { "resource": "Healing Touch", "amount": 1 }
+        },
+        {
+            "name": "Teleport",
+            "targeting": "self",
+            "manual_effect": "It teleports itself and up to three willing creatures within 5 ft to a place it knows within 1 mile.",
+            "resource_cost": { "resource": "Teleport", "amount": 1 }
+        },
+        {
+            "name": "Hooves",
+            "cost": "legendary",
+            "range_in_feet": 5,
+            "effects": [{ "make_attack": { "attack_name": "Hooves" } }],
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Shimmering Shield",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It or a creature within 60 ft gets +2 AC until the end of its next turn.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 2 }
+        },
+        {
+            "name": "Heal Self",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It heals 2d8+2 hit points.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 3 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 5,
+        "innate_castings": [
+            { "spell_id": "detect-evil-and-good" },
+            { "spell_id": "druidcraft" },
+            { "spell_id": "pass-without-trace" },
+            { "spell_id": "calm-emotions", "daily_uses": 1 },
+            { "spell_id": "dispel-evil-and-good", "daily_uses": 1 },
+            { "spell_id": "entangle", "daily_uses": 1 }
+        ]
+    }
+}

@@ -1,0 +1,44 @@
+{
+    "id": "gnoll-warrior",
+    "display_name": "Gnoll Warrior",
+    "size": "medium",
+    "creature_type": "fiend",
+    "challenge_rating": "1/2",
+    "armor_class": 15,
+    "hit_points": { "average": 27, "dice": "6d8" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 14,
+        "dexterity": 12,
+        "constitution": 11,
+        "intelligence": 6,
+        "wisdom": 10,
+        "charisma": 7
+    },
+    "resources": [{ "name": "Rampage", "maximum": 1 }],
+    "attacks": [
+        {
+            "name": "Rend",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+2", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Bone Bow",
+            "range": { "ranged": { "normal_range_in_feet": 150, "long_range_in_feet": 600 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d10+1", "damage_type": "piercing" } }]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Rampage",
+            "cost": "bonus_action",
+            "range_in_feet": 5,
+            "effects": [{ "make_attack": { "attack_name": "Rend" } }],
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "manual_effect": "When it drops a creature with a melee attack on its turn, it can move half its speed and bite as a bonus action.",
+            "resource_cost": { "resource": "Rampage", "amount": 1 }
+        }
+    ]
+}

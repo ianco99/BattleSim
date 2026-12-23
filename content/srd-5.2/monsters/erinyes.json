@@ -1,0 +1,77 @@
+{
+    "id": "erinyes",
+    "display_name": "Erinyes",
+    "size": "medium",
+    "creature_type": "fiend",
+    "challenge_rating": "12",
+    "armor_class": 18,
+    "initiative_bonus": 7,
+    "hit_points": { "average": 178, "dice": "21d8+84" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 60 }],
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 16,
+        "constitution": 18,
+        "intelligence": 14,
+        "wisdom": 14,
+        "charisma": 18
+    },
+    "saving_throw_proficiencies": ["dexterity", "constitution", "charisma"],
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "persuasion", "is_expert": false }
+    ],
+    "damage_affinities": { "resistances": ["cold"], "immunities": ["fire", "poison"] },
+    "condition_immunities": ["poisoned"],
+    "traits": ["magic_resistance", { "parry": { "armor_class_bonus": 4 } }],
+    "attacks": [
+        {
+            "name": "Withering Sword",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d8+4", "damage_type": "slashing" } },
+                { "damage": { "dice": "2d10", "damage_type": "necrotic" } }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Withering Sword"], "count": 3 },
+        { "option_names": ["Entangling Rope"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Entangling Rope",
+            "range_in_feet": 120,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "strength", "difficulty_class": 16 },
+                        "failure_effects": [
+                            { "damage": { "dice": "4d6", "damage_type": "force" } },
+                            {
+                                "apply_condition": {
+                                    "condition": "restrained",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "It lasts until the rope is destroyed or used again, or until it lets go with a bonus action."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Diabolical Restoration",
+            "summary": "Killed outside the Nine Hells, it reforms there with all its hit points."
+        },
+        {
+            "display_name": "Magic Rope",
+            "summary": "It carries a magic rope (AC 20, 90 hit points) that its Entangling Rope needs."
+        }
+    ]
+}

@@ -1,0 +1,86 @@
+{
+    "id": "archmage",
+    "display_name": "Archmage",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "12",
+    "armor_class": 12,
+    "hit_points": { "average": 99, "dice": "18d8+18" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 10,
+        "dexterity": 14,
+        "constitution": 12,
+        "intelligence": 20,
+        "wisdom": 15,
+        "charisma": 16
+    },
+    "saving_throw_proficiencies": ["intelligence", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "arcana", "is_expert": true },
+        { "skill": "history", "is_expert": true }
+    ],
+    "damage_affinities": {
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"]
+    },
+    "traits": ["magic_resistance"],
+    "attacks": [
+        {
+            "name": "Dagger",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d4+2", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Dagger (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 20, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d4+2", "damage_type": "piercing" } }]
+        }
+    ],
+    "spellcasting": {
+        "ability": "intelligence",
+        "caster_level": 18,
+        "spell_slots": [4, 3, 3, 3, 3, 1, 1, 1, 1],
+        "innate_castings": [{ "spell_id": "disguise-self" }, { "spell_id": "invisibility" }],
+        "spell_ids": [
+            "fire-bolt",
+            "light",
+            "mage-hand",
+            "prestidigitation",
+            "shocking-grasp",
+            "detect-magic",
+            "identify",
+            "mage-armor",
+            "magic-missile",
+            "detect-thoughts",
+            "mirror-image",
+            "misty-step",
+            "counterspell",
+            "fly",
+            "lightning-bolt",
+            "banishment",
+            "fire-shield",
+            "stoneskin",
+            "cone-of-cold",
+            "scrying",
+            "wall-of-force",
+            "globe-of-invulnerability",
+            "teleport",
+            "mind-blank",
+            "time-stop"
+        ]
+    },
+    "manual_features": [
+        { "display_name": "Spell Resistance", "summary": "Halve the damage it takes from spells." },
+        {
+            "display_name": "Stoneskin",
+            "summary": "Its resistance to nonmagical attacks comes from a Stoneskin spell it cast before the fight."
+        },
+        {
+            "display_name": "Spells",
+            "summary": "It usually casts Mage Armor on itself before a fight. It usually casts Stoneskin on itself before a fight. It usually casts Mind Blank on itself before a fight."
+        }
+    ]
+}

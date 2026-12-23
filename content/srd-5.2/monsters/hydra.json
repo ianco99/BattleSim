@@ -1,0 +1,57 @@
+{
+    "id": "hydra",
+    "display_name": "Hydra",
+    "size": "huge",
+    "creature_type": "monstrosity",
+    "challenge_rating": "8",
+    "armor_class": 15,
+    "initiative_bonus": 4,
+    "hit_points": { "average": 184, "dice": "16d12+80" },
+    "speed_in_feet": 40,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 20,
+        "dexterity": 12,
+        "constitution": 20,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 7
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": true }],
+    "condition_immunities": [
+        "blinded",
+        "charmed",
+        "deafened",
+        "frightened",
+        "stunned",
+        "unconscious"
+    ],
+    "traits": [
+        { "saving_throw_advantage_against": { "condition": "blinded" } },
+        { "saving_throw_advantage_against": { "condition": "charmed" } },
+        { "saving_throw_advantage_against": { "condition": "deafened" } },
+        { "saving_throw_advantage_against": { "condition": "frightened" } },
+        { "saving_throw_advantage_against": { "condition": "stunned" } },
+        { "saving_throw_advantage_against": { "condition": "unconscious" } }
+    ],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d10+5", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Bite"], "count": 5 }],
+    "manual_features": [
+        { "display_name": "Hold Breath", "summary": "It can hold its breath for 1 hour." },
+        {
+            "display_name": "Multiple Heads",
+            "summary": "It starts with five heads. Each time it takes 25 or more damage in one turn, a head dies; with no heads left it dies. At the end of its turn two heads grow for each one lost since its last turn, unless it took fire damage, and it heals 10 hit points for each."
+        },
+        {
+            "display_name": "Reactive Heads",
+            "summary": "It has one extra reaction, only for opportunity attacks, for each head beyond the first."
+        }
+    ]
+}

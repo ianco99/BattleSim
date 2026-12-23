@@ -1,0 +1,83 @@
+{
+    "id": "wight",
+    "display_name": "Wight",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "3",
+    "armor_class": 14,
+    "is_wearing_armor": true,
+    "hit_points": { "average": 45, "dice": "6d8+18" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 15,
+        "dexterity": 14,
+        "constitution": 16,
+        "intelligence": 10,
+        "wisdom": 13,
+        "charisma": 15
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": {
+        "resistances": ["necrotic"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["poison"]
+    },
+    "condition_immunities": ["poisoned"],
+    "is_immune_to_exhaustion": true,
+    "attacks": [
+        {
+            "name": "Life Drain",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+2", "damage_type": "necrotic" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 13 },
+                        "failure_effects": [{ "reduce_maximum_hit_points_by_damage": {} }],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Longsword",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+2", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Longsword (two hands)",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d10+2", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Longbow",
+            "range": { "ranged": { "normal_range_in_feet": 150, "long_range_in_feet": 600 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+2", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Longsword", "Longsword (two hands)", "Longbow"], "count": 1 },
+        {
+            "option_names": ["Longsword", "Longsword (two hands)", "Longbow", "Life Drain"],
+            "count": 1
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Silver", "summary": "Silvered weapons count as magical against it." },
+        {
+            "display_name": "Life Drain",
+            "summary": "A humanoid it kills rises as a zombie under its control 24 hours later (twelve at most)."
+        },
+        {
+            "display_name": "Sunlight Sensitivity",
+            "summary": "In sunlight it has disadvantage on attack rolls and on Perception checks that use sight."
+        }
+    ]
+}

@@ -1,0 +1,64 @@
+{
+    "id": "tyrannosaurus-rex",
+    "display_name": "Tyrannosaurus Rex",
+    "size": "huge",
+    "creature_type": "beast",
+    "challenge_rating": "8",
+    "armor_class": 13,
+    "hit_points": { "average": 136, "dice": "13d12+52" },
+    "speed_in_feet": 50,
+    "ability_scores": {
+        "strength": 25,
+        "dexterity": 10,
+        "constitution": 19,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 9
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "4d12+7", "damage_type": "piercing" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "medium" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "grappled",
+                                    "duration": { "until_escaped": { "difficulty_class": 17 } }
+                                }
+                            },
+                            {
+                                "apply_condition": {
+                                    "condition": "restrained",
+                                    "duration": "until_grapple_ends"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Tail",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d8+7", "damage_type": "bludgeoning" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bite"], "count": 1 },
+        { "option_names": ["Tail"], "count": 1 }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Bite",
+            "summary": "While it holds a creature, it cannot use this against another (one creature for each limb)."
+        }
+    ]
+}

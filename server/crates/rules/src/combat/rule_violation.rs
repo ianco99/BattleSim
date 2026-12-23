@@ -223,6 +223,8 @@ pub enum RuleViolation {
         combatant_id: CombatantID,
         condition: Condition,
     },
+    #[error("Combatant {combatant_id} is not under that effect")]
+    NotUnderEffect { combatant_id: CombatantID },
     #[error("Combatant {combatant_id} cannot break free from being {condition} with a check")]
     NoEscapeCheck {
         combatant_id: CombatantID,

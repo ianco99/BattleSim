@@ -1,0 +1,46 @@
+{
+    "id": "giant-crab",
+    "display_name": "Giant Crab",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/8",
+    "armor_class": 15,
+    "hit_points": { "average": 13, "dice": "3d8" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 13,
+        "dexterity": 13,
+        "constitution": 11,
+        "intelligence": 1,
+        "wisdom": 9,
+        "charisma": 3
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": false }],
+    "attacks": [
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+1", "damage_type": "bludgeoning" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "medium" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "grappled",
+                                    "duration": { "until_escaped": { "difficulty_class": 11 } }
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Amphibious", "summary": "It breathes both air and water." }
+    ]
+}

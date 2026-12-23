@@ -1,0 +1,46 @@
+{
+    "id": "sahuagin-warrior",
+    "display_name": "Sahuagin Warrior",
+    "size": "medium",
+    "creature_type": "fiend",
+    "challenge_rating": "1/2",
+    "armor_class": 12,
+    "hit_points": { "average": 22, "dice": "4d8+4" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 13,
+        "dexterity": 11,
+        "constitution": 12,
+        "intelligence": 12,
+        "wisdom": 13,
+        "charisma": 9
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": true }],
+    "damage_affinities": { "resistances": ["acid", "cold"] },
+    "traits": ["blood_frenzy"],
+    "attacks": [
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+1", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Claw"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Aquatic Charge",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It swims up to its swim speed straight at an enemy."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Limited Amphibiousness",
+            "summary": "It breathes air and water but must be submerged every 4 hours."
+        },
+        { "display_name": "Shark Telepathy", "summary": "It commands sharks within 120 ft." }
+    ]
+}

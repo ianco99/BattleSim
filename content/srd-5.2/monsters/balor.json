@@ -1,0 +1,120 @@
+{
+    "id": "balor",
+    "display_name": "Balor",
+    "size": "huge",
+    "creature_type": "fiend",
+    "challenge_rating": "19",
+    "armor_class": 19,
+    "initiative_bonus": 14,
+    "hit_points": { "average": 287, "dice": "23d12+138" },
+    "speed_in_feet": 40,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 80 }],
+    "ability_scores": {
+        "strength": 26,
+        "dexterity": 15,
+        "constitution": 22,
+        "intelligence": 20,
+        "wisdom": 16,
+        "charisma": 22
+    },
+    "saving_throw_proficiencies": ["constitution", "wisdom"],
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "damage_affinities": { "resistances": ["cold", "lightning"], "immunities": ["fire", "poison"] },
+    "condition_immunities": ["charmed", "frightened", "poisoned"],
+    "traits": [
+        {
+            "death_burst": {
+                "name": "Death Throes",
+                "radius_in_feet": 30,
+                "effects": [
+                    {
+                        "require_saving_throw": {
+                            "saving_throw": { "ability": "dexterity", "difficulty_class": 20 },
+                            "failure_effects": [
+                                { "damage": { "dice": "9d6", "damage_type": "fire" } },
+                                { "damage": { "dice": "9d6", "damage_type": "force" } }
+                            ],
+                            "is_damage_halved_on_success": true
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "aura": {
+                "name": "Fire Aura",
+                "radius_in_feet": 5,
+                "is_on_own_turn": true,
+                "effects": [{ "damage": { "dice": "3d8", "damage_type": "fire" } }]
+            }
+        },
+        "legendary_resistance",
+        "magic_resistance"
+    ],
+    "resources": [{ "name": "Legendary Resistance", "maximum": 3 }],
+    "attacks": [
+        {
+            "name": "Flame Whip",
+            "range": { "melee": { "reach_in_feet": 30 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "3d6+8", "damage_type": "force" } },
+                { "damage": { "dice": "5d6", "damage_type": "fire" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "huge" } },
+                        "effects": [
+                            { "pull": { "distance_in_feet": 25 } },
+                            {
+                                "apply_condition": {
+                                    "condition": "prone",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Lightning Blade",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "3d8+8", "damage_type": "force" } },
+                { "damage": { "dice": "4d10", "damage_type": "lightning" } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Lightning Blade",
+                            "duration": { "rounds": { "count": 1 } },
+                            "effects": ["no_reactions"]
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Flame Whip"], "count": 1 },
+        { "option_names": ["Lightning Blade"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Teleport",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It teleports up to 60 ft to a free space it can see."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Death Throes",
+            "summary": "The blast also sets loose flammable objects on fire and destroys what it was wielding."
+        },
+        {
+            "display_name": "Fire Aura",
+            "summary": "It also sets loose flammable objects in the aura on fire."
+        }
+    ]
+}

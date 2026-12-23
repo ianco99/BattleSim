@@ -1,0 +1,61 @@
+{
+    "id": "homunculus",
+    "display_name": "Homunculus",
+    "size": "tiny",
+    "creature_type": "construct",
+    "challenge_rating": "0",
+    "armor_class": 13,
+    "hit_points": { "average": 5, "dice": "2d4" },
+    "speed_in_feet": 20,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 4,
+        "dexterity": 15,
+        "constitution": 11,
+        "intelligence": 10,
+        "wisdom": 10,
+        "charisma": 7
+    },
+    "damage_affinities": { "immunities": ["poison"] },
+    "condition_immunities": ["charmed", "poisoned"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "1", "damage_type": "piercing" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 10 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Bite",
+                                        "duration": { "rounds": { "count": 10 } },
+                                        "effects": [
+                                            { "impose_condition": { "condition": "poisoned" } }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Bite",
+            "summary": "A target that fails its save by 5 or more also falls unconscious until it is hurt or shaken awake."
+        },
+        {
+            "display_name": "Telepathic Bond",
+            "summary": "It shares its senses and thoughts with its master on the same plane."
+        }
+    ]
+}

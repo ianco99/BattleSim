@@ -1,0 +1,33 @@
+{
+    "id": "warrior-infantry",
+    "display_name": "Warrior Infantry",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "1/8",
+    "armor_class": 13,
+    "hit_points": { "average": 9, "dice": "2d8" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 13,
+        "dexterity": 11,
+        "constitution": 11,
+        "intelligence": 8,
+        "wisdom": 11,
+        "charisma": 8
+    },
+    "traits": ["pack_tactics"],
+    "attacks": [
+        {
+            "name": "Spear",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+1", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Spear (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 20, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+1", "damage_type": "piercing" } }]
+        }
+    ]
+}

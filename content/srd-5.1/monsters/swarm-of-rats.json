@@ -1,0 +1,61 @@
+{
+    "id": "swarm-of-rats",
+    "display_name": "Swarm of Rats",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "armor_class": 10,
+    "hit_points": { "average": 24, "dice": "7d8-7" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 9,
+        "dexterity": 11,
+        "constitution": 9,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 3
+    },
+    "damage_affinities": { "resistances": ["bludgeoning", "piercing", "slashing"] },
+    "condition_immunities": [
+        "charmed",
+        "frightened",
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "prone",
+        "restrained",
+        "stunned"
+    ],
+    "attacks": [
+        {
+            "name": "Bites",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                {
+                    "only_if": {
+                        "requirement": { "not": { "requirement": "source_is_bloodied" } },
+                        "effects": [{ "damage": { "dice": "2d6", "damage_type": "piercing" } }]
+                    }
+                },
+                {
+                    "only_if": {
+                        "requirement": "source_is_bloodied",
+                        "effects": [{ "damage": { "dice": "1d6", "damage_type": "piercing" } }]
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Keen Smell",
+            "summary": "Advantage on Perception checks that use smell."
+        },
+        {
+            "display_name": "Swarm",
+            "summary": "It shares spaces with other creatures, fits through tiny gaps, and cannot regain hit points or gain temporary ones."
+        }
+    ]
+}

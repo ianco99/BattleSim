@@ -1,0 +1,60 @@
+{
+    "id": "black-pudding",
+    "display_name": "Black Pudding",
+    "size": "large",
+    "creature_type": "ooze",
+    "challenge_rating": "4",
+    "armor_class": 7,
+    "hit_points": { "average": 68, "dice": "8d10+24" },
+    "speed_in_feet": 20,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 20 }],
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 5,
+        "constitution": 16,
+        "intelligence": 1,
+        "wisdom": 6,
+        "charisma": 1
+    },
+    "damage_affinities": { "immunities": ["acid", "cold", "lightning", "slashing"] },
+    "condition_immunities": ["charmed", "deafened", "frightened", "grappled", "prone", "restrained"],
+    "is_immune_to_exhaustion": true,
+    "traits": [
+        {
+            "punishing_touch": {
+                "name": "Corrosive Form",
+                "effects": [{ "damage": { "dice": "1d8", "damage_type": "acid" } }]
+            }
+        }
+    ],
+    "attacks": [
+        {
+            "name": "Dissolving Pseudopod",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "4d6+3", "damage_type": "acid" } }]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Dissolving Pseudopod",
+            "summary": "Nonmagical armor the target wears loses 1 AC, and is destroyed at AC 10."
+        },
+        {
+            "display_name": "Amorphous",
+            "summary": "It fits through a 1-inch gap without squeezing."
+        },
+        {
+            "display_name": "Corrosive Form",
+            "summary": "Nonmagical weapons that hit it lose 1 from their damage rolls each time and break at -5; it eats through 2 inches of nonmagical wood or metal per round."
+        },
+        {
+            "display_name": "Spider Climb",
+            "summary": "It climbs difficult surfaces, ceilings included, without a check."
+        },
+        {
+            "display_name": "Split",
+            "summary": "A Medium or larger one with 10 or more hit points that takes lightning or slashing damage splits in two, one size smaller, each with half the hit points."
+        }
+    ]
+}

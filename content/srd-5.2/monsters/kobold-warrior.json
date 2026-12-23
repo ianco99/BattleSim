@@ -1,0 +1,40 @@
+{
+    "id": "kobold-warrior",
+    "display_name": "Kobold Warrior",
+    "size": "small",
+    "creature_type": "dragon",
+    "challenge_rating": "1/8",
+    "armor_class": 14,
+    "hit_points": { "average": 7, "dice": "3d6-3" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 7,
+        "dexterity": 15,
+        "constitution": 9,
+        "intelligence": 8,
+        "wisdom": 7,
+        "charisma": 8
+    },
+    "traits": ["pack_tactics"],
+    "attacks": [
+        {
+            "name": "Dagger",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d4+2", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Dagger (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 20, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d4+2", "damage_type": "piercing" } }]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Sunlight Sensitivity",
+            "summary": "In sunlight it has disadvantage on attack rolls and on Perception checks that use sight."
+        }
+    ]
+}

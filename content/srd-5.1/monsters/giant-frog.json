@@ -1,0 +1,65 @@
+{
+    "id": "giant-frog",
+    "display_name": "Giant Frog",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "armor_class": 11,
+    "hit_points": { "average": 18, "dice": "4d8" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 12,
+        "dexterity": 13,
+        "constitution": 11,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 3
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+1", "damage_type": "piercing" } },
+                {
+                    "apply_condition": {
+                        "condition": "grappled",
+                        "duration": { "until_escaped": { "difficulty_class": 11 } }
+                    }
+                },
+                {
+                    "apply_condition": {
+                        "condition": "restrained",
+                        "duration": "until_grapple_ends"
+                    }
+                }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Swallow",
+            "range_in_feet": 5,
+            "effects": [{ "make_attack": { "attack_name": "Bite" } }],
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "manual_effect": "It bites a creature it is grappling; on a hit the creature is swallowed: blinded, restrained, under total cover, and taking 2d4 acid damage at the start of each of its turns."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Bite",
+            "summary": "While it holds a creature, it cannot use this against another (one creature for each limb)."
+        },
+        { "display_name": "Amphibious", "summary": "It breathes both air and water." },
+        {
+            "display_name": "Standing Leap",
+            "summary": "It jumps 20 ft far and 10 ft high without a run-up."
+        }
+    ]
+}

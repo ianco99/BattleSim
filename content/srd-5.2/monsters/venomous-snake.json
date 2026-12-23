@@ -1,0 +1,31 @@
+{
+    "id": "venomous-snake",
+    "display_name": "Venomous Snake",
+    "size": "tiny",
+    "creature_type": "beast",
+    "challenge_rating": "1/8",
+    "armor_class": 12,
+    "hit_points": { "average": 5, "dice": "2d4" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 2,
+        "dexterity": 15,
+        "constitution": 11,
+        "intelligence": 1,
+        "wisdom": 10,
+        "charisma": 3
+    },
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "1d4+2", "damage_type": "piercing" } },
+                { "damage": { "dice": "1d6", "damage_type": "poison" } }
+            ]
+        }
+    ]
+}

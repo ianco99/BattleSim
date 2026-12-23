@@ -1,0 +1,36 @@
+{
+    "id": "acolyte",
+    "display_name": "Acolyte",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "1/4",
+    "armor_class": 10,
+    "hit_points": { "average": 9, "dice": "2d8" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 10,
+        "dexterity": 10,
+        "constitution": 10,
+        "intelligence": 10,
+        "wisdom": 14,
+        "charisma": 11
+    },
+    "skill_proficiencies": [
+        { "skill": "medicine", "is_expert": false },
+        { "skill": "religion", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Club",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d4", "damage_type": "bludgeoning" } }]
+        }
+    ],
+    "spellcasting": {
+        "ability": "wisdom",
+        "caster_level": 1,
+        "spell_slots": [3],
+        "spell_ids": ["light", "sacred-flame", "thaumaturgy", "bless", "cure-wounds", "sanctuary"]
+    }
+}

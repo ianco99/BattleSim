@@ -1,0 +1,64 @@
+{
+    "id": "werebear-hybrid",
+    "display_name": "Werebear, Hybrid Form",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "5",
+    "armor_class": 15,
+    "initiative_bonus": 3,
+    "hit_points": { "average": 135, "dice": "18d8+54" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 19,
+        "dexterity": 10,
+        "constitution": 17,
+        "intelligence": 11,
+        "wisdom": 12,
+        "charisma": 12
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": true }],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d12+4", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Handaxe",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d6+4", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Handaxe (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 20, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d6+4", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Rend",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d8+4", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Handaxe", "Handaxe (thrown)", "Rend"], "count": 1 },
+        { "option_names": ["Handaxe", "Handaxe (thrown)", "Rend", "Bite"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Shape-Shift",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It changes into one of its other forms or back. Only its speed and size change."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Bite",
+            "summary": "A humanoid it hits must pass a DC 14 Constitution save or be cursed with lycanthropy."
+        }
+    ]
+}

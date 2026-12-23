@@ -1,0 +1,72 @@
+{
+    "id": "succubus",
+    "display_name": "Succubus",
+    "size": "medium",
+    "creature_type": "fiend",
+    "challenge_rating": "4",
+    "armor_class": 15,
+    "hit_points": { "average": 71, "dice": "13d8+13" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 60 }],
+    "ability_scores": {
+        "strength": 8,
+        "dexterity": 17,
+        "constitution": 13,
+        "intelligence": 15,
+        "wisdom": 12,
+        "charisma": 20
+    },
+    "skill_proficiencies": [
+        { "skill": "deception", "is_expert": true },
+        { "skill": "insight", "is_expert": true },
+        { "skill": "perception", "is_expert": true },
+        { "skill": "persuasion", "is_expert": true },
+        { "skill": "stealth", "is_expert": true }
+    ],
+    "damage_affinities": { "resistances": ["cold", "fire", "poison", "psychic"] },
+    "attacks": [
+        {
+            "name": "Fiendish Touch",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "charisma", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d10+5", "damage_type": "psychic" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Fiendish Touch"], "count": 1 },
+        { "option_names": ["Dominate Person", "Draining Kiss"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Draining Kiss",
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "range_in_feet": 5,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 15 },
+                        "failure_effects": [
+                            { "damage": { "dice": "3d8", "damage_type": "psychic" } },
+                            { "reduce_maximum_hit_points_by_damage": {} }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Shape-Shift",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It changes into one of its other forms or back. Only its speed and size change."
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 4,
+        "innate_castings": [{ "spell_id": "dominate-person", "casting_level": 8 }]
+    },
+    "manual_features": [
+        { "display_name": "Incubus Form", "summary": "After a long rest it can become an incubus." }
+    ]
+}

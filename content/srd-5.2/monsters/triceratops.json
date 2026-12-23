@@ -1,0 +1,52 @@
+{
+    "id": "triceratops",
+    "display_name": "Triceratops",
+    "size": "huge",
+    "creature_type": "beast",
+    "challenge_rating": "5",
+    "armor_class": 14,
+    "hit_points": { "average": 114, "dice": "12d12+36" },
+    "speed_in_feet": 50,
+    "ability_scores": {
+        "strength": 22,
+        "dexterity": 9,
+        "constitution": 17,
+        "intelligence": 2,
+        "wisdom": 11,
+        "charisma": 5
+    },
+    "attacks": [
+        {
+            "name": "Gore",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d12+6", "damage_type": "piercing" } },
+                {
+                    "only_if": {
+                        "requirement": { "attacker_moved_straight": { "distance_in_feet": 20 } },
+                        "effects": [
+                            {
+                                "only_if": {
+                                    "requirement": {
+                                        "target_is_no_larger_than": { "size": "huge" }
+                                    },
+                                    "effects": [
+                                        { "damage": { "dice": "2d8", "damage_type": "piercing" } },
+                                        {
+                                            "apply_condition": {
+                                                "condition": "prone",
+                                                "duration": "until_removed"
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Gore"], "count": 2 }]
+}

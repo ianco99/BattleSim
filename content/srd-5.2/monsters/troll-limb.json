@@ -1,0 +1,37 @@
+{
+    "id": "troll-limb",
+    "display_name": "Troll Limb",
+    "size": "small",
+    "creature_type": "giant",
+    "challenge_rating": "1/2",
+    "armor_class": 13,
+    "hit_points": { "average": 14, "dice": "4d6" },
+    "speed_in_feet": 20,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 12,
+        "constitution": 10,
+        "intelligence": 1,
+        "wisdom": 9,
+        "charisma": 1
+    },
+    "traits": [{ "regeneration": { "amount": 5, "stopped_by": ["acid", "fire"] } }],
+    "attacks": [
+        {
+            "name": "Rend",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d4+4", "damage_type": "slashing" } }]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Regeneration",
+            "summary": "At 0 hit points it only dies if it starts its turn without regenerating."
+        },
+        {
+            "display_name": "Troll Spawn",
+            "summary": "If the limb is not destroyed within 24 hours it may grow into a troll (12 on a d12)."
+        }
+    ]
+}

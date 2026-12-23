@@ -1,0 +1,84 @@
+{
+    "id": "mimic",
+    "display_name": "Mimic",
+    "size": "medium",
+    "creature_type": "monstrosity",
+    "challenge_rating": "2",
+    "armor_class": 12,
+    "initiative_bonus": 3,
+    "hit_points": { "average": 58, "dice": "9d8+18" },
+    "speed_in_feet": 20,
+    "ability_scores": {
+        "strength": 17,
+        "dexterity": 12,
+        "constitution": 15,
+        "intelligence": 5,
+        "wisdom": 13,
+        "charisma": 8
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": true }],
+    "damage_affinities": { "immunities": ["acid"] },
+    "condition_immunities": ["prone"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                {
+                    "only_if": {
+                        "requirement": { "not": { "requirement": "target_is_grappled_by_source" } },
+                        "effects": [{ "damage": { "dice": "1d8+3", "damage_type": "piercing" } }]
+                    }
+                },
+                {
+                    "only_if": {
+                        "requirement": "target_is_grappled_by_source",
+                        "effects": [{ "damage": { "dice": "2d8+3", "damage_type": "piercing" } }]
+                    }
+                },
+                { "damage": { "dice": "1d8", "damage_type": "acid" } }
+            ]
+        },
+        {
+            "name": "Pseudopod",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d8+3", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "1d8", "damage_type": "acid" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "large" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "grappled",
+                                    "duration": { "until_escaped": { "difficulty_class": 13 } }
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Shape-Shift",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It changes into one of its other forms or back. Only its speed and size change."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Pseudopod",
+            "summary": "Checks to escape its grapple have disadvantage."
+        },
+        {
+            "display_name": "Adhesive",
+            "summary": "Whatever touches it sticks: a Huge or smaller creature is grappled (escape DC 13) and has disadvantage on checks to get free."
+        }
+    ]
+}

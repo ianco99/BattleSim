@@ -3,7 +3,7 @@ use crate::combatants::{Combatant, CombatantID, LifeState, SavingThrowThreat};
 use crate::conditions::{
     ActiveCondition, Condition, ConditionDuration, ConditionEnding, Exhaustion,
 };
-use crate::effects::EffectSource;
+use crate::effects::{EffectEndTrigger, EffectSource};
 use crate::rulesets::Ruleset;
 
 impl Battle {
@@ -92,6 +92,11 @@ impl Battle {
         });
         if let Condition::Grappled { grappler_id } = condition {
             self.end_conditions_held_by_the_grapple_of(combatant_id, grappler_id);
+            self.end_effects_of_source_when(
+                combatant_id,
+                grappler_id,
+                EffectEndTrigger::GrappleBySourceEnds,
+            );
         }
     }
 

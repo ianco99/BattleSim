@@ -1,0 +1,59 @@
+{
+    "id": "darkmantle",
+    "display_name": "Darkmantle",
+    "size": "small",
+    "creature_type": "aberration",
+    "challenge_rating": "1/2",
+    "armor_class": 11,
+    "initiative_bonus": 3,
+    "hit_points": { "average": 22, "dice": "5d6+5" },
+    "speed_in_feet": 10,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 12,
+        "constitution": 13,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 5
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": false }],
+    "resources": [{ "name": "Darkness Aura", "maximum": 1 }],
+    "attacks": [
+        {
+            "name": "Crush",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+3", "damage_type": "bludgeoning" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "medium" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "blinded",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Darkness Aura",
+            "targeting": "self",
+            "manual_effect": "Magical darkness fills 15 ft around it for up to 10 minutes while it concentrates; darkvision does not help.",
+            "resource_cost": { "resource": "Darkness Aura", "amount": 1 }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Crush",
+            "summary": "It attaches to the target and moves with it. While attached it only attacks that creature. Detaching it takes an action and a Strength check, or its own movement."
+        }
+    ]
+}

@@ -39,7 +39,7 @@ export function CombatantPanel(): ReactElement {
             )}
             {combatant.active_effects.length > 0 && (
                 <p>
-                    <span className="hint">Under</span> {combatant.active_effects.join(", ")}
+                    <span className="hint">Under</span> {TableModel.describeEffects(combatant.active_effects)}
                 </p>
             )}
             {isOwnPlayerCombatant && (

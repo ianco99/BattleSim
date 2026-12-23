@@ -1,0 +1,59 @@
+{
+    "id": "cult-fanatic",
+    "display_name": "Cult Fanatic",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "2",
+    "armor_class": 13,
+    "is_wearing_armor": true,
+    "hit_points": { "average": 22, "dice": "6d8-5" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 11,
+        "dexterity": 14,
+        "constitution": 12,
+        "intelligence": 10,
+        "wisdom": 13,
+        "charisma": 14
+    },
+    "skill_proficiencies": [
+        { "skill": "deception", "is_expert": false },
+        { "skill": "persuasion", "is_expert": false },
+        { "skill": "religion", "is_expert": false }
+    ],
+    "traits": [
+        { "saving_throw_advantage_against": { "condition": "charmed" } },
+        { "saving_throw_advantage_against": { "condition": "frightened" } }
+    ],
+    "attacks": [
+        {
+            "name": "Dagger",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d4+2", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Dagger (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 20, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d4+2", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Dagger", "Dagger (thrown)"], "count": 2 }],
+    "spellcasting": {
+        "ability": "wisdom",
+        "caster_level": 4,
+        "spell_slots": [4, 3],
+        "spell_ids": [
+            "light",
+            "sacred-flame",
+            "thaumaturgy",
+            "command",
+            "inflict-wounds",
+            "shield-of-faith",
+            "hold-person",
+            "spiritual-weapon"
+        ]
+    }
+}

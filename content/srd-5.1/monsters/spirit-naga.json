@@ -1,0 +1,66 @@
+{
+    "id": "spirit-naga",
+    "display_name": "Spirit Naga",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "8",
+    "armor_class": 15,
+    "hit_points": { "average": 75, "dice": "10d10+20" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 17,
+        "constitution": 14,
+        "intelligence": 16,
+        "wisdom": 15,
+        "charisma": 16
+    },
+    "saving_throw_proficiencies": ["dexterity", "constitution", "wisdom", "charisma"],
+    "damage_affinities": { "immunities": ["poison"] },
+    "condition_immunities": ["charmed", "poisoned"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+4", "damage_type": "piercing" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 13 },
+                        "failure_effects": [
+                            { "damage": { "dice": "7d8", "damage_type": "poison" } }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ]
+        }
+    ],
+    "spellcasting": {
+        "ability": "intelligence",
+        "caster_level": 10,
+        "spell_slots": [4, 3, 3, 3, 2],
+        "spell_ids": [
+            "mage-hand",
+            "minor-illusion",
+            "ray-of-frost",
+            "charm-person",
+            "detect-magic",
+            "sleep",
+            "detect-thoughts",
+            "hold-person",
+            "lightning-bolt",
+            "water-breathing",
+            "blight",
+            "dimension-door",
+            "dominate-person"
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Rejuvenation",
+            "summary": "Killed, it comes back to life days later unless the condition in its story is met."
+        }
+    ]
+}

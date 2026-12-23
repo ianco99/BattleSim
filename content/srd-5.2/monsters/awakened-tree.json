@@ -1,0 +1,27 @@
+{
+    "id": "awakened-tree",
+    "display_name": "Awakened Tree",
+    "size": "huge",
+    "creature_type": "plant",
+    "challenge_rating": "2",
+    "armor_class": 13,
+    "hit_points": { "average": 59, "dice": "7d12+14" },
+    "speed_in_feet": 20,
+    "ability_scores": {
+        "strength": 19,
+        "dexterity": 6,
+        "constitution": 15,
+        "intelligence": 10,
+        "wisdom": 10,
+        "charisma": 7
+    },
+    "damage_affinities": { "vulnerabilities": ["fire"], "resistances": ["bludgeoning", "piercing"] },
+    "attacks": [
+        {
+            "name": "Slam",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d6+4", "damage_type": "bludgeoning" } }]
+        }
+    ]
+}

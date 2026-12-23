@@ -1,0 +1,51 @@
+{
+    "id": "spider",
+    "display_name": "Spider",
+    "size": "tiny",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "armor_class": 12,
+    "hit_points": { "average": 1, "dice": "1d4-1" },
+    "speed_in_feet": 20,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 20 }],
+    "ability_scores": {
+        "strength": 2,
+        "dexterity": 14,
+        "constitution": 8,
+        "intelligence": 1,
+        "wisdom": 10,
+        "charisma": 2
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": false }],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "1", "damage_type": "piercing" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 9 },
+                        "failure_effects": [
+                            { "damage": { "dice": "1d4", "damage_type": "poison" } }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Spider Climb",
+            "summary": "It climbs difficult surfaces, ceilings included, without a check."
+        },
+        {
+            "display_name": "Web Sense",
+            "summary": "It knows where every creature touching the same web is."
+        },
+        { "display_name": "Web Walker", "summary": "Webs do not slow it." }
+    ]
+}

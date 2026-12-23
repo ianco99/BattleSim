@@ -1,0 +1,61 @@
+{
+    "id": "swarm-of-beetles",
+    "display_name": "Swarm of Beetles",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/2",
+    "armor_class": 12,
+    "hit_points": { "average": 22, "dice": "5d8" },
+    "speed_in_feet": 20,
+    "special_speeds": [
+        { "movement_kind": "burrowing", "in_feet": 5 },
+        { "movement_kind": "climbing", "in_feet": 20 }
+    ],
+    "ability_scores": {
+        "strength": 3,
+        "dexterity": 13,
+        "constitution": 10,
+        "intelligence": 1,
+        "wisdom": 7,
+        "charisma": 1
+    },
+    "damage_affinities": { "resistances": ["bludgeoning", "piercing", "slashing"] },
+    "condition_immunities": [
+        "charmed",
+        "frightened",
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "prone",
+        "restrained",
+        "stunned"
+    ],
+    "attacks": [
+        {
+            "name": "Bites",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                {
+                    "only_if": {
+                        "requirement": { "not": { "requirement": "source_is_bloodied" } },
+                        "effects": [{ "damage": { "dice": "4d4", "damage_type": "piercing" } }]
+                    }
+                },
+                {
+                    "only_if": {
+                        "requirement": "source_is_bloodied",
+                        "effects": [{ "damage": { "dice": "2d4", "damage_type": "piercing" } }]
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Swarm",
+            "summary": "It shares spaces with other creatures, fits through tiny gaps, and cannot regain hit points or gain temporary ones."
+        }
+    ]
+}

@@ -1,0 +1,75 @@
+{
+    "id": "magmin",
+    "display_name": "Magmin",
+    "size": "small",
+    "creature_type": "elemental",
+    "challenge_rating": "1/2",
+    "armor_class": 14,
+    "hit_points": { "average": 13, "dice": "3d6+3" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 7,
+        "dexterity": 15,
+        "constitution": 12,
+        "intelligence": 8,
+        "wisdom": 11,
+        "charisma": 10
+    },
+    "damage_affinities": { "immunities": ["fire"] },
+    "traits": [
+        {
+            "death_burst": {
+                "name": "Death Burst",
+                "radius_in_feet": 10,
+                "effects": [
+                    {
+                        "require_saving_throw": {
+                            "saving_throw": { "ability": "dexterity", "difficulty_class": 11 },
+                            "failure_effects": [
+                                { "damage": { "dice": "2d6", "damage_type": "fire" } }
+                            ],
+                            "is_damage_halved_on_success": true
+                        }
+                    }
+                ]
+            }
+        }
+    ],
+    "attacks": [
+        {
+            "name": "Touch",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "2d4+2", "damage_type": "fire" } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Burning",
+                            "duration": { "rounds": { "count": 600 } },
+                            "effects": [
+                                {
+                                    "each_turn": {
+                                        "moment": "start",
+                                        "effects": [
+                                            { "damage": { "dice": "1d4", "damage_type": "fire" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Ignited Illumination",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "As a bonus action it bursts into flame or puts itself out: bright light for 10 ft and dim light for 10 ft more."
+        }
+    ]
+}

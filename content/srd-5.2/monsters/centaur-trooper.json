@@ -1,0 +1,46 @@
+{
+    "id": "centaur-trooper",
+    "display_name": "Centaur Trooper",
+    "size": "large",
+    "creature_type": "fey",
+    "challenge_rating": "2",
+    "armor_class": 16,
+    "hit_points": { "average": 45, "dice": "6d10+12" },
+    "speed_in_feet": 50,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 14,
+        "constitution": 14,
+        "intelligence": 9,
+        "wisdom": 13,
+        "charisma": 11
+    },
+    "skill_proficiencies": [
+        { "skill": "athletics", "is_expert": false },
+        { "skill": "perception", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Pike",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d10+4", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Longbow",
+            "range": { "ranged": { "normal_range_in_feet": 150, "long_range_in_feet": 600 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+2", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Pike", "Longbow"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Trampling Charge",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It moves up to its speed through Medium or smaller creatures without opportunity attacks; each one saves (Strength DC 14) or takes 1d6+4 bludgeoning damage and falls prone.",
+            "recharge": { "lowest_roll": 5 }
+        }
+    ]
+}

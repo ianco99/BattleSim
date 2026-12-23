@@ -1,0 +1,110 @@
+{
+    "id": "purple-worm",
+    "display_name": "Purple Worm",
+    "size": "gargantuan",
+    "creature_type": "monstrosity",
+    "challenge_rating": "15",
+    "armor_class": 18,
+    "hit_points": { "average": 247, "dice": "15d20+90" },
+    "speed_in_feet": 50,
+    "special_speeds": [{ "movement_kind": "burrowing", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 28,
+        "dexterity": 7,
+        "constitution": 22,
+        "intelligence": 1,
+        "wisdom": 8,
+        "charisma": 4
+    },
+    "saving_throw_proficiencies": ["constitution", "wisdom"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": false } },
+            "hit_effects": [
+                { "damage": { "dice": "3d8+9", "damage_type": "piercing" } },
+                { "end_condition": { "condition": "grappled" } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Bite",
+                            "duration": { "rounds": { "count": 600 } },
+                            "effects": [
+                                { "impose_condition": { "condition": "blinded" } },
+                                { "impose_condition": { "condition": "restrained" } },
+                                {
+                                    "each_turn": {
+                                        "moment": "start",
+                                        "effects": [
+                                            { "damage": { "dice": "6d6", "damage_type": "acid" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "large" } },
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "dexterity",
+                                        "difficulty_class": 19
+                                    },
+                                    "failure_effects": [
+                                        { "end_condition": { "condition": "grappled" } },
+                                        {
+                                            "start_lasting_effects": {
+                                                "lasting_effect_group": {
+                                                    "effect_id": "Bite",
+                                                    "duration": { "rounds": { "count": 600 } },
+                                                    "effects": []
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Tail Stinger",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": false } },
+            "hit_effects": [
+                { "damage": { "dice": "3d6+9", "damage_type": "piercing" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 19 },
+                        "failure_effects": [
+                            { "damage": { "dice": "12d6", "damage_type": "poison" } }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bite"], "count": 1 },
+        { "option_names": ["Tail Stinger"], "count": 1 }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Bite",
+            "summary": "A swallowed creature is blinded and restrained, has total cover, and takes acid damage at the start of each of its turns. If 30 or more damage in one turn comes from inside, a failed DC 21 Constitution save makes it spit everyone out."
+        },
+        {
+            "display_name": "Tunneler",
+            "summary": "It burrows through rock at half speed and leaves a tunnel behind."
+        }
+    ]
+}

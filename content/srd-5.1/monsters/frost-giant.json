@@ -1,0 +1,40 @@
+{
+    "id": "frost-giant",
+    "display_name": "Frost Giant",
+    "size": "huge",
+    "creature_type": "giant",
+    "challenge_rating": "8",
+    "armor_class": 15,
+    "is_wearing_armor": true,
+    "hit_points": { "average": 138, "dice": "12d12+60" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 23,
+        "dexterity": 9,
+        "constitution": 21,
+        "intelligence": 9,
+        "wisdom": 10,
+        "charisma": 12
+    },
+    "saving_throw_proficiencies": ["constitution", "wisdom", "charisma"],
+    "skill_proficiencies": [
+        { "skill": "athletics", "is_expert": false },
+        { "skill": "perception", "is_expert": false }
+    ],
+    "damage_affinities": { "immunities": ["cold"] },
+    "attacks": [
+        {
+            "name": "Greataxe",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d12+6", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Rock",
+            "range": { "ranged": { "normal_range_in_feet": 60, "long_range_in_feet": 240 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "4d10+6", "damage_type": "bludgeoning" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Greataxe"], "count": 2 }]
+}

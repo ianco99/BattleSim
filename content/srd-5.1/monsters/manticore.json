@@ -1,0 +1,49 @@
+{
+    "id": "manticore",
+    "display_name": "Manticore",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "3",
+    "armor_class": 14,
+    "hit_points": { "average": 68, "dice": "8d10+24" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 50 }],
+    "ability_scores": {
+        "strength": 17,
+        "dexterity": 16,
+        "constitution": 17,
+        "intelligence": 7,
+        "wisdom": 12,
+        "charisma": 8
+    },
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+3", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+3", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Tail Spike",
+            "range": { "ranged": { "normal_range_in_feet": 100, "long_range_in_feet": 200 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+3", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bite", "Tail Spike"], "count": 1 },
+        { "option_names": ["Claw", "Tail Spike"], "count": 2 }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Tail Spike Regrowth",
+            "summary": "It has 24 tail spikes, which grow back on a long rest."
+        }
+    ]
+}

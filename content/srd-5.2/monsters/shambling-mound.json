@@ -1,0 +1,121 @@
+{
+    "id": "shambling-mound",
+    "display_name": "Shambling Mound",
+    "size": "large",
+    "creature_type": "plant",
+    "challenge_rating": "5",
+    "armor_class": 15,
+    "hit_points": { "average": 110, "dice": "13d10+39" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 20 }],
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 8,
+        "constitution": 16,
+        "intelligence": 5,
+        "wisdom": 10,
+        "charisma": 5
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": false }],
+    "damage_affinities": { "resistances": ["cold", "fire"], "immunities": ["lightning"] },
+    "condition_immunities": ["deafened"],
+    "is_immune_to_exhaustion": true,
+    "attacks": [
+        {
+            "name": "Charged Tendril",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+4", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "2d4", "damage_type": "lightning" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "medium" } },
+                        "effects": [{ "pull": { "distance_in_feet": 5 } }]
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Charged Tendril"], "count": 2 },
+        { "option_names": ["Charged Tendril", "Engulf"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Engulf",
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "range_in_feet": 5,
+            "effects": [
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "medium" } },
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "strength",
+                                        "difficulty_class": 15
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "start_lasting_effects": {
+                                                "lasting_effect_group": {
+                                                    "effect_id": "Engulf",
+                                                    "duration": { "rounds": { "count": 600 } },
+                                                    "effects": [
+                                                        {
+                                                            "each_turn": {
+                                                                "moment": "start",
+                                                                "effects": [
+                                                                    {
+                                                                        "damage": {
+                                                                            "dice": "3d6",
+                                                                            "damage_type": "lightning"
+                                                                        }
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    ],
+                                                    "end_triggers": ["grapple_by_source_ends"]
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "apply_condition": {
+                                                "condition": "blinded",
+                                                "duration": "until_grapple_ends"
+                                            }
+                                        },
+                                        {
+                                            "apply_condition": {
+                                                "condition": "restrained",
+                                                "duration": "until_grapple_ends"
+                                            }
+                                        },
+                                        {
+                                            "apply_condition": {
+                                                "condition": "grappled",
+                                                "duration": {
+                                                    "until_escaped": { "difficulty_class": 14 }
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Lightning Absorption",
+            "summary": "Lightning heals it by the damage it would have dealt."
+        }
+    ]
+}

@@ -1,0 +1,34 @@
+{
+    "id": "stirge",
+    "display_name": "Stirge",
+    "size": "tiny",
+    "creature_type": "beast",
+    "challenge_rating": "1/8",
+    "armor_class": 14,
+    "hit_points": { "average": 2, "dice": "1d4" },
+    "speed_in_feet": 10,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 4,
+        "dexterity": 16,
+        "constitution": 11,
+        "intelligence": 2,
+        "wisdom": 8,
+        "charisma": 6
+    },
+    "attacks": [
+        {
+            "name": "Blood Drain",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d4+3", "damage_type": "piercing" } }]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Blood Drain",
+            "summary": "It attaches to the target and moves with it. While attached it only attacks that creature. Detaching it takes an action and a Strength check, or its own movement. While attached it does not attack; the target loses hit points at the start of each of its turns instead."
+        }
+    ]
+}

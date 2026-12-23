@@ -1,0 +1,73 @@
+{
+    "id": "half-dragon",
+    "display_name": "Half-Dragon",
+    "size": "medium",
+    "creature_type": "dragon",
+    "challenge_rating": "5",
+    "armor_class": 18,
+    "initiative_bonus": 5,
+    "hit_points": { "average": 105, "dice": "14d8+42" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 19,
+        "dexterity": 14,
+        "constitution": 16,
+        "intelligence": 10,
+        "wisdom": 15,
+        "charisma": 14
+    },
+    "saving_throw_proficiencies": ["dexterity", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "athletics", "is_expert": false },
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d4+4", "damage_type": "slashing" } },
+                { "damage": { "dice": "2d6", "damage_type": "fire" } }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Claw"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Dragon's Breath",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 30 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 14 },
+                        "failure_effects": [{ "damage": { "dice": "8d6", "damage_type": "fire" } }],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 5 }
+        },
+        {
+            "name": "Leap",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It jumps up to 30 ft for 10 ft of movement."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Draconic Resistance",
+            "summary": "Halve the damage it takes of the type chosen for its Draconic Origin."
+        },
+        {
+            "display_name": "Claw",
+            "summary": "The extra damage has the type of its Draconic Origin; fire is used here."
+        },
+        {
+            "display_name": "Draconic Origin",
+            "summary": "The DM picks its damage type (acid, cold, fire, lightning or poison). Its attacks and breath use fire here: change the damage by hand for another type."
+        }
+    ]
+}

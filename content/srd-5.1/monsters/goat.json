@@ -1,0 +1,54 @@
+{
+    "id": "goat",
+    "display_name": "Goat",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "armor_class": 10,
+    "hit_points": { "average": 4, "dice": "1d8" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 12,
+        "dexterity": 10,
+        "constitution": 11,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 5
+    },
+    "traits": [{ "saving_throw_advantage_against": { "condition": "prone" } }],
+    "attacks": [
+        {
+            "name": "Ram",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d4+1", "damage_type": "bludgeoning" } },
+                {
+                    "only_if": {
+                        "requirement": { "attacker_moved_straight": { "distance_in_feet": 20 } },
+                        "effects": [
+                            { "damage": { "dice": "1d4", "damage_type": "bludgeoning" } },
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "strength",
+                                        "difficulty_class": 10
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "apply_condition": {
+                                                "condition": "prone",
+                                                "duration": "until_removed"
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}

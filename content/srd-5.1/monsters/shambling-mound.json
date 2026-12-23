@@ -1,0 +1,48 @@
+{
+    "id": "shambling-mound",
+    "display_name": "Shambling Mound",
+    "size": "large",
+    "creature_type": "plant",
+    "challenge_rating": "5",
+    "armor_class": 15,
+    "hit_points": { "average": 136, "dice": "16d10+48" },
+    "speed_in_feet": 20,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 20 }],
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 8,
+        "constitution": 16,
+        "intelligence": 5,
+        "wisdom": 10,
+        "charisma": 5
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": false }],
+    "damage_affinities": { "resistances": ["cold", "fire"], "immunities": ["lightning"] },
+    "condition_immunities": ["blinded", "blinded"],
+    "is_immune_to_exhaustion": true,
+    "attacks": [
+        {
+            "name": "Slam",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d8+4", "damage_type": "bludgeoning" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Slam"], "count": 2 },
+        { "option_names": ["Engulf"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Engulf",
+            "targeting": "self",
+            "manual_effect": "It engulfs a Medium or smaller creature it is grappling: blinded, restrained and suffocating. At the start of each of its turns the engulfed creature saves (Constitution DC 14) or takes 2d8+4 bludgeoning damage."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Lightning Absorption",
+            "summary": "Lightning heals it by the damage it would have dealt."
+        }
+    ]
+}

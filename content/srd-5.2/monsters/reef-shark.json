@@ -1,0 +1,32 @@
+{
+    "id": "reef-shark",
+    "display_name": "Reef Shark",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/2",
+    "armor_class": 12,
+    "hit_points": { "average": 22, "dice": "4d8+4" },
+    "speed_in_feet": 5,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 14,
+        "dexterity": 15,
+        "constitution": 13,
+        "intelligence": 1,
+        "wisdom": 10,
+        "charisma": 4
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "traits": ["pack_tactics"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d4+2", "damage_type": "piercing" } }]
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Water Breathing", "summary": "It breathes only underwater." }
+    ]
+}

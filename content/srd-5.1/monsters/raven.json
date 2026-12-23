@@ -1,0 +1,35 @@
+{
+    "id": "raven",
+    "display_name": "Raven",
+    "size": "tiny",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "armor_class": 12,
+    "hit_points": { "average": 1, "dice": "1d4-1" },
+    "speed_in_feet": 10,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 50 }],
+    "ability_scores": {
+        "strength": 2,
+        "dexterity": 14,
+        "constitution": 8,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 6
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "attacks": [
+        {
+            "name": "Beak",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1", "damage_type": "piercing" } }]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Mimicry",
+            "summary": "It imitates sounds and voices; a DC 10 Insight check sees through it."
+        }
+    ]
+}

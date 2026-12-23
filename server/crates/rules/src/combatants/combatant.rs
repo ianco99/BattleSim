@@ -324,7 +324,10 @@ impl Combatant {
     }
 
     pub fn initiative_bonus(&self) -> i64 {
-        self.stat_block.ability_scores.modifier(Ability::Dexterity)
+        match self.stat_block.initiative_bonus {
+            Some(initiative_bonus) => initiative_bonus,
+            None => self.stat_block.ability_scores.modifier(Ability::Dexterity),
+        }
     }
 
     pub fn attack(&self, attack_index: usize) -> Option<&AttackDefinition> {

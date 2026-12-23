@@ -1,0 +1,138 @@
+{
+    "id": "otyugh",
+    "display_name": "Otyugh",
+    "size": "large",
+    "creature_type": "aberration",
+    "challenge_rating": "5",
+    "armor_class": 14,
+    "hit_points": { "average": 114, "dice": "12d10+48" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 11,
+        "constitution": 19,
+        "intelligence": 6,
+        "wisdom": 13,
+        "charisma": 6
+    },
+    "saving_throw_proficiencies": ["constitution"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d8+3", "damage_type": "piercing" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 15 },
+                        "failure_effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "poisoned",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Tentacle",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d8+3", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "1d8", "damage_type": "piercing" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "medium" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "grappled",
+                                    "duration": { "until_escaped": { "difficulty_class": 13 } }
+                                }
+                            },
+                            {
+                                "apply_condition": {
+                                    "condition": "restrained",
+                                    "duration": "until_grapple_ends"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bite"], "count": 1 },
+        { "option_names": ["Tentacle"], "count": 2 }
+    ],
+    "special_actions": [
+        {
+            "name": "Tentacle Slam",
+            "range_in_feet": 10,
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "effects": [
+                {
+                    "only_if": {
+                        "requirement": "target_is_grappled_by_source",
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "constitution",
+                                        "difficulty_class": 14
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "damage": {
+                                                "dice": "2d6+3",
+                                                "damage_type": "bludgeoning"
+                                            }
+                                        },
+                                        {
+                                            "start_lasting_effects": {
+                                                "lasting_effect_group": {
+                                                    "effect_id": "Tentacle Slam",
+                                                    "duration": "until_end_of_next_turn",
+                                                    "effects": [
+                                                        {
+                                                            "impose_condition": {
+                                                                "condition": "stunned"
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": true
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "manual_effect": "It slams every creature it is grappling: roll by hand for the ones after the first."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Bite",
+            "summary": "The target catches a disease: it repeats the save every 24 hours, loses maximum hit points when it fails, and does not get them back until cured."
+        },
+        {
+            "display_name": "Tentacle",
+            "summary": "While it holds a creature, it cannot use this against another (one creature for each limb)."
+        },
+        {
+            "display_name": "Limited Telepathy",
+            "summary": "It can send simple thoughts to creatures within 120 ft that know a language."
+        }
+    ]
+}

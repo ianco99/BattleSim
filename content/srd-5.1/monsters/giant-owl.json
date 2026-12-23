@@ -1,0 +1,38 @@
+{
+    "id": "giant-owl",
+    "display_name": "Giant Owl",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "armor_class": 12,
+    "hit_points": { "average": 19, "dice": "3d10+3" },
+    "speed_in_feet": 5,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 60 }],
+    "ability_scores": {
+        "strength": 13,
+        "dexterity": 15,
+        "constitution": 12,
+        "intelligence": 8,
+        "wisdom": 13,
+        "charisma": 10
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": true },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "traits": ["flyby"],
+    "attacks": [
+        {
+            "name": "Talons",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+1", "damage_type": "slashing" } }]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Keen Hearing and Sight",
+            "summary": "Advantage on Perception checks that use hearing or sight."
+        }
+    ]
+}

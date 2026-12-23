@@ -1,0 +1,60 @@
+{
+    "id": "swarm-of-quippers",
+    "display_name": "Swarm of Quippers",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1",
+    "armor_class": 13,
+    "hit_points": { "average": 28, "dice": "8d8-8" },
+    "speed_in_feet": 0,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 13,
+        "dexterity": 16,
+        "constitution": 9,
+        "intelligence": 1,
+        "wisdom": 7,
+        "charisma": 2
+    },
+    "damage_affinities": { "resistances": ["bludgeoning", "piercing", "slashing"] },
+    "condition_immunities": [
+        "charmed",
+        "frightened",
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "prone",
+        "restrained",
+        "stunned"
+    ],
+    "traits": ["blood_frenzy"],
+    "attacks": [
+        {
+            "name": "Bites",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                {
+                    "only_if": {
+                        "requirement": { "not": { "requirement": "source_is_bloodied" } },
+                        "effects": [{ "damage": { "dice": "4d6", "damage_type": "piercing" } }]
+                    }
+                },
+                {
+                    "only_if": {
+                        "requirement": "source_is_bloodied",
+                        "effects": [{ "damage": { "dice": "2d6", "damage_type": "piercing" } }]
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Swarm",
+            "summary": "It shares spaces with other creatures, fits through tiny gaps, and cannot regain hit points or gain temporary ones."
+        },
+        { "display_name": "Water Breathing", "summary": "It breathes only underwater." }
+    ]
+}

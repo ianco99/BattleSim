@@ -1,0 +1,27 @@
+{
+    "id": "camel",
+    "display_name": "Camel",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1/8",
+    "armor_class": 10,
+    "hit_points": { "average": 17, "dice": "2d10+6" },
+    "speed_in_feet": 50,
+    "ability_scores": {
+        "strength": 15,
+        "dexterity": 8,
+        "constitution": 17,
+        "intelligence": 2,
+        "wisdom": 11,
+        "charisma": 5
+    },
+    "saving_throw_proficiencies": ["constitution"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d4+2", "damage_type": "bludgeoning" } }]
+        }
+    ]
+}

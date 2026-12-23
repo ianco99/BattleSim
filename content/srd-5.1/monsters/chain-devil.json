@@ -1,0 +1,97 @@
+{
+    "id": "chain-devil",
+    "display_name": "Chain Devil",
+    "size": "medium",
+    "creature_type": "fiend",
+    "challenge_rating": "8",
+    "armor_class": 16,
+    "hit_points": { "average": 85, "dice": "10d8+40" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 15,
+        "constitution": 18,
+        "intelligence": 11,
+        "wisdom": 12,
+        "charisma": 14
+    },
+    "saving_throw_proficiencies": ["constitution", "wisdom", "charisma"],
+    "damage_affinities": {
+        "resistances": ["cold"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["fire", "poison"]
+    },
+    "condition_immunities": ["poisoned"],
+    "traits": ["magic_resistance"],
+    "resources": [{ "name": "Animate Chains", "maximum": 1 }],
+    "attacks": [
+        {
+            "name": "Chain",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "set": { "value": 8 } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+4", "damage_type": "slashing" } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Chain",
+                            "duration": { "rounds": { "count": 600 } },
+                            "effects": [
+                                {
+                                    "each_turn": {
+                                        "moment": "start",
+                                        "effects": [
+                                            {
+                                                "damage": {
+                                                    "dice": "2d6",
+                                                    "damage_type": "piercing"
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            ],
+                            "end_triggers": ["grapple_by_source_ends"]
+                        }
+                    }
+                },
+                {
+                    "apply_condition": {
+                        "condition": "grappled",
+                        "duration": { "until_escaped": { "difficulty_class": 14 } }
+                    }
+                },
+                {
+                    "apply_condition": {
+                        "condition": "restrained",
+                        "duration": "until_grapple_ends"
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Chain"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Animate Chains",
+            "targeting": "self",
+            "manual_effect": "Up to four loose chains within 60 ft come alive under its control: each adds a chain attack to its Multiattack (AC 20, 20 hit points).",
+            "resource_cost": { "resource": "Animate Chains", "amount": 1 }
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Silver", "summary": "Silvered weapons count as magical against it." },
+        {
+            "display_name": "Chain",
+            "summary": "While it holds a creature, it cannot use this against another (one creature for each limb)."
+        },
+        {
+            "display_name": "Devil's Sight",
+            "summary": "Magical darkness does not block its darkvision."
+        },
+        {
+            "display_name": "Unnerving Mask",
+            "summary": "A creature that starts its turn within 30 ft and sees it must pass a DC 14 Wisdom save or be frightened until the end of its turn."
+        }
+    ]
+}

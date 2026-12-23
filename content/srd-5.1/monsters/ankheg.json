@@ -1,0 +1,67 @@
+{
+    "id": "ankheg",
+    "display_name": "Ankheg",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "2",
+    "armor_class": 14,
+    "hit_points": { "average": 39, "dice": "6d10+6" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "burrowing", "in_feet": 10 }],
+    "ability_scores": {
+        "strength": 17,
+        "dexterity": 11,
+        "constitution": 13,
+        "intelligence": 1,
+        "wisdom": 13,
+        "charisma": 6
+    },
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+3", "damage_type": "slashing" } },
+                { "damage": { "dice": "1d6", "damage_type": "acid" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "large" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "grappled",
+                                    "duration": { "until_escaped": { "difficulty_class": 13 } }
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Acid Spray",
+            "targeting": {
+                "area": { "shape": { "line": { "length_in_feet": 30, "width_in_feet": 5 } } }
+            },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 13 },
+                        "failure_effects": [{ "damage": { "dice": "3d6", "damage_type": "acid" } }],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 6 }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Bite",
+            "summary": "While it holds a creature, it cannot use this against another (one creature for each limb). It has advantage on bites against the creature it holds."
+        }
+    ]
+}

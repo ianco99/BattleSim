@@ -1,0 +1,59 @@
+{
+    "id": "mage",
+    "display_name": "Mage",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "6",
+    "armor_class": 15,
+    "hit_points": { "average": 81, "dice": "18d8" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 9,
+        "dexterity": 14,
+        "constitution": 11,
+        "intelligence": 17,
+        "wisdom": 12,
+        "charisma": 11
+    },
+    "saving_throw_proficiencies": ["intelligence", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "arcana", "is_expert": false },
+        { "skill": "history", "is_expert": false },
+        { "skill": "perception", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Arcane Burst",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "intelligence", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d8+3", "damage_type": "force" } }]
+        },
+        {
+            "name": "Arcane Burst (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 120, "long_range_in_feet": 120 } },
+            "attack_bonus": { "calculated": { "ability": "intelligence", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d8+3", "damage_type": "force" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Arcane Burst", "Arcane Burst (thrown)"], "count": 3 }],
+    "spellcasting": {
+        "ability": "intelligence",
+        "caster_level": 6,
+        "innate_castings": [
+            { "spell_id": "detect-magic" },
+            { "spell_id": "light" },
+            { "spell_id": "mage-armor" },
+            { "spell_id": "mage-hand" },
+            { "spell_id": "prestidigitation" },
+            { "spell_id": "fireball", "casting_level": 4, "daily_uses": 2 },
+            { "spell_id": "invisibility", "daily_uses": 2 },
+            { "spell_id": "cone-of-cold", "daily_uses": 1 },
+            { "spell_id": "fly", "daily_uses": 1 },
+            { "spell_id": "misty-step", "daily_uses": 3 }
+        ]
+    },
+    "manual_features": [
+        { "display_name": "Protective Magic", "summary": "It casts Counterspell or Shield." },
+        { "display_name": "Spells", "summary": "Mage Armor is already counted in its armor class." }
+    ]
+}

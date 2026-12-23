@@ -1,0 +1,64 @@
+{
+    "id": "frost-giant",
+    "display_name": "Frost Giant",
+    "size": "huge",
+    "creature_type": "giant",
+    "challenge_rating": "8",
+    "armor_class": 15,
+    "initiative_bonus": 2,
+    "hit_points": { "average": 149, "dice": "13d12+65" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 23,
+        "dexterity": 9,
+        "constitution": 21,
+        "intelligence": 9,
+        "wisdom": 10,
+        "charisma": 12
+    },
+    "saving_throw_proficiencies": ["constitution", "wisdom", "charisma"],
+    "skill_proficiencies": [
+        { "skill": "athletics", "is_expert": false },
+        { "skill": "perception", "is_expert": false }
+    ],
+    "damage_affinities": { "immunities": ["cold"] },
+    "attacks": [
+        {
+            "name": "Frost Axe",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d12+6", "damage_type": "slashing" } },
+                { "damage": { "dice": "2d8", "damage_type": "cold" } }
+            ]
+        },
+        {
+            "name": "Great Bow",
+            "range": { "ranged": { "normal_range_in_feet": 150, "long_range_in_feet": 600 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d10+6", "damage_type": "piercing" } },
+                { "damage": { "dice": "2d6", "damage_type": "cold" } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Great Bow",
+                            "duration": { "rounds": { "count": 1 } },
+                            "effects": [{ "speed_penalty": { "in_feet": 10 } }]
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Frost Axe", "Great Bow"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "War Cry",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It or an ally that hears it gains 2d10+5 temporary hit points and advantage on attack rolls until the start of its next turn.",
+            "recharge": { "lowest_roll": 5 }
+        }
+    ]
+}

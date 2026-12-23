@@ -1,0 +1,96 @@
+{
+    "id": "silver-dragon-wyrmling",
+    "display_name": "Silver Dragon Wyrmling",
+    "size": "medium",
+    "creature_type": "dragon",
+    "challenge_rating": "2",
+    "armor_class": 17,
+    "initiative_bonus": 2,
+    "hit_points": { "average": 45, "dice": "6d8+18" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 60 }],
+    "ability_scores": {
+        "strength": 19,
+        "dexterity": 10,
+        "constitution": 17,
+        "intelligence": 12,
+        "wisdom": 11,
+        "charisma": 15
+    },
+    "saving_throw_proficiencies": ["dexterity", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": true },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": { "immunities": ["cold"] },
+    "attacks": [
+        {
+            "name": "Rend",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d10+4", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Rend"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Cold Breath",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 15 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 13 },
+                        "failure_effects": [{ "damage": { "dice": "4d8", "damage_type": "cold" } }],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 5 }
+        },
+        {
+            "name": "Paralyzing Breath",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 15 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 13 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Paralyzing Breath",
+                                        "duration": { "rounds": { "count": 10 } },
+                                        "effects": [
+                                            { "impose_condition": { "condition": "incapacitated" } }
+                                        ],
+                                        "repeated_saving_throw": {
+                                            "ability": "constitution",
+                                            "difficulty_class": 13
+                                        },
+                                        "effects_of_failing_again": [
+                                            {
+                                                "apply_condition": {
+                                                    "condition": "paralyzed",
+                                                    "duration": {
+                                                        "until_saved": {
+                                                            "saving_throw": {
+                                                                "ability": "constitution",
+                                                                "difficulty_class": 13
+                                                            },
+                                                            "maximum_turns": 10
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        }
+    ]
+}

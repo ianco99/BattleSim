@@ -1,0 +1,44 @@
+{
+    "id": "giant-eagle",
+    "display_name": "Giant Eagle",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1",
+    "armor_class": 13,
+    "hit_points": { "average": 26, "dice": "4d10+4" },
+    "speed_in_feet": 10,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 80 }],
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 17,
+        "constitution": 13,
+        "intelligence": 8,
+        "wisdom": 14,
+        "charisma": 10
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "attacks": [
+        {
+            "name": "Beak",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+3", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Talons",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+3", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Beak"], "count": 1 },
+        { "option_names": ["Talons"], "count": 1 }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Keen Sight",
+            "summary": "Advantage on Perception checks that use sight."
+        }
+    ]
+}

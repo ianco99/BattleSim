@@ -1,0 +1,63 @@
+{
+    "id": "bugbear-warrior",
+    "display_name": "Bugbear Warrior",
+    "size": "medium",
+    "creature_type": "fey",
+    "challenge_rating": "1",
+    "armor_class": 14,
+    "hit_points": { "average": 33, "dice": "6d8+6" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 15,
+        "dexterity": 14,
+        "constitution": 13,
+        "intelligence": 8,
+        "wisdom": 11,
+        "charisma": 9
+    },
+    "skill_proficiencies": [
+        { "skill": "stealth", "is_expert": true },
+        { "skill": "survival", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Grab",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+2", "damage_type": "bludgeoning" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "medium" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "grappled",
+                                    "duration": { "until_escaped": { "difficulty_class": 12 } }
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Light Hammer",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d4+2", "damage_type": "bludgeoning" } }]
+        },
+        {
+            "name": "Light Hammer (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 20, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d4+2", "damage_type": "bludgeoning" } }]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Abduct",
+            "summary": "Dragging a creature it grapples costs it no extra movement."
+        }
+    ]
+}

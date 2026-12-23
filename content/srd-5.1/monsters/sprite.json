@@ -1,0 +1,90 @@
+{
+    "id": "sprite",
+    "display_name": "Sprite",
+    "size": "tiny",
+    "creature_type": "fey",
+    "challenge_rating": "1/4",
+    "armor_class": 15,
+    "is_wearing_armor": true,
+    "hit_points": { "average": 2, "dice": "1d4" },
+    "speed_in_feet": 10,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 3,
+        "dexterity": 18,
+        "constitution": 10,
+        "intelligence": 14,
+        "wisdom": 13,
+        "charisma": 11
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": true }
+    ],
+    "attacks": [
+        {
+            "name": "Longsword",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "charisma", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Shortbow",
+            "range": { "ranged": { "normal_range_in_feet": 40, "long_range_in_feet": 160 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1", "damage_type": "piercing" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 10 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Shortbow",
+                                        "duration": { "rounds": { "count": 10 } },
+                                        "effects": [
+                                            { "impose_condition": { "condition": "poisoned" } }
+                                        ],
+                                        "end_triggers": ["target_is_damaged"]
+                                    }
+                                }
+                            },
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Shortbow",
+                                        "duration": { "rounds": { "count": 100 } },
+                                        "effects": [
+                                            { "impose_condition": { "condition": "unconscious" } }
+                                        ],
+                                        "end_triggers": ["target_is_damaged"]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Heart Sight",
+            "targeting": "self",
+            "manual_effect": "It learns the emotions, and on a failed save (Charisma DC 10) the alignment, of a creature it touches."
+        },
+        {
+            "name": "Invisibility",
+            "targeting": "self",
+            "manual_effect": "It is always invisible: give it the invisible condition when the battle starts."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Shortbow",
+            "summary": "A target that fails its save by 5 or more also falls unconscious until it is hurt or shaken awake."
+        }
+    ]
+}

@@ -1,0 +1,79 @@
+{
+    "id": "hezrou",
+    "display_name": "Hezrou",
+    "size": "large",
+    "creature_type": "fiend",
+    "challenge_rating": "8",
+    "armor_class": 16,
+    "hit_points": { "average": 136, "dice": "13d10+65" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 19,
+        "dexterity": 17,
+        "constitution": 20,
+        "intelligence": 5,
+        "wisdom": 12,
+        "charisma": 13
+    },
+    "saving_throw_proficiencies": ["strength", "constitution", "wisdom"],
+    "damage_affinities": {
+        "resistances": ["cold", "fire", "lightning"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["poison"]
+    },
+    "condition_immunities": ["poisoned"],
+    "traits": [
+        "magic_resistance",
+        {
+            "aura": {
+                "name": "Stench",
+                "radius_in_feet": 10,
+                "effects": [
+                    {
+                        "require_saving_throw": {
+                            "saving_throw": { "ability": "constitution", "difficulty_class": 14 },
+                            "failure_effects": [
+                                {
+                                    "start_lasting_effects": {
+                                        "lasting_effect_group": {
+                                            "effect_id": "Stench",
+                                            "duration": { "rounds": { "count": 1 } },
+                                            "effects": [
+                                                { "impose_condition": { "condition": "poisoned" } }
+                                            ]
+                                        }
+                                    }
+                                }
+                            ],
+                            "is_damage_halved_on_success": false
+                        }
+                    }
+                ]
+            }
+        }
+    ],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d10+4", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Claws",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+4", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bite"], "count": 1 },
+        { "option_names": ["Claws"], "count": 2 }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Stench",
+            "summary": "A creature that saves is immune to it for 24 hours."
+        }
+    ]
+}

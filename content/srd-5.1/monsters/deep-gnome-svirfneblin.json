@@ -1,0 +1,84 @@
+{
+    "id": "deep-gnome-svirfneblin",
+    "display_name": "Deep Gnome (Svirfneblin)",
+    "size": "small",
+    "creature_type": "humanoid",
+    "challenge_rating": "1/2",
+    "armor_class": 15,
+    "is_wearing_armor": true,
+    "hit_points": { "average": 16, "dice": "3d6+6" },
+    "speed_in_feet": 20,
+    "ability_scores": {
+        "strength": 15,
+        "dexterity": 14,
+        "constitution": 14,
+        "intelligence": 12,
+        "wisdom": 10,
+        "charisma": 9
+    },
+    "skill_proficiencies": [
+        { "skill": "investigation", "is_expert": false },
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "traits": [
+        { "saving_throw_advantage": { "ability": "intelligence", "is_only_against_magic": true } },
+        { "saving_throw_advantage": { "ability": "wisdom", "is_only_against_magic": true } },
+        { "saving_throw_advantage": { "ability": "charisma", "is_only_against_magic": true } }
+    ],
+    "attacks": [
+        {
+            "name": "War Pick",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+2", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Poisoned Dart",
+            "range": { "ranged": { "normal_range_in_feet": 30, "long_range_in_feet": 120 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d4+2", "damage_type": "piercing" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 12 },
+                        "failure_effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "poisoned",
+                                    "duration": {
+                                        "until_saved": {
+                                            "saving_throw": {
+                                                "ability": "constitution",
+                                                "difficulty_class": 12
+                                            },
+                                            "maximum_turns": 10
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        }
+    ],
+    "spellcasting": {
+        "ability": "intelligence",
+        "caster_level": 1,
+        "innate_castings": [
+            { "spell_id": "nondetection" },
+            { "spell_id": "blindness-deafness", "daily_uses": 1 },
+            { "spell_id": "blur", "daily_uses": 1 },
+            { "spell_id": "disguise-self", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Stone Camouflage",
+            "summary": "Advantage on checks to hide among rocks."
+        },
+        { "display_name": "Spells", "summary": "Nondetection only on itself." }
+    ]
+}

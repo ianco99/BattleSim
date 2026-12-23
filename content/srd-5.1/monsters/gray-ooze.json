@@ -1,0 +1,52 @@
+{
+    "id": "gray-ooze",
+    "display_name": "Gray Ooze",
+    "size": "medium",
+    "creature_type": "ooze",
+    "challenge_rating": "1/2",
+    "armor_class": 8,
+    "hit_points": { "average": 22, "dice": "3d8+9" },
+    "speed_in_feet": 10,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 10 }],
+    "ability_scores": {
+        "strength": 12,
+        "dexterity": 6,
+        "constitution": 16,
+        "intelligence": 1,
+        "wisdom": 6,
+        "charisma": 2
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": true }],
+    "damage_affinities": { "resistances": ["acid", "cold", "fire"] },
+    "condition_immunities": ["blinded", "charmed", "deafened", "frightened", "prone"],
+    "is_immune_to_exhaustion": true,
+    "attacks": [
+        {
+            "name": "Pseudopod",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+1", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "2d6", "damage_type": "acid" } }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Pseudopod",
+            "summary": "Nonmagical armor the target wears loses 1 AC, and is destroyed at AC 10."
+        },
+        {
+            "display_name": "Amorphous",
+            "summary": "It fits through a 1-inch gap without squeezing."
+        },
+        {
+            "display_name": "Corrode Metal",
+            "summary": "Nonmagical metal weapons that hit it lose 1 from their damage rolls each time and break at -5; it eats through 2 inches of nonmagical metal per round."
+        },
+        {
+            "display_name": "False Appearance",
+            "summary": "While it stays still it looks like an ordinary object or plant."
+        }
+    ]
+}

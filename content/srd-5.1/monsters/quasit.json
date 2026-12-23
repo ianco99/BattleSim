@@ -1,0 +1,103 @@
+{
+    "id": "quasit",
+    "display_name": "Quasit",
+    "size": "tiny",
+    "creature_type": "fiend",
+    "challenge_rating": "1",
+    "armor_class": 13,
+    "hit_points": { "average": 7, "dice": "3d4" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 5,
+        "dexterity": 17,
+        "constitution": 10,
+        "intelligence": 7,
+        "wisdom": 10,
+        "charisma": 10
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": false }],
+    "damage_affinities": {
+        "resistances": ["cold", "fire", "lightning"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["poison"]
+    },
+    "condition_immunities": ["poisoned"],
+    "traits": ["magic_resistance"],
+    "resources": [{ "name": "Scare", "maximum": 1 }],
+    "attacks": [
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "set": { "value": 4 } },
+            "hit_effects": [
+                { "damage": { "dice": "1d4+3", "damage_type": "piercing" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 10 },
+                        "failure_effects": [
+                            { "damage": { "dice": "2d4", "damage_type": "poison" } },
+                            {
+                                "apply_condition": {
+                                    "condition": "poisoned",
+                                    "duration": {
+                                        "until_saved": {
+                                            "saving_throw": {
+                                                "ability": "constitution",
+                                                "difficulty_class": 10
+                                            },
+                                            "maximum_turns": 10
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Scare",
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "range_in_feet": 20,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "wisdom", "difficulty_class": 10 },
+                        "failure_effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "frightened",
+                                    "duration": {
+                                        "until_saved": {
+                                            "saving_throw": {
+                                                "ability": "wisdom",
+                                                "difficulty_class": 10
+                                            },
+                                            "maximum_turns": 10
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "resource_cost": { "resource": "Scare", "amount": 1 }
+        },
+        {
+            "name": "Invisibility",
+            "targeting": "self",
+            "manual_effect": "It is always invisible: give it the invisible condition when the battle starts."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Shapechanger",
+            "summary": "It can use its action to change shape or return to its true form. Its other forms are separate entries where their numbers differ."
+        }
+    ]
+}

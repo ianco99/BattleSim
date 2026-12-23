@@ -1,0 +1,49 @@
+{
+    "id": "ettin",
+    "display_name": "Ettin",
+    "size": "large",
+    "creature_type": "giant",
+    "challenge_rating": "4",
+    "armor_class": 12,
+    "hit_points": { "average": 85, "dice": "10d10+30" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 21,
+        "dexterity": 8,
+        "constitution": 17,
+        "intelligence": 6,
+        "wisdom": 10,
+        "charisma": 8
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": true }],
+    "traits": [
+        { "saving_throw_advantage_against": { "condition": "blinded" } },
+        { "saving_throw_advantage_against": { "condition": "charmed" } },
+        { "saving_throw_advantage_against": { "condition": "deafened" } },
+        { "saving_throw_advantage_against": { "condition": "frightened" } },
+        { "saving_throw_advantage_against": { "condition": "stunned" } },
+        { "saving_throw_advantage_against": { "condition": "unconscious" } }
+    ],
+    "attacks": [
+        {
+            "name": "Battleaxe",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d8+5", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Morningstar",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d8+5", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Battleaxe"], "count": 1 },
+        { "option_names": ["Morningstar"], "count": 1 }
+    ],
+    "manual_features": [
+        { "display_name": "Two Heads", "summary": "Advantage on Perception checks." },
+        { "display_name": "Wakeful", "summary": "One head stays awake while the other sleeps." }
+    ]
+}

@@ -38,6 +38,7 @@ impl StatBlockBuilder {
                 armor_class: 10,
                 is_wearing_armor: false,
                 maximum_hit_points: 10,
+                initiative_bonus: None,
                 speed_in_feet: 30,
                 special_speeds: Vec::new(),
                 damage_affinities: DamageAffinities::default(),
@@ -191,7 +192,7 @@ impl StatBlockBuilder {
             owned_attack_names.push(String::from(*attack_name));
         }
         parts.push(MultiattackPart {
-            attack_names: owned_attack_names,
+            option_names: owned_attack_names,
             count,
             is_tradable_for_maneuver: false,
         });
@@ -201,7 +202,7 @@ impl StatBlockBuilder {
 
     pub fn attacks_tradable_for_maneuvers(mut self, count: u32) -> StatBlockBuilder {
         self.stat_block.multiattack = Multiattack::new(vec![MultiattackPart {
-            attack_names: vec![self.stat_block.attacks[0].name.clone()],
+            option_names: vec![self.stat_block.attacks[0].name.clone()],
             count,
             is_tradable_for_maneuver: true,
         }]);

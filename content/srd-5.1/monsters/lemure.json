@@ -1,0 +1,38 @@
+{
+    "id": "lemure",
+    "display_name": "Lemure",
+    "size": "medium",
+    "creature_type": "fiend",
+    "challenge_rating": "0",
+    "armor_class": 7,
+    "hit_points": { "average": 13, "dice": "3d8" },
+    "speed_in_feet": 15,
+    "ability_scores": {
+        "strength": 10,
+        "dexterity": 5,
+        "constitution": 11,
+        "intelligence": 1,
+        "wisdom": 11,
+        "charisma": 3
+    },
+    "damage_affinities": { "resistances": ["cold"], "immunities": ["fire", "poison"] },
+    "condition_immunities": ["charmed", "frightened", "poisoned"],
+    "attacks": [
+        {
+            "name": "Fist",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "set": { "value": 3 } },
+            "hit_effects": [{ "damage": { "dice": "1d4", "damage_type": "bludgeoning" } }]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Devil's Sight",
+            "summary": "Magical darkness does not block its darkvision."
+        },
+        {
+            "display_name": "Hellish Rejuvenation",
+            "summary": "Killed in the Nine Hells, it returns in 1d10 days unless it is blessed or sprinkled with holy water."
+        }
+    ]
+}

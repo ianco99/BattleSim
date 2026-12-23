@@ -1,0 +1,48 @@
+{
+    "id": "pirate-captain",
+    "display_name": "Pirate Captain",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "6",
+    "armor_class": 17,
+    "initiative_bonus": 7,
+    "hit_points": { "average": 84, "dice": "13d8+26" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 10,
+        "dexterity": 18,
+        "constitution": 14,
+        "intelligence": 10,
+        "wisdom": 14,
+        "charisma": 17
+    },
+    "saving_throw_proficiencies": ["strength", "dexterity", "wisdom", "charisma"],
+    "skill_proficiencies": [
+        { "skill": "acrobatics", "is_expert": false },
+        { "skill": "perception", "is_expert": false }
+    ],
+    "traits": [{ "parry": { "armor_class_bonus": 3 } }],
+    "attacks": [
+        {
+            "name": "Rapier",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "2d8+4", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Pistol",
+            "range": { "ranged": { "normal_range_in_feet": 30, "long_range_in_feet": 90 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d10+4", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Rapier", "Pistol"], "count": 3 }],
+    "manual_features": [
+        { "display_name": "Rapier", "summary": "It has advantage on its next attack this turn." },
+        {
+            "display_name": "Riposte",
+            "summary": "If the parried attack misses, it makes one Rapier attack against the attacker."
+        }
+    ]
+}

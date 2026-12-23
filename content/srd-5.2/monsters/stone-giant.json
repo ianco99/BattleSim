@@ -1,0 +1,61 @@
+{
+    "id": "stone-giant",
+    "display_name": "Stone Giant",
+    "size": "huge",
+    "creature_type": "giant",
+    "challenge_rating": "7",
+    "armor_class": 17,
+    "initiative_bonus": 5,
+    "hit_points": { "average": 126, "dice": "11d12+55" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 23,
+        "dexterity": 15,
+        "constitution": 20,
+        "intelligence": 10,
+        "wisdom": 12,
+        "charisma": 9
+    },
+    "saving_throw_proficiencies": ["dexterity", "constitution", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "athletics", "is_expert": true },
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Stone Club",
+            "range": { "melee": { "reach_in_feet": 15 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d10+6", "damage_type": "bludgeoning" } }]
+        },
+        {
+            "name": "Boulder",
+            "range": { "ranged": { "normal_range_in_feet": 60, "long_range_in_feet": 240 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d8+6", "damage_type": "bludgeoning" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "large" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "prone",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Stone Club", "Boulder"], "count": 2 }],
+    "manual_features": [
+        {
+            "display_name": "Deflect Missile",
+            "summary": "It lowers the damage of a ranged hit by 1d10+6; if nothing is left, it throws the shot back at a creature within 60 ft (Dexterity DC 17, 1d10+6 force damage)."
+        }
+    ]
+}

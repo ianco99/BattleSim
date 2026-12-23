@@ -1,0 +1,85 @@
+{
+    "id": "elephant",
+    "display_name": "Elephant",
+    "size": "huge",
+    "creature_type": "beast",
+    "challenge_rating": "4",
+    "armor_class": 12,
+    "hit_points": { "average": 76, "dice": "8d12+24" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 22,
+        "dexterity": 9,
+        "constitution": 17,
+        "intelligence": 3,
+        "wisdom": 11,
+        "charisma": 6
+    },
+    "attacks": [
+        {
+            "name": "Gore",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d8+6", "damage_type": "piercing" } },
+                {
+                    "only_if": {
+                        "requirement": { "attacker_moved_straight": { "distance_in_feet": 20 } },
+                        "effects": [
+                            {
+                                "only_if": {
+                                    "requirement": {
+                                        "target_is_no_larger_than": { "size": "huge" }
+                                    },
+                                    "effects": [
+                                        {
+                                            "apply_condition": {
+                                                "condition": "prone",
+                                                "duration": "until_removed"
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Gore"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Trample",
+            "cost": "bonus_action",
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "range_in_feet": 5,
+            "effects": [
+                {
+                    "only_if": {
+                        "requirement": { "target_has_condition": { "condition": "prone" } },
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "dexterity",
+                                        "difficulty_class": 16
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "damage": {
+                                                "dice": "2d10+6",
+                                                "damage_type": "bludgeoning"
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": true
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}

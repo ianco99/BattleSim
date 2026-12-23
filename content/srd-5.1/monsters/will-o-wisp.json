@@ -1,0 +1,63 @@
+{
+    "id": "will-o-wisp",
+    "display_name": "Will-o'-Wisp",
+    "size": "tiny",
+    "creature_type": "undead",
+    "challenge_rating": "2",
+    "armor_class": 19,
+    "hit_points": { "average": 22, "dice": "9d4" },
+    "speed_in_feet": 0,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 50 }],
+    "ability_scores": {
+        "strength": 1,
+        "dexterity": 28,
+        "constitution": 10,
+        "intelligence": 13,
+        "wisdom": 14,
+        "charisma": 11
+    },
+    "damage_affinities": {
+        "resistances": ["acid", "cold", "fire", "necrotic", "thunder"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["lightning", "poison"]
+    },
+    "condition_immunities": [
+        "grappled",
+        "paralyzed",
+        "poisoned",
+        "prone",
+        "restrained",
+        "unconscious"
+    ],
+    "is_immune_to_exhaustion": true,
+    "attacks": [
+        {
+            "name": "Shock",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "wisdom", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d8", "damage_type": "lightning" } }]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Invisibility",
+            "targeting": "self",
+            "manual_effect": "It is always invisible: give it the invisible condition when the battle starts."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Consume Life",
+            "summary": "A creature within 5 ft at 0 hit points must pass a DC 10 Constitution save or die, and then it heals 3d6 hit points."
+        },
+        { "display_name": "Ephemeral", "summary": "It cannot wear or carry anything." },
+        {
+            "display_name": "Incorporeal Movement",
+            "summary": "It passes through creatures and objects as difficult terrain, and takes 1d10 force damage if it ends its turn inside an object."
+        },
+        {
+            "display_name": "Variable Illumination",
+            "summary": "It sheds bright light for 5 to 20 ft, as it chooses, and dim light as far again."
+        }
+    ]
+}

@@ -1,0 +1,34 @@
+{
+    "id": "violet-fungus",
+    "display_name": "Violet Fungus",
+    "size": "medium",
+    "creature_type": "plant",
+    "challenge_rating": "1/4",
+    "armor_class": 5,
+    "hit_points": { "average": 18, "dice": "4d8" },
+    "speed_in_feet": 5,
+    "ability_scores": {
+        "strength": 3,
+        "dexterity": 1,
+        "constitution": 10,
+        "intelligence": 1,
+        "wisdom": 3,
+        "charisma": 1
+    },
+    "condition_immunities": ["blinded", "blinded", "frightened"],
+    "attacks": [
+        {
+            "name": "Rotting Touch",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "constitution", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8", "damage_type": "necrotic" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Rotting Touch"], "count": 1 }],
+    "manual_features": [
+        {
+            "display_name": "False Appearance",
+            "summary": "While it stays still it looks like an ordinary object or plant."
+        }
+    ]
+}

@@ -43,6 +43,8 @@ pub enum CreatureTrait {
         damage_type: Option<DamageType>,
         #[serde(default)]
         is_target_wounded: bool,
+        #[serde(default)]
+        is_ally_next_to_target: bool,
     },
     Flyby,
     ImprovedCritical {

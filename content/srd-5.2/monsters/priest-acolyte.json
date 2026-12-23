@@ -1,0 +1,54 @@
+{
+    "id": "priest-acolyte",
+    "display_name": "Priest Acolyte",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "1/4",
+    "armor_class": 13,
+    "hit_points": { "average": 11, "dice": "2d8+2" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 14,
+        "dexterity": 10,
+        "constitution": 12,
+        "intelligence": 10,
+        "wisdom": 14,
+        "charisma": 11
+    },
+    "skill_proficiencies": [
+        { "skill": "medicine", "is_expert": false },
+        { "skill": "religion", "is_expert": false }
+    ],
+    "resources": [{ "name": "Divine Aid", "maximum": 1 }],
+    "attacks": [
+        {
+            "name": "Mace",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+2", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "1d4", "damage_type": "radiant" } }
+            ]
+        },
+        {
+            "name": "Radiant Flame",
+            "range": { "ranged": { "normal_range_in_feet": 60, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6", "damage_type": "radiant" } }]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Divine Aid",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It casts Bless, Lesser Restoration or Sanctuary.",
+            "resource_cost": { "resource": "Divine Aid", "amount": 1 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "wisdom",
+        "caster_level": 1,
+        "innate_castings": [{ "spell_id": "light" }, { "spell_id": "thaumaturgy" }]
+    }
+}

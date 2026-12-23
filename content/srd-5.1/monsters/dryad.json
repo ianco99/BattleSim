@@ -1,0 +1,83 @@
+{
+    "id": "dryad",
+    "display_name": "Dryad",
+    "size": "medium",
+    "creature_type": "fey",
+    "challenge_rating": "1",
+    "armor_class": 11,
+    "hit_points": { "average": 22, "dice": "5d8" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 10,
+        "dexterity": 12,
+        "constitution": 11,
+        "intelligence": 14,
+        "wisdom": 15,
+        "charisma": 18
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": true }
+    ],
+    "traits": ["magic_resistance"],
+    "attacks": [
+        {
+            "name": "Club",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d4", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "1d8+4", "damage_type": "bludgeoning" } }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Fey Charm",
+            "range_in_feet": 30,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "wisdom", "difficulty_class": 14 },
+                        "failure_effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "charmed",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "The charmed target treats it as a trusted friend for 24 hours and repeats the save when harmed. It can charm one humanoid and up to three beasts at a time. A creature that saves is immune to it for 24 hours."
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 1,
+        "innate_castings": [
+            { "spell_id": "druidcraft" },
+            { "spell_id": "entangle", "daily_uses": 3 },
+            { "spell_id": "goodberry", "daily_uses": 3 },
+            { "spell_id": "barkskin", "daily_uses": 1 },
+            { "spell_id": "pass-without-trace", "daily_uses": 1 },
+            { "spell_id": "shillelagh", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Club",
+            "summary": "Held another way (thrown, in two hands, or in another form) its damage die changes."
+        },
+        {
+            "display_name": "Speak with Beasts and Plants",
+            "summary": "It talks with beasts and plants."
+        },
+        {
+            "display_name": "Tree Stride",
+            "summary": "It steps into one Large tree and out of another within 60 ft."
+        }
+    ]
+}

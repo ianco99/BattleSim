@@ -1,0 +1,76 @@
+{
+    "id": "night-hag",
+    "display_name": "Night Hag",
+    "size": "medium",
+    "creature_type": "fiend",
+    "challenge_rating": "5",
+    "armor_class": 17,
+    "hit_points": { "average": 112, "dice": "15d8+45" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 15,
+        "constitution": 16,
+        "intelligence": 16,
+        "wisdom": 14,
+        "charisma": 16
+    },
+    "skill_proficiencies": [
+        { "skill": "deception", "is_expert": false },
+        { "skill": "insight", "is_expert": false },
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": {
+        "resistances": ["cold", "fire"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"]
+    },
+    "condition_immunities": ["charmed"],
+    "traits": ["magic_resistance"],
+    "resources": [{ "name": "Nightmare Haunting", "maximum": 1 }],
+    "attacks": [
+        {
+            "name": "Claws (Hag Form Only)",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d8+4", "damage_type": "slashing" } }]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Change Shape",
+            "targeting": "self",
+            "manual_effect": "It turns into a humanoid or beast of its challenge rating or lower, or back, keeping its hit points and mental scores."
+        },
+        {
+            "name": "Etherealness",
+            "targeting": "self",
+            "manual_effect": "It crosses into or out of the Ethereal Plane."
+        },
+        {
+            "name": "Nightmare Haunting",
+            "targeting": "self",
+            "manual_effect": "From the Ethereal Plane it torments a sleeping humanoid: after 1 hour the target gets no rest and loses 1d10 maximum hit points.",
+            "resource_cost": { "resource": "Nightmare Haunting", "amount": 1 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 5,
+        "innate_castings": [
+            { "spell_id": "detect-magic" },
+            { "spell_id": "magic-missile" },
+            { "spell_id": "plane-shift", "daily_uses": 2 },
+            { "spell_id": "ray-of-enfeeblement", "daily_uses": 2 },
+            { "spell_id": "sleep", "daily_uses": 2 }
+        ]
+    },
+    "manual_features": [
+        { "display_name": "Silver", "summary": "Silvered weapons count as magical against it." },
+        {
+            "display_name": "Night Hag Items",
+            "summary": "It owns a heartstone (ethereal travel, cures disease) and a soul bag."
+        },
+        { "display_name": "Spells", "summary": "Plane Shift only on itself." }
+    ]
+}

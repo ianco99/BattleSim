@@ -220,6 +220,7 @@ impl<'library> HeroRoster<'library> {
             armor_class: 10,
             is_wearing_armor: true,
             maximum_hit_points: 10,
+            initiative_bonus: None,
             speed_in_feet: 30,
             special_speeds: Vec::new(),
             damage_affinities: DamageAffinities::default(),

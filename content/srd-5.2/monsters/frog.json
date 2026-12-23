@@ -1,0 +1,39 @@
+{
+    "id": "frog",
+    "display_name": "Frog",
+    "size": "tiny",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "armor_class": 11,
+    "hit_points": { "average": 1, "dice": "1d4-1" },
+    "speed_in_feet": 20,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 20 }],
+    "ability_scores": {
+        "strength": 1,
+        "dexterity": 13,
+        "constitution": 8,
+        "intelligence": 1,
+        "wisdom": 8,
+        "charisma": 3
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1", "damage_type": "piercing" } }]
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Amphibious", "summary": "It breathes both air and water." },
+        {
+            "display_name": "Standing Leap",
+            "summary": "It jumps 10 ft far and 5 ft high without a run-up."
+        }
+    ]
+}

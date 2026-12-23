@@ -1,4 +1,4 @@
-use crate::combat::{Battle, BattleEvent};
+use crate::combat::{Battle, BattleEvent, RuleViolation};
 use crate::combatants::{Combatant, CombatantID, LifeState, SavingThrow, SavingThrowThreat};
 use crate::conditions::{Condition, ConditionDuration};
 use crate::effects::{
@@ -75,6 +75,25 @@ impl Battle {
 
     pub(super) fn end_effect_on(&mut self, target_id: CombatantID, source: EffectSource) {
         self.record(BattleEvent::ActiveEffectEnded { target_id, source });
+    }
+
+    pub(super) fn resolve_end_effect(
+        &mut self,
+        combatant_id: CombatantID,
+        source: EffectSource,
+    ) -> Result<(), RuleViolation> {
+        let combatant: &Combatant = self.state.roster().require(combatant_id)?;
+        let mut is_under_effect: bool = false;
+        for active_effect in combatant.active_effects().all() {
+            is_under_effect = is_under_effect || active_effect.source() == source;
+        }
+        if !is_under_effect {
+            return Err(RuleViolation::NotUnderEffect { combatant_id });
+        }
+
+        self.end_effect_on(combatant_id, source);
+        self.settle_consequences();
+        Ok(())
     }
 
     pub(super) fn end_effects_when(
@@ -166,24 +185,25 @@ impl Battle {
             return;
         }
 
-        let mut repeated_saving_throws: Vec<(EffectSource, SavingThrow, SavingThrowThreat)> =
-            Vec::new();
-        for active_effect in combatant.active_effects().all() {
-            if let Some(saving_throw) = active_effect.repeated_saving_throw() {
-                repeated_saving_throws.push((
-                    active_effect.source(),
-                    saving_throw,
-                    SavingThrowThreat {
-                        is_magical: active_effect.source().is_magical(),
-                        conditions: active_effect.imposed_condition_kinds(),
-                    },
-                ));
-            }
-        }
-
-        for (source, saving_throw, threat) in repeated_saving_throws {
+        let active_effects: Vec<ActiveEffect> = combatant.active_effects().all().to_vec();
+        for active_effect in active_effects {
+            let saving_throw: SavingThrow = match active_effect.repeated_saving_throw() {
+                Some(saving_throw) => saving_throw,
+                None => continue,
+            };
+            let source: EffectSource = active_effect.source();
+            let threat: SavingThrowThreat = SavingThrowThreat {
+                is_magical: source.is_magical(),
+                conditions: active_effect.imposed_condition_kinds(),
+            };
             if self.roll_saving_throw(combatant_id, saving_throw, &threat) {
                 self.end_effect_on(combatant_id, source);
+            } else if !active_effect.effects_of_failing_again().is_empty() {
+                self.end_effect_on(combatant_id, source);
+                self.apply_effects(
+                    active_effect.effects_of_failing_again(),
+                    EffectContext::from_source(source, combatant_id),
+                );
             }
         }
     }

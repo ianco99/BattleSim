@@ -1,0 +1,41 @@
+{
+    "id": "bulette",
+    "display_name": "Bulette",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "5",
+    "armor_class": 17,
+    "hit_points": { "average": 94, "dice": "9d10+45" },
+    "speed_in_feet": 40,
+    "special_speeds": [{ "movement_kind": "burrowing", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 19,
+        "dexterity": 11,
+        "constitution": 21,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 5
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": true }],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "4d12+4", "damage_type": "piercing" } }]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Deadly Leap",
+            "targeting": "self",
+            "manual_effect": "It must jump at least 15 ft into the space of its targets. Each saves (Strength or Dexterity DC 16, its choice): 3d6+4 bludgeoning and 3d6+4 slashing damage and prone, or half the damage and pushed 5 ft out of its space."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Standing Leap",
+            "summary": "It jumps 30 ft far and 15 ft high without a run-up."
+        }
+    ]
+}

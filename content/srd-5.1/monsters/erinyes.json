@@ -1,0 +1,81 @@
+{
+    "id": "erinyes",
+    "display_name": "Erinyes",
+    "size": "medium",
+    "creature_type": "fiend",
+    "challenge_rating": "12",
+    "armor_class": 18,
+    "is_wearing_armor": true,
+    "hit_points": { "average": 153, "dice": "18d8+72" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 60 }],
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 16,
+        "constitution": 18,
+        "intelligence": 14,
+        "wisdom": 14,
+        "charisma": 18
+    },
+    "saving_throw_proficiencies": ["dexterity", "constitution", "wisdom", "charisma"],
+    "damage_affinities": {
+        "resistances": ["cold"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["fire", "poison"]
+    },
+    "condition_immunities": ["poisoned"],
+    "traits": ["magic_weapons", "magic_resistance", { "parry": { "armor_class_bonus": 4 } }],
+    "attacks": [
+        {
+            "name": "Longsword",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d8+4", "damage_type": "slashing" } },
+                { "damage": { "dice": "3d8", "damage_type": "poison" } }
+            ]
+        },
+        {
+            "name": "Longsword (two hands)",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d10+4", "damage_type": "slashing" } },
+                { "damage": { "dice": "3d8", "damage_type": "poison" } }
+            ]
+        },
+        {
+            "name": "Longbow",
+            "range": { "ranged": { "normal_range_in_feet": 150, "long_range_in_feet": 600 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d8+3", "damage_type": "piercing" } },
+                { "damage": { "dice": "3d8", "damage_type": "poison" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 14 },
+                        "failure_effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "poisoned",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Longsword", "Longsword (two hands)", "Longbow"], "count": 3 }
+    ],
+    "manual_features": [
+        { "display_name": "Silver", "summary": "Silvered weapons count as magical against it." },
+        {
+            "display_name": "Longbow",
+            "summary": "The poison lasts until magic such as Lesser Restoration removes it."
+        }
+    ]
+}

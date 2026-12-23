@@ -1,0 +1,75 @@
+{
+    "id": "mummy",
+    "display_name": "Mummy",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "3",
+    "armor_class": 11,
+    "hit_points": { "average": 58, "dice": "9d8+18" },
+    "speed_in_feet": 20,
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 8,
+        "constitution": 15,
+        "intelligence": 6,
+        "wisdom": 10,
+        "charisma": 12
+    },
+    "saving_throw_proficiencies": ["wisdom"],
+    "damage_affinities": {
+        "vulnerabilities": ["fire"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["necrotic", "poison"]
+    },
+    "condition_immunities": ["charmed", "frightened", "paralyzed", "poisoned"],
+    "is_immune_to_exhaustion": true,
+    "attacks": [
+        {
+            "name": "Rotting Fist",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+3", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "3d6", "damage_type": "necrotic" } }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Dreadful Glare"], "count": 1 },
+        { "option_names": ["Rotting Fist"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Dreadful Glare",
+            "range_in_feet": 60,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "wisdom", "difficulty_class": 11 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Dreadful Glare",
+                                        "duration": "until_end_of_next_turn",
+                                        "effects": [
+                                            { "impose_condition": { "condition": "frightened" } }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "A target that fails by 5 or more is also paralyzed for as long."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Rotting Fist",
+            "summary": "The target is cursed: it cannot regain hit points and loses 3d6 maximum hit points every 24 hours; if they reach 0 it turns to dust. The save is Constitution DC 12."
+        }
+    ]
+}

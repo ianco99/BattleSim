@@ -1,0 +1,101 @@
+{
+    "id": "ettercap",
+    "display_name": "Ettercap",
+    "size": "medium",
+    "creature_type": "monstrosity",
+    "challenge_rating": "2",
+    "armor_class": 13,
+    "hit_points": { "average": 44, "dice": "8d8+8" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 14,
+        "dexterity": 15,
+        "constitution": 13,
+        "intelligence": 7,
+        "wisdom": 12,
+        "charisma": 8
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false },
+        { "skill": "survival", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+2", "damage_type": "piercing" } },
+                { "damage": { "dice": "1d4", "damage_type": "poison" } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Bite",
+                            "duration": { "rounds": { "count": 1 } },
+                            "effects": [{ "impose_condition": { "condition": "poisoned" } }]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d4+2", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bite"], "count": 1 },
+        { "option_names": ["Claw"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Web Strand",
+            "range_in_feet": 30,
+            "effects": [
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "large" } },
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "dexterity",
+                                        "difficulty_class": 12
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "apply_condition": {
+                                                "condition": "restrained",
+                                                "duration": "until_removed"
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "manual_effect": "The web can be attacked (AC 10, 5 hit points, weak to fire).",
+            "recharge": { "lowest_roll": 5 }
+        },
+        {
+            "name": "Reel",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It pulls each creature it is holding straight toward itself, up to 25 or 30 ft."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Spider Climb",
+            "summary": "It climbs difficult surfaces, ceilings included, without a check."
+        },
+        { "display_name": "Web Walker", "summary": "Webs do not slow it." }
+    ]
+}

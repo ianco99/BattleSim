@@ -1,0 +1,46 @@
+{
+    "id": "blink-dog",
+    "display_name": "Blink Dog",
+    "size": "medium",
+    "creature_type": "fey",
+    "challenge_rating": "1/4",
+    "armor_class": 13,
+    "hit_points": { "average": 22, "dice": "4d8+4" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 12,
+        "dexterity": 17,
+        "constitution": 12,
+        "intelligence": 10,
+        "wisdom": 13,
+        "charisma": 11
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+1", "damage_type": "piercing" } }]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Teleport",
+            "range_in_feet": 5,
+            "effects": [{ "make_attack": { "attack_name": "Bite" } }],
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "manual_effect": "It teleports up to 40 ft to a free space it can see.",
+            "recharge": { "lowest_roll": 4 }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Keen Hearing and Smell",
+            "summary": "Advantage on Perception checks that use hearing or smell."
+        }
+    ]
+}

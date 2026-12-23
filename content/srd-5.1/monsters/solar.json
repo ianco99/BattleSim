@@ -1,0 +1,147 @@
+{
+    "id": "solar",
+    "display_name": "Solar",
+    "size": "large",
+    "creature_type": "celestial",
+    "challenge_rating": "21",
+    "armor_class": 21,
+    "hit_points": { "average": 243, "dice": "18d10+144" },
+    "speed_in_feet": 50,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 150 }],
+    "ability_scores": {
+        "strength": 26,
+        "dexterity": 22,
+        "constitution": 26,
+        "intelligence": 25,
+        "wisdom": 25,
+        "charisma": 30
+    },
+    "saving_throw_proficiencies": ["intelligence", "wisdom", "charisma"],
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "damage_affinities": {
+        "resistances": ["radiant"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["necrotic", "poison"]
+    },
+    "condition_immunities": ["charmed", "frightened", "poisoned"],
+    "is_immune_to_exhaustion": true,
+    "traits": ["magic_weapons", "magic_resistance"],
+    "resources": [
+        { "name": "Healing Touch", "maximum": 4 },
+        { "name": "Legendary Actions", "maximum": 3, "is_regained_each_turn": true }
+    ],
+    "attacks": [
+        {
+            "name": "Greatsword",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "4d6+8", "damage_type": "slashing" } },
+                { "damage": { "dice": "6d8", "damage_type": "radiant" } }
+            ]
+        },
+        {
+            "name": "Slaying Longbow",
+            "range": { "ranged": { "normal_range_in_feet": 150, "long_range_in_feet": 600 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d8+6", "damage_type": "piercing" } },
+                { "damage": { "dice": "6d8", "damage_type": "radiant" } }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Greatsword"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Flying Sword",
+            "targeting": "self",
+            "manual_effect": "Its sword hovers next to it. As a bonus action it sends the sword up to 50 ft to make one attack or return."
+        },
+        {
+            "name": "Healing Touch",
+            "range_in_feet": 5,
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "effects": [
+                { "heal": { "dice": "8d8+4" } },
+                { "end_condition": { "condition": "poisoned" } },
+                { "end_condition": { "condition": "blinded" } }
+            ],
+            "manual_effect": "It also ends diseases and curses.",
+            "resource_cost": { "resource": "Healing Touch", "amount": 1 }
+        },
+        {
+            "name": "Teleport",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It teleports up to 120 ft to a free space it can see.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Searing Burst",
+            "cost": "legendary",
+            "targeting": {
+                "area": {
+                    "shape": { "emanation": { "radius_in_feet": 10 } },
+                    "is_sparing_allies": true
+                }
+            },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 23 },
+                        "failure_effects": [
+                            { "damage": { "dice": "4d6", "damage_type": "fire" } },
+                            { "damage": { "dice": "4d6", "damage_type": "radiant" } }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "resource_cost": { "resource": "Legendary Actions", "amount": 2 }
+        },
+        {
+            "name": "Blinding Gaze",
+            "cost": "legendary",
+            "range_in_feet": 30,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 15 },
+                        "failure_effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "blinded",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "The blindness lasts until magic such as Lesser Restoration ends it.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 3 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 21,
+        "innate_castings": [
+            { "spell_id": "detect-evil-and-good" },
+            { "spell_id": "invisibility" },
+            { "spell_id": "blade-barrier", "daily_uses": 3 },
+            { "spell_id": "dispel-evil-and-good", "daily_uses": 3 },
+            { "spell_id": "resurrection", "daily_uses": 3 },
+            { "spell_id": "commune", "daily_uses": 1 },
+            { "spell_id": "control-weather", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Slaying Longbow",
+            "summary": "A creature with 190 hit points or fewer must also pass a DC 15 Constitution save or die."
+        },
+        { "display_name": "Divine Awareness", "summary": "It knows when it hears a lie." },
+        { "display_name": "Spells", "summary": "Invisibility only on itself." }
+    ]
+}

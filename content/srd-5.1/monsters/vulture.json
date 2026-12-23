@@ -1,0 +1,36 @@
+{
+    "id": "vulture",
+    "display_name": "Vulture",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "armor_class": 10,
+    "hit_points": { "average": 5, "dice": "1d8+1" },
+    "speed_in_feet": 10,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 50 }],
+    "ability_scores": {
+        "strength": 7,
+        "dexterity": 10,
+        "constitution": 13,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 4
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "traits": ["pack_tactics"],
+    "attacks": [
+        {
+            "name": "Beak",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d4", "damage_type": "piercing" } }]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Keen Sight and Smell",
+            "summary": "Advantage on Perception checks that use sight or smell."
+        }
+    ]
+}

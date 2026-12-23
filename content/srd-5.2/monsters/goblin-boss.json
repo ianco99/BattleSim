@@ -1,0 +1,58 @@
+{
+    "id": "goblin-boss",
+    "display_name": "Goblin Boss",
+    "size": "small",
+    "creature_type": "fey",
+    "challenge_rating": "1",
+    "armor_class": 17,
+    "hit_points": { "average": 21, "dice": "6d6" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 10,
+        "dexterity": 15,
+        "constitution": 10,
+        "intelligence": 10,
+        "wisdom": 8,
+        "charisma": 10
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": true }],
+    "bonus_action_options": ["disengage", "hide"],
+    "attacks": [
+        {
+            "name": "Scimitar",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                {
+                    "only_if": {
+                        "requirement": "attack_had_advantage",
+                        "effects": [{ "damage": { "dice": "1d4", "damage_type": "slashing" } }]
+                    }
+                },
+                { "damage": { "dice": "1d6+2", "damage_type": "slashing" } }
+            ]
+        },
+        {
+            "name": "Shortbow",
+            "range": { "ranged": { "normal_range_in_feet": 80, "long_range_in_feet": 320 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [
+                {
+                    "only_if": {
+                        "requirement": "attack_had_advantage",
+                        "effects": [{ "damage": { "dice": "1d4", "damage_type": "piercing" } }]
+                    }
+                },
+                { "damage": { "dice": "1d6+2", "damage_type": "piercing" } }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Scimitar", "Shortbow"], "count": 2 }],
+    "manual_features": [
+        {
+            "display_name": "Redirect Attack",
+            "summary": "When a creature it sees attacks it, it swaps places with a Small or Medium ally within 5 ft, who becomes the target."
+        }
+    ]
+}

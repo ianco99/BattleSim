@@ -1,0 +1,41 @@
+{
+    "id": "giant-wolf-spider",
+    "display_name": "Giant Wolf Spider",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "armor_class": 13,
+    "hit_points": { "average": 11, "dice": "2d8+2" },
+    "speed_in_feet": 40,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 12,
+        "dexterity": 16,
+        "constitution": 13,
+        "intelligence": 3,
+        "wisdom": 12,
+        "charisma": 4
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": true }
+    ],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "1d4+3", "damage_type": "piercing" } },
+                { "damage": { "dice": "2d4", "damage_type": "poison" } }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Spider Climb",
+            "summary": "It climbs difficult surfaces, ceilings included, without a check."
+        }
+    ]
+}

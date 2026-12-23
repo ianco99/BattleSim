@@ -23,11 +23,13 @@ pub enum ContentProblem {
     AttackWithoutEffects { attack_name: String },
     #[error("two attacks are called \"{attack_name}\"")]
     RepeatedAttackName { attack_name: String },
-    #[error("the Multiattack uses \"{attack_name}\", which is not one of its attacks")]
-    UnknownAttackInMultiattack { attack_name: String },
-    #[error("the Multiattack lists \"{attack_name}\" more than once")]
-    RepeatedAttackInMultiattack { attack_name: String },
-    #[error("the Multiattack has a part with no attacks in it")]
+    #[error(
+        "the Multiattack uses \"{option_name}\", which is not an attack, action or spell it has"
+    )]
+    UnknownOptionInMultiattack { option_name: String },
+    #[error("a part of the Multiattack lists \"{option_name}\" more than once")]
+    RepeatedOptionInMultiattack { option_name: String },
+    #[error("the Multiattack has a part with nothing in it")]
     EmptyMultiattackPart,
     #[error("the special action \"{special_action_name}\" does nothing")]
     SpecialActionWithoutEffects { special_action_name: String },

@@ -1,0 +1,51 @@
+{
+    "id": "bandit-captain",
+    "display_name": "Bandit Captain",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "2",
+    "armor_class": 15,
+    "is_wearing_armor": true,
+    "hit_points": { "average": 65, "dice": "10d8+20" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 15,
+        "dexterity": 16,
+        "constitution": 14,
+        "intelligence": 14,
+        "wisdom": 11,
+        "charisma": 14
+    },
+    "saving_throw_proficiencies": ["strength", "dexterity", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "athletics", "is_expert": false },
+        { "skill": "deception", "is_expert": false }
+    ],
+    "traits": [{ "parry": { "armor_class_bonus": 2 } }],
+    "attacks": [
+        {
+            "name": "Scimitar",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d6+3", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Dagger",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d4+3", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Dagger (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 20, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d4+3", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Scimitar", "Dagger", "Dagger (thrown)"], "count": 2 },
+        { "option_names": ["Dagger", "Dagger (thrown)"], "count": 1 }
+    ]
+}

@@ -1,0 +1,89 @@
+{
+    "id": "copper-dragon-wyrmling",
+    "display_name": "Copper Dragon Wyrmling",
+    "size": "medium",
+    "creature_type": "dragon",
+    "challenge_rating": "1",
+    "armor_class": 16,
+    "hit_points": { "average": 22, "dice": "4d8+4" },
+    "speed_in_feet": 30,
+    "special_speeds": [
+        { "movement_kind": "climbing", "in_feet": 30 },
+        { "movement_kind": "flying", "in_feet": 60 }
+    ],
+    "ability_scores": {
+        "strength": 15,
+        "dexterity": 12,
+        "constitution": 13,
+        "intelligence": 14,
+        "wisdom": 11,
+        "charisma": 13
+    },
+    "saving_throw_proficiencies": ["dexterity", "constitution", "wisdom", "charisma"],
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": true },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": { "immunities": ["acid"] },
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d10+2", "damage_type": "piercing" } }]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Acid Breath",
+            "targeting": {
+                "area": { "shape": { "line": { "length_in_feet": 20, "width_in_feet": 5 } } }
+            },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 11 },
+                        "failure_effects": [{ "damage": { "dice": "4d8", "damage_type": "acid" } }],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 5 }
+        },
+        {
+            "name": "Slowing Breath",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 15 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 11 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Slowing Breath",
+                                        "duration": { "rounds": { "count": 10 } },
+                                        "effects": ["speed_halved", "no_reactions"],
+                                        "repeated_saving_throw": {
+                                            "ability": "constitution",
+                                            "difficulty_class": 11
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "A slowed creature makes only one attack on its turn, and takes an action or a bonus action, not both.",
+            "recharge": { "lowest_roll": 5 }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Breath Weapons",
+            "summary": "Its breaths share one recharge: after using one, it can use neither until a breath recharges."
+        }
+    ]
+}

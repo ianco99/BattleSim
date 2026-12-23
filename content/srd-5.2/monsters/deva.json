@@ -1,0 +1,70 @@
+{
+    "id": "deva",
+    "display_name": "Deva",
+    "size": "medium",
+    "creature_type": "celestial",
+    "challenge_rating": "10",
+    "armor_class": 17,
+    "hit_points": { "average": 229, "dice": "27d8+108" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 90 }],
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 18,
+        "constitution": 18,
+        "intelligence": 17,
+        "wisdom": 20,
+        "charisma": 20
+    },
+    "saving_throw_proficiencies": ["wisdom", "charisma"],
+    "skill_proficiencies": [
+        { "skill": "insight", "is_expert": false },
+        { "skill": "perception", "is_expert": false }
+    ],
+    "damage_affinities": { "resistances": ["radiant"] },
+    "condition_immunities": ["charmed", "frightened"],
+    "is_immune_to_exhaustion": true,
+    "traits": ["magic_resistance"],
+    "resources": [{ "name": "Divine Aid", "maximum": 2 }],
+    "attacks": [
+        {
+            "name": "Holy Mace",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+4", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "4d8", "damage_type": "radiant" } }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Holy Mace"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Divine Aid",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It casts Bless, Lesser Restoration or Sanctuary.",
+            "resource_cost": { "resource": "Divine Aid", "amount": 1 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 10,
+        "innate_castings": [
+            { "spell_id": "detect-evil-and-good" },
+            { "spell_id": "shapechange" },
+            { "spell_id": "commune", "daily_uses": 1 },
+            { "spell_id": "raise-dead", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Exalted Restoration",
+            "summary": "Killed outside Mount Celestia, it reforms there with all its hit points."
+        },
+        {
+            "display_name": "Spells",
+            "summary": "Shapechange only into a beast or humanoid, without temporary hit points and without concentration."
+        }
+    ]
+}

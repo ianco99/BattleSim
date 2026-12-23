@@ -1,0 +1,46 @@
+{
+    "id": "wereboar-human",
+    "display_name": "Wereboar, Human Form",
+    "size": "medium",
+    "creature_type": "monstrosity",
+    "challenge_rating": "4",
+    "armor_class": 15,
+    "initiative_bonus": 2,
+    "hit_points": { "average": 97, "dice": "15d8+30" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 17,
+        "dexterity": 10,
+        "constitution": 15,
+        "intelligence": 10,
+        "wisdom": 11,
+        "charisma": 8
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "attacks": [
+        {
+            "name": "Javelin",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d6+3", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Javelin (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 30, "long_range_in_feet": 120 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d6+3", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Javelin", "Javelin (thrown)"], "count": 1 },
+        { "option_names": ["Javelin", "Javelin (thrown)"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Shape-Shift",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It changes into one of its other forms or back. Only its speed and size change."
+        }
+    ]
+}

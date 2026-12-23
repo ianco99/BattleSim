@@ -1,0 +1,66 @@
+{
+    "id": "iron-golem",
+    "display_name": "Iron Golem",
+    "size": "large",
+    "creature_type": "construct",
+    "challenge_rating": "16",
+    "armor_class": 20,
+    "initiative_bonus": 9,
+    "hit_points": { "average": 252, "dice": "24d10+120" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 24,
+        "dexterity": 9,
+        "constitution": 20,
+        "intelligence": 3,
+        "wisdom": 11,
+        "charisma": 1
+    },
+    "damage_affinities": { "immunities": ["fire", "poison", "psychic"] },
+    "condition_immunities": ["charmed", "frightened", "paralyzed", "petrified", "poisoned"],
+    "is_immune_to_exhaustion": true,
+    "traits": ["magic_resistance"],
+    "attacks": [
+        {
+            "name": "Bladed Arm",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "3d8+7", "damage_type": "slashing" } },
+                { "damage": { "dice": "3d6", "damage_type": "fire" } }
+            ]
+        },
+        {
+            "name": "Fiery Bolt",
+            "range": { "ranged": { "normal_range_in_feet": 120, "long_range_in_feet": 120 } },
+            "attack_bonus": { "calculated": { "ability": "constitution", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "8d8", "damage_type": "fire" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Bladed Arm", "Fiery Bolt"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Poison Breath",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 60 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 18 },
+                        "failure_effects": [
+                            { "damage": { "dice": "10d10", "damage_type": "poison" } }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 6 }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Fire Absorption",
+            "summary": "Fire heals it by the damage it would have dealt."
+        },
+        { "display_name": "Immutable Form", "summary": "Magic cannot change its shape." }
+    ]
+}

@@ -1,0 +1,197 @@
+{
+    "id": "kraken",
+    "display_name": "Kraken",
+    "size": "gargantuan",
+    "creature_type": "monstrosity",
+    "challenge_rating": "23",
+    "armor_class": 18,
+    "hit_points": { "average": 472, "dice": "27d20+189" },
+    "speed_in_feet": 20,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 60 }],
+    "ability_scores": {
+        "strength": 30,
+        "dexterity": 11,
+        "constitution": 25,
+        "intelligence": 22,
+        "wisdom": 18,
+        "charisma": 20
+    },
+    "saving_throw_proficiencies": [
+        "strength",
+        "dexterity",
+        "constitution",
+        "intelligence",
+        "wisdom"
+    ],
+    "damage_affinities": {
+        "immunities": ["lightning"],
+        "immunities_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"]
+    },
+    "condition_immunities": ["frightened", "paralyzed"],
+    "resources": [{ "name": "Legendary Actions", "maximum": 3, "is_regained_each_turn": true }],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "3d8+10", "damage_type": "piercing" } },
+                { "end_condition": { "condition": "grappled" } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Bite",
+                            "duration": { "rounds": { "count": 600 } },
+                            "effects": [
+                                { "impose_condition": { "condition": "blinded" } },
+                                { "impose_condition": { "condition": "restrained" } },
+                                {
+                                    "each_turn": {
+                                        "moment": "start",
+                                        "effects": [
+                                            { "damage": { "dice": "12d6", "damage_type": "acid" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "large" } },
+                        "effects": [
+                            { "end_condition": { "condition": "grappled" } },
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Bite",
+                                        "duration": { "rounds": { "count": 600 } },
+                                        "effects": []
+                                    }
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Tentacle",
+            "range": { "melee": { "reach_in_feet": 30 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "3d6+10", "damage_type": "bludgeoning" } },
+                {
+                    "apply_condition": {
+                        "condition": "grappled",
+                        "duration": { "until_escaped": { "difficulty_class": 18 } }
+                    }
+                },
+                {
+                    "apply_condition": {
+                        "condition": "restrained",
+                        "duration": "until_grapple_ends"
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Tentacle", "Fling"], "count": 3 }],
+    "special_actions": [
+        {
+            "name": "Fling",
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "range_in_feet": 60,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 18 },
+                        "failure_effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "prone",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "It throws a Large or smaller creature it holds up to 60 ft. The thrown creature takes the damage and falls prone, and a creature it lands on must save (Dexterity) against the same."
+        },
+        {
+            "name": "Lightning Storm",
+            "targeting": {
+                "creatures": { "count": 3, "can_repeat_targets": true, "is_sight_required": true }
+            },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 23 },
+                        "failure_effects": [
+                            { "damage": { "dice": "4d10", "damage_type": "lightning" } }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "range_in_feet": 120
+        },
+        {
+            "name": "Tentacle Attack or Fling",
+            "cost": "legendary",
+            "range_in_feet": 30,
+            "effects": [{ "make_attack": { "attack_name": "Tentacle" } }],
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "manual_effect": "It can use Fling instead.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Lightning Storm",
+            "cost": "legendary",
+            "targeting": {
+                "creatures": { "count": 3, "can_repeat_targets": true, "is_sight_required": true }
+            },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 23 },
+                        "failure_effects": [
+                            { "damage": { "dice": "4d10", "damage_type": "lightning" } }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "range_in_feet": 120,
+            "resource_cost": { "resource": "Legendary Actions", "amount": 2 }
+        },
+        {
+            "name": "Ink Cloud",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "Underwater, ink fills 60 ft around it and hides everything from others. A creature that ends its turn there saves (Constitution DC 23) against 3d10 poison damage, half on a success.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 3 }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Bite",
+            "summary": "A swallowed creature is blinded and restrained, has total cover, and takes acid damage at the start of each of its turns. If 50 or more damage in one turn comes from inside, a failed DC 25 Constitution save makes it spit everyone out."
+        },
+        {
+            "display_name": "Tentacle",
+            "summary": "While it holds a creature, it cannot use this against another (one creature for each limb)."
+        },
+        { "display_name": "Amphibious", "summary": "It breathes both air and water." },
+        {
+            "display_name": "Freedom of Movement",
+            "summary": "Difficult terrain and magic cannot slow or restrain it, and 5 ft of movement frees it from nonmagical bonds and grapples."
+        },
+        { "display_name": "Siege Monster", "summary": "Double damage to objects and structures." }
+    ]
+}

@@ -1,0 +1,33 @@
+{
+    "id": "seahorse",
+    "display_name": "Seahorse",
+    "size": "tiny",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "armor_class": 12,
+    "hit_points": { "average": 1, "dice": "1d4-1" },
+    "speed_in_feet": 5,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 20 }],
+    "ability_scores": {
+        "strength": 1,
+        "dexterity": 12,
+        "constitution": 8,
+        "intelligence": 1,
+        "wisdom": 10,
+        "charisma": 2
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": true }
+    ],
+    "special_actions": [
+        {
+            "name": "Bubble Dash",
+            "targeting": "self",
+            "manual_effect": "Underwater it swims without provoking opportunity attacks."
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Water Breathing", "summary": "It breathes only underwater." }
+    ]
+}

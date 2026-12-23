@@ -1,0 +1,71 @@
+{
+    "id": "vampire-mist",
+    "display_name": "Vampire, Mist Form",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "13",
+    "armor_class": 16,
+    "hit_points": { "average": 144, "dice": "17d8+68" },
+    "speed_in_feet": 0,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 20 }],
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 18,
+        "constitution": 18,
+        "intelligence": 17,
+        "wisdom": 15,
+        "charisma": 18
+    },
+    "saving_throw_proficiencies": ["dexterity", "wisdom", "charisma"],
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": {
+        "resistances": ["necrotic"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"]
+    },
+    "traits": [
+        "legendary_resistance",
+        { "regeneration": { "amount": 20, "stopped_by": ["radiant"] } }
+    ],
+    "resources": [
+        { "name": "Legendary Resistance", "maximum": 3 },
+        { "name": "Legendary Actions", "maximum": 3, "is_regained_each_turn": true }
+    ],
+    "special_actions": [
+        {
+            "name": "Move",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It moves up to half its speed.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Bite",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "A humanoid it kills and that is buried rises as a vampire spawn.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 2 }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Shapechanger",
+            "summary": "It can use its action to change shape or return to its true form. Its other forms are separate entries where their numbers differ."
+        },
+        {
+            "display_name": "Misty Escape",
+            "summary": "At 0 hit points away from its resting place it turns to mist instead of dying, unless sunlight or running water stops it, and must reach its resting place within 2 hours."
+        },
+        { "display_name": "Regeneration", "summary": "Sunlight and running water also stop it." },
+        {
+            "display_name": "Spider Climb",
+            "summary": "It climbs difficult surfaces, ceilings included, without a check."
+        },
+        {
+            "display_name": "Vampire Weaknesses",
+            "summary": "No entry without an invitation; 20 acid damage when it ends its turn in running water; a wooden stake through the heart paralyzes it in its resting place; 20 radiant damage when it starts its turn in sunlight, with disadvantage on attacks and checks."
+        }
+    ]
+}

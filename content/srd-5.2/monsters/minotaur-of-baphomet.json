@@ -1,0 +1,65 @@
+{
+    "id": "minotaur-of-baphomet",
+    "display_name": "Minotaur of Baphomet",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "3",
+    "armor_class": 14,
+    "hit_points": { "average": 85, "dice": "10d10+30" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 11,
+        "constitution": 16,
+        "intelligence": 6,
+        "wisdom": 16,
+        "charisma": 9
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": true },
+        { "skill": "survival", "is_expert": true }
+    ],
+    "attacks": [
+        {
+            "name": "Abyssal Glaive",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d12+4", "damage_type": "slashing" } },
+                { "damage": { "dice": "3d6", "damage_type": "necrotic" } }
+            ]
+        },
+        {
+            "name": "Gore",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "recharge": { "lowest_roll": 5 },
+            "hit_effects": [
+                { "damage": { "dice": "4d6+4", "damage_type": "piercing" } },
+                {
+                    "only_if": {
+                        "requirement": { "attacker_moved_straight": { "distance_in_feet": 10 } },
+                        "effects": [
+                            {
+                                "only_if": {
+                                    "requirement": {
+                                        "target_is_no_larger_than": { "size": "large" }
+                                    },
+                                    "effects": [
+                                        { "damage": { "dice": "3d6", "damage_type": "piercing" } },
+                                        {
+                                            "apply_condition": {
+                                                "condition": "prone",
+                                                "duration": "until_removed"
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}

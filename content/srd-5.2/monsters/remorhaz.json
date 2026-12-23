@@ -1,0 +1,145 @@
+{
+    "id": "remorhaz",
+    "display_name": "Remorhaz",
+    "size": "huge",
+    "creature_type": "monstrosity",
+    "challenge_rating": "11",
+    "armor_class": 17,
+    "initiative_bonus": 5,
+    "hit_points": { "average": 195, "dice": "17d12+85" },
+    "speed_in_feet": 40,
+    "special_speeds": [{ "movement_kind": "burrowing", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 24,
+        "dexterity": 13,
+        "constitution": 21,
+        "intelligence": 4,
+        "wisdom": 10,
+        "charisma": 5
+    },
+    "damage_affinities": { "immunities": ["cold", "fire"] },
+    "traits": [
+        {
+            "aura": {
+                "name": "Heat Aura",
+                "radius_in_feet": 5,
+                "is_on_own_turn": true,
+                "effects": [{ "damage": { "dice": "3d10", "damage_type": "fire" } }]
+            }
+        }
+    ],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d10+7", "damage_type": "piercing" } },
+                { "damage": { "dice": "4d6", "damage_type": "fire" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "large" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "grappled",
+                                    "duration": { "until_escaped": { "difficulty_class": 17 } }
+                                }
+                            },
+                            {
+                                "apply_condition": {
+                                    "condition": "restrained",
+                                    "duration": "until_grapple_ends"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Swallow",
+            "cost": "bonus_action",
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "range_in_feet": 10,
+            "effects": [
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "large" } },
+                        "effects": [
+                            {
+                                "only_if": {
+                                    "requirement": "target_is_grappled_by_source",
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "strength",
+                                                    "difficulty_class": 19
+                                                },
+                                                "failure_effects": [
+                                                    { "end_condition": { "condition": "grappled" } },
+                                                    {
+                                                        "start_lasting_effects": {
+                                                            "lasting_effect_group": {
+                                                                "effect_id": "Swallow",
+                                                                "duration": {
+                                                                    "rounds": { "count": 600 }
+                                                                },
+                                                                "effects": [
+                                                                    {
+                                                                        "impose_condition": {
+                                                                            "condition": "blinded"
+                                                                        }
+                                                                    },
+                                                                    {
+                                                                        "impose_condition": {
+                                                                            "condition": "restrained"
+                                                                        }
+                                                                    },
+                                                                    {
+                                                                        "each_turn": {
+                                                                            "moment": "start",
+                                                                            "effects": [
+                                                                                {
+                                                                                    "damage": {
+                                                                                        "dice": "3d6",
+                                                                                        "damage_type": "acid"
+                                                                                    }
+                                                                                },
+                                                                                {
+                                                                                    "damage": {
+                                                                                        "dice": "3d6",
+                                                                                        "damage_type": "fire"
+                                                                                    }
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": false
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "manual_effect": "A swallowed creature is blinded and restrained, has total cover, and keeps taking acid damage at the start of each turn. If 30 or more damage in one turn comes from inside, a failed DC 15 Constitution save makes it spit everyone out."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Heat Aura",
+            "summary": "The aura burns at the end of its turn; here it is applied at the start."
+        }
+    ]
+}

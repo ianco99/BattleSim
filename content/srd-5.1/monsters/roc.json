@@ -1,0 +1,63 @@
+{
+    "id": "roc",
+    "display_name": "Roc",
+    "size": "gargantuan",
+    "creature_type": "monstrosity",
+    "challenge_rating": "11",
+    "armor_class": 15,
+    "hit_points": { "average": 248, "dice": "16d20+80" },
+    "speed_in_feet": 20,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 120 }],
+    "ability_scores": {
+        "strength": 28,
+        "dexterity": 10,
+        "constitution": 20,
+        "intelligence": 3,
+        "wisdom": 10,
+        "charisma": 9
+    },
+    "saving_throw_proficiencies": ["dexterity", "constitution", "wisdom", "charisma"],
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "attacks": [
+        {
+            "name": "Beak",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "4d8+9", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Talons",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "4d6+9", "damage_type": "slashing" } },
+                {
+                    "apply_condition": {
+                        "condition": "grappled",
+                        "duration": { "until_escaped": { "difficulty_class": 19 } }
+                    }
+                },
+                {
+                    "apply_condition": {
+                        "condition": "restrained",
+                        "duration": "until_grapple_ends"
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Beak"], "count": 1 },
+        { "option_names": ["Talons"], "count": 1 }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Talons",
+            "summary": "While it holds a creature, it cannot use this against another (one creature for each limb)."
+        },
+        {
+            "display_name": "Keen Sight",
+            "summary": "Advantage on Perception checks that use sight."
+        }
+    ]
+}

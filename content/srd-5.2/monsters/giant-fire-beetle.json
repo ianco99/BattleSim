@@ -1,0 +1,34 @@
+{
+    "id": "giant-fire-beetle",
+    "display_name": "Giant Fire Beetle",
+    "size": "small",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "armor_class": 13,
+    "hit_points": { "average": 4, "dice": "1d6+1" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 8,
+        "dexterity": 10,
+        "constitution": 12,
+        "intelligence": 1,
+        "wisdom": 7,
+        "charisma": 3
+    },
+    "damage_affinities": { "resistances": ["fire"] },
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1", "damage_type": "fire" } }]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Illumination",
+            "summary": "It sheds bright light for 10 ft and dim light as far again."
+        }
+    ]
+}

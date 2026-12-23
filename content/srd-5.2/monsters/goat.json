@@ -1,0 +1,48 @@
+{
+    "id": "goat",
+    "display_name": "Goat",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "armor_class": 10,
+    "hit_points": { "average": 4, "dice": "1d8" },
+    "speed_in_feet": 40,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 11,
+        "dexterity": 10,
+        "constitution": 11,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 5
+    },
+    "saving_throw_proficiencies": ["strength"],
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "attacks": [
+        {
+            "name": "Ram",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                {
+                    "only_if": {
+                        "requirement": {
+                            "not": {
+                                "requirement": {
+                                    "attacker_moved_straight": { "distance_in_feet": 20 }
+                                }
+                            }
+                        },
+                        "effects": [{ "damage": { "dice": "1", "damage_type": "bludgeoning" } }]
+                    }
+                },
+                {
+                    "only_if": {
+                        "requirement": { "attacker_moved_straight": { "distance_in_feet": 20 } },
+                        "effects": [{ "damage": { "dice": "1d4", "damage_type": "bludgeoning" } }]
+                    }
+                }
+            ]
+        }
+    ]
+}

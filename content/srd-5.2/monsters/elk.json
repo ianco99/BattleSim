@@ -1,0 +1,57 @@
+{
+    "id": "elk",
+    "display_name": "Elk",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "armor_class": 10,
+    "hit_points": { "average": 11, "dice": "2d10" },
+    "speed_in_feet": 50,
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 10,
+        "constitution": 11,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 6
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "attacks": [
+        {
+            "name": "Ram",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+3", "damage_type": "bludgeoning" } },
+                {
+                    "only_if": {
+                        "requirement": { "attacker_moved_straight": { "distance_in_feet": 20 } },
+                        "effects": [
+                            {
+                                "only_if": {
+                                    "requirement": {
+                                        "target_is_no_larger_than": { "size": "large" }
+                                    },
+                                    "effects": [
+                                        {
+                                            "damage": {
+                                                "dice": "1d6",
+                                                "damage_type": "bludgeoning"
+                                            }
+                                        },
+                                        {
+                                            "apply_condition": {
+                                                "condition": "prone",
+                                                "duration": "until_removed"
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}

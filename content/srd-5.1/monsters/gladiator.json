@@ -1,0 +1,86 @@
+{
+    "id": "gladiator",
+    "display_name": "Gladiator",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "5",
+    "armor_class": 16,
+    "is_wearing_armor": true,
+    "hit_points": { "average": 112, "dice": "15d8+45" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 15,
+        "constitution": 16,
+        "intelligence": 10,
+        "wisdom": 12,
+        "charisma": 15
+    },
+    "saving_throw_proficiencies": ["strength", "dexterity", "constitution"],
+    "skill_proficiencies": [
+        { "skill": "athletics", "is_expert": true },
+        { "skill": "intimidation", "is_expert": false }
+    ],
+    "traits": [
+        { "saving_throw_advantage_against": { "condition": "frightened" } },
+        { "parry": { "armor_class_bonus": 3 } }
+    ],
+    "attacks": [
+        {
+            "name": "Spear",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+4", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Spear (two hands)",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d8+4", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Spear (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 20, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+4", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Shield Bash",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d4+4", "damage_type": "bludgeoning" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "medium" } },
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "strength",
+                                        "difficulty_class": 15
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "apply_condition": {
+                                                "condition": "prone",
+                                                "duration": "until_removed"
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        {
+            "option_names": ["Spear", "Spear (two hands)", "Spear (thrown)", "Shield Bash"],
+            "count": 3
+        }
+    ]
+}

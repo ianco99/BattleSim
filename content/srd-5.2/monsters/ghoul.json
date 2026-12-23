@@ -61,7 +61,7 @@
             ]
         }
     ],
-    "multiattack": [{ "attack_names": ["Bite"], "count": 2 }],
+    "multiattack": [{ "option_names": ["Bite"], "count": 2 }],
     "manual_features": [
         {
             "display_name": "Elven Resistance to Claws",

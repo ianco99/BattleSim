@@ -1,0 +1,43 @@
+{
+    "id": "giant-badger",
+    "display_name": "Giant Badger",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "armor_class": 10,
+    "hit_points": { "average": 13, "dice": "2d8+4" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "burrowing", "in_feet": 10 }],
+    "ability_scores": {
+        "strength": 13,
+        "dexterity": 10,
+        "constitution": 15,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 5
+    },
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+1", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Claws",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d4+1", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bite"], "count": 1 },
+        { "option_names": ["Claws"], "count": 1 }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Keen Smell",
+            "summary": "Advantage on Perception checks that use smell."
+        }
+    ]
+}

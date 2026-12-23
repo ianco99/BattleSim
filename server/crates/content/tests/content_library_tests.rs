@@ -202,34 +202,32 @@ fn rat_with(additional_fields: &str) -> String {
 }
 
 #[test]
-fn a_multiattack_can_only_use_the_attacks_of_the_monster_once_each() {
+fn a_multiattack_part_can_only_name_each_option_of_the_monster_once() {
     let unknown: ContentProblem = problem_with(
         "unknown_multiattack",
-        &rat_with("\"multiattack\": [{ \"attack_names\": [\"Bitte\"], \"count\": 2 }]"),
+        &rat_with("\"multiattack\": [{ \"option_names\": [\"Bitte\"], \"count\": 2 }]"),
     );
     assert_eq!(
         unknown,
-        ContentProblem::UnknownAttackInMultiattack {
-            attack_name: String::from("Bitte")
+        ContentProblem::UnknownOptionInMultiattack {
+            option_name: String::from("Bitte")
         }
     );
 
     let repeated: ContentProblem = problem_with(
         "repeated_multiattack",
-        &rat_with(
-            "\"multiattack\": [{ \"attack_names\": [\"Bite\"], \"count\": 1 }, { \"attack_names\": [\"Bite\"], \"count\": 1 }]",
-        ),
+        &rat_with("\"multiattack\": [{ \"option_names\": [\"Bite\", \"Bite\"], \"count\": 1 }]"),
     );
     assert_eq!(
         repeated,
-        ContentProblem::RepeatedAttackInMultiattack {
-            attack_name: String::from("Bite")
+        ContentProblem::RepeatedOptionInMultiattack {
+            option_name: String::from("Bite")
         }
     );
 
     let empty: ContentProblem = problem_with(
         "empty_multiattack",
-        &rat_with("\"multiattack\": [{ \"attack_names\": [\"Bite\"], \"count\": 0 }]"),
+        &rat_with("\"multiattack\": [{ \"option_names\": [\"Bite\"], \"count\": 0 }]"),
     );
     assert_eq!(empty, ContentProblem::EmptyMultiattackPart);
 }

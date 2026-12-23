@@ -1,0 +1,88 @@
+{
+    "id": "lamia",
+    "display_name": "Lamia",
+    "size": "large",
+    "creature_type": "fiend",
+    "challenge_rating": "4",
+    "armor_class": 13,
+    "hit_points": { "average": 97, "dice": "13d10+26" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 13,
+        "constitution": 15,
+        "intelligence": 14,
+        "wisdom": 15,
+        "charisma": 16
+    },
+    "skill_proficiencies": [
+        { "skill": "deception", "is_expert": true },
+        { "skill": "insight", "is_expert": false },
+        { "skill": "stealth", "is_expert": true }
+    ],
+    "attacks": [
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d8+3", "damage_type": "slashing" } },
+                { "damage": { "dice": "2d6", "damage_type": "psychic" } }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Claw"], "count": 1 },
+        { "option_names": ["Claw", "Corrupting Touch"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Corrupting Touch",
+            "range_in_feet": 5,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "wisdom", "difficulty_class": 13 },
+                        "failure_effects": [
+                            { "damage": { "dice": "3d8", "damage_type": "psychic" } },
+                            {
+                                "apply_condition": {
+                                    "condition": "charmed",
+                                    "duration": "until_removed"
+                                }
+                            },
+                            {
+                                "apply_condition": {
+                                    "condition": "poisoned",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "The curse lasts 1 hour, or until the target is freed by magic."
+        },
+        {
+            "name": "Leap",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It jumps up to 30 ft for 10 ft of movement."
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 4,
+        "innate_castings": [
+            { "spell_id": "disguise-self" },
+            { "spell_id": "minor-illusion" },
+            { "spell_id": "geas", "daily_uses": 1 },
+            { "spell_id": "major-image", "daily_uses": 1 },
+            { "spell_id": "scrying", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        { "display_name": "Spells", "summary": "Disguise Self as a Large or Medium biped." }
+    ]
+}

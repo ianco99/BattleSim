@@ -1,0 +1,56 @@
+{
+    "id": "white-dragon-wyrmling",
+    "display_name": "White Dragon Wyrmling",
+    "size": "medium",
+    "creature_type": "dragon",
+    "challenge_rating": "2",
+    "armor_class": 16,
+    "hit_points": { "average": 32, "dice": "5d8+10" },
+    "speed_in_feet": 30,
+    "special_speeds": [
+        { "movement_kind": "burrowing", "in_feet": 15 },
+        { "movement_kind": "flying", "in_feet": 60 },
+        { "movement_kind": "swimming", "in_feet": 30 }
+    ],
+    "ability_scores": {
+        "strength": 14,
+        "dexterity": 10,
+        "constitution": 14,
+        "intelligence": 5,
+        "wisdom": 10,
+        "charisma": 11
+    },
+    "saving_throw_proficiencies": ["dexterity", "constitution", "wisdom", "charisma"],
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": true },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": { "immunities": ["cold"] },
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d10+2", "damage_type": "piercing" } },
+                { "damage": { "dice": "1d4", "damage_type": "cold" } }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Cold Breath",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 15 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 12 },
+                        "failure_effects": [{ "damage": { "dice": "5d8", "damage_type": "cold" } }],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 5 }
+        }
+    ]
+}

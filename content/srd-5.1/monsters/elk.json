@@ -1,0 +1,60 @@
+{
+    "id": "elk",
+    "display_name": "Elk",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "armor_class": 10,
+    "hit_points": { "average": 13, "dice": "2d10+2" },
+    "speed_in_feet": 50,
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 10,
+        "constitution": 12,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 6
+    },
+    "attacks": [
+        {
+            "name": "Ram",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+3", "damage_type": "bludgeoning" } },
+                {
+                    "only_if": {
+                        "requirement": { "attacker_moved_straight": { "distance_in_feet": 20 } },
+                        "effects": [
+                            { "damage": { "dice": "2d6", "damage_type": "bludgeoning" } },
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "strength",
+                                        "difficulty_class": 13
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "apply_condition": {
+                                                "condition": "prone",
+                                                "duration": "until_removed"
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Hooves",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d4+3", "damage_type": "bludgeoning" } }]
+        }
+    ],
+    "manual_features": [{ "display_name": "Hooves", "summary": "Only against a prone creature." }]
+}

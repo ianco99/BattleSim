@@ -1,0 +1,56 @@
+{
+    "id": "invisible-stalker",
+    "display_name": "Invisible Stalker",
+    "size": "medium",
+    "creature_type": "elemental",
+    "challenge_rating": "6",
+    "armor_class": 14,
+    "hit_points": { "average": 104, "dice": "16d8+32" },
+    "speed_in_feet": 50,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 50 }],
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 19,
+        "constitution": 14,
+        "intelligence": 10,
+        "wisdom": 15,
+        "charisma": 11
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": true },
+        { "skill": "stealth", "is_expert": true }
+    ],
+    "damage_affinities": {
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["poison"]
+    },
+    "condition_immunities": [
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "poisoned",
+        "prone",
+        "restrained",
+        "unconscious"
+    ],
+    "is_immune_to_exhaustion": true,
+    "attacks": [
+        {
+            "name": "Slam",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+3", "damage_type": "bludgeoning" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Slam"], "count": 2 }],
+    "manual_features": [
+        {
+            "display_name": "Invisibility",
+            "summary": "It is always invisible: give it the invisible condition when the battle starts."
+        },
+        {
+            "display_name": "Faultless Tracker",
+            "summary": "It always knows where its assigned quarry and its summoner are on the same plane."
+        }
+    ]
+}

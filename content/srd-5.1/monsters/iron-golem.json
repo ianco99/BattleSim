@@ -1,0 +1,69 @@
+{
+    "id": "iron-golem",
+    "display_name": "Iron Golem",
+    "size": "large",
+    "creature_type": "construct",
+    "challenge_rating": "16",
+    "armor_class": 20,
+    "hit_points": { "average": 210, "dice": "20d10+100" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 24,
+        "dexterity": 9,
+        "constitution": 20,
+        "intelligence": 3,
+        "wisdom": 11,
+        "charisma": 1
+    },
+    "damage_affinities": {
+        "immunities": ["fire", "poison", "psychic"],
+        "immunities_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"]
+    },
+    "condition_immunities": ["charmed", "frightened", "paralyzed", "petrified", "poisoned"],
+    "is_immune_to_exhaustion": true,
+    "traits": ["magic_resistance", "magic_weapons"],
+    "attacks": [
+        {
+            "name": "Slam",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "set": { "value": 13 } },
+            "hit_effects": [{ "damage": { "dice": "3d8+7", "damage_type": "bludgeoning" } }]
+        },
+        {
+            "name": "Sword",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "set": { "value": 13 } },
+            "hit_effects": [{ "damage": { "dice": "3d10+7", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Slam", "Sword"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Poison Breath",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 15 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 19 },
+                        "failure_effects": [
+                            { "damage": { "dice": "10d8", "damage_type": "poison" } }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 5 }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Adamantine",
+            "summary": "Adamantine weapons count as magical against it."
+        },
+        {
+            "display_name": "Fire Absorption",
+            "summary": "Fire heals it by the damage it would have dealt."
+        },
+        { "display_name": "Immutable Form", "summary": "Magic cannot change its shape." }
+    ]
+}

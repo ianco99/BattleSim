@@ -1,0 +1,60 @@
+{
+    "id": "xorn",
+    "display_name": "Xorn",
+    "size": "medium",
+    "creature_type": "elemental",
+    "challenge_rating": "5",
+    "armor_class": 19,
+    "hit_points": { "average": 73, "dice": "7d8+42" },
+    "speed_in_feet": 20,
+    "special_speeds": [{ "movement_kind": "burrowing", "in_feet": 20 }],
+    "ability_scores": {
+        "strength": 17,
+        "dexterity": 10,
+        "constitution": 22,
+        "intelligence": 11,
+        "wisdom": 10,
+        "charisma": 11
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": true },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": { "resistances_to_nonmagical_attacks": ["piercing", "slashing"] },
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d6+3", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+3", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Claw"], "count": 3 },
+        { "option_names": ["Bite"], "count": 1 }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Adamantine",
+            "summary": "Adamantine weapons count as magical against it."
+        },
+        {
+            "display_name": "Earth Glide",
+            "summary": "It burrows through unworked earth and stone without leaving a trace."
+        },
+        {
+            "display_name": "Stone Camouflage",
+            "summary": "Advantage on checks to hide among rocks."
+        },
+        {
+            "display_name": "Treasure Sense",
+            "summary": "It smells precious metals and gems within 60 ft."
+        }
+    ]
+}

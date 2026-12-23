@@ -1,0 +1,63 @@
+{
+    "id": "shadow",
+    "display_name": "Shadow",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "1/2",
+    "armor_class": 12,
+    "hit_points": { "average": 27, "dice": "5d8+5" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 6,
+        "dexterity": 14,
+        "constitution": 13,
+        "intelligence": 6,
+        "wisdom": 10,
+        "charisma": 8
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": true }],
+    "damage_affinities": {
+        "vulnerabilities": ["radiant"],
+        "resistances": ["acid", "cold", "fire", "lightning", "thunder"],
+        "immunities": ["necrotic", "poison"]
+    },
+    "condition_immunities": [
+        "frightened",
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "poisoned",
+        "prone",
+        "restrained",
+        "unconscious"
+    ],
+    "is_immune_to_exhaustion": true,
+    "bonus_action_options": ["hide"],
+    "attacks": [
+        {
+            "name": "Draining Swipe",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d6+2", "damage_type": "necrotic" } }]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Draining Swipe",
+            "summary": "The target also loses 1d4 Strength, and dies if it reaches 0. A humanoid this kills rises as a shadow 1d4 hours later."
+        },
+        {
+            "display_name": "Amorphous",
+            "summary": "It fits through a 1-inch gap without squeezing."
+        },
+        {
+            "display_name": "Sunlight Weakness",
+            "summary": "In sunlight it has disadvantage on attack rolls, ability checks and saving throws."
+        },
+        {
+            "display_name": "Shadow Stealth",
+            "summary": "It can only hide this way in dim light or darkness."
+        }
+    ]
+}

@@ -1,0 +1,178 @@
+{
+    "id": "sphinx-of-valor",
+    "display_name": "Sphinx of Valor",
+    "size": "large",
+    "creature_type": "celestial",
+    "challenge_rating": "17",
+    "armor_class": 17,
+    "initiative_bonus": 12,
+    "hit_points": { "average": 199, "dice": "19d10+95" },
+    "speed_in_feet": 40,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 60 }],
+    "ability_scores": {
+        "strength": 22,
+        "dexterity": 10,
+        "constitution": 20,
+        "intelligence": 16,
+        "wisdom": 23,
+        "charisma": 18
+    },
+    "saving_throw_proficiencies": ["dexterity", "constitution", "intelligence", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "arcana", "is_expert": false },
+        { "skill": "perception", "is_expert": false },
+        { "skill": "religion", "is_expert": true }
+    ],
+    "damage_affinities": { "resistances": ["necrotic", "radiant"], "immunities": ["psychic"] },
+    "condition_immunities": ["charmed", "frightened"],
+    "traits": ["legendary_resistance"],
+    "resources": [
+        { "name": "Legendary Resistance", "maximum": 3 },
+        { "name": "Roar", "maximum": 3 },
+        { "name": "First Roar", "maximum": 1 },
+        { "name": "Second Roar", "maximum": 1 },
+        { "name": "Third Roar", "maximum": 1 },
+        { "name": "Legendary Actions", "maximum": 3, "is_regained_each_turn": true }
+    ],
+    "attacks": [
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "4d6+6", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Claw"], "count": 2 },
+        { "option_names": ["First Roar", "Second Roar", "Third Roar"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "First Roar",
+            "targeting": {
+                "area": {
+                    "shape": { "emanation": { "radius_in_feet": 500 } },
+                    "is_sparing_allies": true
+                }
+            },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "wisdom", "difficulty_class": 20 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "First Roar",
+                                        "duration": { "rounds": { "count": 10 } },
+                                        "effects": [
+                                            { "impose_condition": { "condition": "frightened" } }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "resource_cost": { "resource": "First Roar", "amount": 1 }
+        },
+        {
+            "name": "Second Roar",
+            "targeting": {
+                "area": {
+                    "shape": { "emanation": { "radius_in_feet": 500 } },
+                    "is_sparing_allies": true
+                }
+            },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "wisdom", "difficulty_class": 20 },
+                        "failure_effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "paralyzed",
+                                    "duration": {
+                                        "until_saved": {
+                                            "saving_throw": {
+                                                "ability": "wisdom",
+                                                "difficulty_class": 20
+                                            },
+                                            "maximum_turns": 10
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "resource_cost": { "resource": "Second Roar", "amount": 1 }
+        },
+        {
+            "name": "Third Roar",
+            "targeting": {
+                "area": {
+                    "shape": { "emanation": { "radius_in_feet": 500 } },
+                    "is_sparing_allies": true
+                }
+            },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 20 },
+                        "failure_effects": [
+                            { "damage": { "dice": "8d10", "damage_type": "thunder" } },
+                            {
+                                "apply_condition": {
+                                    "condition": "prone",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "resource_cost": { "resource": "Third Roar", "amount": 1 }
+        },
+        {
+            "name": "Arcane Prowl",
+            "cost": "legendary",
+            "range_in_feet": 5,
+            "effects": [{ "make_attack": { "attack_name": "Claw" } }],
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "manual_effect": "It first teleports up to 30 ft.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Weight of Years",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "A creature within 120 ft that it sees saves (Constitution DC 16) or gains 1 exhaustion level and looks years older. Only once per round.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "wisdom",
+        "caster_level": 17,
+        "innate_castings": [
+            { "spell_id": "detect-evil-and-good" },
+            { "spell_id": "thaumaturgy" },
+            { "spell_id": "detect-magic", "daily_uses": 1 },
+            { "spell_id": "dispel-magic", "daily_uses": 1 },
+            { "spell_id": "greater-restoration", "daily_uses": 1 },
+            { "spell_id": "heroes-feast", "daily_uses": 1 },
+            { "spell_id": "zone-of-truth", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Inscrutable",
+            "summary": "Nothing can read its mind or feelings, and Insight checks about it have disadvantage."
+        }
+    ]
+}

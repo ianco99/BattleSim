@@ -1,0 +1,87 @@
+{
+    "id": "dust-mephit",
+    "display_name": "Dust Mephit",
+    "size": "small",
+    "creature_type": "elemental",
+    "challenge_rating": "1/2",
+    "armor_class": 12,
+    "hit_points": { "average": 17, "dice": "5d6" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 5,
+        "dexterity": 14,
+        "constitution": 10,
+        "intelligence": 9,
+        "wisdom": 11,
+        "charisma": 10
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": { "vulnerabilities": ["fire"], "immunities": ["poison"] },
+    "condition_immunities": ["poisoned"],
+    "is_immune_to_exhaustion": true,
+    "traits": [
+        {
+            "death_burst": {
+                "name": "Death Burst",
+                "radius_in_feet": 5,
+                "effects": [
+                    {
+                        "require_saving_throw": {
+                            "saving_throw": { "ability": "dexterity", "difficulty_class": 10 },
+                            "failure_effects": [
+                                { "damage": { "dice": "2d4", "damage_type": "bludgeoning" } }
+                            ],
+                            "is_damage_halved_on_success": true
+                        }
+                    }
+                ]
+            }
+        }
+    ],
+    "attacks": [
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d4+2", "damage_type": "slashing" } }]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Blinding Breath",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 15 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 10 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Blinding Breath",
+                                        "duration": "until_end_of_next_turn",
+                                        "effects": [
+                                            { "impose_condition": { "condition": "blinded" } }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 6 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 1,
+        "innate_castings": [{ "spell_id": "sleep" }]
+    }
+}

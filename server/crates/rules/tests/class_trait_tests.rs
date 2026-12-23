@@ -435,6 +435,7 @@ fn extra_damage_happens_once_per_turn_and_can_need_a_wound() {
         dice: dice("1d8"),
         damage_type: None,
         is_target_wounded: true,
+        is_ally_next_to_target: false,
     };
     let mut showdown: Showdown = Showdown::start(
         EDITION,

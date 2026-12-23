@@ -1,0 +1,109 @@
+{
+    "id": "otyugh",
+    "display_name": "Otyugh",
+    "size": "large",
+    "creature_type": "aberration",
+    "challenge_rating": "5",
+    "armor_class": 14,
+    "hit_points": { "average": 104, "dice": "11d10+44" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 11,
+        "constitution": 19,
+        "intelligence": 6,
+        "wisdom": 13,
+        "charisma": 6
+    },
+    "saving_throw_proficiencies": ["constitution"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d8+3", "damage_type": "piercing" } },
+                { "apply_condition": { "condition": "poisoned", "duration": "until_removed" } }
+            ]
+        },
+        {
+            "name": "Tentacle",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d8+3", "damage_type": "piercing" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "medium" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "grappled",
+                                    "duration": { "until_escaped": { "difficulty_class": 13 } }
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bite"], "count": 1 },
+        { "option_names": ["Tentacle"], "count": 2 }
+    ],
+    "special_actions": [
+        {
+            "name": "Tentacle Slam",
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "range_in_feet": 10,
+            "effects": [
+                {
+                    "only_if": {
+                        "requirement": "target_is_grappled_by_source",
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "constitution",
+                                        "difficulty_class": 14
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "damage": {
+                                                "dice": "3d8+3",
+                                                "damage_type": "bludgeoning"
+                                            }
+                                        },
+                                        {
+                                            "start_lasting_effects": {
+                                                "lasting_effect_group": {
+                                                    "effect_id": "Tentacle Slam",
+                                                    "duration": { "rounds": { "count": 1 } },
+                                                    "effects": [
+                                                        {
+                                                            "impose_condition": {
+                                                                "condition": "stunned"
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": true
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Bite",
+            "summary": "The target catches a disease: it repeats the save every 24 hours, loses maximum hit points when it fails, and does not get them back until cured. The save is Constitution DC 15."
+        }
+    ]
+}

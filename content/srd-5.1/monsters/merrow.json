@@ -1,0 +1,72 @@
+{
+    "id": "merrow",
+    "display_name": "Merrow",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "2",
+    "armor_class": 13,
+    "hit_points": { "average": 45, "dice": "6d10+12" },
+    "speed_in_feet": 10,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 10,
+        "constitution": 15,
+        "intelligence": 8,
+        "wisdom": 10,
+        "charisma": 9
+    },
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+4", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Claws",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d4+4", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Harpoon",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+4", "damage_type": "piercing" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "huge" } },
+                        "effects": [{ "pull": { "distance_in_feet": 20 } }]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Harpoon (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 20, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+4", "damage_type": "piercing" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "huge" } },
+                        "effects": [{ "pull": { "distance_in_feet": 20 } }]
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bite"], "count": 1 },
+        { "option_names": ["Claws", "Harpoon", "Harpoon (thrown)"], "count": 1 }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Harpoon",
+            "summary": "A Huge or smaller target must also win a Strength contest or be pulled up to 20 ft toward it."
+        },
+        { "display_name": "Amphibious", "summary": "It breathes both air and water." }
+    ]
+}

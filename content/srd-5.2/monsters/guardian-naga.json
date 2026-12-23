@@ -1,0 +1,94 @@
+{
+    "id": "guardian-naga",
+    "display_name": "Guardian Naga",
+    "size": "large",
+    "creature_type": "celestial",
+    "challenge_rating": "10",
+    "armor_class": 18,
+    "hit_points": { "average": 136, "dice": "16d10+48" },
+    "speed_in_feet": 40,
+    "special_speeds": [
+        { "movement_kind": "climbing", "in_feet": 40 },
+        { "movement_kind": "swimming", "in_feet": 40 }
+    ],
+    "ability_scores": {
+        "strength": 19,
+        "dexterity": 18,
+        "constitution": 16,
+        "intelligence": 16,
+        "wisdom": 19,
+        "charisma": 18
+    },
+    "saving_throw_proficiencies": [
+        "dexterity",
+        "constitution",
+        "intelligence",
+        "wisdom",
+        "charisma"
+    ],
+    "skill_proficiencies": [
+        { "skill": "arcana", "is_expert": true },
+        { "skill": "history", "is_expert": true },
+        { "skill": "religion", "is_expert": true }
+    ],
+    "damage_affinities": { "immunities": ["poison"] },
+    "condition_immunities": ["charmed", "paralyzed", "poisoned", "restrained"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d12+4", "damage_type": "piercing" } },
+                { "damage": { "dice": "4d10", "damage_type": "poison" } }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Bite", "Poisonous Spittle"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Poisonous Spittle",
+            "range_in_feet": 60,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 16 },
+                        "failure_effects": [
+                            { "damage": { "dice": "7d8", "damage_type": "poison" } },
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Poisonous Spittle",
+                                        "duration": { "rounds": { "count": 1 } },
+                                        "effects": [
+                                            { "impose_condition": { "condition": "blinded" } }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ]
+        }
+    ],
+    "spellcasting": {
+        "ability": "wisdom",
+        "caster_level": 10,
+        "innate_castings": [
+            { "spell_id": "thaumaturgy" },
+            { "spell_id": "clairvoyance", "daily_uses": 1 },
+            { "spell_id": "cure-wounds", "casting_level": 6, "daily_uses": 1 },
+            { "spell_id": "flame-strike", "casting_level": 6, "daily_uses": 1 },
+            { "spell_id": "geas", "daily_uses": 1 },
+            { "spell_id": "true-seeing", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Celestial Restoration",
+            "summary": "Killed, it comes back to life in 1d6 days unless Dispel Evil and Good is cast on its remains."
+        }
+    ]
+}

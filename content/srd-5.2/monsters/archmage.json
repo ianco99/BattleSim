@@ -1,0 +1,71 @@
+{
+    "id": "archmage",
+    "display_name": "Archmage",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "12",
+    "armor_class": 17,
+    "initiative_bonus": 7,
+    "hit_points": { "average": 170, "dice": "31d8+31" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 10,
+        "dexterity": 14,
+        "constitution": 12,
+        "intelligence": 20,
+        "wisdom": 15,
+        "charisma": 16
+    },
+    "saving_throw_proficiencies": ["intelligence", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "arcana", "is_expert": true },
+        { "skill": "history", "is_expert": false },
+        { "skill": "perception", "is_expert": false }
+    ],
+    "damage_affinities": { "immunities": ["psychic"] },
+    "condition_immunities": ["charmed"],
+    "traits": ["magic_resistance"],
+    "attacks": [
+        {
+            "name": "Arcane Burst",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "intelligence", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "4d10+5", "damage_type": "force" } }]
+        },
+        {
+            "name": "Arcane Burst (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 150, "long_range_in_feet": 150 } },
+            "attack_bonus": { "calculated": { "ability": "intelligence", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "4d10+5", "damage_type": "force" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Arcane Burst", "Arcane Burst (thrown)"], "count": 4 }],
+    "spellcasting": {
+        "ability": "intelligence",
+        "caster_level": 12,
+        "innate_castings": [
+            { "spell_id": "detect-magic" },
+            { "spell_id": "detect-thoughts" },
+            { "spell_id": "disguise-self" },
+            { "spell_id": "invisibility" },
+            { "spell_id": "light" },
+            { "spell_id": "mage-armor" },
+            { "spell_id": "mage-hand" },
+            { "spell_id": "prestidigitation" },
+            { "spell_id": "fly", "daily_uses": 2 },
+            { "spell_id": "lightning-bolt", "casting_level": 7, "daily_uses": 2 },
+            { "spell_id": "cone-of-cold", "casting_level": 9, "daily_uses": 1 },
+            { "spell_id": "mind-blank", "daily_uses": 1 },
+            { "spell_id": "scrying", "daily_uses": 1 },
+            { "spell_id": "teleport", "daily_uses": 1 },
+            { "spell_id": "misty-step", "daily_uses": 3 }
+        ]
+    },
+    "manual_features": [
+        { "display_name": "Protective Magic", "summary": "It casts Counterspell or Shield." },
+        {
+            "display_name": "Spells",
+            "summary": "Mage Armor is already counted in its armor class. It usually casts Mind Blank on itself before a fight."
+        }
+    ]
+}

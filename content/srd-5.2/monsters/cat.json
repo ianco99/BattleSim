@@ -1,0 +1,34 @@
+{
+    "id": "cat",
+    "display_name": "Cat",
+    "size": "tiny",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "armor_class": 12,
+    "hit_points": { "average": 2, "dice": "1d4" },
+    "speed_in_feet": 40,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 3,
+        "dexterity": 15,
+        "constitution": 10,
+        "intelligence": 3,
+        "wisdom": 12,
+        "charisma": 7
+    },
+    "saving_throw_proficiencies": ["dexterity"],
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Scratch",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1", "damage_type": "slashing" } }]
+        }
+    ],
+    "manual_features": [{ "display_name": "Jumper", "summary": "It jumps using its Dexterity." }]
+}

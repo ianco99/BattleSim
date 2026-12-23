@@ -1,0 +1,39 @@
+{
+    "id": "warrior-veteran",
+    "display_name": "Warrior Veteran",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "3",
+    "armor_class": 17,
+    "initiative_bonus": 3,
+    "hit_points": { "average": 65, "dice": "10d8+20" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 13,
+        "constitution": 14,
+        "intelligence": 10,
+        "wisdom": 11,
+        "charisma": 10
+    },
+    "skill_proficiencies": [
+        { "skill": "athletics", "is_expert": false },
+        { "skill": "perception", "is_expert": false }
+    ],
+    "traits": [{ "parry": { "armor_class_bonus": 2 } }],
+    "attacks": [
+        {
+            "name": "Greatsword",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+3", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Heavy Crossbow",
+            "range": { "ranged": { "normal_range_in_feet": 100, "long_range_in_feet": 400 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d10+1", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Greatsword", "Heavy Crossbow"], "count": 2 }]
+}

@@ -1,0 +1,98 @@
+{
+    "id": "adult-red-dragon",
+    "display_name": "Adult Red Dragon",
+    "size": "huge",
+    "creature_type": "dragon",
+    "challenge_rating": "17",
+    "armor_class": 19,
+    "initiative_bonus": 12,
+    "hit_points": { "average": 256, "dice": "19d12+133" },
+    "speed_in_feet": 40,
+    "special_speeds": [
+        { "movement_kind": "climbing", "in_feet": 40 },
+        { "movement_kind": "flying", "in_feet": 80 }
+    ],
+    "ability_scores": {
+        "strength": 27,
+        "dexterity": 10,
+        "constitution": 25,
+        "intelligence": 16,
+        "wisdom": 13,
+        "charisma": 23
+    },
+    "saving_throw_proficiencies": ["dexterity", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": true },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": { "immunities": ["fire"] },
+    "traits": ["legendary_resistance"],
+    "resources": [
+        { "name": "Legendary Resistance", "maximum": 3 },
+        { "name": "Legendary Actions", "maximum": 3, "is_regained_each_turn": true }
+    ],
+    "attacks": [
+        {
+            "name": "Rend",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d10+8", "damage_type": "slashing" } },
+                { "damage": { "dice": "2d4", "damage_type": "fire" } }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Rend"], "count": 2 },
+        { "option_names": ["Rend", "Scorching Ray"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Fire Breath",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 60 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 21 },
+                        "failure_effects": [{ "damage": { "dice": "17d6", "damage_type": "fire" } }],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 5 }
+        },
+        {
+            "name": "Commanding Presence",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It casts Command (level 2). Only once per round.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Fiery Rays",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It casts Scorching Ray. Only once per round.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Pounce",
+            "cost": "legendary",
+            "range_in_feet": 10,
+            "effects": [{ "make_attack": { "attack_name": "Rend" } }],
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "manual_effect": "",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 17,
+        "innate_castings": [
+            { "spell_id": "command", "casting_level": 2 },
+            { "spell_id": "detect-magic" },
+            { "spell_id": "scorching-ray" },
+            { "spell_id": "fireball", "daily_uses": 1 }
+        ]
+    }
+}

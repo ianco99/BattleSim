@@ -1,17 +1,20 @@
 mod fixtures;
 
 use fixtures::{Showdown, SpecialActionBuilder, SpellBuilder, StatBlockBuilder};
-use rules::actions::{ActionAim, ActionTargeting, ResourceCost, SpecialActionCost};
+use rules::actions::{ActionAim, ActionOption, ActionTargeting, ResourceCost, SpecialActionCost};
 use rules::attacks::{AttackRange, DamageAffinities, DamageType};
 use rules::battlefields::{AreaShape, Position};
-use rules::combat::{BattleEvent, Intent, RuleViolation};
+use rules::combat::{BattleEvent, DungeonMasterCommand, Intent, RuleViolation};
 use rules::combatants::{
     Ability, CombatantID, CreatureTrait, LifeState, MovementKind, SavingThrow, SpecialSpeed,
     StatBlock,
 };
 use rules::conditions::{Condition, ConditionDuration, ConditionKind};
 use rules::dice::DiceExpression;
-use rules::effects::{Effect, EffectRequirement};
+use rules::effects::{
+    Effect, EffectDuration, EffectEndTrigger, EffectRequirement, EffectSource, LastingEffect,
+    LastingEffectGroup, TurnMoment,
+};
 use rules::rulesets::Edition;
 use rules::spells::{InnateCasting, Spell, SpellSlots, Spellcasting};
 
@@ -493,6 +496,65 @@ fn a_special_action_can_replace_part_of_the_multiattack() {
 }
 
 #[test]
+fn a_special_action_named_in_the_multiattack_is_used_along_with_the_attacks() {
+    let crush: SpecialActionBuilder = SpecialActionBuilder::new("Crush")
+        .range(5)
+        .effect(damage("1d4", DamageType::Bludgeoning));
+    let mut showdown: Showdown = against(
+        StatBlockBuilder::new("Horror")
+            .multiattack_part(&["Longsword"], 1)
+            .multiattack_part(&["Crush"], 1)
+            .special_action(crush.build()),
+        Showdown::sturdy("Enemy"),
+        Showdown::cell(11, 10),
+        &[15, 3, 2],
+    );
+    let enemy_id: CombatantID = showdown.other_ids[0];
+    showdown.attack_with(showdown.caster_id, enemy_id);
+    showdown.use_on(0, &[enemy_id]).unwrap();
+    assert!(showdown.use_on(0, &[enemy_id]).is_err());
+    assert_eq!(showdown.damage_taken_by(enemy_id), 8);
+}
+
+#[test]
+fn an_attack_uses_up_the_most_specific_part_of_the_multiattack_first() {
+    let breath: SpecialActionBuilder = SpecialActionBuilder::new("Breath")
+        .range(30)
+        .effect(damage("1d4", DamageType::Cold));
+    let mut showdown: Showdown = against(
+        StatBlockBuilder::new("Dragon")
+            .multiattack_part(&["Longsword", "Breath"], 1)
+            .multiattack_part(&["Longsword"], 1)
+            .special_action(breath.build()),
+        Showdown::sturdy("Enemy"),
+        Showdown::cell(11, 10),
+        &[15, 3, 2],
+    );
+    let enemy_id: CombatantID = showdown.other_ids[0];
+    showdown.attack_with(showdown.caster_id, enemy_id);
+    showdown.use_on(0, &[enemy_id]).unwrap();
+    assert_eq!(showdown.damage_taken_by(enemy_id), 8);
+    assert!(showdown.use_on(0, &[enemy_id]).is_err());
+}
+
+#[test]
+fn a_spell_named_in_the_multiattack_replaces_an_attack() {
+    let bolt: Spell = SpellBuilder::inflict_wounds().build();
+    let mut showdown: Showdown = against(
+        Showdown::caster_with(vec![bolt.clone()], 5)
+            .multiattack_part(&["Longsword"], 1)
+            .multiattack_part(&["Longsword", &bolt.name], 1),
+        Showdown::sturdy("Enemy"),
+        Showdown::cell(11, 10),
+        &[15, 3, 15, 3, 3, 3],
+    );
+    let enemy_id: CombatantID = showdown.other_ids[0];
+    showdown.attack_with(showdown.caster_id, enemy_id);
+    showdown.cast_on(0, 1, &[enemy_id]).unwrap();
+    assert!(showdown.cast_on(0, 1, &[enemy_id]).is_err());
+}
+
+#[test]
 fn an_area_can_spare_the_allies_of_its_user() {
     let presence: SpecialActionBuilder = SpecialActionBuilder::new("Presence")
         .targeting(ActionTargeting::Area {
@@ -564,4 +626,160 @@ fn a_pull_brings_the_target_next_to_the_puller() {
             Showdown::cell(expected_column, 10)
         );
     }
+}
+
+fn petrifying_gaze() -> SpecialActionBuilder {
+    SpecialActionBuilder::new("Petrifying Gaze")
+        .range(30)
+        .effect(Effect::StartLastingEffects {
+            lasting_effect_group: LastingEffectGroup {
+                effect_id: String::from("Petrifying Gaze"),
+                duration: EffectDuration::Rounds { count: 10 },
+                effects: vec![LastingEffect::ImposeCondition {
+                    condition: ConditionKind::Restrained,
+                }],
+                repeated_saving_throw: Some(SavingThrow {
+                    ability: Ability::Constitution,
+                    difficulty_class: 12,
+                }),
+                effects_of_failing_again: vec![Effect::ApplyCondition {
+                    condition: ConditionKind::Petrified,
+                    duration: ConditionDuration::UntilRemoved,
+                }],
+                end_triggers: Vec::new(),
+            },
+        })
+}
+
+#[test]
+fn an_effect_can_get_worse_when_its_target_fails_the_saving_throw_again() {
+    for (die_result, is_petrified) in [(2, true), (18, false)] {
+        let mut showdown: Showdown = against(
+            StatBlockBuilder::new("Basilisk").special_action(petrifying_gaze().build()),
+            Showdown::sturdy("Enemy"),
+            Showdown::cell(11, 10),
+            &[die_result],
+        );
+        let enemy_id: CombatantID = showdown.other_ids[0];
+        showdown.use_on(0, &[enemy_id]).unwrap();
+        assert!(showdown.has_condition(enemy_id, Condition::Restrained));
+        showdown.end_turns_until_the_caster_acts_again();
+        assert!(!showdown.has_condition(enemy_id, Condition::Restrained));
+        assert_eq!(
+            showdown.has_condition(enemy_id, Condition::Petrified),
+            is_petrified
+        );
+    }
+}
+
+#[test]
+fn the_dungeon_master_can_end_an_effect() {
+    let mut showdown: Showdown = against(
+        StatBlockBuilder::new("Basilisk").special_action(petrifying_gaze().build()),
+        Showdown::sturdy("Enemy"),
+        Showdown::cell(11, 10),
+        &[],
+    );
+    let enemy_id: CombatantID = showdown.other_ids[0];
+    showdown.use_on(0, &[enemy_id]).unwrap();
+    let command: DungeonMasterCommand = DungeonMasterCommand::EndEffect {
+        combatant_id: enemy_id,
+        source: EffectSource {
+            combatant_id: showdown.caster_id,
+            action_option: ActionOption::SpecialAction {
+                special_action_index: 0,
+            },
+        },
+    };
+    showdown
+        .battle
+        .submit_dungeon_master_command(command.clone())
+        .unwrap();
+    assert!(!showdown.has_condition(enemy_id, Condition::Restrained));
+    assert_eq!(
+        showdown.battle.submit_dungeon_master_command(command),
+        Err(RuleViolation::NotUnderEffect {
+            combatant_id: enemy_id
+        })
+    );
+}
+
+#[test]
+fn martial_advantage_needs_an_ally_next_to_the_target() {
+    let martial_advantage: CreatureTrait = CreatureTrait::ExtraDamageOncePerTurn {
+        name: String::from("Martial Advantage"),
+        dice: DiceExpression::parse("2d6").unwrap(),
+        damage_type: None,
+        is_target_wounded: false,
+        is_ally_next_to_target: true,
+    };
+    for (friend_column, expected_damage) in [(12, 11), (18, 6)] {
+        let mut showdown: Showdown = Showdown::start(
+            Edition::Srd51,
+            StatBlockBuilder::new("Hobgoblin").creature_trait(martial_advantage.clone()),
+            vec![
+                (
+                    Showdown::ENEMY_SIDE,
+                    Showdown::sturdy("Enemy"),
+                    Showdown::cell(11, 10),
+                ),
+                (
+                    Showdown::CASTER_SIDE,
+                    Showdown::sturdy("Friend"),
+                    Showdown::cell(friend_column, 10),
+                ),
+            ],
+            &[15, 3, 2, 3],
+        );
+        let enemy_id: CombatantID = showdown.other_ids[0];
+        showdown.attack_with(showdown.caster_id, enemy_id);
+        assert_eq!(showdown.damage_taken_by(enemy_id), expected_damage);
+    }
+}
+
+#[test]
+fn an_effect_can_end_with_the_grapple_that_causes_it() {
+    let crushing_chain: SpecialActionBuilder = SpecialActionBuilder::new("Crushing Chain")
+        .range(5)
+        .effect(Effect::ApplyCondition {
+            condition: ConditionKind::Grappled,
+            duration: ConditionDuration::UntilEscaped {
+                difficulty_class: Some(12),
+            },
+        })
+        .effect(Effect::StartLastingEffects {
+            lasting_effect_group: LastingEffectGroup {
+                effect_id: String::from("Crushing Chain"),
+                duration: EffectDuration::Rounds { count: 600 },
+                effects: vec![LastingEffect::EachTurn {
+                    moment: TurnMoment::Start,
+                    effects: vec![damage("2d6", DamageType::Piercing)],
+                }],
+                repeated_saving_throw: None,
+                effects_of_failing_again: Vec::new(),
+                end_triggers: vec![EffectEndTrigger::GrappleBySourceEnds],
+            },
+        });
+    let mut showdown: Showdown = against(
+        StatBlockBuilder::new("Devil").special_action(crushing_chain.build()),
+        Showdown::sturdy("Enemy"),
+        Showdown::cell(11, 10),
+        &[3, 4],
+    );
+    let enemy_id: CombatantID = showdown.other_ids[0];
+    showdown.use_on(0, &[enemy_id]).unwrap();
+    showdown.end_turns_until_the_caster_acts_again();
+    assert_eq!(showdown.damage_taken_by(enemy_id), 7);
+
+    showdown
+        .battle
+        .submit_dungeon_master_command(DungeonMasterCommand::RemoveCondition {
+            combatant_id: enemy_id,
+            condition: Condition::Grappled {
+                grappler_id: showdown.caster_id,
+            },
+        })
+        .unwrap();
+    showdown.end_turns_until_the_caster_acts_again();
+    assert_eq!(showdown.damage_taken_by(enemy_id), 7);
 }

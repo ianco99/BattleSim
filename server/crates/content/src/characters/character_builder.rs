@@ -95,6 +95,7 @@ impl<'a> CharacterBuilder<'a> {
             armor_class: self.armor_class(&numbers, &grants, armor),
             is_wearing_armor: armor.is_some(),
             maximum_hit_points: self.maximum_hit_points(&numbers, &grants),
+            initiative_bonus: None,
             speed_in_feet: self.speed_in_feet(&numbers, &grants, armor),
             special_speeds: Vec::new(),
             damage_affinities: DamageAffinities::default(),
@@ -768,7 +769,7 @@ impl<'a> CharacterBuilder<'a> {
             }
         }
         Multiattack::new(vec![MultiattackPart {
-            attack_names,
+            option_names: attack_names,
             count: extra_attack_count + 1,
             is_tradable_for_maneuver: true,
         }])

@@ -1,0 +1,113 @@
+{
+    "id": "balor",
+    "display_name": "Balor",
+    "size": "huge",
+    "creature_type": "fiend",
+    "challenge_rating": "19",
+    "armor_class": 19,
+    "hit_points": { "average": 262, "dice": "21d12+126" },
+    "speed_in_feet": 40,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 80 }],
+    "ability_scores": {
+        "strength": 26,
+        "dexterity": 15,
+        "constitution": 22,
+        "intelligence": 20,
+        "wisdom": 16,
+        "charisma": 22
+    },
+    "saving_throw_proficiencies": ["strength", "constitution", "wisdom", "charisma"],
+    "damage_affinities": {
+        "resistances": ["cold", "lightning"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["fire", "poison"]
+    },
+    "condition_immunities": ["poisoned"],
+    "traits": [
+        {
+            "death_burst": {
+                "name": "Death Throes",
+                "radius_in_feet": 30,
+                "effects": [
+                    {
+                        "require_saving_throw": {
+                            "saving_throw": { "ability": "dexterity", "difficulty_class": 20 },
+                            "failure_effects": [
+                                { "damage": { "dice": "20d6", "damage_type": "fire" } }
+                            ],
+                            "is_damage_halved_on_success": true
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "aura": {
+                "name": "Fire Aura",
+                "radius_in_feet": 5,
+                "is_on_own_turn": true,
+                "effects": [{ "damage": { "dice": "3d6", "damage_type": "fire" } }]
+            }
+        },
+        {
+            "punishing_touch": {
+                "name": "Fire Aura",
+                "effects": [{ "damage": { "dice": "3d6", "damage_type": "fire" } }]
+            }
+        },
+        "magic_resistance",
+        "magic_weapons"
+    ],
+    "attacks": [
+        {
+            "name": "Longsword",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "3d8+8", "damage_type": "slashing" } },
+                { "damage": { "dice": "3d8", "damage_type": "lightning" } }
+            ]
+        },
+        {
+            "name": "Whip",
+            "range": { "melee": { "reach_in_feet": 30 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+8", "damage_type": "slashing" } },
+                { "damage": { "dice": "3d6", "damage_type": "fire" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "strength", "difficulty_class": 20 },
+                        "failure_effects": [{ "pull": { "distance_in_feet": 25 } }],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Longsword"], "count": 1 },
+        { "option_names": ["Whip"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Teleport",
+            "targeting": "self",
+            "manual_effect": "It teleports up to 120 ft to a free space it can see."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Longsword",
+            "summary": "On a critical hit it rolls its damage dice three times."
+        },
+        {
+            "display_name": "Death Throes",
+            "summary": "The blast also sets loose flammable objects on fire and destroys what it was wielding."
+        },
+        {
+            "display_name": "Fire Aura",
+            "summary": "It also sets loose flammable objects in the aura on fire."
+        }
+    ]
+}

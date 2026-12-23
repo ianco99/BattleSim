@@ -1,0 +1,26 @@
+{
+    "id": "commoner",
+    "display_name": "Commoner",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "0",
+    "armor_class": 10,
+    "hit_points": { "average": 4, "dice": "1d8" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 10,
+        "dexterity": 10,
+        "constitution": 10,
+        "intelligence": 10,
+        "wisdom": 10,
+        "charisma": 10
+    },
+    "attacks": [
+        {
+            "name": "Club",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d4", "damage_type": "bludgeoning" } }]
+        }
+    ]
+}

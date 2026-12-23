@@ -1,0 +1,116 @@
+{
+    "id": "couatl",
+    "display_name": "Couatl",
+    "size": "medium",
+    "creature_type": "celestial",
+    "challenge_rating": "4",
+    "armor_class": 19,
+    "hit_points": { "average": 97, "dice": "13d8+39" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 90 }],
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 20,
+        "constitution": 17,
+        "intelligence": 18,
+        "wisdom": 20,
+        "charisma": 18
+    },
+    "saving_throw_proficiencies": ["constitution", "wisdom", "charisma"],
+    "damage_affinities": {
+        "resistances": ["radiant"],
+        "immunities": ["psychic"],
+        "immunities_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"]
+    },
+    "traits": ["magic_weapons"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "set": { "value": 8 } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+5", "damage_type": "piercing" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 13 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Bite",
+                                        "duration": { "rounds": { "count": 600 } },
+                                        "effects": [
+                                            { "impose_condition": { "condition": "poisoned" } },
+                                            { "impose_condition": { "condition": "unconscious" } }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Constrict",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "charisma", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+3", "damage_type": "bludgeoning" } },
+                {
+                    "apply_condition": {
+                        "condition": "grappled",
+                        "duration": { "until_escaped": { "difficulty_class": 15 } }
+                    }
+                },
+                {
+                    "apply_condition": {
+                        "condition": "restrained",
+                        "duration": "until_grapple_ends"
+                    }
+                }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Change Shape",
+            "targeting": "self",
+            "manual_effect": "It turns into a humanoid or beast of its challenge rating or lower, or back, keeping its hit points and mental scores."
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 4,
+        "innate_castings": [
+            { "spell_id": "detect-evil-and-good" },
+            { "spell_id": "detect-magic" },
+            { "spell_id": "detect-thoughts" },
+            { "spell_id": "bless", "daily_uses": 3 },
+            { "spell_id": "create-food-and-water", "daily_uses": 3 },
+            { "spell_id": "cure-wounds", "daily_uses": 3 },
+            { "spell_id": "lesser-restoration", "daily_uses": 3 },
+            { "spell_id": "protection-from-poison", "daily_uses": 3 },
+            { "spell_id": "sanctuary", "daily_uses": 3 },
+            { "spell_id": "shield", "daily_uses": 3 },
+            { "spell_id": "dream", "daily_uses": 1 },
+            { "spell_id": "greater-restoration", "daily_uses": 1 },
+            { "spell_id": "scrying", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Bite",
+            "summary": "A target that fails its save by 5 or more also falls unconscious until it is hurt or shaken awake."
+        },
+        {
+            "display_name": "Constrict",
+            "summary": "Only against a medium or smaller creature. While it holds a creature, it cannot use this against another (one creature for each limb)."
+        },
+        {
+            "display_name": "Shielded Mind",
+            "summary": "Magic cannot read its mind, scry on it or locate it."
+        }
+    ]
+}

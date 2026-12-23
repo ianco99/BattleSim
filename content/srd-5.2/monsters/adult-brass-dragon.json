@@ -1,0 +1,178 @@
+{
+    "id": "adult-brass-dragon",
+    "display_name": "Adult Brass Dragon",
+    "size": "huge",
+    "creature_type": "dragon",
+    "challenge_rating": "13",
+    "armor_class": 18,
+    "initiative_bonus": 10,
+    "hit_points": { "average": 172, "dice": "15d12+75" },
+    "speed_in_feet": 40,
+    "special_speeds": [
+        { "movement_kind": "burrowing", "in_feet": 30 },
+        { "movement_kind": "flying", "in_feet": 80 }
+    ],
+    "ability_scores": {
+        "strength": 23,
+        "dexterity": 10,
+        "constitution": 21,
+        "intelligence": 14,
+        "wisdom": 13,
+        "charisma": 17
+    },
+    "saving_throw_proficiencies": ["dexterity", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "history", "is_expert": false },
+        { "skill": "perception", "is_expert": true },
+        { "skill": "persuasion", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": { "immunities": ["fire"] },
+    "traits": ["legendary_resistance"],
+    "resources": [
+        { "name": "Legendary Resistance", "maximum": 3 },
+        { "name": "Legendary Actions", "maximum": 3, "is_regained_each_turn": true }
+    ],
+    "attacks": [
+        {
+            "name": "Rend",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d10+6", "damage_type": "slashing" } },
+                { "damage": { "dice": "1d8", "damage_type": "fire" } }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Rend"], "count": 2 },
+        { "option_names": ["Rend", "Sleep Breath", "Scorching Ray"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Fire Breath",
+            "targeting": {
+                "area": { "shape": { "line": { "length_in_feet": 60, "width_in_feet": 5 } } }
+            },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 18 },
+                        "failure_effects": [{ "damage": { "dice": "10d8", "damage_type": "fire" } }],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 5 }
+        },
+        {
+            "name": "Sleep Breath",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 60 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 18 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Sleep Breath",
+                                        "duration": { "rounds": { "count": 10 } },
+                                        "effects": [
+                                            { "impose_condition": { "condition": "incapacitated" } }
+                                        ],
+                                        "repeated_saving_throw": {
+                                            "ability": "constitution",
+                                            "difficulty_class": 18
+                                        },
+                                        "effects_of_failing_again": [
+                                            {
+                                                "start_lasting_effects": {
+                                                    "lasting_effect_group": {
+                                                        "effect_id": "Sleep Breath",
+                                                        "duration": { "rounds": { "count": 10 } },
+                                                        "effects": [
+                                                            {
+                                                                "impose_condition": {
+                                                                    "condition": "unconscious"
+                                                                }
+                                                            }
+                                                        ],
+                                                        "end_triggers": ["target_is_damaged"]
+                                                    }
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Blazing Light",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It casts Scorching Ray.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Pounce",
+            "cost": "legendary",
+            "range_in_feet": 10,
+            "effects": [{ "make_attack": { "attack_name": "Rend" } }],
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "manual_effect": "",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Scorching Sands",
+            "cost": "legendary",
+            "range_in_feet": 120,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 16 },
+                        "failure_effects": [
+                            { "damage": { "dice": "6d8", "damage_type": "fire" } },
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Scorching Sands",
+                                        "duration": { "rounds": { "count": 1 } },
+                                        "effects": ["speed_halved"]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "Only once per round.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 13,
+        "innate_castings": [
+            { "spell_id": "detect-magic" },
+            { "spell_id": "minor-illusion" },
+            { "spell_id": "scorching-ray" },
+            { "spell_id": "shapechange" },
+            { "spell_id": "speak-with-animals" },
+            { "spell_id": "detect-thoughts", "daily_uses": 1 },
+            { "spell_id": "control-weather", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Spells",
+            "summary": "Shapechange only into a beast or humanoid, without temporary hit points and without concentration."
+        }
+    ]
+}

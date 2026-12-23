@@ -1,0 +1,141 @@
+{
+    "id": "vampire-vampire",
+    "display_name": "Vampire, Vampire Form",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "13",
+    "armor_class": 16,
+    "hit_points": { "average": 144, "dice": "17d8+68" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 18,
+        "constitution": 18,
+        "intelligence": 17,
+        "wisdom": 15,
+        "charisma": 18
+    },
+    "saving_throw_proficiencies": ["dexterity", "wisdom", "charisma"],
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": {
+        "resistances": ["necrotic"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"]
+    },
+    "traits": [
+        "legendary_resistance",
+        { "regeneration": { "amount": 20, "stopped_by": ["radiant"] } }
+    ],
+    "resources": [
+        { "name": "Legendary Resistance", "maximum": 3 },
+        { "name": "Children of the Night", "maximum": 1 },
+        { "name": "Legendary Actions", "maximum": 3, "is_regained_each_turn": true }
+    ],
+    "attacks": [
+        {
+            "name": "Unarmed Strike",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+4", "damage_type": "bludgeoning" } }]
+        },
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+4", "damage_type": "piercing" } },
+                { "damage": { "dice": "3d6", "damage_type": "necrotic" } },
+                { "reduce_maximum_hit_points_by_damage": { "damage_type": "necrotic" } },
+                { "heal_source_by_damage": { "damage_type": "necrotic" } }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Unarmed Strike"], "count": 1 },
+        { "option_names": ["Unarmed Strike", "Bite"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Charm",
+            "range_in_feet": 30,
+            "targeting": {
+                "creatures": { "count": 1, "is_sight_required": true, "creature_type": "humanoid" }
+            },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "wisdom", "difficulty_class": 17 },
+                        "failure_effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "charmed",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "The charmed target trusts it and lets it bite. The target repeats the save whenever it is harmed. The charm lasts 24 hours."
+        },
+        {
+            "name": "Children of the Night",
+            "targeting": "self",
+            "manual_effect": "If the sun is down it calls 2d4 swarms of bats or rats, or 3d6 wolves outdoors, which arrive in 1d4 rounds and stay for 1 hour. Add them as combatants.",
+            "resource_cost": { "resource": "Children of the Night", "amount": 1 }
+        },
+        {
+            "name": "Move",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It moves up to half its speed.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Unarmed Strike",
+            "cost": "legendary",
+            "range_in_feet": 5,
+            "effects": [{ "make_attack": { "attack_name": "Unarmed Strike" } }],
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Bite",
+            "cost": "legendary",
+            "range_in_feet": 5,
+            "effects": [{ "make_attack": { "attack_name": "Bite" } }],
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "resource_cost": { "resource": "Legendary Actions", "amount": 2 }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Unarmed Strike",
+            "summary": "Instead of dealing damage it can grapple the target (escape DC 18)."
+        },
+        {
+            "display_name": "Bite",
+            "summary": "Only a willing creature, or one it grapples or that is incapacitated or restrained, can be bitten. A humanoid it kills and that is buried rises as a vampire spawn. Only a willing creature, or one it grapples or that is incapacitated or restrained, can be bitten."
+        },
+        {
+            "display_name": "Shapechanger",
+            "summary": "It can use its action to change shape or return to its true form. Its other forms are separate entries where their numbers differ."
+        },
+        {
+            "display_name": "Misty Escape",
+            "summary": "At 0 hit points away from its resting place it turns to mist instead of dying, unless sunlight or running water stops it, and must reach its resting place within 2 hours."
+        },
+        { "display_name": "Regeneration", "summary": "Sunlight and running water also stop it." },
+        {
+            "display_name": "Spider Climb",
+            "summary": "It climbs difficult surfaces, ceilings included, without a check."
+        },
+        {
+            "display_name": "Vampire Weaknesses",
+            "summary": "No entry without an invitation; 20 acid damage when it ends its turn in running water; a wooden stake through the heart paralyzes it in its resting place; 20 radiant damage when it starts its turn in sunlight, with disadvantage on attacks and checks."
+        }
+    ]
+}

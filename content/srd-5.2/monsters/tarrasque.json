@@ -1,0 +1,210 @@
+{
+    "id": "tarrasque",
+    "display_name": "Tarrasque",
+    "size": "gargantuan",
+    "creature_type": "monstrosity",
+    "challenge_rating": "30",
+    "armor_class": 25,
+    "initiative_bonus": 18,
+    "hit_points": { "average": 697, "dice": "34d20+340" },
+    "speed_in_feet": 60,
+    "special_speeds": [
+        { "movement_kind": "burrowing", "in_feet": 40 },
+        { "movement_kind": "climbing", "in_feet": 60 }
+    ],
+    "ability_scores": {
+        "strength": 30,
+        "dexterity": 11,
+        "constitution": 30,
+        "intelligence": 3,
+        "wisdom": 11,
+        "charisma": 11
+    },
+    "saving_throw_proficiencies": ["dexterity", "intelligence", "wisdom", "charisma"],
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "damage_affinities": {
+        "resistances": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["fire", "poison"]
+    },
+    "condition_immunities": ["charmed", "deafened", "frightened", "paralyzed", "poisoned"],
+    "traits": ["legendary_resistance", "magic_resistance"],
+    "resources": [
+        { "name": "Legendary Resistance", "maximum": 6 },
+        { "name": "Legendary Actions", "maximum": 3, "is_regained_each_turn": true }
+    ],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 15 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "4d12+10", "damage_type": "piercing" } },
+                {
+                    "apply_condition": {
+                        "condition": "grappled",
+                        "duration": { "until_escaped": { "difficulty_class": 20 } }
+                    }
+                },
+                {
+                    "apply_condition": {
+                        "condition": "restrained",
+                        "duration": "until_grapple_ends"
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 15 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "4d8+10", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Tail",
+            "range": { "melee": { "reach_in_feet": 30 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "3d8+10", "damage_type": "bludgeoning" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "huge" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "prone",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bite"], "count": 1 },
+        { "option_names": ["Claw", "Tail"], "count": 3 }
+    ],
+    "special_actions": [
+        {
+            "name": "Thunderous Bellow",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 150 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 27 },
+                        "failure_effects": [
+                            { "damage": { "dice": "12d12", "damage_type": "thunder" } },
+                            {
+                                "apply_condition": {
+                                    "condition": "deafened",
+                                    "duration": "until_end_of_next_turn"
+                                }
+                            },
+                            {
+                                "apply_condition": {
+                                    "condition": "frightened",
+                                    "duration": "until_end_of_next_turn"
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 5 }
+        },
+        {
+            "name": "Swallow",
+            "cost": "bonus_action",
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "range_in_feet": 30,
+            "effects": [
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "large" } },
+                        "effects": [
+                            {
+                                "only_if": {
+                                    "requirement": "target_is_grappled_by_source",
+                                    "effects": [
+                                        {
+                                            "require_saving_throw": {
+                                                "saving_throw": {
+                                                    "ability": "strength",
+                                                    "difficulty_class": 27
+                                                },
+                                                "failure_effects": [
+                                                    { "end_condition": { "condition": "grappled" } },
+                                                    {
+                                                        "start_lasting_effects": {
+                                                            "lasting_effect_group": {
+                                                                "effect_id": "Swallow",
+                                                                "duration": {
+                                                                    "rounds": { "count": 600 }
+                                                                },
+                                                                "effects": [
+                                                                    {
+                                                                        "impose_condition": {
+                                                                            "condition": "blinded"
+                                                                        }
+                                                                    },
+                                                                    {
+                                                                        "impose_condition": {
+                                                                            "condition": "restrained"
+                                                                        }
+                                                                    },
+                                                                    {
+                                                                        "each_turn": {
+                                                                            "moment": "start",
+                                                                            "effects": [
+                                                                                {
+                                                                                    "damage": {
+                                                                                        "dice": "16d6",
+                                                                                        "damage_type": "acid"
+                                                                                    }
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    }
+                                                ],
+                                                "is_damage_halved_on_success": false
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "manual_effect": "A swallowed creature is blinded and restrained, has total cover, and keeps taking acid damage at the start of each turn. If 60 or more damage in one turn comes from inside, a failed DC 20 Constitution save makes it spit everyone out."
+        },
+        {
+            "name": "Onslaught",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It first moves up to half its speed, and can use Claw or Tail.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "World-Shaking Movement",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It moves up to its speed, then creatures within 60 ft lose concentration, and Medium or smaller ones fall prone. Only once per round.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Bite", "summary": "A creature it is grappling cannot teleport." },
+        {
+            "display_name": "Reflective Carapace",
+            "summary": "When a line spell, Magic Missile or a ranged spell attack targets it, roll a d6: on 1-5 nothing happens to it, on a 6 it bounces back at the caster."
+        },
+        { "display_name": "Siege Monster", "summary": "Double damage to objects and structures." }
+    ]
+}

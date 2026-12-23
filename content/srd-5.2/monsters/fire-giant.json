@@ -1,0 +1,57 @@
+{
+    "id": "fire-giant",
+    "display_name": "Fire Giant",
+    "size": "huge",
+    "creature_type": "giant",
+    "challenge_rating": "9",
+    "armor_class": 18,
+    "initiative_bonus": 3,
+    "hit_points": { "average": 162, "dice": "13d12+78" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 25,
+        "dexterity": 9,
+        "constitution": 23,
+        "intelligence": 10,
+        "wisdom": 14,
+        "charisma": 13
+    },
+    "saving_throw_proficiencies": ["dexterity", "constitution", "charisma"],
+    "skill_proficiencies": [
+        { "skill": "athletics", "is_expert": false },
+        { "skill": "perception", "is_expert": false }
+    ],
+    "damage_affinities": { "immunities": ["fire"] },
+    "attacks": [
+        {
+            "name": "Flame Sword",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "4d6+7", "damage_type": "slashing" } },
+                { "damage": { "dice": "3d6", "damage_type": "fire" } }
+            ]
+        },
+        {
+            "name": "Hammer Throw",
+            "range": { "ranged": { "normal_range_in_feet": 60, "long_range_in_feet": 240 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "3d10+7", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "1d8", "damage_type": "fire" } },
+                { "push": { "distance_in_feet": 15 } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Hammer Throw",
+                            "duration": { "rounds": { "count": 1 } },
+                            "effects": ["attack_disadvantage"],
+                            "end_triggers": ["target_attacks"]
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Flame Sword", "Hammer Throw"], "count": 2 }]
+}

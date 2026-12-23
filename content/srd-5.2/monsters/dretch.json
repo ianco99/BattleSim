@@ -1,0 +1,53 @@
+{
+    "id": "dretch",
+    "display_name": "Dretch",
+    "size": "small",
+    "creature_type": "fiend",
+    "challenge_rating": "1/4",
+    "armor_class": 11,
+    "hit_points": { "average": 18, "dice": "4d6+4" },
+    "speed_in_feet": 20,
+    "ability_scores": {
+        "strength": 12,
+        "dexterity": 11,
+        "constitution": 12,
+        "intelligence": 5,
+        "wisdom": 8,
+        "charisma": 3
+    },
+    "damage_affinities": { "resistances": ["cold", "fire", "lightning"], "immunities": ["poison"] },
+    "condition_immunities": ["poisoned"],
+    "resources": [{ "name": "Fetid Cloud", "maximum": 1 }],
+    "attacks": [
+        {
+            "name": "Rend",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+1", "damage_type": "slashing" } }]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Fetid Cloud",
+            "targeting": { "area": { "shape": { "emanation": { "radius_in_feet": 10 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 11 },
+                        "failure_effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "poisoned",
+                                    "duration": "until_end_of_next_turn"
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "While poisoned this way a creature takes an action or a bonus action, not both, and no reactions.",
+            "resource_cost": { "resource": "Fetid Cloud", "amount": 1 }
+        }
+    ]
+}

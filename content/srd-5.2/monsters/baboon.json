@@ -1,0 +1,28 @@
+{
+    "id": "baboon",
+    "display_name": "Baboon",
+    "size": "small",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "armor_class": 12,
+    "hit_points": { "average": 3, "dice": "1d6" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 8,
+        "dexterity": 14,
+        "constitution": 11,
+        "intelligence": 4,
+        "wisdom": 12,
+        "charisma": 6
+    },
+    "traits": ["pack_tactics"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d4-1", "damage_type": "piercing" } }]
+        }
+    ]
+}

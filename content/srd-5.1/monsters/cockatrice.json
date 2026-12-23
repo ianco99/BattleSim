@@ -1,0 +1,61 @@
+{
+    "id": "cockatrice",
+    "display_name": "Cockatrice",
+    "size": "small",
+    "creature_type": "monstrosity",
+    "challenge_rating": "1/2",
+    "armor_class": 11,
+    "hit_points": { "average": 27, "dice": "6d6+6" },
+    "speed_in_feet": 20,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 6,
+        "dexterity": 12,
+        "constitution": 12,
+        "intelligence": 2,
+        "wisdom": 13,
+        "charisma": 5
+    },
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "1d4+1", "damage_type": "piercing" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 11 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Bite",
+                                        "duration": { "rounds": { "count": 10 } },
+                                        "effects": [
+                                            { "impose_condition": { "condition": "restrained" } }
+                                        ],
+                                        "repeated_saving_throw": {
+                                            "ability": "constitution",
+                                            "difficulty_class": 11
+                                        },
+                                        "effects_of_failing_again": [
+                                            {
+                                                "apply_condition": {
+                                                    "condition": "petrified",
+                                                    "duration": "until_removed"
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        }
+    ]
+}

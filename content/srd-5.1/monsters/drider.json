@@ -1,0 +1,81 @@
+{
+    "id": "drider",
+    "display_name": "Drider",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "6",
+    "armor_class": 19,
+    "hit_points": { "average": 123, "dice": "13d10+52" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 16,
+        "constitution": 18,
+        "intelligence": 13,
+        "wisdom": 14,
+        "charisma": 12
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": true }
+    ],
+    "traits": [{ "saving_throw_advantage_against": { "condition": "charmed" } }],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d4", "damage_type": "piercing" } },
+                { "damage": { "dice": "2d8", "damage_type": "poison" } }
+            ]
+        },
+        {
+            "name": "Longsword",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+3", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Longsword (two hands)",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d10+3", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Longbow",
+            "range": { "ranged": { "normal_range_in_feet": 150, "long_range_in_feet": 600 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d8+3", "damage_type": "piercing" } },
+                { "damage": { "dice": "1d8", "damage_type": "poison" } }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Longsword", "Longsword (two hands)", "Longbow"], "count": 2 },
+        { "option_names": ["Longsword", "Longsword (two hands)", "Longbow", "Bite"], "count": 1 }
+    ],
+    "spellcasting": {
+        "ability": "wisdom",
+        "caster_level": 6,
+        "innate_castings": [
+            { "spell_id": "dancing-lights" },
+            { "spell_id": "darkness", "daily_uses": 1 },
+            { "spell_id": "faerie-fire", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        { "display_name": "Fey Ancestry", "summary": "Magic cannot put it to sleep." },
+        {
+            "display_name": "Spider Climb",
+            "summary": "It climbs difficult surfaces, ceilings included, without a check."
+        },
+        {
+            "display_name": "Sunlight Sensitivity",
+            "summary": "In sunlight it has disadvantage on attack rolls and on Perception checks that use sight."
+        },
+        { "display_name": "Web Walker", "summary": "Webs do not slow it." }
+    ]
+}

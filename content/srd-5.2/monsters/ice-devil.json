@@ -1,0 +1,76 @@
+{
+    "id": "ice-devil",
+    "display_name": "Ice Devil",
+    "size": "large",
+    "creature_type": "fiend",
+    "challenge_rating": "14",
+    "armor_class": 18,
+    "initiative_bonus": 7,
+    "hit_points": { "average": 228, "dice": "24d10+96" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 21,
+        "dexterity": 14,
+        "constitution": 18,
+        "intelligence": 18,
+        "wisdom": 15,
+        "charisma": 18
+    },
+    "saving_throw_proficiencies": ["dexterity", "constitution", "wisdom", "charisma"],
+    "skill_proficiencies": [
+        { "skill": "insight", "is_expert": false },
+        { "skill": "perception", "is_expert": false },
+        { "skill": "persuasion", "is_expert": false }
+    ],
+    "damage_affinities": { "immunities": ["cold", "fire", "poison"] },
+    "condition_immunities": ["poisoned"],
+    "traits": ["magic_resistance"],
+    "attacks": [
+        {
+            "name": "Ice Spear",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d8+5", "damage_type": "piercing" } },
+                { "damage": { "dice": "3d6", "damage_type": "cold" } }
+            ]
+        },
+        {
+            "name": "Ice Spear (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 30, "long_range_in_feet": 120 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d8+5", "damage_type": "piercing" } },
+                { "damage": { "dice": "3d6", "damage_type": "cold" } }
+            ]
+        },
+        {
+            "name": "Tail",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "3d6+5", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "4d8", "damage_type": "cold" } }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Ice Spear", "Ice Spear (thrown)"], "count": 2 },
+        { "option_names": ["Ice Spear", "Ice Spear (thrown)", "Tail"], "count": 1 }
+    ],
+    "spellcasting": {
+        "ability": "intelligence",
+        "caster_level": 14,
+        "innate_castings": [{ "spell_id": "wall-of-ice", "casting_level": 8 }]
+    },
+    "manual_features": [
+        {
+            "display_name": "Ice Spear",
+            "summary": "Until the end of its next turn the target moves or takes one action, not both, and takes no bonus action."
+        },
+        {
+            "display_name": "Diabolical Restoration",
+            "summary": "Killed outside the Nine Hells, it reforms there with all its hit points."
+        }
+    ]
+}

@@ -1,0 +1,30 @@
+{
+    "id": "pteranodon",
+    "display_name": "Pteranodon",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "armor_class": 13,
+    "hit_points": { "average": 13, "dice": "3d8" },
+    "speed_in_feet": 10,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 60 }],
+    "ability_scores": {
+        "strength": 12,
+        "dexterity": 15,
+        "constitution": 10,
+        "intelligence": 2,
+        "wisdom": 9,
+        "charisma": 5
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "traits": ["flyby"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d8+2", "damage_type": "piercing" } }]
+        }
+    ]
+}

@@ -1,0 +1,79 @@
+{
+    "id": "dragon-turtle",
+    "display_name": "Dragon Turtle",
+    "size": "gargantuan",
+    "creature_type": "dragon",
+    "challenge_rating": "17",
+    "armor_class": 20,
+    "initiative_bonus": 6,
+    "hit_points": { "average": 356, "dice": "23d20+115" },
+    "speed_in_feet": 20,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 50 }],
+    "ability_scores": {
+        "strength": 25,
+        "dexterity": 10,
+        "constitution": 20,
+        "intelligence": 10,
+        "wisdom": 12,
+        "charisma": 12
+    },
+    "saving_throw_proficiencies": ["constitution", "wisdom"],
+    "damage_affinities": { "resistances": ["fire"] },
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 15 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "3d10+7", "damage_type": "piercing" } },
+                { "damage": { "dice": "2d6", "damage_type": "fire" } }
+            ]
+        },
+        {
+            "name": "Tail",
+            "range": { "melee": { "reach_in_feet": 15 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d10+7", "damage_type": "bludgeoning" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "huge" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "prone",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bite"], "count": 2 },
+        { "option_names": ["Bite", "Tail"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Steam Breath",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 60 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 19 },
+                        "failure_effects": [{ "damage": { "dice": "16d6", "damage_type": "fire" } }],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "manual_effect": "Being underwater does not halve this damage.",
+            "recharge": { "lowest_roll": 5 }
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Bite", "summary": "Being underwater does not halve this damage." },
+        { "display_name": "Amphibious", "summary": "It breathes both air and water." }
+    ]
+}

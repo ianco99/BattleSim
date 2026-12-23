@@ -1,0 +1,84 @@
+{
+    "id": "young-copper-dragon",
+    "display_name": "Young Copper Dragon",
+    "size": "large",
+    "creature_type": "dragon",
+    "challenge_rating": "7",
+    "armor_class": 17,
+    "initiative_bonus": 4,
+    "hit_points": { "average": 119, "dice": "14d10+42" },
+    "speed_in_feet": 40,
+    "special_speeds": [
+        { "movement_kind": "climbing", "in_feet": 40 },
+        { "movement_kind": "flying", "in_feet": 80 }
+    ],
+    "ability_scores": {
+        "strength": 19,
+        "dexterity": 12,
+        "constitution": 17,
+        "intelligence": 16,
+        "wisdom": 13,
+        "charisma": 15
+    },
+    "saving_throw_proficiencies": ["dexterity", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "deception", "is_expert": false },
+        { "skill": "perception", "is_expert": true },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": { "immunities": ["acid"] },
+    "attacks": [
+        {
+            "name": "Rend",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d10+4", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Rend"], "count": 2 },
+        { "option_names": ["Rend", "Slowing Breath"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Acid Breath",
+            "targeting": {
+                "area": { "shape": { "line": { "length_in_feet": 40, "width_in_feet": 5 } } }
+            },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 14 },
+                        "failure_effects": [{ "damage": { "dice": "9d8", "damage_type": "acid" } }],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 5 }
+        },
+        {
+            "name": "Slowing Breath",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 30 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 14 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Slowing Breath",
+                                        "duration": { "rounds": { "count": 1 } },
+                                        "effects": ["speed_halved", "no_reactions"]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "A slowed creature takes an action or a bonus action on its turn, not both."
+        }
+    ]
+}

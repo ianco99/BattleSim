@@ -1,0 +1,63 @@
+{
+    "id": "specter",
+    "display_name": "Specter",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "1",
+    "armor_class": 12,
+    "hit_points": { "average": 22, "dice": "5d8" },
+    "speed_in_feet": 0,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 50 }],
+    "ability_scores": {
+        "strength": 1,
+        "dexterity": 14,
+        "constitution": 11,
+        "intelligence": 10,
+        "wisdom": 10,
+        "charisma": 11
+    },
+    "damage_affinities": {
+        "resistances": ["acid", "cold", "fire", "lightning", "thunder"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["necrotic", "poison"]
+    },
+    "condition_immunities": [
+        "charmed",
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "poisoned",
+        "prone",
+        "restrained",
+        "unconscious"
+    ],
+    "is_immune_to_exhaustion": true,
+    "attacks": [
+        {
+            "name": "Life Drain",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "3d6", "damage_type": "necrotic" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 10 },
+                        "failure_effects": [{ "reduce_maximum_hit_points_by_damage": {} }],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Incorporeal Movement",
+            "summary": "It passes through creatures and objects as difficult terrain, and takes 1d10 force damage if it ends its turn inside an object."
+        },
+        {
+            "display_name": "Sunlight Sensitivity",
+            "summary": "In sunlight it has disadvantage on attack rolls and on Perception checks that use sight."
+        }
+    ]
+}

@@ -1,0 +1,88 @@
+{
+    "id": "steam-mephit",
+    "display_name": "Steam Mephit",
+    "size": "small",
+    "creature_type": "elemental",
+    "challenge_rating": "1/4",
+    "armor_class": 10,
+    "hit_points": { "average": 17, "dice": "5d6" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 5,
+        "dexterity": 11,
+        "constitution": 10,
+        "intelligence": 11,
+        "wisdom": 10,
+        "charisma": 12
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": false }],
+    "damage_affinities": { "immunities": ["fire", "poison"] },
+    "condition_immunities": ["poisoned"],
+    "is_immune_to_exhaustion": true,
+    "traits": [
+        {
+            "death_burst": {
+                "name": "Death Burst",
+                "radius_in_feet": 5,
+                "effects": [
+                    {
+                        "require_saving_throw": {
+                            "saving_throw": { "ability": "dexterity", "difficulty_class": 10 },
+                            "failure_effects": [
+                                { "damage": { "dice": "2d4", "damage_type": "fire" } }
+                            ],
+                            "is_damage_halved_on_success": true
+                        }
+                    }
+                ]
+            }
+        }
+    ],
+    "attacks": [
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "1d4", "damage_type": "slashing" } },
+                { "damage": { "dice": "1d4", "damage_type": "fire" } }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Steam Breath",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 15 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 10 },
+                        "failure_effects": [
+                            { "damage": { "dice": "2d4", "damage_type": "fire" } },
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Steam Breath",
+                                        "duration": "until_end_of_next_turn",
+                                        "effects": [{ "speed_penalty": { "in_feet": 10 } }]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "manual_effect": "Being underwater does not halve this damage.",
+            "recharge": { "lowest_roll": 6 }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Blurred Form",
+            "summary": "Attacks against it have disadvantage while it can act."
+        }
+    ]
+}

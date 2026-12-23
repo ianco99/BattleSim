@@ -1,0 +1,70 @@
+{
+    "id": "dryad",
+    "display_name": "Dryad",
+    "size": "medium",
+    "creature_type": "fey",
+    "challenge_rating": "1",
+    "armor_class": 16,
+    "hit_points": { "average": 22, "dice": "5d8" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 10,
+        "dexterity": 12,
+        "constitution": 11,
+        "intelligence": 14,
+        "wisdom": 15,
+        "charisma": 18
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": true }
+    ],
+    "traits": ["magic_resistance"],
+    "attacks": [
+        {
+            "name": "Vine Lash",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "charisma", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+4", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Thorn Burst",
+            "range": { "ranged": { "normal_range_in_feet": 60, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "charisma", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+4", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Vine Lash", "Thorn Burst"], "count": 1 },
+        { "option_names": ["Charm Monster"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Tree Stride",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It steps into one Large tree and out of another within 60 ft."
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 1,
+        "innate_castings": [
+            { "spell_id": "animal-friendship" },
+            { "spell_id": "charm-monster" },
+            { "spell_id": "druidcraft" },
+            { "spell_id": "entangle", "daily_uses": 1 },
+            { "spell_id": "pass-without-trace", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Speak with Beasts and Plants",
+            "summary": "It talks with beasts and plants."
+        },
+        {
+            "display_name": "Spells",
+            "summary": "Charm Monster lasts 24 hours, or until it casts it again."
+        }
+    ]
+}

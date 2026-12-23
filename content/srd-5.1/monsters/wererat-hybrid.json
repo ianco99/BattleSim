@@ -1,0 +1,66 @@
+{
+    "id": "wererat-hybrid",
+    "display_name": "Wererat, Hybrid Form",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "2",
+    "armor_class": 12,
+    "hit_points": { "average": 33, "dice": "6d8+6" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 10,
+        "dexterity": 15,
+        "constitution": 12,
+        "intelligence": 11,
+        "wisdom": 10,
+        "charisma": 8
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": {
+        "immunities_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"]
+    },
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d4+2", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Shortsword",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d6+2", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Hand Crossbow",
+            "range": { "ranged": { "normal_range_in_feet": 30, "long_range_in_feet": 120 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+2", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Shortsword", "Hand Crossbow"], "count": 1 },
+        { "option_names": ["Shortsword", "Hand Crossbow", "Bite"], "count": 1 }
+    ],
+    "manual_features": [
+        { "display_name": "Silver", "summary": "Silvered weapons count as magical against it." },
+        {
+            "display_name": "Bite",
+            "summary": "A humanoid it hits must pass a DC 11 Constitution save or be cursed with lycanthropy."
+        },
+        {
+            "display_name": "Shapechanger",
+            "summary": "It can use its action to change shape or return to its true form. Its other forms are separate entries where their numbers differ."
+        },
+        {
+            "display_name": "Keen Smell",
+            "summary": "Advantage on Perception checks that use smell."
+        }
+    ]
+}

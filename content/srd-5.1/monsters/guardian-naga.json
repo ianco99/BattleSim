@@ -1,0 +1,90 @@
+{
+    "id": "guardian-naga",
+    "display_name": "Guardian Naga",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "10",
+    "armor_class": 18,
+    "hit_points": { "average": 127, "dice": "15d10+45" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 19,
+        "dexterity": 18,
+        "constitution": 16,
+        "intelligence": 16,
+        "wisdom": 19,
+        "charisma": 18
+    },
+    "saving_throw_proficiencies": [
+        "dexterity",
+        "constitution",
+        "intelligence",
+        "wisdom",
+        "charisma"
+    ],
+    "damage_affinities": { "immunities": ["poison"] },
+    "condition_immunities": ["charmed", "poisoned"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d8+4", "damage_type": "piercing" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 15 },
+                        "failure_effects": [
+                            { "damage": { "dice": "10d8", "damage_type": "poison" } }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Spit Poison",
+            "range": { "ranged": { "normal_range_in_feet": 15, "long_range_in_feet": 30 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 15 },
+                        "failure_effects": [
+                            { "damage": { "dice": "10d8", "damage_type": "poison" } }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ]
+        }
+    ],
+    "spellcasting": {
+        "ability": "wisdom",
+        "caster_level": 11,
+        "spell_slots": [4, 3, 3, 3, 2, 1],
+        "spell_ids": [
+            "mending",
+            "sacred-flame",
+            "thaumaturgy",
+            "command",
+            "cure-wounds",
+            "shield-of-faith",
+            "calm-emotions",
+            "hold-person",
+            "bestow-curse",
+            "clairvoyance",
+            "banishment",
+            "freedom-of-movement",
+            "flame-strike",
+            "geas",
+            "true-seeing"
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Rejuvenation",
+            "summary": "Killed, it comes back to life days later unless the condition in its story is met."
+        }
+    ]
+}

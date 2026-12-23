@@ -1,4 +1,4 @@
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use rules::actions::{BasicAction, Recharge, SpecialActionDefinition};
 use rules::attacks::{AttackDefinition, DamageAffinities, Multiattack};
@@ -12,6 +12,7 @@ use rules::spells::Spellcasting;
 use serde::Deserialize;
 
 use crate::monsters::{ChallengeRating, HitPointDefinition, MonsterSpellcasting};
+use crate::spells::SpellDefinition;
 use crate::{ContentEntry, ContentLibrary, ContentProblem, ManualFeature};
 
 #[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
@@ -25,6 +26,8 @@ pub struct MonsterDefinition {
     pub armor_class: u32,
     #[serde(default)]
     pub is_wearing_armor: bool,
+    #[serde(default)]
+    pub initiative_bonus: Option<i64>,
     pub hit_points: HitPointDefinition,
     pub speed_in_feet: u32,
     #[serde(default)]
@@ -66,6 +69,20 @@ impl MonsterDefinition {
         }
     }
 
+    pub(crate) fn check_against_spells(
+        &self,
+        spells_by_id: &BTreeMap<String, SpellDefinition>,
+    ) -> Result<(), ContentProblem> {
+        for spell_id in self.mentioned_spell_ids() {
+            if !spells_by_id.contains_key(spell_id) {
+                return Err(ContentProblem::UnknownSpell {
+                    spell_id: spell_id.to_string(),
+                });
+            }
+        }
+        self.check_multiattack(spells_by_id)
+    }
+
     pub fn create_stat_block(&self, library: &ContentLibrary) -> StatBlock {
         let mut resources: Vec<ResourcePool> = self.resources.clone();
         let mut spellcasting: Option<Spellcasting> = None;
@@ -84,6 +101,7 @@ impl MonsterDefinition {
             skill_proficiencies: self.skill_proficiencies.clone(),
             armor_class: self.armor_class,
             is_wearing_armor: self.is_wearing_armor,
+            initiative_bonus: self.initiative_bonus,
             maximum_hit_points: self.hit_points.average,
             speed_in_feet: self.speed_in_feet,
             special_speeds: self.special_speeds.clone(),
@@ -148,29 +166,52 @@ impl MonsterDefinition {
             }
             MonsterDefinition::check_recharge(&attack.name, attack.recharge)?;
         }
-        self.check_multiattack(&attack_names)
+        Ok(())
     }
 
-    fn check_multiattack(&self, attack_names: &BTreeSet<&str>) -> Result<(), ContentProblem> {
-        let mut used_attack_names: BTreeSet<&str> = BTreeSet::new();
+    fn check_multiattack(
+        &self,
+        spells_by_id: &BTreeMap<String, SpellDefinition>,
+    ) -> Result<(), ContentProblem> {
+        let known_option_names: BTreeSet<&str> = self.option_names(spells_by_id);
         for part in self.multiattack.parts() {
-            if part.attack_names.is_empty() || part.count == 0 {
+            if part.option_names.is_empty() || part.count == 0 {
                 return Err(ContentProblem::EmptyMultiattackPart);
             }
-            for attack_name in &part.attack_names {
-                if !attack_names.contains(attack_name.as_str()) {
-                    return Err(ContentProblem::UnknownAttackInMultiattack {
-                        attack_name: attack_name.clone(),
+            let mut used_option_names: BTreeSet<&str> = BTreeSet::new();
+            for option_name in &part.option_names {
+                if !known_option_names.contains(option_name.as_str()) {
+                    return Err(ContentProblem::UnknownOptionInMultiattack {
+                        option_name: option_name.clone(),
                     });
                 }
-                if !used_attack_names.insert(attack_name) {
-                    return Err(ContentProblem::RepeatedAttackInMultiattack {
-                        attack_name: attack_name.clone(),
+                if !used_option_names.insert(option_name) {
+                    return Err(ContentProblem::RepeatedOptionInMultiattack {
+                        option_name: option_name.clone(),
                     });
                 }
             }
         }
         Ok(())
+    }
+
+    fn option_names<'content>(
+        &'content self,
+        spells_by_id: &'content BTreeMap<String, SpellDefinition>,
+    ) -> BTreeSet<&'content str> {
+        let mut option_names: BTreeSet<&str> = BTreeSet::new();
+        for attack in &self.attacks {
+            option_names.insert(&attack.name);
+        }
+        for special_action in &self.special_actions {
+            option_names.insert(&special_action.name);
+        }
+        for spell_id in self.mentioned_spell_ids() {
+            if let Some(spell) = spells_by_id.get(spell_id) {
+                option_names.insert(&spell.display_name);
+            }
+        }
+        option_names
     }
 
     fn check_special_actions(&self) -> Result<(), ContentProblem> {

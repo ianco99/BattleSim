@@ -1,0 +1,105 @@
+{
+    "id": "glabrezu",
+    "display_name": "Glabrezu",
+    "size": "large",
+    "creature_type": "fiend",
+    "challenge_rating": "9",
+    "armor_class": 17,
+    "initiative_bonus": 6,
+    "hit_points": { "average": 189, "dice": "18d10+90" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 20,
+        "dexterity": 15,
+        "constitution": 21,
+        "intelligence": 19,
+        "wisdom": 17,
+        "charisma": 16
+    },
+    "saving_throw_proficiencies": ["strength", "constitution", "wisdom", "charisma"],
+    "skill_proficiencies": [
+        { "skill": "deception", "is_expert": false },
+        { "skill": "perception", "is_expert": false }
+    ],
+    "damage_affinities": { "resistances": ["cold", "fire", "lightning"], "immunities": ["poison"] },
+    "condition_immunities": ["poisoned"],
+    "traits": ["magic_resistance"],
+    "attacks": [
+        {
+            "name": "Pincer",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d10+5", "damage_type": "slashing" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "medium" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "grappled",
+                                    "duration": { "until_escaped": { "difficulty_class": 15 } }
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Pincer"], "count": 2 },
+        { "option_names": ["Pummel"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Pummel",
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "range_in_feet": 10,
+            "effects": [
+                {
+                    "only_if": {
+                        "requirement": "target_is_grappled_by_source",
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "dexterity",
+                                        "difficulty_class": 17
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "damage": {
+                                                "dice": "3d6+5",
+                                                "damage_type": "bludgeoning"
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": true
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "spellcasting": {
+        "ability": "intelligence",
+        "caster_level": 9,
+        "innate_castings": [
+            { "spell_id": "darkness" },
+            { "spell_id": "detect-magic" },
+            { "spell_id": "dispel-magic" },
+            { "spell_id": "confusion", "daily_uses": 1 },
+            { "spell_id": "fly", "daily_uses": 1 },
+            { "spell_id": "power-word-stun", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Demonic Restoration",
+            "summary": "Killed outside the Abyss, it reforms there with all its hit points."
+        }
+    ]
+}

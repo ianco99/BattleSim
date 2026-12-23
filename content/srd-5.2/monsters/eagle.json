@@ -1,0 +1,29 @@
+{
+    "id": "eagle",
+    "display_name": "Eagle",
+    "size": "small",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "armor_class": 12,
+    "hit_points": { "average": 4, "dice": "1d6+1" },
+    "speed_in_feet": 10,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 60 }],
+    "ability_scores": {
+        "strength": 6,
+        "dexterity": 15,
+        "constitution": 12,
+        "intelligence": 2,
+        "wisdom": 14,
+        "charisma": 7
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": true }],
+    "attacks": [
+        {
+            "name": "Talons",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d4+2", "damage_type": "slashing" } }]
+        }
+    ]
+}

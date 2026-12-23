@@ -1,0 +1,59 @@
+{
+    "id": "giant-goat",
+    "display_name": "Giant Goat",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1/2",
+    "armor_class": 11,
+    "hit_points": { "average": 19, "dice": "3d10+3" },
+    "speed_in_feet": 40,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 17,
+        "dexterity": 13,
+        "constitution": 12,
+        "intelligence": 3,
+        "wisdom": 12,
+        "charisma": 6
+    },
+    "saving_throw_proficiencies": ["strength"],
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "attacks": [
+        {
+            "name": "Ram",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+3", "damage_type": "bludgeoning" } },
+                {
+                    "only_if": {
+                        "requirement": { "attacker_moved_straight": { "distance_in_feet": 20 } },
+                        "effects": [
+                            {
+                                "only_if": {
+                                    "requirement": {
+                                        "target_is_no_larger_than": { "size": "large" }
+                                    },
+                                    "effects": [
+                                        {
+                                            "damage": {
+                                                "dice": "2d4",
+                                                "damage_type": "bludgeoning"
+                                            }
+                                        },
+                                        {
+                                            "apply_condition": {
+                                                "condition": "prone",
+                                                "duration": "until_removed"
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}

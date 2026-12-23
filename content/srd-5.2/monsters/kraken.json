@@ -1,0 +1,234 @@
+{
+    "id": "kraken",
+    "display_name": "Kraken",
+    "size": "gargantuan",
+    "creature_type": "monstrosity",
+    "challenge_rating": "23",
+    "armor_class": 18,
+    "initiative_bonus": 14,
+    "hit_points": { "average": 481, "dice": "26d20+208" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 120 }],
+    "ability_scores": {
+        "strength": 30,
+        "dexterity": 11,
+        "constitution": 26,
+        "intelligence": 22,
+        "wisdom": 18,
+        "charisma": 20
+    },
+    "saving_throw_proficiencies": ["strength", "dexterity", "constitution", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "history", "is_expert": false },
+        { "skill": "perception", "is_expert": false }
+    ],
+    "damage_affinities": { "immunities": ["cold", "lightning"] },
+    "condition_immunities": ["frightened", "grappled", "paralyzed", "restrained"],
+    "traits": ["legendary_resistance"],
+    "resources": [
+        { "name": "Legendary Resistance", "maximum": 4 },
+        { "name": "Legendary Actions", "maximum": 3, "is_regained_each_turn": true }
+    ],
+    "attacks": [
+        {
+            "name": "Tentacle",
+            "range": { "melee": { "reach_in_feet": 30 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "4d6+10", "damage_type": "bludgeoning" } },
+                {
+                    "apply_condition": {
+                        "condition": "grappled",
+                        "duration": { "until_escaped": { "difficulty_class": 20 } }
+                    }
+                },
+                {
+                    "apply_condition": {
+                        "condition": "restrained",
+                        "duration": "until_grapple_ends"
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Tentacle"], "count": 2 },
+        { "option_names": ["Fling", "Lightning Strike", "Swallow"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Fling",
+            "range_in_feet": 60,
+            "effects": [
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "large" } },
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "dexterity",
+                                        "difficulty_class": 25
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "damage": {
+                                                "dice": "4d8",
+                                                "damage_type": "bludgeoning"
+                                            }
+                                        },
+                                        {
+                                            "apply_condition": {
+                                                "condition": "prone",
+                                                "duration": "until_removed"
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": true
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "manual_effect": "It throws a Large or smaller creature it holds up to 60 ft. The thrown creature takes the damage and falls prone, and a creature it lands on must save (Dexterity) against the same."
+        },
+        {
+            "name": "Lightning Strike",
+            "range_in_feet": 120,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 23 },
+                        "failure_effects": [
+                            { "damage": { "dice": "6d10", "damage_type": "lightning" } }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Swallow",
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "range_in_feet": 30,
+            "effects": [
+                {
+                    "only_if": {
+                        "requirement": "target_is_grappled_by_source",
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "dexterity",
+                                        "difficulty_class": 25
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "damage": {
+                                                "dice": "3d8+10",
+                                                "damage_type": "piercing"
+                                            }
+                                        },
+                                        {
+                                            "only_if": {
+                                                "requirement": {
+                                                    "target_is_no_larger_than": { "size": "large" }
+                                                },
+                                                "effects": [
+                                                    { "end_condition": { "condition": "grappled" } },
+                                                    {
+                                                        "start_lasting_effects": {
+                                                            "lasting_effect_group": {
+                                                                "effect_id": "Swallow",
+                                                                "duration": {
+                                                                    "rounds": { "count": 600 }
+                                                                },
+                                                                "effects": [
+                                                                    {
+                                                                        "impose_condition": {
+                                                                            "condition": "restrained"
+                                                                        }
+                                                                    },
+                                                                    {
+                                                                        "each_turn": {
+                                                                            "moment": "start",
+                                                                            "effects": [
+                                                                                {
+                                                                                    "damage": {
+                                                                                        "dice": "7d6",
+                                                                                        "damage_type": "acid"
+                                                                                    }
+                                                                                }
+                                                                            ]
+                                                                        }
+                                                                    }
+                                                                ]
+                                                            }
+                                                        }
+                                                    }
+                                                ]
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "manual_effect": "A swallowed creature is blinded and restrained, has total cover, and keeps taking acid damage at the start of each turn. If 50 or more damage in one turn comes from inside, a failed DC 25 Constitution save makes it spit everyone out."
+        },
+        {
+            "name": "Storm Bolt",
+            "cost": "legendary",
+            "range_in_feet": 120,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 23 },
+                        "failure_effects": [
+                            { "damage": { "dice": "6d10", "damage_type": "lightning" } }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Toxic Ink",
+            "cost": "legendary",
+            "targeting": { "area": { "shape": { "emanation": { "radius_in_feet": 15 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 23 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Toxic Ink",
+                                        "duration": "until_end_of_next_turn",
+                                        "effects": [
+                                            { "impose_condition": { "condition": "blinded" } },
+                                            { "impose_condition": { "condition": "poisoned" } }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "Only underwater. It then moves up to its speed. Only once per round.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Amphibious", "summary": "It breathes both air and water." },
+        { "display_name": "Siege Monster", "summary": "Double damage to objects and structures." }
+    ]
+}

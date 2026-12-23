@@ -1,0 +1,72 @@
+{
+    "id": "djinni",
+    "display_name": "Djinni",
+    "size": "large",
+    "creature_type": "elemental",
+    "challenge_rating": "11",
+    "armor_class": 17,
+    "hit_points": { "average": 161, "dice": "14d10+84" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 90 }],
+    "ability_scores": {
+        "strength": 21,
+        "dexterity": 15,
+        "constitution": 22,
+        "intelligence": 15,
+        "wisdom": 16,
+        "charisma": 20
+    },
+    "saving_throw_proficiencies": ["dexterity", "wisdom", "charisma"],
+    "damage_affinities": { "immunities": ["lightning", "thunder"] },
+    "attacks": [
+        {
+            "name": "Scimitar",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+5", "damage_type": "slashing" } },
+                { "damage": { "dice": "1d6", "damage_type": "lightning" } }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Scimitar"], "count": 3 }],
+    "special_actions": [
+        {
+            "name": "Create Whirlwind",
+            "targeting": "self",
+            "manual_effect": "A whirlwind forms within 120 ft while it concentrates. A creature the whirlwind touches makes the Strength save in its stat block (DC 17 or 18) or is restrained and carried along."
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 11,
+        "innate_castings": [
+            { "spell_id": "detect-evil-and-good" },
+            { "spell_id": "detect-magic" },
+            { "spell_id": "thunderwave" },
+            { "spell_id": "create-food-and-water", "daily_uses": 3 },
+            { "spell_id": "tongues", "daily_uses": 3 },
+            { "spell_id": "wind-walk", "daily_uses": 3 },
+            { "spell_id": "conjure-elemental", "daily_uses": 1 },
+            { "spell_id": "creation", "daily_uses": 1 },
+            { "spell_id": "gaseous-form", "daily_uses": 1 },
+            { "spell_id": "invisibility", "daily_uses": 1 },
+            { "spell_id": "major-image", "daily_uses": 1 },
+            { "spell_id": "plane-shift", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Scimitar",
+            "summary": "The extra damage can be lightning or thunder; lightning is used here."
+        },
+        {
+            "display_name": "Elemental Demise",
+            "summary": "Killed, its body vanishes and only its equipment stays behind."
+        },
+        {
+            "display_name": "Spells",
+            "summary": "Create Food and Water can make wine instead of water. Conjure Elemental: only an air elemental."
+        }
+    ]
+}

@@ -1,0 +1,61 @@
+{
+    "id": "octopus",
+    "display_name": "Octopus",
+    "size": "small",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "armor_class": 12,
+    "hit_points": { "average": 3, "dice": "1d6" },
+    "speed_in_feet": 5,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 4,
+        "dexterity": 15,
+        "constitution": 11,
+        "intelligence": 3,
+        "wisdom": 10,
+        "charisma": 4
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "resources": [{ "name": "Ink Cloud", "maximum": 1 }],
+    "attacks": [
+        {
+            "name": "Tentacles",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "1", "damage_type": "bludgeoning" } },
+                {
+                    "apply_condition": {
+                        "condition": "grappled",
+                        "duration": { "until_escaped": { "difficulty_class": 10 } }
+                    }
+                }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Ink Cloud",
+            "targeting": "self",
+            "manual_effect": "Underwater, ink fills the water around it and hides everything for 1 minute. It can then dash away.",
+            "resource_cost": { "resource": "Ink Cloud", "amount": 1 }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Tentacles",
+            "summary": "While it holds a creature, it cannot use this against another (one creature for each limb)."
+        },
+        { "display_name": "Hold Breath", "summary": "It can hold its breath for 30 minutes." },
+        {
+            "display_name": "Underwater Camouflage",
+            "summary": "Advantage on checks to hide underwater."
+        },
+        { "display_name": "Water Breathing", "summary": "It breathes only underwater." }
+    ]
+}

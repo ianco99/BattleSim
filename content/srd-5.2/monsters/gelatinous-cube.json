@@ -1,0 +1,46 @@
+{
+    "id": "gelatinous-cube",
+    "display_name": "Gelatinous Cube",
+    "size": "large",
+    "creature_type": "ooze",
+    "challenge_rating": "2",
+    "armor_class": 6,
+    "hit_points": { "average": 63, "dice": "6d10+30" },
+    "speed_in_feet": 15,
+    "ability_scores": {
+        "strength": 14,
+        "dexterity": 3,
+        "constitution": 20,
+        "intelligence": 1,
+        "wisdom": 6,
+        "charisma": 1
+    },
+    "damage_affinities": { "immunities": ["acid"] },
+    "condition_immunities": ["blinded", "charmed", "deafened", "frightened", "prone"],
+    "is_immune_to_exhaustion": true,
+    "attacks": [
+        {
+            "name": "Pseudopod",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d6+2", "damage_type": "acid" } }]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Engulf",
+            "targeting": "self",
+            "manual_effect": "It moves through Large or smaller creatures. Each one saves (Dexterity DC 12) or takes 3d6 acid damage and is engulfed: restrained, suffocating, moving with it and taking 3d6 acid damage at the start of each of its turns until it escapes."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Ooze Cube",
+            "summary": "It fills its whole space. A creature that enters is hit by its Engulf with disadvantage on the save, and an engulfed creature can be pulled out with a DC 12 Strength check."
+        },
+        {
+            "display_name": "Transparent",
+            "summary": "Spotting it while it stays still takes a DC 15 Perception check; a creature that walks into it unaware is surprised."
+        }
+    ]
+}

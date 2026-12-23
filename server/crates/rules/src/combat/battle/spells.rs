@@ -106,7 +106,7 @@ impl Battle {
         aim: ActionAim,
         planned_spell: PlannedSpell,
     ) {
-        self.record_casting_time(caster_id, planned_spell.spell.casting_time);
+        self.record_casting_time(caster_id, &planned_spell.spell);
         self.pay_for_spell(caster_id, &planned_spell);
         if planned_spell.spell.duration.is_concentration() {
             self.end_concentration(caster_id);
@@ -190,13 +190,13 @@ impl Battle {
             .cloned()
     }
 
-    fn record_casting_time(&mut self, combatant_id: CombatantID, casting_time: CastingTime) {
-        self.record(match casting_time {
-            CastingTime::Action => BattleEvent::ActionUsed { combatant_id },
-            CastingTime::BonusAction => BattleEvent::BonusActionUsed { combatant_id },
-            CastingTime::Reaction => BattleEvent::ReactionUsed { combatant_id },
-            CastingTime::LongerThanATurn => return,
-        });
+    fn record_casting_time(&mut self, combatant_id: CombatantID, spell: &Spell) {
+        match spell.casting_time {
+            CastingTime::Action => self.record_action_with(combatant_id, &spell.name),
+            CastingTime::BonusAction => self.record(BattleEvent::BonusActionUsed { combatant_id }),
+            CastingTime::Reaction => self.record(BattleEvent::ReactionUsed { combatant_id }),
+            CastingTime::LongerThanATurn => {}
+        }
     }
 
     fn start_concentration(
@@ -236,7 +236,7 @@ impl Battle {
     ) -> Result<(), RuleViolation> {
         match spell.casting_time {
             CastingTime::Action => {
-                self.require_action(caster_id)?;
+                self.require_action_for(caster_id, &spell.name)?;
             }
             CastingTime::BonusAction => {
                 self.require_unused_bonus_action(caster_id)?;

@@ -1,0 +1,60 @@
+{
+    "id": "priest",
+    "display_name": "Priest",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "2",
+    "armor_class": 13,
+    "hit_points": { "average": 38, "dice": "7d8+7" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 10,
+        "constitution": 12,
+        "intelligence": 13,
+        "wisdom": 16,
+        "charisma": 13
+    },
+    "skill_proficiencies": [
+        { "skill": "medicine", "is_expert": true },
+        { "skill": "perception", "is_expert": false },
+        { "skill": "religion", "is_expert": true }
+    ],
+    "resources": [{ "name": "Divine Aid", "maximum": 3 }],
+    "attacks": [
+        {
+            "name": "Mace",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+3", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "2d4", "damage_type": "radiant" } }
+            ]
+        },
+        {
+            "name": "Radiant Flame",
+            "range": { "ranged": { "normal_range_in_feet": 60, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d10", "damage_type": "radiant" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Mace", "Radiant Flame"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Divine Aid",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It casts Bless, Lesser Restoration or Sanctuary.",
+            "resource_cost": { "resource": "Divine Aid", "amount": 1 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "wisdom",
+        "caster_level": 2,
+        "innate_castings": [
+            { "spell_id": "light" },
+            { "spell_id": "thaumaturgy" },
+            { "spell_id": "spirit-guardians", "daily_uses": 1 }
+        ]
+    }
+}

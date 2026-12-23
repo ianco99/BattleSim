@@ -1,0 +1,73 @@
+{
+    "id": "ice-devil",
+    "display_name": "Ice Devil",
+    "size": "large",
+    "creature_type": "fiend",
+    "challenge_rating": "14",
+    "armor_class": 18,
+    "hit_points": { "average": 180, "dice": "19d10+76" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 21,
+        "dexterity": 14,
+        "constitution": 18,
+        "intelligence": 18,
+        "wisdom": 15,
+        "charisma": 18
+    },
+    "saving_throw_proficiencies": ["dexterity", "constitution", "wisdom", "charisma"],
+    "damage_affinities": {
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["fire", "poison"]
+    },
+    "condition_immunities": ["poisoned"],
+    "traits": ["magic_resistance"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+5", "damage_type": "piercing" } },
+                { "damage": { "dice": "3d6", "damage_type": "cold" } }
+            ]
+        },
+        {
+            "name": "Claws",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d4+5", "damage_type": "slashing" } },
+                { "damage": { "dice": "3d6", "damage_type": "cold" } }
+            ]
+        },
+        {
+            "name": "Tail",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+5", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "3d6", "damage_type": "cold" } }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bite"], "count": 1 },
+        { "option_names": ["Claws"], "count": 1 },
+        { "option_names": ["Tail"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Wall of Ice",
+            "targeting": "self",
+            "manual_effect": "It raises a wall of ice within 60 ft (30 by 10 ft, or a dome). Creatures in the way are pushed out and save (Dexterity DC 17) against 10d6 cold damage, half on a success. Walking through a gap costs 5d6 cold damage."
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Silver", "summary": "Silvered weapons count as magical against it." },
+        {
+            "display_name": "Devil's Sight",
+            "summary": "Magical darkness does not block its darkvision."
+        }
+    ]
+}

@@ -1,0 +1,68 @@
+{
+    "id": "rakshasa",
+    "display_name": "Rakshasa",
+    "size": "medium",
+    "creature_type": "fiend",
+    "challenge_rating": "13",
+    "armor_class": 16,
+    "hit_points": { "average": 110, "dice": "13d8+52" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 14,
+        "dexterity": 17,
+        "constitution": 18,
+        "intelligence": 13,
+        "wisdom": 16,
+        "charisma": 20
+    },
+    "skill_proficiencies": [
+        { "skill": "deception", "is_expert": false },
+        { "skill": "insight", "is_expert": false }
+    ],
+    "damage_affinities": {
+        "immunities_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"]
+    },
+    "traits": ["magic_resistance"],
+    "attacks": [
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+2", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Claw"], "count": 2 }],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 13,
+        "innate_castings": [
+            { "spell_id": "detect-thoughts" },
+            { "spell_id": "disguise-self" },
+            { "spell_id": "mage-hand" },
+            { "spell_id": "minor-illusion" },
+            { "spell_id": "charm-person", "daily_uses": 3 },
+            { "spell_id": "detect-magic", "daily_uses": 3 },
+            { "spell_id": "invisibility", "daily_uses": 3 },
+            { "spell_id": "major-image", "daily_uses": 3 },
+            { "spell_id": "suggestion", "daily_uses": 3 },
+            { "spell_id": "dominate-person", "daily_uses": 1 },
+            { "spell_id": "fly", "daily_uses": 1 },
+            { "spell_id": "plane-shift", "daily_uses": 1 },
+            { "spell_id": "true-seeing", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Weakness",
+            "summary": "Double the damage of magic piercing weapons that good creatures wield against it."
+        },
+        {
+            "display_name": "Claw",
+            "summary": "The target is cursed: resting does nothing for it until the curse is lifted."
+        },
+        {
+            "display_name": "Limited Magic Immunity",
+            "summary": "Spells of 6th level or lower do nothing to it unless it allows them."
+        }
+    ]
+}

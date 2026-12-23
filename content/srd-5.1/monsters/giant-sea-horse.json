@@ -1,0 +1,57 @@
+{
+    "id": "giant-sea-horse",
+    "display_name": "Giant Sea Horse",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1/2",
+    "armor_class": 13,
+    "hit_points": { "average": 16, "dice": "3d10" },
+    "speed_in_feet": 0,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 12,
+        "dexterity": 15,
+        "constitution": 11,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 5
+    },
+    "attacks": [
+        {
+            "name": "Ram",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+1", "damage_type": "bludgeoning" } },
+                {
+                    "only_if": {
+                        "requirement": { "attacker_moved_straight": { "distance_in_feet": 20 } },
+                        "effects": [
+                            { "damage": { "dice": "2d6", "damage_type": "bludgeoning" } },
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "strength",
+                                        "difficulty_class": 11
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "apply_condition": {
+                                                "condition": "prone",
+                                                "duration": "until_removed"
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Water Breathing", "summary": "It breathes only underwater." }
+    ]
+}

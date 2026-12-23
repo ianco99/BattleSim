@@ -1,0 +1,78 @@
+{
+    "id": "duergar",
+    "display_name": "Duergar",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "1",
+    "armor_class": 16,
+    "is_wearing_armor": true,
+    "hit_points": { "average": 26, "dice": "4d8+8" },
+    "speed_in_feet": 25,
+    "ability_scores": {
+        "strength": 14,
+        "dexterity": 11,
+        "constitution": 14,
+        "intelligence": 11,
+        "wisdom": 10,
+        "charisma": 9
+    },
+    "damage_affinities": { "resistances": ["poison"] },
+    "traits": [
+        { "saving_throw_advantage_against": { "condition": "poisoned" } },
+        { "saving_throw_advantage_against": { "condition": "charmed" } },
+        { "saving_throw_advantage_against": { "condition": "paralyzed" } },
+        "magic_resistance"
+    ],
+    "resources": [{ "name": "Enlarge", "maximum": 1 }, { "name": "Invisibility", "maximum": 1 }],
+    "attacks": [
+        {
+            "name": "War Pick",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d8+2", "damage_type": "piercing" } },
+                { "damage": { "dice": "2d8+2", "damage_type": "piercing" } }
+            ]
+        },
+        {
+            "name": "Javelin",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+2", "damage_type": "piercing" } },
+                { "damage": { "dice": "2d6+2", "damage_type": "piercing" } }
+            ]
+        },
+        {
+            "name": "Javelin (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 30, "long_range_in_feet": 120 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+2", "damage_type": "piercing" } },
+                { "damage": { "dice": "2d6+2", "damage_type": "piercing" } }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Enlarge",
+            "targeting": "self",
+            "manual_effect": "For 1 minute it is Large, rolls double damage dice with Strength weapons, and has advantage on Strength checks and saves.",
+            "resource_cost": { "resource": "Enlarge", "amount": 1 }
+        },
+        {
+            "name": "Invisibility",
+            "targeting": "self",
+            "manual_effect": "It is always invisible: give it the invisible condition when the battle starts.",
+            "resource_cost": { "resource": "Invisibility", "amount": 1 }
+        }
+    ],
+    "manual_features": [
+        { "display_name": "War Pick", "summary": "Enlarged, it rolls double damage dice." },
+        { "display_name": "Javelin", "summary": "Enlarged, it rolls double damage dice." },
+        {
+            "display_name": "Sunlight Sensitivity",
+            "summary": "In sunlight it has disadvantage on attack rolls and on Perception checks that use sight."
+        }
+    ]
+}

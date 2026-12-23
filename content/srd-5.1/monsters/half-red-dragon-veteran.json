@@ -1,0 +1,66 @@
+{
+    "id": "half-red-dragon-veteran",
+    "display_name": "Half-Red Dragon Veteran",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "5",
+    "armor_class": 18,
+    "is_wearing_armor": true,
+    "hit_points": { "average": 65, "dice": "10d8+20" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 13,
+        "constitution": 14,
+        "intelligence": 10,
+        "wisdom": 11,
+        "charisma": 10
+    },
+    "damage_affinities": { "resistances": ["fire"] },
+    "attacks": [
+        {
+            "name": "Longsword",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "constitution", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+3", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Longsword (two hands)",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "constitution", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d10+3", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Shortsword",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "constitution", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+3", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Heavy Crossbow",
+            "range": { "ranged": { "normal_range_in_feet": 100, "long_range_in_feet": 400 } },
+            "attack_bonus": { "calculated": { "ability": "charisma", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d10+1", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Longsword", "Longsword (two hands)"], "count": 2 },
+        { "option_names": ["Shortsword"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Fire Breath",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 15 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 15 },
+                        "failure_effects": [{ "damage": { "dice": "7d6", "damage_type": "fire" } }],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 5 }
+        }
+    ]
+}

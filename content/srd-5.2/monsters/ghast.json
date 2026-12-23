@@ -1,0 +1,100 @@
+{
+    "id": "ghast",
+    "display_name": "Ghast",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "2",
+    "armor_class": 13,
+    "hit_points": { "average": 36, "dice": "8d8" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 17,
+        "constitution": 10,
+        "intelligence": 11,
+        "wisdom": 10,
+        "charisma": 8
+    },
+    "saving_throw_proficiencies": ["wisdom"],
+    "damage_affinities": { "resistances": ["necrotic"], "immunities": ["poison"] },
+    "condition_immunities": ["charmed", "poisoned"],
+    "is_immune_to_exhaustion": true,
+    "traits": [
+        {
+            "aura": {
+                "name": "Stench",
+                "radius_in_feet": 5,
+                "effects": [
+                    {
+                        "require_saving_throw": {
+                            "saving_throw": { "ability": "constitution", "difficulty_class": 10 },
+                            "failure_effects": [
+                                {
+                                    "start_lasting_effects": {
+                                        "lasting_effect_group": {
+                                            "effect_id": "Stench",
+                                            "duration": { "rounds": { "count": 1 } },
+                                            "effects": [
+                                                { "impose_condition": { "condition": "poisoned" } }
+                                            ]
+                                        }
+                                    }
+                                }
+                            ],
+                            "is_damage_halved_on_success": false
+                        }
+                    }
+                ]
+            }
+        }
+    ],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d8+3", "damage_type": "piercing" } },
+                { "damage": { "dice": "2d8", "damage_type": "necrotic" } }
+            ]
+        },
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+3", "damage_type": "slashing" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_not": { "creature_type": "undead" } },
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "constitution",
+                                        "difficulty_class": 10
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "apply_condition": {
+                                                "condition": "paralyzed",
+                                                "duration": "until_end_of_next_turn"
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Stench",
+            "summary": "A creature that saves is immune to it for 24 hours."
+        }
+    ]
+}

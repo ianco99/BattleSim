@@ -1,0 +1,106 @@
+{
+    "id": "ettercap",
+    "display_name": "Ettercap",
+    "size": "medium",
+    "creature_type": "monstrosity",
+    "challenge_rating": "2",
+    "armor_class": 13,
+    "hit_points": { "average": 44, "dice": "8d8+8" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 14,
+        "dexterity": 15,
+        "constitution": 13,
+        "intelligence": 7,
+        "wisdom": 12,
+        "charisma": 8
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false },
+        { "skill": "survival", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d8+2", "damage_type": "piercing" } },
+                { "damage": { "dice": "1d8", "damage_type": "poison" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 11 },
+                        "failure_effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "poisoned",
+                                    "duration": {
+                                        "until_saved": {
+                                            "saving_throw": {
+                                                "ability": "constitution",
+                                                "difficulty_class": 11
+                                            },
+                                            "maximum_turns": 10
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Claws",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d4+2", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Web",
+            "range": { "ranged": { "normal_range_in_feet": 30, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "recharge": { "lowest_roll": 5 },
+            "hit_effects": [
+                {
+                    "apply_condition": {
+                        "condition": "restrained",
+                        "duration": {
+                            "until_freed": {
+                                "escape_check": { "ability": "strength", "difficulty_class": 11 },
+                                "binding": {
+                                    "name": "web",
+                                    "armor_class": 10,
+                                    "hit_points": 5,
+                                    "damage_affinities": {
+                                        "vulnerabilities": ["fire"],
+                                        "immunities": ["bludgeoning", "poison", "psychic"]
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bite"], "count": 1 },
+        { "option_names": ["Claws"], "count": 1 }
+    ],
+    "manual_features": [
+        { "display_name": "Web", "summary": "Only against a large or smaller creature." },
+        {
+            "display_name": "Spider Climb",
+            "summary": "It climbs difficult surfaces, ceilings included, without a check."
+        },
+        {
+            "display_name": "Web Sense",
+            "summary": "It knows where every creature touching the same web is."
+        },
+        { "display_name": "Web Walker", "summary": "Webs do not slow it." }
+    ]
+}

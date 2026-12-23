@@ -1,0 +1,35 @@
+{
+    "id": "goblin-minion",
+    "display_name": "Goblin Minion",
+    "size": "small",
+    "creature_type": "fey",
+    "challenge_rating": "1/8",
+    "armor_class": 12,
+    "hit_points": { "average": 7, "dice": "2d6" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 8,
+        "dexterity": 15,
+        "constitution": 10,
+        "intelligence": 10,
+        "wisdom": 8,
+        "charisma": 8
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": true }],
+    "bonus_action_options": ["disengage", "hide"],
+    "attacks": [
+        {
+            "name": "Dagger",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d4+2", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Dagger (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 20, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d4+2", "damage_type": "piercing" } }]
+        }
+    ]
+}

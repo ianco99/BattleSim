@@ -1,0 +1,70 @@
+{
+    "id": "harpy",
+    "display_name": "Harpy",
+    "size": "medium",
+    "creature_type": "monstrosity",
+    "challenge_rating": "1",
+    "armor_class": 11,
+    "hit_points": { "average": 38, "dice": "7d8+7" },
+    "speed_in_feet": 20,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 12,
+        "dexterity": 13,
+        "constitution": 12,
+        "intelligence": 7,
+        "wisdom": 10,
+        "charisma": 13
+    },
+    "attacks": [
+        {
+            "name": "Claws",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d4+1", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Club",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d4+1", "damage_type": "bludgeoning" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Claws"], "count": 1 },
+        { "option_names": ["Club"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Luring Song",
+            "targeting": { "area": { "shape": { "emanation": { "radius_in_feet": 300 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "wisdom", "difficulty_class": 11 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Luring Song",
+                                        "duration": { "rounds": { "count": 10 } },
+                                        "effects": [
+                                            { "impose_condition": { "condition": "charmed" } },
+                                            { "impose_condition": { "condition": "incapacitated" } }
+                                        ],
+                                        "repeated_saving_throw": {
+                                            "ability": "wisdom",
+                                            "difficulty_class": 11
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "The charm lasts until the song ends. Charmed creatures walk toward it by the shortest way, and repeat the save before entering danger, when damaged and at the end of their turns."
+        }
+    ]
+}

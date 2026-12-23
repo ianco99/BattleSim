@@ -1,0 +1,36 @@
+{
+    "id": "cultist",
+    "display_name": "Cultist",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "1/8",
+    "armor_class": 12,
+    "is_wearing_armor": true,
+    "hit_points": { "average": 9, "dice": "2d8" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 11,
+        "dexterity": 12,
+        "constitution": 10,
+        "intelligence": 10,
+        "wisdom": 11,
+        "charisma": 10
+    },
+    "skill_proficiencies": [
+        { "skill": "deception", "is_expert": false },
+        { "skill": "religion", "is_expert": false }
+    ],
+    "traits": [
+        { "saving_throw_advantage_against": { "condition": "charmed" } },
+        { "saving_throw_advantage_against": { "condition": "frightened" } }
+    ],
+    "attacks": [
+        {
+            "name": "Scimitar",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d6+1", "damage_type": "slashing" } }]
+        }
+    ]
+}

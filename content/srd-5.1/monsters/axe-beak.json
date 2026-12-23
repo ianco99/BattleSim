@@ -1,0 +1,26 @@
+{
+    "id": "axe-beak",
+    "display_name": "Axe Beak",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "armor_class": 11,
+    "hit_points": { "average": 19, "dice": "3d10+3" },
+    "speed_in_feet": 50,
+    "ability_scores": {
+        "strength": 14,
+        "dexterity": 12,
+        "constitution": 12,
+        "intelligence": 2,
+        "wisdom": 10,
+        "charisma": 5
+    },
+    "attacks": [
+        {
+            "name": "Beak",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+2", "damage_type": "slashing" } }]
+        }
+    ]
+}

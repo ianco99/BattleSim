@@ -1,0 +1,147 @@
+{
+    "id": "lich",
+    "display_name": "Lich",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "21",
+    "armor_class": 20,
+    "initiative_bonus": 17,
+    "hit_points": { "average": 315, "dice": "42d8+126" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 11,
+        "dexterity": 16,
+        "constitution": 16,
+        "intelligence": 21,
+        "wisdom": 14,
+        "charisma": 16
+    },
+    "saving_throw_proficiencies": ["dexterity", "constitution", "intelligence", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "arcana", "is_expert": true },
+        { "skill": "history", "is_expert": false },
+        { "skill": "insight", "is_expert": false },
+        { "skill": "perception", "is_expert": false }
+    ],
+    "damage_affinities": {
+        "resistances": ["cold", "lightning"],
+        "immunities": ["necrotic", "poison"]
+    },
+    "condition_immunities": ["charmed", "frightened", "paralyzed", "poisoned"],
+    "is_immune_to_exhaustion": true,
+    "traits": ["legendary_resistance"],
+    "resources": [
+        { "name": "Legendary Resistance", "maximum": 4 },
+        { "name": "Legendary Actions", "maximum": 3, "is_regained_each_turn": true }
+    ],
+    "attacks": [
+        {
+            "name": "Eldritch Burst",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "intelligence", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "4d12+5", "damage_type": "force" } }]
+        },
+        {
+            "name": "Eldritch Burst (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 120, "long_range_in_feet": 120 } },
+            "attack_bonus": { "calculated": { "ability": "intelligence", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "4d12+5", "damage_type": "force" } }]
+        },
+        {
+            "name": "Paralyzing Touch",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "intelligence", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "3d6+5", "damage_type": "cold" } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Paralyzing Touch",
+                            "duration": { "rounds": { "count": 1 } },
+                            "effects": [{ "impose_condition": { "condition": "paralyzed" } }]
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        {
+            "option_names": ["Eldritch Burst", "Eldritch Burst (thrown)", "Paralyzing Touch"],
+            "count": 3
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Deathly Teleport",
+            "cost": "legendary",
+            "targeting": { "area": { "shape": { "emanation": { "radius_in_feet": 10 } } } },
+            "effects": [{ "damage": { "dice": "2d10", "damage_type": "necrotic" } }],
+            "manual_effect": "After dealing the damage around the space it leaves, it teleports up to 60 ft: move it by hand. Only once per round.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Disrupt Life",
+            "cost": "legendary",
+            "targeting": { "area": { "shape": { "emanation": { "radius_in_feet": 20 } } } },
+            "effects": [
+                {
+                    "only_if": {
+                        "requirement": { "target_is_not": { "creature_type": "undead" } },
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "constitution",
+                                        "difficulty_class": 20
+                                    },
+                                    "failure_effects": [
+                                        { "damage": { "dice": "9d6", "damage_type": "necrotic" } }
+                                    ],
+                                    "is_damage_halved_on_success": true
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "manual_effect": "Only once per round.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Frightening Gaze",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It casts Fear with its usual save DC. Only once per round.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "intelligence",
+        "caster_level": 21,
+        "innate_castings": [
+            { "spell_id": "detect-magic" },
+            { "spell_id": "detect-thoughts" },
+            { "spell_id": "dispel-magic" },
+            { "spell_id": "fireball", "casting_level": 5 },
+            { "spell_id": "invisibility" },
+            { "spell_id": "lightning-bolt", "casting_level": 5 },
+            { "spell_id": "mage-hand" },
+            { "spell_id": "prestidigitation" },
+            { "spell_id": "animate-dead", "daily_uses": 2 },
+            { "spell_id": "dimension-door", "daily_uses": 2 },
+            { "spell_id": "plane-shift", "daily_uses": 2 },
+            { "spell_id": "chain-lightning", "daily_uses": 1 },
+            { "spell_id": "finger-of-death", "daily_uses": 1 },
+            { "spell_id": "power-word-kill", "daily_uses": 1 },
+            { "spell_id": "scrying", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Spirit Jar",
+            "summary": "Destroyed, it reforms in its lair in 1d10 days while its spirit jar exists."
+        },
+        { "display_name": "Protective Magic", "summary": "It casts Counterspell or Shield." }
+    ]
+}

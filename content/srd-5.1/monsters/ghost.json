@@ -1,0 +1,121 @@
+{
+    "id": "ghost",
+    "display_name": "Ghost",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "4",
+    "armor_class": 11,
+    "hit_points": { "average": 45, "dice": "10d8" },
+    "speed_in_feet": 0,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 7,
+        "dexterity": 13,
+        "constitution": 10,
+        "intelligence": 10,
+        "wisdom": 12,
+        "charisma": 17
+    },
+    "damage_affinities": {
+        "resistances": ["acid", "fire", "lightning", "thunder"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["cold", "necrotic", "poison"]
+    },
+    "condition_immunities": [
+        "charmed",
+        "frightened",
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "poisoned",
+        "prone",
+        "restrained"
+    ],
+    "is_immune_to_exhaustion": true,
+    "attacks": [
+        {
+            "name": "Withering Touch",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "charisma", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "4d6+3", "damage_type": "necrotic" } }]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Etherealness",
+            "targeting": "self",
+            "manual_effect": "It crosses into or out of the Ethereal Plane."
+        },
+        {
+            "name": "Horrifying Visage",
+            "targeting": { "area": { "shape": { "emanation": { "radius_in_feet": 60 } } } },
+            "effects": [
+                {
+                    "only_if": {
+                        "requirement": { "target_is_not": { "creature_type": "undead" } },
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": { "ability": "wisdom", "difficulty_class": 13 },
+                                    "failure_effects": [
+                                        {
+                                            "apply_condition": {
+                                                "condition": "frightened",
+                                                "duration": {
+                                                    "until_saved": {
+                                                        "saving_throw": {
+                                                            "ability": "wisdom",
+                                                            "difficulty_class": 13
+                                                        },
+                                                        "maximum_turns": 10
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "manual_effect": "A target that fails by 5 or more also ages 1d4 x 10 years. A creature that saves is immune to it for 24 hours."
+        },
+        {
+            "name": "Possession",
+            "targeting": {
+                "creatures": { "count": 1, "is_sight_required": true, "creature_type": "humanoid" }
+            },
+            "range_in_feet": 5,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "charisma", "difficulty_class": 13 },
+                        "failure_effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "incapacitated",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "A humanoid within 5 ft that fails a DC 13 Charisma save is possessed: it is incapacitated and the ghost controls its body until it drops to 0 hit points, the ghost leaves, or it is turned.",
+            "recharge": { "lowest_roll": 6 }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Ethereal Sight",
+            "summary": "It sees 60 ft into the Ethereal Plane, and back."
+        },
+        {
+            "display_name": "Incorporeal Movement",
+            "summary": "It passes through creatures and objects as difficult terrain, and takes 1d10 force damage if it ends its turn inside an object."
+        }
+    ]
+}

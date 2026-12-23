@@ -1,0 +1,59 @@
+{
+    "id": "giant-octopus",
+    "display_name": "Giant Octopus",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1",
+    "armor_class": 11,
+    "hit_points": { "average": 45, "dice": "7d10+7" },
+    "speed_in_feet": 10,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 60 }],
+    "ability_scores": {
+        "strength": 17,
+        "dexterity": 13,
+        "constitution": 13,
+        "intelligence": 5,
+        "wisdom": 10,
+        "charisma": 4
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": true },
+        { "skill": "stealth", "is_expert": true }
+    ],
+    "attacks": [
+        {
+            "name": "Tentacles",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+3", "damage_type": "bludgeoning" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "medium" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "grappled",
+                                    "duration": { "until_escaped": { "difficulty_class": 13 } }
+                                }
+                            },
+                            {
+                                "apply_condition": {
+                                    "condition": "restrained",
+                                    "duration": "until_grapple_ends"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Water Breathing", "summary": "It breathes only underwater." },
+        {
+            "display_name": "Ink Cloud",
+            "summary": "Underwater, ink fills the water around it and hides everything for 1 minute. It can then dash away."
+        }
+    ]
+}

@@ -1,0 +1,86 @@
+{
+    "id": "ice-mephit",
+    "display_name": "Ice Mephit",
+    "size": "small",
+    "creature_type": "elemental",
+    "challenge_rating": "1/2",
+    "armor_class": 11,
+    "hit_points": { "average": 21, "dice": "6d6" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 7,
+        "dexterity": 13,
+        "constitution": 10,
+        "intelligence": 9,
+        "wisdom": 11,
+        "charisma": 12
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": {
+        "vulnerabilities": ["bludgeoning", "fire"],
+        "immunities": ["cold", "poison"]
+    },
+    "condition_immunities": ["poisoned"],
+    "traits": [
+        {
+            "death_burst": {
+                "name": "Death Burst",
+                "radius_in_feet": 5,
+                "effects": [
+                    {
+                        "require_saving_throw": {
+                            "saving_throw": { "ability": "dexterity", "difficulty_class": 10 },
+                            "failure_effects": [
+                                { "damage": { "dice": "1d8", "damage_type": "slashing" } }
+                            ],
+                            "is_damage_halved_on_success": true
+                        }
+                    }
+                ]
+            }
+        }
+    ],
+    "attacks": [
+        {
+            "name": "Claws",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "1d4+1", "damage_type": "slashing" } },
+                { "damage": { "dice": "1d4", "damage_type": "cold" } }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Frost Breath",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 15 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 10 },
+                        "failure_effects": [{ "damage": { "dice": "2d4", "damage_type": "cold" } }],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 6 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 1,
+        "innate_castings": [{ "spell_id": "fog-cloud", "daily_uses": 1 }]
+    },
+    "manual_features": [
+        {
+            "display_name": "False Appearance",
+            "summary": "While it stays still it looks like an ordinary object or plant."
+        }
+    ]
+}

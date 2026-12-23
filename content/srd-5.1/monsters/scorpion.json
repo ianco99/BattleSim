@@ -1,0 +1,38 @@
+{
+    "id": "scorpion",
+    "display_name": "Scorpion",
+    "size": "tiny",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "armor_class": 11,
+    "hit_points": { "average": 1, "dice": "1d4-1" },
+    "speed_in_feet": 10,
+    "ability_scores": {
+        "strength": 2,
+        "dexterity": 11,
+        "constitution": 8,
+        "intelligence": 1,
+        "wisdom": 8,
+        "charisma": 2
+    },
+    "attacks": [
+        {
+            "name": "Sting",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "1", "damage_type": "piercing" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 9 },
+                        "failure_effects": [
+                            { "damage": { "dice": "1d8", "damage_type": "poison" } }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ]
+        }
+    ]
+}

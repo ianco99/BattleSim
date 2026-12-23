@@ -1,0 +1,29 @@
+{
+    "id": "badger",
+    "display_name": "Badger",
+    "size": "tiny",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "armor_class": 11,
+    "hit_points": { "average": 5, "dice": "1d4+3" },
+    "speed_in_feet": 20,
+    "special_speeds": [{ "movement_kind": "burrowing", "in_feet": 5 }],
+    "ability_scores": {
+        "strength": 10,
+        "dexterity": 11,
+        "constitution": 16,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 5
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "damage_affinities": { "resistances": ["poison"] },
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1", "damage_type": "piercing" } }]
+        }
+    ]
+}

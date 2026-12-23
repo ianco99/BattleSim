@@ -224,6 +224,7 @@ impl WeaponDefinition {
                 duration,
                 effects: vec![lasting_effect],
                 repeated_saving_throw: None,
+                effects_of_failing_again: Vec::new(),
                 end_triggers,
             },
         }

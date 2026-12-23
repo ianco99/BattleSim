@@ -2,6 +2,7 @@ use rules::actions::{ActionAim, ActionTargeting, SpecialActionCost, SpecialActio
 use rules::combat::Intent;
 use rules::combatants::{Combatant, CombatantID};
 
+use crate::attack_advisor::AttackAdvisor;
 use crate::effect_appraiser::EffectAppraiser;
 use crate::hit_chance::HitChance;
 use crate::ranked_intent::RankedIntent;
@@ -9,11 +10,18 @@ use crate::surroundings::Surroundings;
 
 pub(crate) struct SpecialActionAdvisor<'battle> {
     surroundings: Surroundings<'battle>,
+    attack_advisor: &'battle AttackAdvisor<'battle>,
 }
 
 impl<'battle> SpecialActionAdvisor<'battle> {
-    pub fn new(surroundings: Surroundings<'battle>) -> SpecialActionAdvisor<'battle> {
-        SpecialActionAdvisor { surroundings }
+    pub fn new(
+        surroundings: Surroundings<'battle>,
+        attack_advisor: &'battle AttackAdvisor<'battle>,
+    ) -> SpecialActionAdvisor<'battle> {
+        SpecialActionAdvisor {
+            surroundings,
+            attack_advisor,
+        }
     }
 
     pub fn ranked_special_actions(&self) -> Vec<RankedIntent> {
@@ -61,6 +69,11 @@ impl<'battle> SpecialActionAdvisor<'battle> {
                 value +=
                     appraiser.value_of(&special_action.all_effects(), target, HitChance::CERTAIN);
             }
+        }
+        if value > 0 {
+            value += self
+                .attack_advisor
+                .value_of_attacks_after(&special_action.name);
         }
         value
     }

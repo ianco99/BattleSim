@@ -1,0 +1,44 @@
+{
+    "id": "griffon",
+    "display_name": "Griffon",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "2",
+    "armor_class": 12,
+    "hit_points": { "average": 59, "dice": "7d10+21" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 80 }],
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 15,
+        "constitution": 16,
+        "intelligence": 2,
+        "wisdom": 13,
+        "charisma": 8
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": true }],
+    "attacks": [
+        {
+            "name": "Beak",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+4", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Claws",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+4", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Beak"], "count": 1 },
+        { "option_names": ["Claws"], "count": 1 }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Keen Sight",
+            "summary": "Advantage on Perception checks that use sight."
+        }
+    ]
+}

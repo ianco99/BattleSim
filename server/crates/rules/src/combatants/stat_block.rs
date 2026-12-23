@@ -20,6 +20,7 @@ pub struct StatBlock {
     pub skill_proficiencies: Vec<SkillProficiency>,
     pub armor_class: u32,
     pub is_wearing_armor: bool,
+    pub initiative_bonus: Option<i64>,
     pub maximum_hit_points: u32,
     pub speed_in_feet: u32,
     pub special_speeds: Vec<SpecialSpeed>,

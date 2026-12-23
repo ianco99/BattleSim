@@ -1,0 +1,92 @@
+{
+    "id": "oni",
+    "display_name": "Oni",
+    "size": "large",
+    "creature_type": "fiend",
+    "challenge_rating": "7",
+    "armor_class": 17,
+    "hit_points": { "average": 119, "dice": "14d10+42" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 19,
+        "dexterity": 11,
+        "constitution": 16,
+        "intelligence": 14,
+        "wisdom": 12,
+        "charisma": 15
+    },
+    "saving_throw_proficiencies": ["dexterity", "constitution", "wisdom", "charisma"],
+    "skill_proficiencies": [
+        { "skill": "arcana", "is_expert": false },
+        { "skill": "deception", "is_expert": true },
+        { "skill": "perception", "is_expert": false }
+    ],
+    "damage_affinities": { "resistances": ["cold"] },
+    "traits": [{ "regeneration": { "amount": 10 } }],
+    "attacks": [
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d12+4", "damage_type": "slashing" } },
+                { "damage": { "dice": "2d8", "damage_type": "necrotic" } }
+            ]
+        },
+        {
+            "name": "Nightmare Ray",
+            "range": { "ranged": { "normal_range_in_feet": 60, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "charisma", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+2", "damage_type": "psychic" } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Nightmare Ray",
+                            "duration": { "rounds": { "count": 1 } },
+                            "effects": [{ "impose_condition": { "condition": "frightened" } }]
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Claw", "Nightmare Ray"], "count": 1 },
+        {
+            "option_names": [
+                "Claw",
+                "Nightmare Ray",
+                "Charm Person",
+                "Darkness",
+                "Gaseous Form",
+                "Sleep"
+            ],
+            "count": 1
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Shape-Shift",
+            "targeting": "self",
+            "manual_effect": "It changes into one of its other forms or back. Only its speed and size change."
+        },
+        {
+            "name": "Invisibility",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It is always invisible: give it the invisible condition when the battle starts."
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 7,
+        "innate_castings": [
+            { "spell_id": "charm-person", "casting_level": 2, "daily_uses": 1 },
+            { "spell_id": "darkness", "daily_uses": 1 },
+            { "spell_id": "gaseous-form", "daily_uses": 1 },
+            { "spell_id": "sleep", "daily_uses": 1 }
+        ]
+    }
+}

@@ -1,0 +1,48 @@
+{
+    "id": "flying-sword",
+    "display_name": "Flying Sword",
+    "size": "small",
+    "creature_type": "construct",
+    "challenge_rating": "1/4",
+    "armor_class": 17,
+    "hit_points": { "average": 17, "dice": "5d6" },
+    "speed_in_feet": 0,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 50 }],
+    "ability_scores": {
+        "strength": 12,
+        "dexterity": 15,
+        "constitution": 11,
+        "intelligence": 1,
+        "wisdom": 5,
+        "charisma": 1
+    },
+    "saving_throw_proficiencies": ["dexterity"],
+    "damage_affinities": { "immunities": ["poison", "psychic"] },
+    "condition_immunities": [
+        "blinded",
+        "charmed",
+        "blinded",
+        "frightened",
+        "paralyzed",
+        "petrified",
+        "poisoned"
+    ],
+    "attacks": [
+        {
+            "name": "Longsword",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+1", "damage_type": "slashing" } }]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Antimagic Susceptibility",
+            "summary": "An antimagic field incapacitates it. Dispel Magic makes it save (Constitution, against the caster's DC) or drop unconscious for 1 minute."
+        },
+        {
+            "display_name": "False Appearance",
+            "summary": "While it stays still it looks like an ordinary object or plant."
+        }
+    ]
+}

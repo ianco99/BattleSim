@@ -1,0 +1,87 @@
+{
+    "id": "fire-elemental",
+    "display_name": "Fire Elemental",
+    "size": "large",
+    "creature_type": "elemental",
+    "challenge_rating": "5",
+    "armor_class": 13,
+    "hit_points": { "average": 93, "dice": "11d10+33" },
+    "speed_in_feet": 50,
+    "ability_scores": {
+        "strength": 10,
+        "dexterity": 17,
+        "constitution": 16,
+        "intelligence": 6,
+        "wisdom": 10,
+        "charisma": 7
+    },
+    "damage_affinities": {
+        "resistances": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["fire", "poison"]
+    },
+    "condition_immunities": [
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "poisoned",
+        "prone",
+        "restrained",
+        "unconscious"
+    ],
+    "is_immune_to_exhaustion": true,
+    "traits": [
+        {
+            "aura": {
+                "name": "Fire Aura",
+                "radius_in_feet": 10,
+                "is_on_own_turn": true,
+                "effects": [{ "damage": { "dice": "1d10", "damage_type": "fire" } }]
+            }
+        }
+    ],
+    "attacks": [
+        {
+            "name": "Burn",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "2d6+3", "damage_type": "fire" } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Burning",
+                            "duration": { "rounds": { "count": 600 } },
+                            "effects": [
+                                {
+                                    "each_turn": {
+                                        "moment": "start",
+                                        "effects": [
+                                            { "damage": { "dice": "1d4", "damage_type": "fire" } }
+                                        ]
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Burn"], "count": 2 }],
+    "manual_features": [
+        {
+            "display_name": "Fire Aura",
+            "summary": "It also sets loose flammable objects in the aura on fire."
+        },
+        {
+            "display_name": "Fire Form",
+            "summary": "It fits through a 1-inch gap and can enter hostile spaces: a creature it enters for the first time in a turn takes its fire damage and starts burning."
+        },
+        { "display_name": "Illumination", "summary": "It sheds light around it." },
+        {
+            "display_name": "Water Susceptibility",
+            "summary": "It takes 1d6 cold damage for every 5 ft it moves in water or every gallon poured on it."
+        }
+    ]
+}

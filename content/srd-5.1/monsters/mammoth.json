@@ -1,0 +1,65 @@
+{
+    "id": "mammoth",
+    "display_name": "Mammoth",
+    "size": "huge",
+    "creature_type": "beast",
+    "challenge_rating": "6",
+    "armor_class": 13,
+    "hit_points": { "average": 126, "dice": "11d12+55" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 24,
+        "dexterity": 9,
+        "constitution": 21,
+        "intelligence": 3,
+        "wisdom": 11,
+        "charisma": 6
+    },
+    "attacks": [
+        {
+            "name": "Gore",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "4d8+7", "damage_type": "piercing" } },
+                {
+                    "only_if": {
+                        "requirement": { "attacker_moved_straight": { "distance_in_feet": 20 } },
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "strength",
+                                        "difficulty_class": 18
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "apply_condition": {
+                                                "condition": "prone",
+                                                "duration": "until_removed"
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Stomp",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "4d10+7", "damage_type": "bludgeoning" } }]
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Stomp", "summary": "Only against a prone creature." },
+        {
+            "display_name": "Trampling Charge",
+            "summary": "If its charge knocks the target prone, it can make one stomp attack against it as a bonus action."
+        }
+    ]
+}

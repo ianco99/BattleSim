@@ -1,0 +1,54 @@
+{
+    "id": "giant-wasp",
+    "display_name": "Giant Wasp",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/2",
+    "armor_class": 12,
+    "hit_points": { "average": 13, "dice": "3d8" },
+    "speed_in_feet": 10,
+    "special_speeds": [
+        { "movement_kind": "flying", "in_feet": 50 },
+        { "movement_kind": "swimming", "in_feet": 50 }
+    ],
+    "ability_scores": {
+        "strength": 10,
+        "dexterity": 14,
+        "constitution": 10,
+        "intelligence": 1,
+        "wisdom": 10,
+        "charisma": 3
+    },
+    "attacks": [
+        {
+            "name": "Sting",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "1d6+2", "damage_type": "piercing" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 11 },
+                        "failure_effects": [
+                            { "damage": { "dice": "3d6", "damage_type": "poison" } },
+                            {
+                                "apply_condition": {
+                                    "condition": "paralyzed",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Sting",
+            "summary": "A creature its poison drops to 0 hit points is stable, but poisoned and paralyzed for 1 hour."
+        }
+    ]
+}

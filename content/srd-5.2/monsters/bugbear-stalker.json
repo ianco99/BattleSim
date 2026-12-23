@@ -1,0 +1,85 @@
+{
+    "id": "bugbear-stalker",
+    "display_name": "Bugbear Stalker",
+    "size": "medium",
+    "creature_type": "fey",
+    "challenge_rating": "3",
+    "armor_class": 15,
+    "hit_points": { "average": 65, "dice": "10d8+20" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 17,
+        "dexterity": 14,
+        "constitution": 14,
+        "intelligence": 11,
+        "wisdom": 12,
+        "charisma": 11
+    },
+    "saving_throw_proficiencies": ["constitution", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "stealth", "is_expert": true },
+        { "skill": "survival", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Javelin",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d6+3", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Javelin (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 30, "long_range_in_feet": 120 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d6+3", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Morningstar",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d8+3", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Javelin", "Javelin (thrown)", "Morningstar"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Quick Grapple",
+            "cost": "bonus_action",
+            "range_in_feet": 10,
+            "effects": [
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "medium" } },
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "dexterity",
+                                        "difficulty_class": 13
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "apply_condition": {
+                                                "condition": "grappled",
+                                                "duration": {
+                                                    "until_escaped": { "difficulty_class": 13 }
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Abduct",
+            "summary": "Dragging a creature it grapples costs it no extra movement."
+        }
+    ]
+}

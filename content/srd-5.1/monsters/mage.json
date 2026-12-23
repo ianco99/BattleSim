@@ -1,0 +1,61 @@
+{
+    "id": "mage",
+    "display_name": "Mage",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "6",
+    "armor_class": 12,
+    "hit_points": { "average": 40, "dice": "9d8" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 9,
+        "dexterity": 14,
+        "constitution": 11,
+        "intelligence": 17,
+        "wisdom": 12,
+        "charisma": 11
+    },
+    "saving_throw_proficiencies": ["intelligence", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "arcana", "is_expert": false },
+        { "skill": "history", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Dagger",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d4+2", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Dagger (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 20, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d4+2", "damage_type": "piercing" } }]
+        }
+    ],
+    "spellcasting": {
+        "ability": "intelligence",
+        "caster_level": 9,
+        "spell_slots": [4, 3, 3, 3, 1],
+        "spell_ids": [
+            "fire-bolt",
+            "light",
+            "mage-hand",
+            "prestidigitation",
+            "detect-magic",
+            "mage-armor",
+            "magic-missile",
+            "shield",
+            "misty-step",
+            "suggestion",
+            "counterspell",
+            "fireball",
+            "fly",
+            "greater-invisibility",
+            "ice-storm",
+            "cone-of-cold"
+        ]
+    }
+}

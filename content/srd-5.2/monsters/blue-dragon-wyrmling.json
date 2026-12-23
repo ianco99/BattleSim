@@ -1,0 +1,61 @@
+{
+    "id": "blue-dragon-wyrmling",
+    "display_name": "Blue Dragon Wyrmling",
+    "size": "medium",
+    "creature_type": "dragon",
+    "challenge_rating": "3",
+    "armor_class": 17,
+    "initiative_bonus": 2,
+    "hit_points": { "average": 65, "dice": "10d8+20" },
+    "speed_in_feet": 30,
+    "special_speeds": [
+        { "movement_kind": "burrowing", "in_feet": 15 },
+        { "movement_kind": "flying", "in_feet": 60 }
+    ],
+    "ability_scores": {
+        "strength": 17,
+        "dexterity": 10,
+        "constitution": 15,
+        "intelligence": 12,
+        "wisdom": 11,
+        "charisma": 15
+    },
+    "saving_throw_proficiencies": ["dexterity", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": true },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": { "immunities": ["lightning"] },
+    "attacks": [
+        {
+            "name": "Rend",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d10+3", "damage_type": "slashing" } },
+                { "damage": { "dice": "1d6", "damage_type": "lightning" } }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Rend"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Lightning Breath",
+            "targeting": {
+                "area": { "shape": { "line": { "length_in_feet": 30, "width_in_feet": 5 } } }
+            },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 12 },
+                        "failure_effects": [
+                            { "damage": { "dice": "6d6", "damage_type": "lightning" } }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 5 }
+        }
+    ]
+}

@@ -25,9 +25,9 @@ impl Multiattack {
         self.parts.is_empty()
     }
 
-    pub fn includes(&self, attack_name: &str) -> bool {
+    pub fn includes(&self, option_name: &str) -> bool {
         for part in &self.parts {
-            if part.includes(attack_name) {
+            if part.includes(option_name) {
                 return true;
             }
         }
@@ -37,7 +37,7 @@ impl Multiattack {
     pub fn with_additional_attacks(&self, attack_name: &str, count: u32) -> Multiattack {
         let mut parts: Vec<MultiattackPart> = self.parts.clone();
         parts.push(MultiattackPart {
-            attack_names: vec![attack_name.to_string()],
+            option_names: vec![attack_name.to_string()],
             count,
             is_tradable_for_maneuver: false,
         });
@@ -91,11 +91,12 @@ impl Multiattack {
         Multiattack::new(remaining_parts)
     }
 
-    pub fn after_attack_with(&self, attack_name: &str) -> Multiattack {
+    pub fn after_use_of(&self, option_name: &str) -> Multiattack {
+        let used_part_index: Option<usize> = self.index_of_most_specific_part_with(option_name);
         let mut remaining_parts: Vec<MultiattackPart> = Vec::new();
-        for part in &self.parts {
+        for (part_index, part) in self.parts.iter().enumerate() {
             let mut remaining_part: MultiattackPart = part.clone();
-            if part.includes(attack_name) {
+            if Some(part_index) == used_part_index {
                 remaining_part.count = part.count.saturating_sub(1);
             }
             if remaining_part.count > 0 {
@@ -103,6 +104,18 @@ impl Multiattack {
             }
         }
         Multiattack::new(remaining_parts)
+    }
+
+    fn index_of_most_specific_part_with(&self, option_name: &str) -> Option<usize> {
+        let mut most_specific_part_index: Option<usize> = None;
+        let mut fewest_options: usize = usize::MAX;
+        for (part_index, part) in self.parts.iter().enumerate() {
+            if part.includes(option_name) && part.option_names.len() < fewest_options {
+                most_specific_part_index = Some(part_index);
+                fewest_options = part.option_names.len();
+            }
+        }
+        most_specific_part_index
     }
 }
 

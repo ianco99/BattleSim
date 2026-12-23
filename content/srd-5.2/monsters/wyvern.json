@@ -1,0 +1,50 @@
+{
+    "id": "wyvern",
+    "display_name": "Wyvern",
+    "size": "large",
+    "creature_type": "dragon",
+    "challenge_rating": "6",
+    "armor_class": 14,
+    "hit_points": { "average": 127, "dice": "15d10+45" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 80 }],
+    "ability_scores": {
+        "strength": 19,
+        "dexterity": 10,
+        "constitution": 16,
+        "intelligence": 5,
+        "wisdom": 12,
+        "charisma": 6
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d8+4", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Sting",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+4", "damage_type": "piercing" } },
+                { "damage": { "dice": "7d6", "damage_type": "poison" } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Sting",
+                            "duration": { "rounds": { "count": 1 } },
+                            "effects": [{ "impose_condition": { "condition": "poisoned" } }]
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bite"], "count": 1 },
+        { "option_names": ["Sting"], "count": 1 }
+    ]
+}

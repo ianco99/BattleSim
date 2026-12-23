@@ -1,0 +1,48 @@
+{
+    "id": "knight",
+    "display_name": "Knight",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "3",
+    "armor_class": 18,
+    "is_wearing_armor": true,
+    "hit_points": { "average": 52, "dice": "8d8+16" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 11,
+        "constitution": 14,
+        "intelligence": 11,
+        "wisdom": 11,
+        "charisma": 15
+    },
+    "saving_throw_proficiencies": ["constitution", "wisdom"],
+    "traits": [
+        { "saving_throw_advantage_against": { "condition": "frightened" } },
+        { "parry": { "armor_class_bonus": 2 } }
+    ],
+    "resources": [{ "name": "Leadership", "maximum": 1 }],
+    "attacks": [
+        {
+            "name": "Greatsword",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+3", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Heavy Crossbow",
+            "range": { "ranged": { "normal_range_in_feet": 100, "long_range_in_feet": 400 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d10", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Greatsword"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Leadership",
+            "targeting": "self",
+            "manual_effect": "For 1 minute, allies within 30 ft that hear it add 1d4 to an attack roll or saving throw it calls out.",
+            "resource_cost": { "resource": "Leadership", "amount": 1 }
+        }
+    ]
+}

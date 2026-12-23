@@ -1,0 +1,85 @@
+{
+    "id": "behir",
+    "display_name": "Behir",
+    "size": "huge",
+    "creature_type": "monstrosity",
+    "challenge_rating": "11",
+    "armor_class": 17,
+    "hit_points": { "average": 168, "dice": "16d12+64" },
+    "speed_in_feet": 50,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 23,
+        "dexterity": 16,
+        "constitution": 18,
+        "intelligence": 7,
+        "wisdom": 14,
+        "charisma": 12
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": { "immunities": ["lightning"] },
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d10+6", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Constrict",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d10+6", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "2d10+6", "damage_type": "slashing" } },
+                {
+                    "apply_condition": {
+                        "condition": "grappled",
+                        "duration": { "until_escaped": { "difficulty_class": 16 } }
+                    }
+                },
+                { "apply_condition": { "condition": "restrained", "duration": "until_removed" } }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bite"], "count": 1 },
+        { "option_names": ["Constrict"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Lightning Breath",
+            "targeting": {
+                "area": { "shape": { "line": { "length_in_feet": 20, "width_in_feet": 5 } } }
+            },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 16 },
+                        "failure_effects": [
+                            { "damage": { "dice": "12d10", "damage_type": "lightning" } }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 5 }
+        },
+        {
+            "name": "Swallow",
+            "range_in_feet": 10,
+            "effects": [{ "make_attack": { "attack_name": "Bite" } }],
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "manual_effect": "A swallowed creature is blinded and restrained, has total cover, and keeps taking acid damage at the start of each turn. If 30 or more damage in one turn comes from inside, a failed DC 14 Constitution save makes it spit everyone out."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Constrict",
+            "summary": "Only against a large or smaller creature. While it holds a creature, it cannot use this against another (one creature for each limb)."
+        }
+    ]
+}

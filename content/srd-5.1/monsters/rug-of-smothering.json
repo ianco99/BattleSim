@@ -1,0 +1,69 @@
+{
+    "id": "rug-of-smothering",
+    "display_name": "Rug of Smothering",
+    "size": "large",
+    "creature_type": "construct",
+    "challenge_rating": "2",
+    "armor_class": 12,
+    "hit_points": { "average": 33, "dice": "6d10" },
+    "speed_in_feet": 10,
+    "ability_scores": {
+        "strength": 17,
+        "dexterity": 14,
+        "constitution": 10,
+        "intelligence": 1,
+        "wisdom": 3,
+        "charisma": 1
+    },
+    "damage_affinities": { "immunities": ["poison", "psychic"] },
+    "condition_immunities": [
+        "blinded",
+        "charmed",
+        "blinded",
+        "frightened",
+        "paralyzed",
+        "petrified",
+        "poisoned"
+    ],
+    "attacks": [
+        {
+            "name": "Smother",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+3", "damage_type": "bludgeoning" } },
+                {
+                    "apply_condition": {
+                        "condition": "restrained",
+                        "duration": "until_grapple_ends"
+                    }
+                },
+                { "apply_condition": { "condition": "blinded", "duration": "until_grapple_ends" } },
+                {
+                    "apply_condition": {
+                        "condition": "grappled",
+                        "duration": { "until_escaped": { "difficulty_class": 13 } }
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Smother",
+            "summary": "Only against a medium or smaller creature. While it holds a creature, it cannot use this against another (one creature for each limb). The target cannot breathe, and takes the damage again at the start of each of its turns."
+        },
+        {
+            "display_name": "Antimagic Susceptibility",
+            "summary": "An antimagic field incapacitates it. Dispel Magic makes it save (Constitution, against the caster's DC) or drop unconscious for 1 minute."
+        },
+        {
+            "display_name": "Damage Transfer",
+            "summary": "While attached to a creature it takes half of any damage and that creature takes the other half."
+        },
+        {
+            "display_name": "False Appearance",
+            "summary": "While it stays still it looks like an ordinary object or plant."
+        }
+    ]
+}

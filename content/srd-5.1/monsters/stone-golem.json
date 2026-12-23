@@ -1,0 +1,77 @@
+{
+    "id": "stone-golem",
+    "display_name": "Stone Golem",
+    "size": "large",
+    "creature_type": "construct",
+    "challenge_rating": "10",
+    "armor_class": 17,
+    "hit_points": { "average": 178, "dice": "17d10+85" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 22,
+        "dexterity": 9,
+        "constitution": 20,
+        "intelligence": 3,
+        "wisdom": 11,
+        "charisma": 1
+    },
+    "damage_affinities": {
+        "immunities": ["poison", "psychic"],
+        "immunities_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"]
+    },
+    "condition_immunities": ["charmed", "frightened", "paralyzed", "petrified", "poisoned"],
+    "is_immune_to_exhaustion": true,
+    "traits": ["magic_resistance", "magic_weapons"],
+    "attacks": [
+        {
+            "name": "Slam",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d8+6", "damage_type": "bludgeoning" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Slam"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Slow",
+            "targeting": {
+                "area": {
+                    "shape": { "emanation": { "radius_in_feet": 10 } },
+                    "is_sparing_allies": true
+                }
+            },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "wisdom", "difficulty_class": 17 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Slow",
+                                        "duration": { "rounds": { "count": 10 } },
+                                        "effects": ["speed_halved", "no_reactions"],
+                                        "repeated_saving_throw": {
+                                            "ability": "wisdom",
+                                            "difficulty_class": 17
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "A slowed creature makes only one attack on its turn, and takes an action or a bonus action, not both.",
+            "recharge": { "lowest_roll": 5 }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Adamantine",
+            "summary": "Adamantine weapons count as magical against it."
+        },
+        { "display_name": "Immutable Form", "summary": "Magic cannot change its shape." }
+    ]
+}

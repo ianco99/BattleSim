@@ -1,0 +1,42 @@
+{
+    "id": "knight",
+    "display_name": "Knight",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "3",
+    "armor_class": 18,
+    "hit_points": { "average": 52, "dice": "8d8+16" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 11,
+        "constitution": 14,
+        "intelligence": 11,
+        "wisdom": 11,
+        "charisma": 15
+    },
+    "saving_throw_proficiencies": ["constitution", "wisdom"],
+    "condition_immunities": ["frightened"],
+    "traits": [{ "parry": { "armor_class_bonus": 2 } }],
+    "attacks": [
+        {
+            "name": "Greatsword",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+3", "damage_type": "slashing" } },
+                { "damage": { "dice": "1d8", "damage_type": "radiant" } }
+            ]
+        },
+        {
+            "name": "Heavy Crossbow",
+            "range": { "ranged": { "normal_range_in_feet": 100, "long_range_in_feet": 400 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d10", "damage_type": "piercing" } },
+                { "damage": { "dice": "1d8", "damage_type": "radiant" } }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Greatsword", "Heavy Crossbow"], "count": 2 }]
+}

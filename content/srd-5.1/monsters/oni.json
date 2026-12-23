@@ -1,0 +1,70 @@
+{
+    "id": "oni",
+    "display_name": "Oni",
+    "size": "large",
+    "creature_type": "giant",
+    "challenge_rating": "7",
+    "armor_class": 16,
+    "is_wearing_armor": true,
+    "hit_points": { "average": 110, "dice": "13d10+39" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 19,
+        "dexterity": 11,
+        "constitution": 16,
+        "intelligence": 14,
+        "wisdom": 12,
+        "charisma": 15
+    },
+    "saving_throw_proficiencies": ["dexterity", "constitution", "wisdom", "charisma"],
+    "skill_proficiencies": [
+        { "skill": "arcana", "is_expert": false },
+        { "skill": "deception", "is_expert": true },
+        { "skill": "perception", "is_expert": false }
+    ],
+    "traits": ["magic_weapons", { "regeneration": { "amount": 10 } }],
+    "attacks": [
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+4", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Glaive",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d10+4", "damage_type": "slashing" } },
+                { "damage": { "dice": "1d10+4", "damage_type": "slashing" } }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Glaive", "Claw"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Change Shape",
+            "targeting": "self",
+            "manual_effect": "It turns into a humanoid or beast of its challenge rating or lower, or back, keeping its hit points and mental scores."
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 7,
+        "innate_castings": [
+            { "spell_id": "darkness" },
+            { "spell_id": "invisibility" },
+            { "spell_id": "charm-person", "daily_uses": 1 },
+            { "spell_id": "cone-of-cold", "daily_uses": 1 },
+            { "spell_id": "gaseous-form", "daily_uses": 1 },
+            { "spell_id": "sleep", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Glaive",
+            "summary": "Held another way (thrown, in two hands, or in another form) its damage die changes."
+        }
+    ]
+}

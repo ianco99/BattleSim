@@ -1,0 +1,154 @@
+{
+    "id": "ancient-blue-dragon",
+    "display_name": "Ancient Blue Dragon",
+    "size": "gargantuan",
+    "creature_type": "dragon",
+    "challenge_rating": "23",
+    "armor_class": 22,
+    "hit_points": { "average": 481, "dice": "26d20+208" },
+    "speed_in_feet": 40,
+    "special_speeds": [
+        { "movement_kind": "burrowing", "in_feet": 40 },
+        { "movement_kind": "flying", "in_feet": 80 }
+    ],
+    "ability_scores": {
+        "strength": 29,
+        "dexterity": 10,
+        "constitution": 27,
+        "intelligence": 18,
+        "wisdom": 17,
+        "charisma": 21
+    },
+    "saving_throw_proficiencies": ["dexterity", "constitution", "wisdom", "charisma"],
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": true },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": { "immunities": ["lightning"] },
+    "traits": ["legendary_resistance"],
+    "resources": [
+        { "name": "Legendary Resistance", "maximum": 3 },
+        { "name": "Legendary Actions", "maximum": 3, "is_regained_each_turn": true }
+    ],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 15 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d10+9", "damage_type": "piercing" } },
+                { "damage": { "dice": "2d10", "damage_type": "lightning" } }
+            ]
+        },
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+9", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Tail",
+            "range": { "melee": { "reach_in_feet": 20 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d8+9", "damage_type": "bludgeoning" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Frightful Presence"], "count": 1 },
+        { "option_names": ["Bite"], "count": 1 },
+        { "option_names": ["Claw"], "count": 2 }
+    ],
+    "special_actions": [
+        {
+            "name": "Frightful Presence",
+            "targeting": {
+                "area": {
+                    "shape": { "emanation": { "radius_in_feet": 120 } },
+                    "is_sparing_allies": true
+                }
+            },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "wisdom", "difficulty_class": 20 },
+                        "failure_effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "frightened",
+                                    "duration": {
+                                        "until_saved": {
+                                            "saving_throw": {
+                                                "ability": "wisdom",
+                                                "difficulty_class": 20
+                                            },
+                                            "maximum_turns": 10
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "A creature that saves is immune to it for 24 hours."
+        },
+        {
+            "name": "Lightning Breath",
+            "targeting": {
+                "area": { "shape": { "line": { "length_in_feet": 120, "width_in_feet": 10 } } }
+            },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 23 },
+                        "failure_effects": [
+                            { "damage": { "dice": "16d10", "damage_type": "lightning" } }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 5 }
+        },
+        {
+            "name": "Detect",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It makes a Perception check.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Tail Attack",
+            "cost": "legendary",
+            "range_in_feet": 20,
+            "effects": [{ "make_attack": { "attack_name": "Tail" } }],
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Wing Attack",
+            "cost": "legendary",
+            "targeting": { "area": { "shape": { "emanation": { "radius_in_feet": 15 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 24 },
+                        "failure_effects": [
+                            { "damage": { "dice": "2d6+9", "damage_type": "bludgeoning" } },
+                            {
+                                "apply_condition": {
+                                    "condition": "prone",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "It can then fly up to half its flying speed.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 2 }
+        }
+    ]
+}

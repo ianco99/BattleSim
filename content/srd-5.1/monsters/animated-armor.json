@@ -1,0 +1,48 @@
+{
+    "id": "animated-armor",
+    "display_name": "Animated Armor",
+    "size": "medium",
+    "creature_type": "construct",
+    "challenge_rating": "1",
+    "armor_class": 18,
+    "hit_points": { "average": 33, "dice": "6d8+6" },
+    "speed_in_feet": 25,
+    "ability_scores": {
+        "strength": 14,
+        "dexterity": 11,
+        "constitution": 13,
+        "intelligence": 1,
+        "wisdom": 3,
+        "charisma": 1
+    },
+    "damage_affinities": { "immunities": ["poison", "psychic"] },
+    "condition_immunities": [
+        "blinded",
+        "charmed",
+        "deafened",
+        "frightened",
+        "paralyzed",
+        "petrified",
+        "poisoned"
+    ],
+    "is_immune_to_exhaustion": true,
+    "attacks": [
+        {
+            "name": "Slam",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6+2", "damage_type": "bludgeoning" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Slam"], "count": 2 }],
+    "manual_features": [
+        {
+            "display_name": "Antimagic Susceptibility",
+            "summary": "An antimagic field incapacitates it. Dispel Magic makes it save (Constitution, against the caster's DC) or drop unconscious for 1 minute."
+        },
+        {
+            "display_name": "False Appearance",
+            "summary": "While it stays still it looks like an ordinary object or plant."
+        }
+    ]
+}

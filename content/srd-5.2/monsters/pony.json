@@ -1,0 +1,27 @@
+{
+    "id": "pony",
+    "display_name": "Pony",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/8",
+    "armor_class": 10,
+    "hit_points": { "average": 11, "dice": "2d8+2" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 15,
+        "dexterity": 10,
+        "constitution": 13,
+        "intelligence": 2,
+        "wisdom": 11,
+        "charisma": 7
+    },
+    "saving_throw_proficiencies": ["strength"],
+    "attacks": [
+        {
+            "name": "Hooves",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d4+2", "damage_type": "bludgeoning" } }]
+        }
+    ]
+}

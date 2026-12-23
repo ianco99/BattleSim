@@ -1,0 +1,66 @@
+{
+    "id": "lion",
+    "display_name": "Lion",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1",
+    "armor_class": 12,
+    "hit_points": { "average": 22, "dice": "4d10" },
+    "speed_in_feet": 50,
+    "ability_scores": {
+        "strength": 17,
+        "dexterity": 15,
+        "constitution": 11,
+        "intelligence": 3,
+        "wisdom": 12,
+        "charisma": 8
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "traits": ["pack_tactics"],
+    "attacks": [
+        {
+            "name": "Rend",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+3", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Rend"], "count": 1 },
+        { "option_names": ["Rend", "Roar"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Roar",
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "range_in_feet": 15,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "wisdom", "difficulty_class": 11 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Roar",
+                                        "duration": { "rounds": { "count": 1 } },
+                                        "effects": [
+                                            { "impose_condition": { "condition": "frightened" } }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Running Leap", "summary": "With a 10-ft run-up it jumps 25 ft." }
+    ]
+}

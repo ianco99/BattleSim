@@ -1,0 +1,65 @@
+{
+    "id": "green-hag",
+    "display_name": "Green Hag",
+    "size": "medium",
+    "creature_type": "fey",
+    "challenge_rating": "3",
+    "armor_class": 17,
+    "hit_points": { "average": 82, "dice": "11d8+33" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 12,
+        "constitution": 16,
+        "intelligence": 13,
+        "wisdom": 14,
+        "charisma": 14
+    },
+    "skill_proficiencies": [
+        { "skill": "arcana", "is_expert": true },
+        { "skill": "deception", "is_expert": false },
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d8+4", "damage_type": "slashing" } },
+                { "damage": { "dice": "1d6", "damage_type": "poison" } }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Claw"], "count": 2 }],
+    "spellcasting": {
+        "ability": "intelligence",
+        "caster_level": 3,
+        "innate_castings": [
+            { "spell_id": "augury" },
+            { "spell_id": "find-familiar" },
+            { "spell_id": "identify" },
+            { "spell_id": "locate-object" },
+            { "spell_id": "scrying" },
+            { "spell_id": "unseen-servant" },
+            { "spell_id": "dancing-lights" },
+            { "spell_id": "disguise-self" },
+            { "spell_id": "invisibility" },
+            { "spell_id": "minor-illusion" },
+            { "spell_id": "ray-of-sickness", "casting_level": 3 }
+        ]
+    },
+    "manual_features": [
+        { "display_name": "Amphibious", "summary": "It breathes both air and water." },
+        {
+            "display_name": "Mimicry",
+            "summary": "It imitates sounds and voices; a DC 14 Insight check sees through it."
+        },
+        {
+            "display_name": "Spells",
+            "summary": "Disguise Self lasts 24 hours. Invisibility only on itself, leaving no tracks."
+        }
+    ]
+}

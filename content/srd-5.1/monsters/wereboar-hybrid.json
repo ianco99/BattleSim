@@ -1,0 +1,82 @@
+{
+    "id": "wereboar-hybrid",
+    "display_name": "Wereboar, Hybrid Form",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "4",
+    "armor_class": 11,
+    "hit_points": { "average": 78, "dice": "12d8+24" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 17,
+        "dexterity": 10,
+        "constitution": 15,
+        "intelligence": 10,
+        "wisdom": 11,
+        "charisma": 8
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "damage_affinities": {
+        "immunities_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"]
+    },
+    "attacks": [
+        {
+            "name": "Maul",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+3", "damage_type": "bludgeoning" } }]
+        },
+        {
+            "name": "Tusks",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+3", "damage_type": "slashing" } },
+                {
+                    "only_if": {
+                        "requirement": { "attacker_moved_straight": { "distance_in_feet": 15 } },
+                        "effects": [
+                            { "damage": { "dice": "2d6", "damage_type": "slashing" } },
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "strength",
+                                        "difficulty_class": 13
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "apply_condition": {
+                                                "condition": "prone",
+                                                "duration": "until_removed"
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Maul"], "count": 1 },
+        { "option_names": ["Maul", "Tusks"], "count": 1 }
+    ],
+    "manual_features": [
+        { "display_name": "Silver", "summary": "Silvered weapons count as magical against it." },
+        {
+            "display_name": "Tusks",
+            "summary": "A humanoid it hits must pass a DC 12 Constitution save or be cursed with lycanthropy."
+        },
+        {
+            "display_name": "Shapechanger",
+            "summary": "It can use its action to change shape or return to its true form. Its other forms are separate entries where their numbers differ."
+        },
+        {
+            "display_name": "Relentless",
+            "summary": "Once per rest, 14 damage or less that would drop it to 0 hit points leaves it at 1."
+        }
+    ]
+}

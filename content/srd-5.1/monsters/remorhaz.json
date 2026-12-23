@@ -1,0 +1,66 @@
+{
+    "id": "remorhaz",
+    "display_name": "Remorhaz",
+    "size": "huge",
+    "creature_type": "monstrosity",
+    "challenge_rating": "11",
+    "armor_class": 17,
+    "hit_points": { "average": 195, "dice": "17d12+85" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "burrowing", "in_feet": 20 }],
+    "ability_scores": {
+        "strength": 24,
+        "dexterity": 13,
+        "constitution": 21,
+        "intelligence": 4,
+        "wisdom": 10,
+        "charisma": 5
+    },
+    "damage_affinities": { "immunities": ["cold", "fire"] },
+    "traits": [
+        {
+            "punishing_touch": {
+                "name": "Heated Body",
+                "effects": [{ "damage": { "dice": "3d6", "damage_type": "fire" } }]
+            }
+        }
+    ],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "6d10+7", "damage_type": "piercing" } },
+                { "damage": { "dice": "3d6", "damage_type": "fire" } },
+                {
+                    "apply_condition": {
+                        "condition": "grappled",
+                        "duration": { "until_escaped": { "difficulty_class": 17 } }
+                    }
+                },
+                {
+                    "apply_condition": {
+                        "condition": "restrained",
+                        "duration": "until_grapple_ends"
+                    }
+                }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Swallow",
+            "range_in_feet": 10,
+            "effects": [{ "make_attack": { "attack_name": "Bite" } }],
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "manual_effect": "A swallowed creature is blinded and restrained, has total cover, and keeps taking acid damage at the start of each turn. If 30 or more damage in one turn comes from inside, a failed DC 15 Constitution save makes it spit everyone out."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Bite",
+            "summary": "While it holds a creature, it cannot use this against another (one creature for each limb)."
+        }
+    ]
+}

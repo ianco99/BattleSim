@@ -1,0 +1,52 @@
+{
+    "id": "imp",
+    "display_name": "Imp",
+    "size": "tiny",
+    "creature_type": "fiend",
+    "challenge_rating": "1",
+    "armor_class": 13,
+    "hit_points": { "average": 21, "dice": "6d4+6" },
+    "speed_in_feet": 20,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 6,
+        "dexterity": 17,
+        "constitution": 13,
+        "intelligence": 11,
+        "wisdom": 12,
+        "charisma": 14
+    },
+    "skill_proficiencies": [
+        { "skill": "deception", "is_expert": false },
+        { "skill": "insight", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": { "resistances": ["cold"], "immunities": ["fire", "poison"] },
+    "condition_immunities": ["poisoned"],
+    "traits": ["magic_resistance"],
+    "attacks": [
+        {
+            "name": "Sting",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "1d6+3", "damage_type": "piercing" } },
+                { "damage": { "dice": "2d6", "damage_type": "poison" } }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Shape-Shift",
+            "targeting": "self",
+            "manual_effect": "It changes into one of its other forms or back. Only its speed and size change."
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 1,
+        "innate_castings": [{ "spell_id": "invisibility" }]
+    },
+    "manual_features": [{ "display_name": "Spells", "summary": "Invisibility only on itself." }]
+}

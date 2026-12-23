@@ -1,0 +1,59 @@
+{
+    "id": "drider",
+    "display_name": "Drider",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "6",
+    "armor_class": 19,
+    "hit_points": { "average": 123, "dice": "13d10+52" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 19,
+        "constitution": 18,
+        "intelligence": 13,
+        "wisdom": 16,
+        "charisma": 12
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": true }
+    ],
+    "attacks": [
+        {
+            "name": "Foreleg",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "2d8+4", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Poison Burst",
+            "range": { "ranged": { "normal_range_in_feet": 120, "long_range_in_feet": 120 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d6+3", "damage_type": "poison" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Foreleg", "Poison Burst"], "count": 3 }],
+    "special_actions": [
+        {
+            "name": "Magic of the Spider Queen",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It casts Darkness, Faerie Fire or Web (save DC 14).",
+            "recharge": { "lowest_roll": 5 }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Spider Climb",
+            "summary": "It climbs difficult surfaces, ceilings included, without a check."
+        },
+        {
+            "display_name": "Sunlight Sensitivity",
+            "summary": "In sunlight it has disadvantage on attack rolls and on Perception checks that use sight."
+        },
+        { "display_name": "Web Walker", "summary": "Webs do not slow it." }
+    ]
+}

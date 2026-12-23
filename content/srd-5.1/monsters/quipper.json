@@ -1,0 +1,32 @@
+{
+    "id": "quipper",
+    "display_name": "Quipper",
+    "size": "tiny",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "armor_class": 13,
+    "hit_points": { "average": 1, "dice": "1d4-1" },
+    "speed_in_feet": 0,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 2,
+        "dexterity": 16,
+        "constitution": 9,
+        "intelligence": 1,
+        "wisdom": 7,
+        "charisma": 2
+    },
+    "traits": ["blood_frenzy"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1", "damage_type": "piercing" } }]
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Water Breathing", "summary": "It breathes only underwater." }
+    ]
+}

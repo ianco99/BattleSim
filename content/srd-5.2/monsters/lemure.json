@@ -1,0 +1,34 @@
+{
+    "id": "lemure",
+    "display_name": "Lemure",
+    "size": "medium",
+    "creature_type": "fiend",
+    "challenge_rating": "0",
+    "armor_class": 9,
+    "hit_points": { "average": 9, "dice": "2d8" },
+    "speed_in_feet": 20,
+    "ability_scores": {
+        "strength": 10,
+        "dexterity": 5,
+        "constitution": 11,
+        "intelligence": 1,
+        "wisdom": 11,
+        "charisma": 3
+    },
+    "damage_affinities": { "resistances": ["cold"], "immunities": ["fire", "poison"] },
+    "condition_immunities": ["charmed", "frightened", "poisoned"],
+    "attacks": [
+        {
+            "name": "Vile Slime",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d4", "damage_type": "poison" } }]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Hellish Restoration",
+            "summary": "Killed in the Nine Hells, it returns in 1d10 days unless it is blessed or sprinkled with holy water."
+        }
+    ]
+}

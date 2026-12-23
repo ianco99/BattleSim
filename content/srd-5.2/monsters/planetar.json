@@ -1,0 +1,87 @@
+{
+    "id": "planetar",
+    "display_name": "Planetar",
+    "size": "large",
+    "creature_type": "celestial",
+    "challenge_rating": "16",
+    "armor_class": 19,
+    "initiative_bonus": 10,
+    "hit_points": { "average": 262, "dice": "21d10+147" },
+    "speed_in_feet": 40,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 120 }],
+    "ability_scores": {
+        "strength": 24,
+        "dexterity": 20,
+        "constitution": 24,
+        "intelligence": 19,
+        "wisdom": 22,
+        "charisma": 25
+    },
+    "saving_throw_proficiencies": ["strength", "constitution", "wisdom", "charisma"],
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "damage_affinities": { "resistances": ["radiant"] },
+    "condition_immunities": ["charmed", "frightened"],
+    "is_immune_to_exhaustion": true,
+    "traits": ["magic_resistance"],
+    "resources": [{ "name": "Divine Aid", "maximum": 2 }],
+    "attacks": [
+        {
+            "name": "Radiant Sword",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+7", "damage_type": "slashing" } },
+                { "damage": { "dice": "4d8", "damage_type": "radiant" } }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Radiant Sword"], "count": 3 }],
+    "special_actions": [
+        {
+            "name": "Holy Burst",
+            "targeting": {
+                "area": {
+                    "shape": { "sphere": { "radius_in_feet": 20 } },
+                    "is_sparing_allies": true
+                }
+            },
+            "range_in_feet": 120,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 20 },
+                        "failure_effects": [
+                            { "damage": { "dice": "7d6", "damage_type": "radiant" } }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Divine Aid",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It casts Bless, Lesser Restoration or Sanctuary.",
+            "resource_cost": { "resource": "Divine Aid", "amount": 1 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 16,
+        "innate_castings": [
+            { "spell_id": "detect-evil-and-good" },
+            { "spell_id": "commune", "daily_uses": 1 },
+            { "spell_id": "control-weather", "daily_uses": 1 },
+            { "spell_id": "dispel-evil-and-good", "daily_uses": 1 },
+            { "spell_id": "raise-dead", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        { "display_name": "Divine Awareness", "summary": "It knows when it hears a lie." },
+        {
+            "display_name": "Exalted Restoration",
+            "summary": "Killed outside Mount Celestia, it reforms there with all its hit points."
+        }
+    ]
+}

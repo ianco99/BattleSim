@@ -1,0 +1,77 @@
+{
+    "id": "glabrezu",
+    "display_name": "Glabrezu",
+    "size": "large",
+    "creature_type": "fiend",
+    "challenge_rating": "9",
+    "armor_class": 17,
+    "hit_points": { "average": 157, "dice": "15d10+75" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 20,
+        "dexterity": 15,
+        "constitution": 21,
+        "intelligence": 19,
+        "wisdom": 17,
+        "charisma": 16
+    },
+    "saving_throw_proficiencies": ["strength", "constitution", "wisdom", "charisma"],
+    "damage_affinities": {
+        "resistances": ["cold", "fire", "lightning"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["poison"]
+    },
+    "condition_immunities": ["poisoned"],
+    "traits": ["magic_resistance"],
+    "attacks": [
+        {
+            "name": "Pincer",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d10+5", "damage_type": "bludgeoning" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "medium" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "grappled",
+                                    "duration": { "until_escaped": { "difficulty_class": 15 } }
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Fist",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d4+2", "damage_type": "bludgeoning" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Pincer"], "count": 2 },
+        { "option_names": ["Fist"], "count": 2 }
+    ],
+    "spellcasting": {
+        "ability": "intelligence",
+        "caster_level": 9,
+        "innate_castings": [
+            { "spell_id": "darkness" },
+            { "spell_id": "detect-magic" },
+            { "spell_id": "dispel-magic" },
+            { "spell_id": "confusion", "daily_uses": 1 },
+            { "spell_id": "fly", "daily_uses": 1 },
+            { "spell_id": "power-word-stun", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Pincer",
+            "summary": "While it holds a creature, it cannot use this against another (one creature for each limb)."
+        }
+    ]
+}

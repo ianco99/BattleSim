@@ -1,0 +1,70 @@
+{
+    "id": "basilisk",
+    "display_name": "Basilisk",
+    "size": "medium",
+    "creature_type": "monstrosity",
+    "challenge_rating": "3",
+    "armor_class": 15,
+    "hit_points": { "average": 52, "dice": "8d8+16" },
+    "speed_in_feet": 20,
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 8,
+        "constitution": 15,
+        "intelligence": 2,
+        "wisdom": 8,
+        "charisma": 7
+    },
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+3", "damage_type": "piercing" } },
+                { "damage": { "dice": "2d6", "damage_type": "poison" } }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Petrifying Gaze",
+            "cost": "bonus_action",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 30 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 12 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Petrifying Gaze",
+                                        "duration": { "rounds": { "count": 10 } },
+                                        "effects": [
+                                            { "impose_condition": { "condition": "restrained" } }
+                                        ],
+                                        "repeated_saving_throw": {
+                                            "ability": "constitution",
+                                            "difficulty_class": 12
+                                        },
+                                        "effects_of_failing_again": [
+                                            {
+                                                "apply_condition": {
+                                                    "condition": "petrified",
+                                                    "duration": "until_removed"
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 4 }
+        }
+    ]
+}

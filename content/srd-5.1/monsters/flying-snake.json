@@ -1,0 +1,35 @@
+{
+    "id": "flying-snake",
+    "display_name": "Flying Snake",
+    "size": "tiny",
+    "creature_type": "beast",
+    "challenge_rating": "1/8",
+    "armor_class": 14,
+    "hit_points": { "average": 5, "dice": "2d4" },
+    "speed_in_feet": 30,
+    "special_speeds": [
+        { "movement_kind": "flying", "in_feet": 60 },
+        { "movement_kind": "swimming", "in_feet": 30 }
+    ],
+    "ability_scores": {
+        "strength": 4,
+        "dexterity": 18,
+        "constitution": 11,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 5
+    },
+    "traits": ["flyby"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "1", "damage_type": "piercing" } },
+                { "damage": { "dice": "3d4", "damage_type": "poison" } }
+            ]
+        }
+    ]
+}

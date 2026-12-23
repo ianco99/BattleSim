@@ -1,0 +1,95 @@
+{
+    "id": "medusa",
+    "display_name": "Medusa",
+    "size": "medium",
+    "creature_type": "monstrosity",
+    "challenge_rating": "6",
+    "armor_class": 15,
+    "initiative_bonus": 6,
+    "hit_points": { "average": 127, "dice": "17d8+51" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 10,
+        "dexterity": 17,
+        "constitution": 16,
+        "intelligence": 12,
+        "wisdom": 13,
+        "charisma": 15
+    },
+    "saving_throw_proficiencies": ["wisdom"],
+    "skill_proficiencies": [
+        { "skill": "deception", "is_expert": false },
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "2d6+3", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Snake Hair",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "1d4+3", "damage_type": "piercing" } },
+                { "damage": { "dice": "4d6", "damage_type": "poison" } }
+            ]
+        },
+        {
+            "name": "Poison Ray",
+            "range": { "ranged": { "normal_range_in_feet": 150, "long_range_in_feet": 150 } },
+            "attack_bonus": { "calculated": { "ability": "charisma", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d8+2", "damage_type": "poison" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Claw", "Poison Ray"], "count": 2 },
+        { "option_names": ["Snake Hair", "Poison Ray"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Petrifying Gaze",
+            "cost": "bonus_action",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 30 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 13 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Petrifying Gaze",
+                                        "duration": { "rounds": { "count": 10 } },
+                                        "effects": [
+                                            { "impose_condition": { "condition": "restrained" } }
+                                        ],
+                                        "repeated_saving_throw": {
+                                            "ability": "constitution",
+                                            "difficulty_class": 13
+                                        },
+                                        "effects_of_failing_again": [
+                                            {
+                                                "apply_condition": {
+                                                    "condition": "petrified",
+                                                    "duration": "until_removed"
+                                                }
+                                            }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 5 }
+        }
+    ]
+}

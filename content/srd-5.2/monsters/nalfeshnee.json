@@ -1,0 +1,83 @@
+{
+    "id": "nalfeshnee",
+    "display_name": "Nalfeshnee",
+    "size": "large",
+    "creature_type": "fiend",
+    "challenge_rating": "13",
+    "armor_class": 18,
+    "initiative_bonus": 5,
+    "hit_points": { "average": 184, "dice": "16d10+96" },
+    "speed_in_feet": 20,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 21,
+        "dexterity": 10,
+        "constitution": 22,
+        "intelligence": 19,
+        "wisdom": 12,
+        "charisma": 15
+    },
+    "saving_throw_proficiencies": ["constitution", "intelligence", "wisdom", "charisma"],
+    "damage_affinities": { "resistances": ["cold", "fire", "lightning"], "immunities": ["poison"] },
+    "condition_immunities": ["frightened", "poisoned"],
+    "traits": ["magic_resistance"],
+    "attacks": [
+        {
+            "name": "Rend",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d10+5", "damage_type": "slashing" } },
+                { "damage": { "dice": "2d10", "damage_type": "force" } }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Rend"], "count": 3 }],
+    "special_actions": [
+        {
+            "name": "Teleport",
+            "targeting": "self",
+            "manual_effect": "It teleports up to 120 ft to a free space it can see."
+        },
+        {
+            "name": "Horror Nimbus",
+            "cost": "bonus_action",
+            "targeting": { "area": { "shape": { "emanation": { "radius_in_feet": 15 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "wisdom", "difficulty_class": 15 },
+                        "failure_effects": [
+                            { "damage": { "dice": "8d6", "damage_type": "psychic" } },
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Horror Nimbus",
+                                        "duration": { "rounds": { "count": 10 } },
+                                        "effects": [
+                                            { "impose_condition": { "condition": "frightened" } }
+                                        ],
+                                        "end_triggers": ["target_is_damaged"]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "It also ends if the target ends its turn out of its sight. A creature that saves is immune to it for 24 hours.",
+            "recharge": { "lowest_roll": 5 }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Demonic Restoration",
+            "summary": "Killed outside the Abyss, it reforms there with all its hit points."
+        },
+        {
+            "display_name": "Pursuit",
+            "summary": "When a creature it sees ends a move within 120 ft, it teleports to within 10 ft of it."
+        }
+    ]
+}

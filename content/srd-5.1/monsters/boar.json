@@ -1,0 +1,59 @@
+{
+    "id": "boar",
+    "display_name": "Boar",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "armor_class": 11,
+    "hit_points": { "average": 11, "dice": "2d8+2" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 13,
+        "dexterity": 11,
+        "constitution": 12,
+        "intelligence": 2,
+        "wisdom": 9,
+        "charisma": 5
+    },
+    "attacks": [
+        {
+            "name": "Tusk",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+1", "damage_type": "slashing" } },
+                {
+                    "only_if": {
+                        "requirement": { "attacker_moved_straight": { "distance_in_feet": 20 } },
+                        "effects": [
+                            { "damage": { "dice": "1d6", "damage_type": "slashing" } },
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "strength",
+                                        "difficulty_class": 11
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "apply_condition": {
+                                                "condition": "prone",
+                                                "duration": "until_removed"
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Relentless",
+            "summary": "Once per rest, 7 damage or less that would drop it to 0 hit points leaves it at 1."
+        }
+    ]
+}

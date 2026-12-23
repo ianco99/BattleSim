@@ -1,0 +1,73 @@
+{
+    "id": "lamia",
+    "display_name": "Lamia",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "4",
+    "armor_class": 13,
+    "hit_points": { "average": 97, "dice": "13d10+26" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 13,
+        "constitution": 15,
+        "intelligence": 14,
+        "wisdom": 15,
+        "charisma": 16
+    },
+    "skill_proficiencies": [
+        { "skill": "deception", "is_expert": true },
+        { "skill": "insight", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Claws",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d10+3", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Dagger",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d4+3", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Intoxicating Touch",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Intoxicating Touch",
+                            "duration": { "rounds": { "count": 600 } },
+                            "effects": [
+                                { "saving_throw_disadvantage": { "abilities": ["wisdom"] } }
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Claws"], "count": 1 },
+        { "option_names": ["Dagger", "Intoxicating Touch"], "count": 1 }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 4,
+        "innate_castings": [
+            { "spell_id": "disguise-self" },
+            { "spell_id": "major-image" },
+            { "spell_id": "charm-person", "daily_uses": 3 },
+            { "spell_id": "mirror-image", "daily_uses": 3 },
+            { "spell_id": "scrying", "daily_uses": 3 },
+            { "spell_id": "suggestion", "daily_uses": 3 },
+            { "spell_id": "geas", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [{ "display_name": "Spells", "summary": "Disguise Self as any humanoid." }]
+}

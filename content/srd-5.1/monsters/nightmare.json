@@ -1,0 +1,48 @@
+{
+    "id": "nightmare",
+    "display_name": "Nightmare",
+    "size": "large",
+    "creature_type": "fiend",
+    "challenge_rating": "3",
+    "armor_class": 13,
+    "hit_points": { "average": 68, "dice": "8d10+24" },
+    "speed_in_feet": 60,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 90 }],
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 15,
+        "constitution": 16,
+        "intelligence": 10,
+        "wisdom": 13,
+        "charisma": 15
+    },
+    "damage_affinities": { "immunities": ["fire"] },
+    "attacks": [
+        {
+            "name": "Hooves",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d8+4", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "2d6", "damage_type": "fire" } }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Ethereal Stride",
+            "targeting": "self",
+            "manual_effect": "It and up to three willing creatures within 5 ft cross into or out of the Ethereal Plane."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Confer Fire Resistance",
+            "summary": "It can give its rider resistance to fire damage."
+        },
+        {
+            "display_name": "Illumination",
+            "summary": "It sheds bright light for 10 ft and dim light as far again."
+        }
+    ]
+}

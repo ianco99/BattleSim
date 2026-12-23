@@ -1,0 +1,55 @@
+{
+    "id": "centaur",
+    "display_name": "Centaur",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "2",
+    "armor_class": 12,
+    "hit_points": { "average": 45, "dice": "6d10+12" },
+    "speed_in_feet": 50,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 14,
+        "constitution": 14,
+        "intelligence": 9,
+        "wisdom": 13,
+        "charisma": 11
+    },
+    "skill_proficiencies": [
+        { "skill": "athletics", "is_expert": false },
+        { "skill": "perception", "is_expert": false },
+        { "skill": "survival", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Pike",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d10+4", "damage_type": "piercing" } },
+                {
+                    "only_if": {
+                        "requirement": { "attacker_moved_straight": { "distance_in_feet": 30 } },
+                        "effects": [{ "damage": { "dice": "3d6", "damage_type": "piercing" } }]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Hooves",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+4", "damage_type": "bludgeoning" } }]
+        },
+        {
+            "name": "Longbow",
+            "range": { "ranged": { "normal_range_in_feet": 150, "long_range_in_feet": 600 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+2", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Pike", "Longbow"], "count": 1 },
+        { "option_names": ["Hooves", "Longbow"], "count": 1 }
+    ]
+}

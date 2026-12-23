@@ -51,6 +51,7 @@ impl SpecialActionDefinition {
                     duration: self.duration,
                     effects: self.lasting_effects.clone(),
                     repeated_saving_throw: None,
+                    effects_of_failing_again: Vec::new(),
                     end_triggers: self.end_triggers.clone(),
                 },
             });

@@ -1,0 +1,64 @@
+{
+    "id": "efreeti",
+    "display_name": "Efreeti",
+    "size": "large",
+    "creature_type": "elemental",
+    "challenge_rating": "11",
+    "armor_class": 17,
+    "hit_points": { "average": 212, "dice": "17d10+119" },
+    "speed_in_feet": 40,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 60 }],
+    "ability_scores": {
+        "strength": 22,
+        "dexterity": 12,
+        "constitution": 24,
+        "intelligence": 16,
+        "wisdom": 15,
+        "charisma": 19
+    },
+    "saving_throw_proficiencies": ["wisdom", "charisma"],
+    "damage_affinities": { "immunities": ["fire"] },
+    "traits": ["magic_resistance"],
+    "attacks": [
+        {
+            "name": "Heated Blade",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+6", "damage_type": "slashing" } },
+                { "damage": { "dice": "2d12", "damage_type": "fire" } }
+            ]
+        },
+        {
+            "name": "Hurl Flame",
+            "range": { "ranged": { "normal_range_in_feet": 120, "long_range_in_feet": 120 } },
+            "attack_bonus": { "calculated": { "ability": "charisma", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "7d6", "damage_type": "fire" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Heated Blade", "Hurl Flame"], "count": 3 }],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 11,
+        "innate_castings": [
+            { "spell_id": "detect-magic" },
+            { "spell_id": "elementalism" },
+            { "spell_id": "gaseous-form", "daily_uses": 1 },
+            { "spell_id": "invisibility", "daily_uses": 1 },
+            { "spell_id": "major-image", "daily_uses": 1 },
+            { "spell_id": "plane-shift", "daily_uses": 1 },
+            { "spell_id": "tongues", "daily_uses": 1 },
+            { "spell_id": "wall-of-fire", "casting_level": 7, "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Elemental Restoration",
+            "summary": "Killed outside its elemental plane, it reforms there in 1d4 days."
+        },
+        {
+            "display_name": "Wishes",
+            "summary": "It has a 30 percent chance of knowing Wish, which it can only cast for someone else."
+        }
+    ]
+}

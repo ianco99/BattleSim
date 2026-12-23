@@ -1,0 +1,132 @@
+{
+    "id": "ghost",
+    "display_name": "Ghost",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "4",
+    "armor_class": 11,
+    "hit_points": { "average": 45, "dice": "10d8" },
+    "speed_in_feet": 5,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 7,
+        "dexterity": 13,
+        "constitution": 10,
+        "intelligence": 10,
+        "wisdom": 12,
+        "charisma": 17
+    },
+    "damage_affinities": {
+        "resistances": [
+            "acid",
+            "bludgeoning",
+            "cold",
+            "fire",
+            "lightning",
+            "piercing",
+            "slashing",
+            "thunder"
+        ],
+        "immunities": ["necrotic", "poison"]
+    },
+    "condition_immunities": [
+        "charmed",
+        "frightened",
+        "grappled",
+        "paralyzed",
+        "petrified",
+        "poisoned",
+        "prone",
+        "restrained"
+    ],
+    "is_immune_to_exhaustion": true,
+    "attacks": [
+        {
+            "name": "Withering Touch",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "charisma", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d10+3", "damage_type": "necrotic" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Withering Touch"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Horrific Visage",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 60 } } } },
+            "effects": [
+                {
+                    "only_if": {
+                        "requirement": { "target_is_not": { "creature_type": "undead" } },
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": { "ability": "wisdom", "difficulty_class": 13 },
+                                    "failure_effects": [
+                                        { "damage": { "dice": "2d6+3", "damage_type": "psychic" } },
+                                        {
+                                            "start_lasting_effects": {
+                                                "lasting_effect_group": {
+                                                    "effect_id": "Horrific Visage",
+                                                    "duration": { "rounds": { "count": 1 } },
+                                                    "effects": [
+                                                        {
+                                                            "impose_condition": {
+                                                                "condition": "frightened"
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "manual_effect": "A creature that saves is immune to it for 24 hours."
+        },
+        {
+            "name": "Possession",
+            "targeting": {
+                "creatures": { "count": 1, "is_sight_required": true, "creature_type": "humanoid" }
+            },
+            "range_in_feet": 5,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "charisma", "difficulty_class": 13 },
+                        "failure_effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "incapacitated",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "A humanoid within 5 ft that fails a DC 13 Charisma save is possessed: it is incapacitated and the ghost controls its body until it drops to 0 hit points, the ghost leaves, or it is turned. A creature that saves is immune to it for 24 hours.",
+            "recharge": { "lowest_roll": 6 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 4,
+        "innate_castings": [{ "spell_id": "etherealness" }]
+    },
+    "manual_features": [
+        {
+            "display_name": "Ethereal Sight",
+            "summary": "It sees 60 ft into the Ethereal Plane, and back."
+        },
+        {
+            "display_name": "Incorporeal Movement",
+            "summary": "It passes through creatures and objects as difficult terrain, and takes 1d10 force damage if it ends its turn inside an object."
+        }
+    ]
+}

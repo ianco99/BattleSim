@@ -1,0 +1,31 @@
+{
+    "id": "hunter-shark",
+    "display_name": "Hunter Shark",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "2",
+    "armor_class": 12,
+    "hit_points": { "average": 45, "dice": "6d10+12" },
+    "speed_in_feet": 5,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 14,
+        "constitution": 15,
+        "intelligence": 1,
+        "wisdom": 10,
+        "charisma": 4
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d6+4", "damage_type": "piercing" } }]
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Water Breathing", "summary": "It breathes only underwater." }
+    ]
+}

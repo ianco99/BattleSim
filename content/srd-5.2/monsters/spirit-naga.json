@@ -1,0 +1,59 @@
+{
+    "id": "spirit-naga",
+    "display_name": "Spirit Naga",
+    "size": "large",
+    "creature_type": "fiend",
+    "challenge_rating": "8",
+    "armor_class": 17,
+    "hit_points": { "average": 135, "dice": "18d10+36" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 17,
+        "constitution": 14,
+        "intelligence": 16,
+        "wisdom": 15,
+        "charisma": 16
+    },
+    "saving_throw_proficiencies": ["dexterity", "constitution", "wisdom", "charisma"],
+    "damage_affinities": { "immunities": ["poison"] },
+    "condition_immunities": ["charmed", "poisoned"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+4", "damage_type": "piercing" } },
+                { "damage": { "dice": "4d6", "damage_type": "poison" } }
+            ]
+        },
+        {
+            "name": "Necrotic Ray",
+            "range": { "ranged": { "normal_range_in_feet": 60, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "6d6", "damage_type": "necrotic" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Bite", "Necrotic Ray"], "count": 3 }],
+    "spellcasting": {
+        "ability": "intelligence",
+        "caster_level": 8,
+        "innate_castings": [
+            { "spell_id": "detect-magic" },
+            { "spell_id": "mage-hand" },
+            { "spell_id": "minor-illusion" },
+            { "spell_id": "water-breathing" },
+            { "spell_id": "detect-thoughts", "daily_uses": 2 },
+            { "spell_id": "dimension-door", "daily_uses": 2 },
+            { "spell_id": "hold-person", "casting_level": 3, "daily_uses": 2 },
+            { "spell_id": "lightning-bolt", "casting_level": 4, "daily_uses": 2 }
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Fiendish Restoration",
+            "summary": "Killed outside its home plane, it reforms there with all its hit points."
+        }
+    ]
+}

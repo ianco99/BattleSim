@@ -1,0 +1,61 @@
+{
+    "id": "xorn",
+    "display_name": "Xorn",
+    "size": "medium",
+    "creature_type": "elemental",
+    "challenge_rating": "5",
+    "armor_class": 19,
+    "hit_points": { "average": 84, "dice": "8d8+48" },
+    "speed_in_feet": 20,
+    "special_speeds": [{ "movement_kind": "burrowing", "in_feet": 20 }],
+    "ability_scores": {
+        "strength": 17,
+        "dexterity": 10,
+        "constitution": 22,
+        "intelligence": 11,
+        "wisdom": 10,
+        "charisma": 11
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": true },
+        { "skill": "stealth", "is_expert": true }
+    ],
+    "damage_affinities": { "immunities": ["poison"] },
+    "condition_immunities": ["paralyzed", "petrified", "poisoned"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "4d6+3", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d10+3", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bite"], "count": 1 },
+        { "option_names": ["Claw"], "count": 3 }
+    ],
+    "special_actions": [
+        {
+            "name": "Charge",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It moves up to its speed, or its burrowing speed, straight at an enemy it senses."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Earth Glide",
+            "summary": "It burrows through unworked earth and stone without leaving a trace."
+        },
+        {
+            "display_name": "Treasure Sense",
+            "summary": "It smells precious metals and gems within 60 ft."
+        }
+    ]
+}

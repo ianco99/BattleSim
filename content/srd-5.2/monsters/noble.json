@@ -1,0 +1,33 @@
+{
+    "id": "noble",
+    "display_name": "Noble",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "1/8",
+    "armor_class": 15,
+    "hit_points": { "average": 9, "dice": "2d8" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 11,
+        "dexterity": 12,
+        "constitution": 11,
+        "intelligence": 12,
+        "wisdom": 14,
+        "charisma": 16
+    },
+    "skill_proficiencies": [
+        { "skill": "deception", "is_expert": false },
+        { "skill": "insight", "is_expert": false },
+        { "skill": "persuasion", "is_expert": false }
+    ],
+    "traits": [{ "parry": { "armor_class_bonus": 2 } }],
+    "attacks": [
+        {
+            "name": "Rapier",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d8+1", "damage_type": "piercing" } }]
+        }
+    ]
+}

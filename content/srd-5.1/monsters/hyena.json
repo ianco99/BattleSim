@@ -1,0 +1,28 @@
+{
+    "id": "hyena",
+    "display_name": "Hyena",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "armor_class": 11,
+    "hit_points": { "average": 5, "dice": "1d8+1" },
+    "speed_in_feet": 50,
+    "ability_scores": {
+        "strength": 11,
+        "dexterity": 13,
+        "constitution": 12,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 5
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "traits": ["pack_tactics"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d6", "damage_type": "piercing" } }]
+        }
+    ]
+}

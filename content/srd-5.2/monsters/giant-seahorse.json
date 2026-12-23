@@ -1,0 +1,57 @@
+{
+    "id": "giant-seahorse",
+    "display_name": "Giant Seahorse",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1/2",
+    "armor_class": 14,
+    "hit_points": { "average": 16, "dice": "3d10" },
+    "speed_in_feet": 5,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 15,
+        "dexterity": 12,
+        "constitution": 11,
+        "intelligence": 2,
+        "wisdom": 12,
+        "charisma": 5
+    },
+    "attacks": [
+        {
+            "name": "Ram",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                {
+                    "only_if": {
+                        "requirement": {
+                            "not": {
+                                "requirement": {
+                                    "attacker_moved_straight": { "distance_in_feet": 20 }
+                                }
+                            }
+                        },
+                        "effects": [{ "damage": { "dice": "2d6+2", "damage_type": "bludgeoning" } }]
+                    }
+                },
+                {
+                    "only_if": {
+                        "requirement": { "attacker_moved_straight": { "distance_in_feet": 20 } },
+                        "effects": [{ "damage": { "dice": "2d8+2", "damage_type": "bludgeoning" } }]
+                    }
+                }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Bubble Dash",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "Underwater it swims without provoking opportunity attacks."
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Water Breathing", "summary": "It breathes only underwater." }
+    ]
+}

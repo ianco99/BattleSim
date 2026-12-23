@@ -1,0 +1,76 @@
+{
+    "id": "swarm-of-crawling-claws",
+    "display_name": "Swarm of Crawling Claws",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "3",
+    "armor_class": 12,
+    "hit_points": { "average": 49, "dice": "11d8" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 14,
+        "dexterity": 14,
+        "constitution": 11,
+        "intelligence": 5,
+        "wisdom": 10,
+        "charisma": 4
+    },
+    "damage_affinities": {
+        "resistances": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["necrotic", "poison"]
+    },
+    "condition_immunities": [
+        "charmed",
+        "frightened",
+        "grappled",
+        "incapacitated",
+        "paralyzed",
+        "petrified",
+        "poisoned",
+        "prone",
+        "restrained",
+        "stunned"
+    ],
+    "is_immune_to_exhaustion": true,
+    "attacks": [
+        {
+            "name": "Swarm of Grasping Hands",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                {
+                    "only_if": {
+                        "requirement": { "not": { "requirement": "source_is_bloodied" } },
+                        "effects": [{ "damage": { "dice": "4d8+2", "damage_type": "necrotic" } }]
+                    }
+                },
+                {
+                    "only_if": {
+                        "requirement": "source_is_bloodied",
+                        "effects": [{ "damage": { "dice": "2d8+2", "damage_type": "necrotic" } }]
+                    }
+                },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "medium" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "prone",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Swarm",
+            "summary": "It shares spaces with other creatures, fits through tiny gaps, and cannot regain hit points or gain temporary ones."
+        }
+    ]
+}

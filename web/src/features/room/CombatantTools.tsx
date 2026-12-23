@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent, type Dispatch, type ReactElement, type SetStateAction } from "react";
 import { NumberInput } from "../../layout/NumberInput";
+import type { ActiveEffectView } from "../../protocol/generated/ActiveEffectView";
 import type { CombatantController } from "../../protocol/generated/CombatantController";
 import type { CombatantView } from "../../protocol/generated/CombatantView";
 import type { Condition } from "../../protocol/generated/Condition";
@@ -160,6 +161,22 @@ export function CombatantTools(properties: CombatantToolsProperties): ReactEleme
                             }
                         >
                             End {activeCondition.description}
+                        </button>
+                    ))}
+                </div>
+            )}
+            {combatant.active_effects.length > 0 && (
+                <div className="button-row">
+                    {combatant.active_effects.map((activeEffect: ActiveEffectView, effectIndex: number) => (
+                        <button
+                            key={effectIndex}
+                            type="button"
+                            className="quiet small"
+                            onClick={(): void =>
+                                command({ end_effect: { combatant_id: combatant.id, source: activeEffect.source } })
+                            }
+                        >
+                            End {activeEffect.name}
                         </button>
                     ))}
                 </div>

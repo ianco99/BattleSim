@@ -1,0 +1,149 @@
+{
+    "id": "mummy-lord",
+    "display_name": "Mummy Lord",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "15",
+    "armor_class": 17,
+    "initiative_bonus": 10,
+    "hit_points": { "average": 187, "dice": "25d8+75" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 10,
+        "constitution": 17,
+        "intelligence": 11,
+        "wisdom": 19,
+        "charisma": 16
+    },
+    "saving_throw_proficiencies": ["intelligence", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "history", "is_expert": false },
+        { "skill": "perception", "is_expert": false },
+        { "skill": "religion", "is_expert": false }
+    ],
+    "damage_affinities": { "vulnerabilities": ["fire"], "immunities": ["necrotic", "poison"] },
+    "condition_immunities": ["charmed", "frightened", "paralyzed", "poisoned"],
+    "is_immune_to_exhaustion": true,
+    "traits": ["legendary_resistance", "magic_resistance"],
+    "resources": [
+        { "name": "Legendary Resistance", "maximum": 3 },
+        { "name": "Legendary Actions", "maximum": 3, "is_regained_each_turn": true }
+    ],
+    "attacks": [
+        {
+            "name": "Rotting Fist",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d10+4", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "3d6", "damage_type": "necrotic" } }
+            ]
+        },
+        {
+            "name": "Channel Negative Energy",
+            "range": { "ranged": { "normal_range_in_feet": 60, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "6d6+4", "damage_type": "necrotic" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Rotting Fist", "Channel Negative Energy"], "count": 1 },
+        { "option_names": ["Dreadful Glare"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Dreadful Glare",
+            "range_in_feet": 60,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "wisdom", "difficulty_class": 17 },
+                        "failure_effects": [
+                            { "damage": { "dice": "6d6+4", "damage_type": "psychic" } },
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Dreadful Glare",
+                                        "duration": "until_end_of_next_turn",
+                                        "effects": [
+                                            { "impose_condition": { "condition": "paralyzed" } }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Dread Command",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It casts Command (level 2). Only once per round.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Glare",
+            "cost": "legendary",
+            "range_in_feet": 60,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "wisdom", "difficulty_class": 17 },
+                        "failure_effects": [
+                            { "damage": { "dice": "6d6+4", "damage_type": "psychic" } },
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Dreadful Glare",
+                                        "duration": "until_end_of_next_turn",
+                                        "effects": [
+                                            { "impose_condition": { "condition": "paralyzed" } }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Necrotic Strike",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It makes one Rotting Fist or Channel Negative Energy attack.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "wisdom",
+        "caster_level": 15,
+        "innate_castings": [
+            { "spell_id": "dispel-magic" },
+            { "spell_id": "thaumaturgy" },
+            { "spell_id": "animate-dead", "daily_uses": 1 },
+            { "spell_id": "harm", "daily_uses": 1 },
+            { "spell_id": "insect-plague", "casting_level": 7, "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Rotting Fist",
+            "summary": "The target is cursed: resting does nothing for it until the curse is lifted. The target is cursed: it cannot regain hit points and loses 3d6 maximum hit points every 24 hours; if they reach 0 it turns to dust."
+        },
+        {
+            "display_name": "Undead Restoration",
+            "summary": "Destroyed, it gets a new body in 24 hours while its heart (AC 17, 10 hit points) stays intact."
+        },
+        {
+            "display_name": "Whirlwind of Sand",
+            "summary": "It turns into a whirlwind, moves up to 60 ft immune to all damage, and turns back."
+        }
+    ]
+}

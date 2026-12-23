@@ -1,7 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::combatants::SavingThrow;
-use crate::effects::{EffectDuration, EffectEndTrigger, LastingEffect};
+use crate::effects::{Effect, EffectDuration, EffectEndTrigger, LastingEffect};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -11,6 +11,8 @@ pub struct LastingEffectGroup {
     pub effects: Vec<LastingEffect>,
     #[serde(default)]
     pub repeated_saving_throw: Option<SavingThrow>,
+    #[serde(default)]
+    pub effects_of_failing_again: Vec<Effect>,
     #[serde(default)]
     pub end_triggers: Vec<EffectEndTrigger>,
 }

@@ -1,0 +1,99 @@
+{
+    "id": "vampire-spawn",
+    "display_name": "Vampire Spawn",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "5",
+    "armor_class": 16,
+    "hit_points": { "average": 90, "dice": "12d8+36" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 16,
+        "constitution": 16,
+        "intelligence": 11,
+        "wisdom": 10,
+        "charisma": 12
+    },
+    "saving_throw_proficiencies": ["dexterity", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": { "resistances": ["necrotic"] },
+    "bonus_action_options": ["dash", "disengage"],
+    "attacks": [
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d4+3", "damage_type": "slashing" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "medium" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "grappled",
+                                    "duration": { "until_escaped": { "difficulty_class": 13 } }
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Claw"], "count": 2 },
+        { "option_names": ["Bite"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Bite",
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "range_in_feet": 5,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 14 },
+                        "failure_effects": [
+                            { "damage": { "dice": "1d4+3", "damage_type": "piercing" } },
+                            { "damage": { "dice": "3d6", "damage_type": "necrotic" } },
+                            { "reduce_maximum_hit_points_by_damage": { "damage_type": "necrotic" } },
+                            { "heal_source_by_damage": { "damage_type": "necrotic" } }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Spider Climb",
+            "summary": "It climbs difficult surfaces, ceilings included, without a check."
+        },
+        {
+            "display_name": "Vampire Weakness",
+            "summary": "No entry without an invitation; 20 acid damage when it ends its turn in running water; 20 radiant damage when it starts its turn in sunlight, with disadvantage on attacks and checks; a stake through the heart destroys it while incapacitated."
+        },
+        {
+            "display_name": "Forbiddance",
+            "summary": "It cannot enter a home without an invitation."
+        },
+        {
+            "display_name": "Running Water",
+            "summary": "It takes 20 acid damage when it ends its turn in running water."
+        },
+        {
+            "display_name": "Stake to the Heart",
+            "summary": "A piercing weapon through the heart destroys it while it is incapacitated."
+        },
+        {
+            "display_name": "Sunlight",
+            "summary": "It takes 20 radiant damage when it starts its turn in sunlight, and has disadvantage on attack rolls and ability checks there."
+        }
+    ]
+}

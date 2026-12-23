@@ -1,0 +1,60 @@
+{
+    "id": "mimic",
+    "display_name": "Mimic",
+    "size": "medium",
+    "creature_type": "monstrosity",
+    "challenge_rating": "2",
+    "armor_class": 12,
+    "hit_points": { "average": 58, "dice": "9d8+18" },
+    "speed_in_feet": 15,
+    "ability_scores": {
+        "strength": 17,
+        "dexterity": 12,
+        "constitution": 15,
+        "intelligence": 5,
+        "wisdom": 13,
+        "charisma": 8
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": true }],
+    "damage_affinities": { "immunities": ["acid"] },
+    "condition_immunities": ["prone"],
+    "attacks": [
+        {
+            "name": "Pseudopod",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+3", "damage_type": "bludgeoning" } }]
+        },
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d8+3", "damage_type": "piercing" } },
+                { "damage": { "dice": "1d8", "damage_type": "acid" } }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Pseudopod",
+            "summary": "In object form, a creature it hits sticks to it."
+        },
+        {
+            "display_name": "Shapechanger",
+            "summary": "It can use its action to change shape or return to its true form. Its other forms are separate entries where their numbers differ."
+        },
+        {
+            "display_name": "Adhesive",
+            "summary": "Whatever touches it sticks: a Huge or smaller creature is grappled (escape DC 13) and has disadvantage on checks to get free."
+        },
+        {
+            "display_name": "False Appearance",
+            "summary": "While it stays still it looks like an ordinary object or plant."
+        },
+        {
+            "display_name": "Grappler",
+            "summary": "It has advantage on attacks against a creature it is grappling."
+        }
+    ]
+}

@@ -1,0 +1,64 @@
+{
+    "id": "young-white-dragon",
+    "display_name": "Young White Dragon",
+    "size": "large",
+    "creature_type": "dragon",
+    "challenge_rating": "6",
+    "armor_class": 17,
+    "initiative_bonus": 3,
+    "hit_points": { "average": 123, "dice": "13d10+52" },
+    "speed_in_feet": 40,
+    "special_speeds": [
+        { "movement_kind": "burrowing", "in_feet": 20 },
+        { "movement_kind": "flying", "in_feet": 80 },
+        { "movement_kind": "swimming", "in_feet": 40 }
+    ],
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 10,
+        "constitution": 18,
+        "intelligence": 6,
+        "wisdom": 11,
+        "charisma": 12
+    },
+    "saving_throw_proficiencies": ["dexterity", "intelligence", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": true },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": { "immunities": ["cold"] },
+    "attacks": [
+        {
+            "name": "Rend",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d4+4", "damage_type": "slashing" } },
+                { "damage": { "dice": "1d4", "damage_type": "cold" } }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Rend"], "count": 3 }],
+    "special_actions": [
+        {
+            "name": "Cold Breath",
+            "targeting": { "area": { "shape": { "cone": { "length_in_feet": 30 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 15 },
+                        "failure_effects": [{ "damage": { "dice": "9d8", "damage_type": "cold" } }],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 5 }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Ice Walk",
+            "summary": "Ice and snow do not slow it, and it climbs ice without a check."
+        }
+    ]
+}

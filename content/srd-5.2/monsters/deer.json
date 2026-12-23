@@ -1,0 +1,28 @@
+{
+    "id": "deer",
+    "display_name": "Deer",
+    "size": "medium",
+    "creature_type": "beast",
+    "challenge_rating": "0",
+    "armor_class": 13,
+    "hit_points": { "average": 4, "dice": "1d8" },
+    "speed_in_feet": 50,
+    "ability_scores": {
+        "strength": 11,
+        "dexterity": 16,
+        "constitution": 11,
+        "intelligence": 2,
+        "wisdom": 14,
+        "charisma": 5
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "traits": ["flyby"],
+    "attacks": [
+        {
+            "name": "Ram",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d4", "damage_type": "bludgeoning" } }]
+        }
+    ]
+}

@@ -1,3 +1,4 @@
+import type { ActiveEffectView } from "../../protocol/generated/ActiveEffectView";
 import type { CombatantController } from "../../protocol/generated/CombatantController";
 import type { CombatantSheet } from "../../protocol/generated/CombatantSheet";
 import type { CombatantView } from "../../protocol/generated/CombatantView";
@@ -161,6 +162,15 @@ export class TableModel {
         if (sideID === TableModel.partySideID)
             return "Party";
         return sideID === 1 ? "Enemies" : `Side ${sideID + 1}`;
+    }
+
+    public static describeEffects(activeEffects: readonly ActiveEffectView[]): string {
+        const names: string[] = [];
+        for (const activeEffect of activeEffects) {
+            if (!names.includes(activeEffect.name))
+                names.push(activeEffect.name);
+        }
+        return names.join(", ");
     }
 
     public static describeHealth(health: HealthView): string {

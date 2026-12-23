@@ -130,15 +130,22 @@ impl Battle {
             .hit_points()
             .missing()
             > 0;
+        let is_ally_next_to_target: bool = self.state.has_ally_near_target(
+            attacker_id,
+            pending_attack.target_id,
+            Battle::PACK_TACTICS_DISTANCE_IN_FEET,
+        );
         let mut extra_damage: Vec<Effect> = Vec::new();
         for creature_trait in self.state.roster()[attacker_id].stat_block().traits.clone() {
             if let CreatureTrait::ExtraDamageOncePerTurn {
                 dice,
                 damage_type,
                 is_target_wounded: has_to_be_wounded,
+                is_ally_next_to_target: needs_ally,
                 ..
             } = creature_trait.clone()
                 && (is_target_wounded || !has_to_be_wounded)
+                && (is_ally_next_to_target || !needs_ally)
                 && !self.state.roster()[attacker_id].has_used_trait_this_turn(&creature_trait)
                 && let Some(damage_type) =
                     damage_type.or(Effect::first_damage_type_in(&attack.hit_effects))

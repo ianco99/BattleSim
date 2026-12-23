@@ -1,0 +1,32 @@
+{
+    "id": "giant-shark",
+    "display_name": "Giant Shark",
+    "size": "huge",
+    "creature_type": "beast",
+    "challenge_rating": "5",
+    "armor_class": 13,
+    "hit_points": { "average": 126, "dice": "11d12+55" },
+    "speed_in_feet": 0,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 50 }],
+    "ability_scores": {
+        "strength": 23,
+        "dexterity": 11,
+        "constitution": 21,
+        "intelligence": 1,
+        "wisdom": 10,
+        "charisma": 5
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "traits": ["blood_frenzy"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d10+6", "damage_type": "piercing" } }]
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Water Breathing", "summary": "It breathes only underwater." }
+    ]
+}

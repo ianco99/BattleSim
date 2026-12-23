@@ -1,0 +1,54 @@
+{
+    "id": "giant-scorpion",
+    "display_name": "Giant Scorpion",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "3",
+    "armor_class": 15,
+    "hit_points": { "average": 52, "dice": "7d10+14" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 16,
+        "dexterity": 13,
+        "constitution": 15,
+        "intelligence": 1,
+        "wisdom": 9,
+        "charisma": 3
+    },
+    "attacks": [
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6+3", "damage_type": "bludgeoning" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "large" } },
+                        "effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "grappled",
+                                    "duration": { "until_escaped": { "difficulty_class": 13 } }
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Sting",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d8+3", "damage_type": "piercing" } },
+                { "damage": { "dice": "2d10", "damage_type": "poison" } }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Claw"], "count": 2 },
+        { "option_names": ["Sting"], "count": 1 }
+    ]
+}

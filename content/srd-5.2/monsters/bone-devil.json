@@ -1,0 +1,67 @@
+{
+    "id": "bone-devil",
+    "display_name": "Bone Devil",
+    "size": "large",
+    "creature_type": "fiend",
+    "challenge_rating": "9",
+    "armor_class": 16,
+    "initiative_bonus": 7,
+    "hit_points": { "average": 161, "dice": "17d10+68" },
+    "speed_in_feet": 40,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 16,
+        "constitution": 18,
+        "intelligence": 13,
+        "wisdom": 14,
+        "charisma": 16
+    },
+    "saving_throw_proficiencies": ["strength", "intelligence", "wisdom", "charisma"],
+    "skill_proficiencies": [
+        { "skill": "deception", "is_expert": false },
+        { "skill": "insight", "is_expert": false }
+    ],
+    "damage_affinities": { "resistances": ["cold"], "immunities": ["fire", "poison"] },
+    "condition_immunities": ["poisoned"],
+    "traits": ["magic_resistance"],
+    "attacks": [
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d8+4", "damage_type": "slashing" } }]
+        },
+        {
+            "name": "Infernal Sting",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d10+4", "damage_type": "piercing" } },
+                { "damage": { "dice": "4d8", "damage_type": "poison" } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Infernal Sting",
+                            "duration": { "rounds": { "count": 1 } },
+                            "effects": [
+                                { "impose_condition": { "condition": "poisoned" } },
+                                "no_healing"
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Claw"], "count": 2 },
+        { "option_names": ["Infernal Sting"], "count": 1 }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Diabolical Restoration",
+            "summary": "Killed outside the Nine Hells, it reforms there with all its hit points."
+        }
+    ]
+}

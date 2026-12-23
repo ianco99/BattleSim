@@ -1,0 +1,60 @@
+{
+    "id": "merfolk-skirmisher",
+    "display_name": "Merfolk Skirmisher",
+    "size": "medium",
+    "creature_type": "elemental",
+    "challenge_rating": "1/8",
+    "armor_class": 11,
+    "hit_points": { "average": 11, "dice": "2d8+2" },
+    "speed_in_feet": 10,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 10,
+        "dexterity": 13,
+        "constitution": 12,
+        "intelligence": 11,
+        "wisdom": 14,
+        "charisma": 12
+    },
+    "attacks": [
+        {
+            "name": "Ocean Spear",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6", "damage_type": "piercing" } },
+                { "damage": { "dice": "1d4", "damage_type": "cold" } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Ocean Spear",
+                            "duration": { "rounds": { "count": 1 } },
+                            "effects": [{ "speed_penalty": { "in_feet": 10 } }]
+                        }
+                    }
+                }
+            ]
+        },
+        {
+            "name": "Ocean Spear (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 20, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "1d6", "damage_type": "piercing" } },
+                { "damage": { "dice": "1d4", "damage_type": "cold" } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Ocean Spear",
+                            "duration": { "rounds": { "count": 1 } },
+                            "effects": [{ "speed_penalty": { "in_feet": 10 } }]
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Amphibious", "summary": "It breathes both air and water." }
+    ]
+}

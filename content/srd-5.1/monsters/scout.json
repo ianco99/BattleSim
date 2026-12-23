@@ -1,0 +1,47 @@
+{
+    "id": "scout",
+    "display_name": "Scout",
+    "size": "medium",
+    "creature_type": "humanoid",
+    "challenge_rating": "1/2",
+    "armor_class": 13,
+    "is_wearing_armor": true,
+    "hit_points": { "average": 16, "dice": "3d8+3" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 11,
+        "dexterity": 14,
+        "constitution": 12,
+        "intelligence": 11,
+        "wisdom": 13,
+        "charisma": 11
+    },
+    "skill_proficiencies": [
+        { "skill": "nature", "is_expert": true },
+        { "skill": "perception", "is_expert": true },
+        { "skill": "stealth", "is_expert": true },
+        { "skill": "survival", "is_expert": true }
+    ],
+    "attacks": [
+        {
+            "name": "Shortsword",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d6+2", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Longbow",
+            "range": { "ranged": { "normal_range_in_feet": 150, "long_range_in_feet": 600 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d8+2", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Shortsword", "Longbow"], "count": 2 }],
+    "manual_features": [
+        {
+            "display_name": "Keen Hearing and Sight",
+            "summary": "Advantage on Perception checks that use hearing or sight."
+        }
+    ]
+}

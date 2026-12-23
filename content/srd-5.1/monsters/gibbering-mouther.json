@@ -1,0 +1,98 @@
+{
+    "id": "gibbering-mouther",
+    "display_name": "Gibbering Mouther",
+    "size": "medium",
+    "creature_type": "aberration",
+    "challenge_rating": "2",
+    "armor_class": 9,
+    "hit_points": { "average": 67, "dice": "9d8+27" },
+    "speed_in_feet": 10,
+    "special_speeds": [{ "movement_kind": "swimming", "in_feet": 10 }],
+    "ability_scores": {
+        "strength": 10,
+        "dexterity": 8,
+        "constitution": 16,
+        "intelligence": 3,
+        "wisdom": 10,
+        "charisma": 6
+    },
+    "condition_immunities": ["prone"],
+    "attacks": [
+        {
+            "name": "Bites",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "5d6", "damage_type": "piercing" } },
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "medium" } },
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "strength",
+                                        "difficulty_class": 10
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "apply_condition": {
+                                                "condition": "prone",
+                                                "duration": "until_removed"
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Bites"], "count": 1 },
+        { "option_names": ["Blinding Spittle"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Blinding Spittle",
+            "targeting": { "area": { "shape": { "sphere": { "radius_in_feet": 5 } } } },
+            "range_in_feet": 15,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 13 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Blinding Spittle",
+                                        "duration": "until_end_of_next_turn",
+                                        "effects": [
+                                            { "impose_condition": { "condition": "blinded" } }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 5 }
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Bites", "summary": "A creature this kills is absorbed into its body." },
+        {
+            "display_name": "Aberrant Ground",
+            "summary": "The ground within 10 ft of it is difficult terrain. A creature that starts its turn there and fails a DC 10 Strength save has speed 0 until its next turn."
+        },
+        {
+            "display_name": "Gibbering",
+            "summary": "A creature that starts its turn within 20 ft and hears it must pass a DC 10 Wisdom save or lose its reactions and roll a d8: 1-4 it does nothing, 5-6 it wanders, 7-8 it attacks a random creature."
+        }
+    ]
+}

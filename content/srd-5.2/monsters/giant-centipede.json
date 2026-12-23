@@ -1,0 +1,39 @@
+{
+    "id": "giant-centipede",
+    "display_name": "Giant Centipede",
+    "size": "small",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "armor_class": 14,
+    "hit_points": { "average": 9, "dice": "2d6+2" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 5,
+        "dexterity": 14,
+        "constitution": 12,
+        "intelligence": 1,
+        "wisdom": 7,
+        "charisma": 3
+    },
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "1d4+2", "damage_type": "piercing" } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Bite",
+                            "duration": { "rounds": { "count": 1 } },
+                            "effects": [{ "impose_condition": { "condition": "poisoned" } }]
+                        }
+                    }
+                }
+            ]
+        }
+    ]
+}

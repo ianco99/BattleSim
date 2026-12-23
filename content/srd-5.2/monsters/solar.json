@@ -1,0 +1,144 @@
+{
+    "id": "solar",
+    "display_name": "Solar",
+    "size": "large",
+    "creature_type": "celestial",
+    "challenge_rating": "21",
+    "armor_class": 21,
+    "initiative_bonus": 20,
+    "hit_points": { "average": 297, "dice": "22d10+176" },
+    "speed_in_feet": 50,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 150 }],
+    "ability_scores": {
+        "strength": 26,
+        "dexterity": 22,
+        "constitution": 26,
+        "intelligence": 25,
+        "wisdom": 25,
+        "charisma": 30
+    },
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "damage_affinities": { "immunities": ["poison", "radiant"] },
+    "condition_immunities": ["charmed", "frightened", "poisoned"],
+    "is_immune_to_exhaustion": true,
+    "traits": ["legendary_resistance", "magic_resistance"],
+    "resources": [
+        { "name": "Legendary Resistance", "maximum": 4 },
+        { "name": "Divine Aid", "maximum": 3 },
+        { "name": "Legendary Actions", "maximum": 3, "is_regained_each_turn": true }
+    ],
+    "attacks": [
+        {
+            "name": "Flying Sword",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "4d6+8", "damage_type": "slashing" } },
+                { "damage": { "dice": "8d8", "damage_type": "radiant" } }
+            ]
+        },
+        {
+            "name": "Flying Sword (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 120, "long_range_in_feet": 120 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "4d6+8", "damage_type": "slashing" } },
+                { "damage": { "dice": "8d8", "damage_type": "radiant" } }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Flying Sword", "Flying Sword (thrown)"], "count": 1 },
+        { "option_names": ["Flying Sword", "Flying Sword (thrown)", "Slaying Bow"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Slaying Bow",
+            "range_in_feet": 600,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 21 },
+                        "failure_effects": [
+                            { "damage": { "dice": "4d8+6", "damage_type": "piercing" } },
+                            { "damage": { "dice": "8d8", "damage_type": "radiant" } }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "A target with 100 hit points or fewer that fails dies outright."
+        },
+        {
+            "name": "Divine Aid",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "It casts Bless, Lesser Restoration or Sanctuary.",
+            "resource_cost": { "resource": "Divine Aid", "amount": 1 }
+        },
+        {
+            "name": "Blinding Gaze",
+            "cost": "legendary",
+            "range_in_feet": 120,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 25 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Blinding Gaze",
+                                        "duration": { "rounds": { "count": 10 } },
+                                        "effects": [
+                                            { "impose_condition": { "condition": "blinded" } }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "Only once per round.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Radiant Teleport",
+            "cost": "legendary",
+            "targeting": { "area": { "shape": { "emanation": { "radius_in_feet": 10 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 25 },
+                        "failure_effects": [
+                            { "damage": { "dice": "2d10", "damage_type": "radiant" } }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "manual_effect": "It teleports up to 60 ft first, and the burst is centered on where it lands.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 21,
+        "innate_castings": [
+            { "spell_id": "detect-evil-and-good" },
+            { "spell_id": "commune", "daily_uses": 1 },
+            { "spell_id": "control-weather", "daily_uses": 1 },
+            { "spell_id": "dispel-evil-and-good", "daily_uses": 1 },
+            { "spell_id": "resurrection", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        { "display_name": "Divine Awareness", "summary": "It knows when it hears a lie." },
+        {
+            "display_name": "Exalted Restoration",
+            "summary": "Killed outside Mount Celestia, it reforms there with all its hit points."
+        }
+    ]
+}

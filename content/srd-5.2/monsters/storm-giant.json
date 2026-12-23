@@ -1,0 +1,94 @@
+{
+    "id": "storm-giant",
+    "display_name": "Storm Giant",
+    "size": "huge",
+    "creature_type": "giant",
+    "challenge_rating": "13",
+    "armor_class": 16,
+    "initiative_bonus": 7,
+    "hit_points": { "average": 230, "dice": "20d12+100" },
+    "speed_in_feet": 50,
+    "special_speeds": [
+        { "movement_kind": "flying", "in_feet": 25 },
+        { "movement_kind": "swimming", "in_feet": 50 }
+    ],
+    "ability_scores": {
+        "strength": 29,
+        "dexterity": 14,
+        "constitution": 20,
+        "intelligence": 16,
+        "wisdom": 20,
+        "charisma": 18
+    },
+    "saving_throw_proficiencies": ["strength", "constitution", "wisdom", "charisma"],
+    "skill_proficiencies": [
+        { "skill": "arcana", "is_expert": false },
+        { "skill": "athletics", "is_expert": false },
+        { "skill": "history", "is_expert": false },
+        { "skill": "perception", "is_expert": false }
+    ],
+    "damage_affinities": { "resistances": ["cold"], "immunities": ["lightning", "thunder"] },
+    "attacks": [
+        {
+            "name": "Storm Sword",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "4d6+9", "damage_type": "slashing" } },
+                { "damage": { "dice": "3d8", "damage_type": "lightning" } }
+            ]
+        },
+        {
+            "name": "Thunderbolt",
+            "range": { "ranged": { "normal_range_in_feet": 500, "long_range_in_feet": 500 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d12+9", "damage_type": "lightning" } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Thunderbolt",
+                            "duration": { "rounds": { "count": 1 } },
+                            "effects": [
+                                { "impose_condition": { "condition": "blinded" } },
+                                { "impose_condition": { "condition": "deafened" } }
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Storm Sword", "Thunderbolt"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Lightning Storm",
+            "targeting": { "area": { "shape": { "sphere": { "radius_in_feet": 10 } } } },
+            "range_in_feet": 500,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "dexterity", "difficulty_class": 18 },
+                        "failure_effects": [
+                            { "damage": { "dice": "10d10", "damage_type": "lightning" } }
+                        ],
+                        "is_damage_halved_on_success": true
+                    }
+                }
+            ],
+            "recharge": { "lowest_roll": 5 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "wisdom",
+        "caster_level": 13,
+        "innate_castings": [
+            { "spell_id": "detect-magic" },
+            { "spell_id": "light" },
+            { "spell_id": "control-weather", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        { "display_name": "Amphibious", "summary": "It breathes both air and water." }
+    ]
+}

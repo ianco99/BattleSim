@@ -6,7 +6,9 @@ use rules::conditions::{ActiveCondition, Condition, ConditionEnding};
 use serde::Serialize;
 use ts_rs::TS;
 
-use crate::tables::{Audience, CombatantController, CombatantNames, TableSettings};
+use crate::tables::{
+    ActiveEffectView, Audience, CombatantController, CombatantNames, TableSettings,
+};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
@@ -72,7 +74,7 @@ pub struct CombatantView {
     pub is_hiding: bool,
     pub is_dodging: bool,
     pub conditions: Vec<ConditionView>,
-    pub active_effects: Vec<String>,
+    pub active_effects: Vec<ActiveEffectView>,
     pub initiative_total: Option<i64>,
     pub private: Option<PrivateView>,
 }
@@ -176,16 +178,12 @@ impl CombatantView {
         for active_condition in combatant.conditions().all() {
             conditions.push(ConditionView::create(active_condition, combatant_names));
         }
-        let mut active_effects: Vec<String> = Vec::new();
+        let mut active_effects: Vec<ActiveEffectView> = Vec::new();
         for active_effect in combatant.active_effects().all() {
-            let source_name: String = battle
-                .action_option_name(
-                    active_effect.source().combatant_id,
-                    active_effect.source().action_option,
-                )
-                .to_string();
-            if !active_effects.contains(&source_name) {
-                active_effects.push(source_name);
+            let active_effect_view: ActiveEffectView =
+                ActiveEffectView::create(active_effect.source(), battle);
+            if !active_effects.contains(&active_effect_view) {
+                active_effects.push(active_effect_view);
             }
         }
 

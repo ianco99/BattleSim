@@ -1,0 +1,119 @@
+{
+    "id": "vrock",
+    "display_name": "Vrock",
+    "size": "large",
+    "creature_type": "fiend",
+    "challenge_rating": "6",
+    "armor_class": 15,
+    "hit_points": { "average": 104, "dice": "11d10+44" },
+    "speed_in_feet": 40,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 60 }],
+    "ability_scores": {
+        "strength": 17,
+        "dexterity": 15,
+        "constitution": 18,
+        "intelligence": 8,
+        "wisdom": 13,
+        "charisma": 8
+    },
+    "saving_throw_proficiencies": ["dexterity", "wisdom", "charisma"],
+    "damage_affinities": {
+        "resistances": ["cold", "fire", "lightning"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["poison"]
+    },
+    "condition_immunities": ["poisoned"],
+    "traits": ["magic_resistance"],
+    "resources": [{ "name": "Stunning Screech", "maximum": 1 }],
+    "attacks": [
+        {
+            "name": "Beak",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+3", "damage_type": "piercing" } }]
+        },
+        {
+            "name": "Talons",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d10+3", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Beak"], "count": 1 },
+        { "option_names": ["Talons"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Spores",
+            "targeting": { "area": { "shape": { "emanation": { "radius_in_feet": 15 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 14 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Spores",
+                                        "duration": { "rounds": { "count": 10 } },
+                                        "effects": [
+                                            { "impose_condition": { "condition": "poisoned" } },
+                                            {
+                                                "each_turn": {
+                                                    "moment": "start",
+                                                    "effects": [
+                                                        {
+                                                            "damage": {
+                                                                "dice": "1d10",
+                                                                "damage_type": "poison"
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            }
+                                        ],
+                                        "repeated_saving_throw": {
+                                            "ability": "constitution",
+                                            "difficulty_class": 14
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "Holy water poured on the target also ends it.",
+            "recharge": { "lowest_roll": 6 }
+        },
+        {
+            "name": "Stunning Screech",
+            "targeting": { "area": { "shape": { "emanation": { "radius_in_feet": 20 } } } },
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 14 },
+                        "failure_effects": [
+                            {
+                                "start_lasting_effects": {
+                                    "lasting_effect_group": {
+                                        "effect_id": "Stunning Screech",
+                                        "duration": "until_end_of_next_turn",
+                                        "effects": [
+                                            { "impose_condition": { "condition": "stunned" } }
+                                        ]
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "Demons are not affected.",
+            "resource_cost": { "resource": "Stunning Screech", "amount": 1 }
+        }
+    ]
+}

@@ -1,0 +1,61 @@
+{
+    "id": "giant-elk",
+    "display_name": "Giant Elk",
+    "size": "huge",
+    "creature_type": "celestial",
+    "challenge_rating": "2",
+    "armor_class": 14,
+    "initiative_bonus": 6,
+    "hit_points": { "average": 42, "dice": "5d12+10" },
+    "speed_in_feet": 60,
+    "ability_scores": {
+        "strength": 19,
+        "dexterity": 18,
+        "constitution": 14,
+        "intelligence": 7,
+        "wisdom": 14,
+        "charisma": 10
+    },
+    "saving_throw_proficiencies": ["strength", "dexterity"],
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "damage_affinities": { "resistances": ["necrotic", "radiant"] },
+    "attacks": [
+        {
+            "name": "Ram",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d6+4", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "2d4", "damage_type": "radiant" } },
+                {
+                    "only_if": {
+                        "requirement": { "attacker_moved_straight": { "distance_in_feet": 20 } },
+                        "effects": [
+                            {
+                                "only_if": {
+                                    "requirement": {
+                                        "target_is_no_larger_than": { "size": "huge" }
+                                    },
+                                    "effects": [
+                                        {
+                                            "damage": {
+                                                "dice": "2d4",
+                                                "damage_type": "bludgeoning"
+                                            }
+                                        },
+                                        {
+                                            "apply_condition": {
+                                                "condition": "prone",
+                                                "duration": "until_removed"
+                                            }
+                                        }
+                                    ]
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ]
+}

@@ -1,0 +1,183 @@
+{
+    "id": "lich",
+    "display_name": "Lich",
+    "size": "medium",
+    "creature_type": "undead",
+    "challenge_rating": "21",
+    "armor_class": 17,
+    "hit_points": { "average": 135, "dice": "18d8+54" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 11,
+        "dexterity": 16,
+        "constitution": 16,
+        "intelligence": 20,
+        "wisdom": 14,
+        "charisma": 16
+    },
+    "saving_throw_proficiencies": ["constitution", "intelligence", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "arcana", "is_expert": true },
+        { "skill": "history", "is_expert": false },
+        { "skill": "insight", "is_expert": false },
+        { "skill": "perception", "is_expert": false }
+    ],
+    "damage_affinities": {
+        "resistances": ["cold", "lightning", "necrotic"],
+        "immunities": ["poison"],
+        "immunities_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"]
+    },
+    "condition_immunities": ["charmed", "frightened", "paralyzed", "poisoned"],
+    "is_immune_to_exhaustion": true,
+    "traits": ["legendary_resistance"],
+    "resources": [
+        { "name": "Legendary Resistance", "maximum": 3 },
+        { "name": "Legendary Actions", "maximum": 3, "is_regained_each_turn": true }
+    ],
+    "attacks": [
+        {
+            "name": "Paralyzing Touch",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "intelligence", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "3d6", "damage_type": "cold" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 18 },
+                        "failure_effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "paralyzed",
+                                    "duration": {
+                                        "until_saved": {
+                                            "saving_throw": {
+                                                "ability": "constitution",
+                                                "difficulty_class": 18
+                                            },
+                                            "maximum_turns": 10
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Cantrip",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It casts a cantrip.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Paralyzing Touch",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It uses its Paralyzing Touch.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 2 }
+        },
+        {
+            "name": "Frightening Gaze",
+            "cost": "legendary",
+            "range_in_feet": 10,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "wisdom", "difficulty_class": 18 },
+                        "failure_effects": [
+                            {
+                                "apply_condition": {
+                                    "condition": "frightened",
+                                    "duration": {
+                                        "until_saved": {
+                                            "saving_throw": {
+                                                "ability": "wisdom",
+                                                "difficulty_class": 18
+                                            },
+                                            "maximum_turns": 10
+                                        }
+                                    }
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "A creature that saves is immune to it for 24 hours.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 2 }
+        },
+        {
+            "name": "Disrupt Life",
+            "cost": "legendary",
+            "targeting": { "area": { "shape": { "emanation": { "radius_in_feet": 20 } } } },
+            "effects": [
+                {
+                    "only_if": {
+                        "requirement": { "target_is_not": { "creature_type": "undead" } },
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "constitution",
+                                        "difficulty_class": 18
+                                    },
+                                    "failure_effects": [
+                                        { "damage": { "dice": "6d6", "damage_type": "necrotic" } }
+                                    ],
+                                    "is_damage_halved_on_success": true
+                                }
+                            }
+                        ]
+                    }
+                }
+            ],
+            "resource_cost": { "resource": "Legendary Actions", "amount": 3 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "intelligence",
+        "caster_level": 18,
+        "spell_slots": [4, 3, 3, 3, 3, 1, 1, 1, 1],
+        "spell_ids": [
+            "mage-hand",
+            "prestidigitation",
+            "ray-of-frost",
+            "detect-magic",
+            "magic-missile",
+            "shield",
+            "thunderwave",
+            "acid-arrow",
+            "detect-thoughts",
+            "invisibility",
+            "mirror-image",
+            "animate-dead",
+            "counterspell",
+            "dispel-magic",
+            "fireball",
+            "blight",
+            "dimension-door",
+            "cloudkill",
+            "scrying",
+            "disintegrate",
+            "globe-of-invulnerability",
+            "finger-of-death",
+            "plane-shift",
+            "dominate-monster",
+            "power-word-stun",
+            "power-word-kill"
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Rejuvenation",
+            "summary": "Killed, it comes back to life days later unless the condition in its story is met."
+        },
+        { "display_name": "Turn Resistance", "summary": "Advantage on saves against being turned." }
+    ]
+}

@@ -1,0 +1,107 @@
+{
+    "id": "salamander",
+    "display_name": "Salamander",
+    "size": "large",
+    "creature_type": "elemental",
+    "challenge_rating": "5",
+    "armor_class": 15,
+    "hit_points": { "average": 90, "dice": "12d10+24" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 14,
+        "constitution": 15,
+        "intelligence": 11,
+        "wisdom": 10,
+        "charisma": 12
+    },
+    "damage_affinities": { "vulnerabilities": ["cold"], "immunities": ["fire"] },
+    "traits": [
+        {
+            "aura": {
+                "name": "Fire Aura",
+                "radius_in_feet": 5,
+                "is_on_own_turn": true,
+                "effects": [{ "damage": { "dice": "2d6", "damage_type": "fire" } }]
+            }
+        }
+    ],
+    "attacks": [
+        {
+            "name": "Flame Spear",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d8+4", "damage_type": "piercing" } },
+                { "damage": { "dice": "2d6", "damage_type": "fire" } }
+            ]
+        },
+        {
+            "name": "Flame Spear (thrown)",
+            "range": { "ranged": { "normal_range_in_feet": 20, "long_range_in_feet": 60 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d8+4", "damage_type": "piercing" } },
+                { "damage": { "dice": "2d6", "damage_type": "fire" } }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Flame Spear", "Flame Spear (thrown)"], "count": 1 },
+        { "option_names": ["Flame Spear", "Flame Spear (thrown)", "Constrict"], "count": 1 }
+    ],
+    "special_actions": [
+        {
+            "name": "Constrict",
+            "range_in_feet": 10,
+            "effects": [
+                {
+                    "only_if": {
+                        "requirement": { "target_is_no_larger_than": { "size": "large" } },
+                        "effects": [
+                            {
+                                "require_saving_throw": {
+                                    "saving_throw": {
+                                        "ability": "strength",
+                                        "difficulty_class": 15
+                                    },
+                                    "failure_effects": [
+                                        {
+                                            "damage": {
+                                                "dice": "2d6+4",
+                                                "damage_type": "bludgeoning"
+                                            }
+                                        },
+                                        { "damage": { "dice": "2d6", "damage_type": "fire" } },
+                                        {
+                                            "apply_condition": {
+                                                "condition": "grappled",
+                                                "duration": {
+                                                    "until_escaped": { "difficulty_class": 14 }
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "apply_condition": {
+                                                "condition": "restrained",
+                                                "duration": "until_grapple_ends"
+                                            }
+                                        }
+                                    ],
+                                    "is_damage_halved_on_success": false
+                                }
+                            }
+                        ]
+                    }
+                }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Fire Aura",
+            "summary": "It also sets loose flammable objects in the aura on fire."
+        }
+    ]
+}

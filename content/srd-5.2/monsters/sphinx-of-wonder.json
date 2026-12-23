@@ -1,0 +1,44 @@
+{
+    "id": "sphinx-of-wonder",
+    "display_name": "Sphinx of Wonder",
+    "size": "tiny",
+    "creature_type": "celestial",
+    "challenge_rating": "1",
+    "armor_class": 13,
+    "hit_points": { "average": 24, "dice": "7d4+7" },
+    "speed_in_feet": 20,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 40 }],
+    "ability_scores": {
+        "strength": 6,
+        "dexterity": 17,
+        "constitution": 13,
+        "intelligence": 15,
+        "wisdom": 12,
+        "charisma": 11
+    },
+    "skill_proficiencies": [
+        { "skill": "arcana", "is_expert": false },
+        { "skill": "religion", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "damage_affinities": { "resistances": ["necrotic", "psychic", "radiant"] },
+    "traits": ["magic_resistance"],
+    "attacks": [
+        {
+            "name": "Rend",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "1d4+3", "damage_type": "slashing" } },
+                { "damage": { "dice": "2d6", "damage_type": "radiant" } }
+            ]
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Burst of Ingenuity",
+            "summary": "It adds 2 to an ability check or saving throw made within 30 ft."
+        }
+    ]
+}

@@ -1,0 +1,67 @@
+{
+    "id": "cloud-giant",
+    "display_name": "Cloud Giant",
+    "size": "huge",
+    "creature_type": "giant",
+    "challenge_rating": "9",
+    "armor_class": 14,
+    "initiative_bonus": 4,
+    "hit_points": { "average": 200, "dice": "16d12+96" },
+    "speed_in_feet": 40,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 20 }],
+    "ability_scores": {
+        "strength": 27,
+        "dexterity": 10,
+        "constitution": 22,
+        "intelligence": 12,
+        "wisdom": 16,
+        "charisma": 16
+    },
+    "saving_throw_proficiencies": ["constitution", "wisdom"],
+    "skill_proficiencies": [
+        { "skill": "insight", "is_expert": false },
+        { "skill": "perception", "is_expert": true }
+    ],
+    "attacks": [
+        {
+            "name": "Thunderous Mace",
+            "range": { "melee": { "reach_in_feet": 10 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "3d8+8", "damage_type": "bludgeoning" } },
+                { "damage": { "dice": "2d6", "damage_type": "thunder" } }
+            ]
+        },
+        {
+            "name": "Thundercloud",
+            "range": { "ranged": { "normal_range_in_feet": 240, "long_range_in_feet": 240 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "3d6+8", "damage_type": "thunder" } },
+                {
+                    "apply_condition": {
+                        "condition": "incapacitated",
+                        "duration": "until_end_of_next_turn"
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [
+        { "option_names": ["Thunderous Mace", "Thundercloud"], "count": 1 },
+        { "option_names": ["Thunderous Mace", "Thundercloud", "Fog Cloud"], "count": 1 }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 9,
+        "innate_castings": [
+            { "spell_id": "detect-magic" },
+            { "spell_id": "fog-cloud" },
+            { "spell_id": "light" },
+            { "spell_id": "control-weather", "daily_uses": 1 },
+            { "spell_id": "gaseous-form", "daily_uses": 1 },
+            { "spell_id": "telekinesis", "daily_uses": 1 },
+            { "spell_id": "misty-step" }
+        ]
+    }
+}

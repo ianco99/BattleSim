@@ -1,0 +1,47 @@
+{
+    "id": "treant",
+    "display_name": "Treant",
+    "size": "huge",
+    "creature_type": "plant",
+    "challenge_rating": "9",
+    "armor_class": 16,
+    "initiative_bonus": 3,
+    "hit_points": { "average": 138, "dice": "12d12+60" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 23,
+        "dexterity": 8,
+        "constitution": 21,
+        "intelligence": 12,
+        "wisdom": 16,
+        "charisma": 12
+    },
+    "damage_affinities": { "vulnerabilities": ["fire"], "resistances": ["bludgeoning", "piercing"] },
+    "resources": [{ "name": "Animate Trees", "maximum": 1 }],
+    "attacks": [
+        {
+            "name": "Slam",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "3d6+6", "damage_type": "bludgeoning" } }]
+        },
+        {
+            "name": "Hail of Bark",
+            "range": { "ranged": { "normal_range_in_feet": 180, "long_range_in_feet": 180 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "4d10+6", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Slam"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Animate Trees",
+            "targeting": "self",
+            "manual_effect": "Up to two trees within 60 ft wake as treants without this ability and fight for it for a day. Add them as combatants.",
+            "resource_cost": { "resource": "Animate Trees", "amount": 1 }
+        }
+    ],
+    "manual_features": [
+        { "display_name": "Siege Monster", "summary": "Double damage to objects and structures." }
+    ]
+}

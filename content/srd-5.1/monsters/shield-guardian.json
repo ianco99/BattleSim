@@ -1,0 +1,45 @@
+{
+    "id": "shield-guardian",
+    "display_name": "Shield Guardian",
+    "size": "large",
+    "creature_type": "construct",
+    "challenge_rating": "7",
+    "armor_class": 17,
+    "hit_points": { "average": 142, "dice": "15d10+60" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 8,
+        "constitution": 18,
+        "intelligence": 7,
+        "wisdom": 10,
+        "charisma": 3
+    },
+    "damage_affinities": { "immunities": ["poison"] },
+    "condition_immunities": ["charmed", "frightened", "paralyzed", "poisoned"],
+    "is_immune_to_exhaustion": true,
+    "traits": [{ "regeneration": { "amount": 10 } }],
+    "attacks": [
+        {
+            "name": "Fist",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d6+4", "damage_type": "bludgeoning" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Fist"], "count": 2 }],
+    "manual_features": [
+        {
+            "display_name": "Bound",
+            "summary": "It answers to an amulet: the wearer can call it, and while it is within 60 ft of the wearer it takes half of the damage the wearer would take."
+        },
+        {
+            "display_name": "Spell Storing",
+            "summary": "Someone wearing its amulet can store one spell of 4th level or lower in it, to be released later on command."
+        },
+        {
+            "display_name": "Shield",
+            "summary": "When someone attacks the wearer of its amulet within 5 ft, the wearer gets +2 AC."
+        }
+    ]
+}

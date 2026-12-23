@@ -1,0 +1,58 @@
+{
+    "id": "pseudodragon",
+    "display_name": "Pseudodragon",
+    "size": "tiny",
+    "creature_type": "dragon",
+    "challenge_rating": "1/4",
+    "armor_class": 14,
+    "hit_points": { "average": 10, "dice": "3d4+3" },
+    "speed_in_feet": 15,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 60 }],
+    "ability_scores": {
+        "strength": 6,
+        "dexterity": 15,
+        "constitution": 13,
+        "intelligence": 10,
+        "wisdom": 12,
+        "charisma": 10
+    },
+    "skill_proficiencies": [
+        { "skill": "perception", "is_expert": true },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "traits": ["magic_resistance"],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [{ "damage": { "dice": "1d4+2", "damage_type": "piercing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Bite"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Sting",
+            "range_in_feet": 5,
+            "effects": [
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 12 },
+                        "failure_effects": [
+                            { "damage": { "dice": "2d4", "damage_type": "poison" } },
+                            {
+                                "apply_condition": {
+                                    "condition": "poisoned",
+                                    "duration": "until_removed"
+                                }
+                            }
+                        ],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ],
+            "manual_effect": "A target that fails by 5 or more also falls unconscious until it is hurt or woken."
+        }
+    ]
+}

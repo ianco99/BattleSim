@@ -1,0 +1,26 @@
+{
+    "id": "draft-horse",
+    "display_name": "Draft Horse",
+    "size": "large",
+    "creature_type": "beast",
+    "challenge_rating": "1/4",
+    "armor_class": 10,
+    "hit_points": { "average": 15, "dice": "2d10+4" },
+    "speed_in_feet": 40,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 10,
+        "constitution": 15,
+        "intelligence": 2,
+        "wisdom": 11,
+        "charisma": 7
+    },
+    "attacks": [
+        {
+            "name": "Hooves",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "1d4+4", "damage_type": "bludgeoning" } }]
+        }
+    ]
+}

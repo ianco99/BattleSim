@@ -1,0 +1,74 @@
+{
+    "id": "planetar",
+    "display_name": "Planetar",
+    "size": "large",
+    "creature_type": "celestial",
+    "challenge_rating": "16",
+    "armor_class": 19,
+    "hit_points": { "average": 200, "dice": "16d10+112" },
+    "speed_in_feet": 40,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 120 }],
+    "ability_scores": {
+        "strength": 24,
+        "dexterity": 20,
+        "constitution": 24,
+        "intelligence": 19,
+        "wisdom": 22,
+        "charisma": 25
+    },
+    "saving_throw_proficiencies": ["constitution", "wisdom", "charisma"],
+    "skill_proficiencies": [{ "skill": "perception", "is_expert": false }],
+    "damage_affinities": {
+        "resistances": ["radiant"],
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"]
+    },
+    "condition_immunities": ["charmed", "frightened"],
+    "is_immune_to_exhaustion": true,
+    "traits": ["magic_weapons", "magic_resistance"],
+    "resources": [{ "name": "Healing Touch", "maximum": 4 }],
+    "attacks": [
+        {
+            "name": "Greatsword",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "4d6+7", "damage_type": "slashing" } },
+                { "damage": { "dice": "5d8", "damage_type": "radiant" } }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Greatsword"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Healing Touch",
+            "range_in_feet": 5,
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "effects": [
+                { "heal": { "dice": "6d8+3" } },
+                { "end_condition": { "condition": "poisoned" } },
+                { "end_condition": { "condition": "blinded" } }
+            ],
+            "manual_effect": "It also ends diseases and curses.",
+            "resource_cost": { "resource": "Healing Touch", "amount": 1 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 16,
+        "innate_castings": [
+            { "spell_id": "detect-evil-and-good" },
+            { "spell_id": "invisibility" },
+            { "spell_id": "blade-barrier", "daily_uses": 3 },
+            { "spell_id": "dispel-evil-and-good", "daily_uses": 3 },
+            { "spell_id": "flame-strike", "daily_uses": 3 },
+            { "spell_id": "raise-dead", "daily_uses": 3 },
+            { "spell_id": "commune", "daily_uses": 1 },
+            { "spell_id": "control-weather", "daily_uses": 1 },
+            { "spell_id": "insect-plague", "daily_uses": 1 }
+        ]
+    },
+    "manual_features": [
+        { "display_name": "Divine Awareness", "summary": "It knows when it hears a lie." },
+        { "display_name": "Spells", "summary": "Invisibility only on itself." }
+    ]
+}

@@ -1,5 +1,5 @@
 use crate::actions::ActionOption;
-use crate::attacks::{AttackCost, AttackDefinition, AttackOutcome, AttackRange, Multiattack};
+use crate::attacks::{AttackCost, AttackDefinition, AttackOutcome, AttackRange};
 use crate::combat::{
     Battle, BattleEvent, PendingAction, PendingAttack, PreparedAttack, ReactionOffer,
     RuleViolation, TurnState,
@@ -79,32 +79,15 @@ impl Battle {
         attacker_id: CombatantID,
         attack: &AttackDefinition,
     ) {
-        let mut available_attacks: Multiattack =
-            match self.state.turn_tracker().find_active_turn(attacker_id) {
-                Some(active_turn) => active_turn.remaining_attacks().clone(),
-                None => Multiattack::default(),
-            };
-        if attack.cost != AttackCost::Action && !available_attacks.includes(&attack.name) {
+        if attack.cost != AttackCost::Action
+            && !self.is_left_in_multiattack(attacker_id, &attack.name)
+        {
             self.record(BattleEvent::BonusActionUsed {
                 combatant_id: attacker_id,
             });
             return;
         }
-        if available_attacks.is_empty() {
-            self.record(BattleEvent::ActionUsed {
-                combatant_id: attacker_id,
-            });
-            available_attacks = self.state.roster()[attacker_id]
-                .stat_block()
-                .multiattack
-                .clone();
-        }
-        if available_attacks.includes(&attack.name) {
-            self.record(BattleEvent::MultiattackProgressed {
-                combatant_id: attacker_id,
-                remaining_attacks: available_attacks.after_attack_with(&attack.name),
-            });
-        }
+        self.record_action_with(attacker_id, &attack.name);
     }
 
     pub(super) fn require_target_open_to_harm(

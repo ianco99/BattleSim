@@ -1,0 +1,60 @@
+{
+    "id": "green-hag",
+    "display_name": "Green Hag",
+    "size": "medium",
+    "creature_type": "fey",
+    "challenge_rating": "3",
+    "armor_class": 17,
+    "hit_points": { "average": 82, "dice": "11d8+33" },
+    "speed_in_feet": 30,
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 12,
+        "constitution": 16,
+        "intelligence": 13,
+        "wisdom": 14,
+        "charisma": 14
+    },
+    "skill_proficiencies": [
+        { "skill": "arcana", "is_expert": false },
+        { "skill": "deception", "is_expert": false },
+        { "skill": "perception", "is_expert": false },
+        { "skill": "stealth", "is_expert": false }
+    ],
+    "attacks": [
+        {
+            "name": "Claws",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "strength", "is_proficient": true } },
+            "hit_effects": [{ "damage": { "dice": "2d8+4", "damage_type": "slashing" } }]
+        }
+    ],
+    "special_actions": [
+        {
+            "name": "Illusory Appearance",
+            "targeting": "self",
+            "manual_effect": "It looks like another creature of its size until it ends the illusion or dies."
+        },
+        {
+            "name": "Invisible Passage",
+            "targeting": "self",
+            "manual_effect": "It is invisible until it attacks, casts a spell or loses concentration."
+        }
+    ],
+    "spellcasting": {
+        "ability": "charisma",
+        "caster_level": 3,
+        "innate_castings": [
+            { "spell_id": "dancing-lights" },
+            { "spell_id": "minor-illusion" },
+            { "spell_id": "vicious-mockery" }
+        ]
+    },
+    "manual_features": [
+        { "display_name": "Amphibious", "summary": "It breathes both air and water." },
+        {
+            "display_name": "Mimicry",
+            "summary": "It imitates sounds and voices; a DC 14 Insight check sees through it."
+        }
+    ]
+}

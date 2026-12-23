@@ -1,0 +1,66 @@
+{
+    "id": "clay-golem",
+    "display_name": "Clay Golem",
+    "size": "large",
+    "creature_type": "construct",
+    "challenge_rating": "9",
+    "armor_class": 14,
+    "hit_points": { "average": 133, "dice": "14d10+56" },
+    "speed_in_feet": 20,
+    "ability_scores": {
+        "strength": 20,
+        "dexterity": 9,
+        "constitution": 18,
+        "intelligence": 3,
+        "wisdom": 8,
+        "charisma": 1
+    },
+    "damage_affinities": {
+        "immunities": ["acid", "poison", "psychic"],
+        "immunities_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"]
+    },
+    "condition_immunities": ["charmed", "frightened", "paralyzed", "petrified", "poisoned"],
+    "is_immune_to_exhaustion": true,
+    "traits": ["magic_resistance", "magic_weapons"],
+    "attacks": [
+        {
+            "name": "Slam",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "constitution", "is_proficient": true } },
+            "hit_effects": [
+                { "damage": { "dice": "2d10+5", "damage_type": "bludgeoning" } },
+                {
+                    "require_saving_throw": {
+                        "saving_throw": { "ability": "constitution", "difficulty_class": 15 },
+                        "failure_effects": [{ "reduce_maximum_hit_points_by_damage": {} }],
+                        "is_damage_halved_on_success": false
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Slam"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Haste",
+            "targeting": "self",
+            "manual_effect": "Until the end of its next turn it has +2 AC, advantage on Dexterity saves, and a slam as a bonus action.",
+            "recharge": { "lowest_roll": 5 }
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Adamantine",
+            "summary": "Adamantine weapons count as magical against it."
+        },
+        {
+            "display_name": "Acid Absorption",
+            "summary": "Acid heals it by the damage it would have dealt."
+        },
+        {
+            "display_name": "Berserk",
+            "summary": "At 60 hit points or fewer, roll a d6 at the start of its turns: on a 6 it goes berserk and attacks whoever is nearest until it is destroyed, healed or calmed."
+        },
+        { "display_name": "Immutable Form", "summary": "Magic cannot change its shape." }
+    ]
+}

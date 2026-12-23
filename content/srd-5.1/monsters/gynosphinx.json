@@ -1,0 +1,93 @@
+{
+    "id": "gynosphinx",
+    "display_name": "Gynosphinx",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "11",
+    "armor_class": 17,
+    "hit_points": { "average": 136, "dice": "16d10+48" },
+    "speed_in_feet": 40,
+    "special_speeds": [{ "movement_kind": "flying", "in_feet": 60 }],
+    "ability_scores": {
+        "strength": 18,
+        "dexterity": 15,
+        "constitution": 16,
+        "intelligence": 18,
+        "wisdom": 18,
+        "charisma": 18
+    },
+    "skill_proficiencies": [
+        { "skill": "arcana", "is_expert": true },
+        { "skill": "history", "is_expert": true },
+        { "skill": "perception", "is_expert": false },
+        { "skill": "religion", "is_expert": false }
+    ],
+    "damage_affinities": {
+        "resistances_to_nonmagical_attacks": ["bludgeoning", "piercing", "slashing"],
+        "immunities": ["psychic"]
+    },
+    "condition_immunities": ["charmed", "frightened"],
+    "traits": ["magic_weapons"],
+    "resources": [{ "name": "Legendary Actions", "maximum": 3, "is_regained_each_turn": true }],
+    "attacks": [
+        {
+            "name": "Claw",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "set": { "value": 9 } },
+            "hit_effects": [{ "damage": { "dice": "2d8+4", "damage_type": "slashing" } }]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Claw"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Claw Attack",
+            "cost": "legendary",
+            "range_in_feet": 5,
+            "effects": [{ "make_attack": { "attack_name": "Claw" } }],
+            "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+            "resource_cost": { "resource": "Legendary Actions", "amount": 1 }
+        },
+        {
+            "name": "Teleport",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It teleports up to 120 ft to a free space it can see.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 2 }
+        },
+        {
+            "name": "Cast a Spell",
+            "cost": "legendary",
+            "targeting": "self",
+            "manual_effect": "It casts one of its spells, using a slot as usual.",
+            "resource_cost": { "resource": "Legendary Actions", "amount": 3 }
+        }
+    ],
+    "spellcasting": {
+        "ability": "intelligence",
+        "caster_level": 9,
+        "spell_slots": [4, 3, 3, 3, 1],
+        "spell_ids": [
+            "mage-hand",
+            "minor-illusion",
+            "prestidigitation",
+            "detect-magic",
+            "identify",
+            "shield",
+            "darkness",
+            "locate-object",
+            "suggestion",
+            "dispel-magic",
+            "remove-curse",
+            "tongues",
+            "banishment",
+            "greater-invisibility",
+            "legend-lore"
+        ]
+    },
+    "manual_features": [
+        {
+            "display_name": "Inscrutable",
+            "summary": "Nothing can read its mind or feelings, and Insight checks about it have disadvantage."
+        }
+    ]
+}

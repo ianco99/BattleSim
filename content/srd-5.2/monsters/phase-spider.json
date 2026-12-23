@@ -1,0 +1,68 @@
+{
+    "id": "phase-spider",
+    "display_name": "Phase Spider",
+    "size": "large",
+    "creature_type": "monstrosity",
+    "challenge_rating": "3",
+    "armor_class": 14,
+    "hit_points": { "average": 45, "dice": "7d10+7" },
+    "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 30 }],
+    "ability_scores": {
+        "strength": 15,
+        "dexterity": 16,
+        "constitution": 12,
+        "intelligence": 6,
+        "wisdom": 10,
+        "charisma": 6
+    },
+    "skill_proficiencies": [{ "skill": "stealth", "is_expert": true }],
+    "attacks": [
+        {
+            "name": "Bite",
+            "range": { "melee": { "reach_in_feet": 5 } },
+            "attack_bonus": { "calculated": { "ability": "dexterity", "is_proficient": true } },
+            "is_finesse": true,
+            "hit_effects": [
+                { "damage": { "dice": "1d10+3", "damage_type": "piercing" } },
+                { "damage": { "dice": "2d8", "damage_type": "poison" } },
+                {
+                    "start_lasting_effects": {
+                        "lasting_effect_group": {
+                            "effect_id": "Bite",
+                            "duration": { "rounds": { "count": 600 } },
+                            "effects": [
+                                { "impose_condition": { "condition": "poisoned" } },
+                                { "impose_condition": { "condition": "paralyzed" } }
+                            ]
+                        }
+                    }
+                }
+            ]
+        }
+    ],
+    "multiattack": [{ "option_names": ["Bite"], "count": 2 }],
+    "special_actions": [
+        {
+            "name": "Ethereal Jaunt",
+            "cost": "bonus_action",
+            "targeting": "self",
+            "manual_effect": "As a bonus action it steps into the Ethereal Plane or back."
+        }
+    ],
+    "manual_features": [
+        {
+            "display_name": "Bite",
+            "summary": "A creature its poison drops to 0 hit points is stable, but poisoned and paralyzed for 1 hour."
+        },
+        {
+            "display_name": "Ethereal Sight",
+            "summary": "It sees 60 ft into the Ethereal Plane, and back."
+        },
+        {
+            "display_name": "Spider Climb",
+            "summary": "It climbs difficult surfaces, ceilings included, without a check."
+        },
+        { "display_name": "Web Walker", "summary": "Webs do not slow it." }
+    ]
+}
