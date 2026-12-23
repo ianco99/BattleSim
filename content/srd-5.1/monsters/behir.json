@@ -79,7 +79,7 @@
     "manual_features": [
         {
             "display_name": "Constrict",
-            "summary": "Only against a large or smaller creature. While it holds a creature, it cannot use this against another (one creature for each limb)."
+            "summary": "Only against a Large or smaller creature. While it holds a creature, it cannot use this against another (one creature for each limb)."
         }
     ]
 }

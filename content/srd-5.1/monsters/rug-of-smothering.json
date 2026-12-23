@@ -51,7 +51,7 @@
     "manual_features": [
         {
             "display_name": "Smother",
-            "summary": "Only against a medium or smaller creature. While it holds a creature, it cannot use this against another (one creature for each limb). The target cannot breathe, and takes the damage again at the start of each of its turns."
+            "summary": "Only against a Medium or smaller creature. While it holds a creature, it cannot use this against another (one creature for each limb). The target cannot breathe, and takes the damage again at the start of each of its turns."
         },
         {
             "display_name": "Antimagic Susceptibility",

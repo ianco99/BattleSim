@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 use crate::spells::SpellDefinition;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS), ts(export))]
 #[serde(deny_unknown_fields)]
 pub struct InnateCastingDefinition {
     pub spell_id: String,

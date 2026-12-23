@@ -9,6 +9,7 @@ use crate::dice::DiceExpression;
 use crate::effects::{Effect, TurnMoment};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS), ts(export))]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum LastingEffect {
     RollBonus {

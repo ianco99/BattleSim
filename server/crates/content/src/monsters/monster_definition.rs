@@ -9,13 +9,14 @@ use rules::combatants::{
 use rules::conditions::ConditionKind;
 use rules::effects::Effect;
 use rules::spells::Spellcasting;
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::monsters::{ChallengeRating, HitPointDefinition, MonsterSpellcasting};
 use crate::spells::SpellDefinition;
 use crate::{ContentEntry, ContentLibrary, ContentProblem, ManualFeature};
 
-#[derive(Clone, Debug, PartialEq, Eq, Deserialize)]
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS), ts(export))]
 #[serde(deny_unknown_fields)]
 pub struct MonsterDefinition {
     pub id: String,
@@ -62,6 +63,49 @@ pub struct MonsterDefinition {
 }
 
 impl MonsterDefinition {
+    const ORDINARY_SCORE: u32 = 10;
+    const ORDINARY_SPEED_IN_FEET: u32 = 30;
+
+    pub fn blank() -> MonsterDefinition {
+        MonsterDefinition {
+            id: String::new(),
+            display_name: String::new(),
+            size: CreatureSize::Medium,
+            creature_type: CreatureType::Humanoid,
+            challenge_rating: ChallengeRating::Whole { rating: 1 },
+            armor_class: MonsterDefinition::ORDINARY_SCORE,
+            is_wearing_armor: false,
+            initiative_bonus: None,
+            hit_points: HitPointDefinition {
+                average: MonsterDefinition::ORDINARY_SCORE,
+                dice: None,
+            },
+            speed_in_feet: MonsterDefinition::ORDINARY_SPEED_IN_FEET,
+            special_speeds: Vec::new(),
+            ability_scores: AbilityScores {
+                strength: MonsterDefinition::ORDINARY_SCORE,
+                dexterity: MonsterDefinition::ORDINARY_SCORE,
+                constitution: MonsterDefinition::ORDINARY_SCORE,
+                intelligence: MonsterDefinition::ORDINARY_SCORE,
+                wisdom: MonsterDefinition::ORDINARY_SCORE,
+                charisma: MonsterDefinition::ORDINARY_SCORE,
+            },
+            saving_throw_proficiencies: Vec::new(),
+            skill_proficiencies: Vec::new(),
+            damage_affinities: DamageAffinities::default(),
+            condition_immunities: Vec::new(),
+            is_immune_to_exhaustion: false,
+            traits: Vec::new(),
+            resources: Vec::new(),
+            bonus_action_options: Vec::new(),
+            attacks: Vec::new(),
+            multiattack: Multiattack::default(),
+            special_actions: Vec::new(),
+            spellcasting: None,
+            manual_features: Vec::new(),
+        }
+    }
+
     pub fn mentioned_spell_ids(&self) -> Vec<&str> {
         match &self.spellcasting {
             Some(spellcasting) => spellcasting.mentioned_spell_ids(),
@@ -130,10 +174,16 @@ impl MonsterDefinition {
     }
 
     fn check_hit_points(&self) -> Result<(), ContentProblem> {
-        let dice_average: i64 = self.hit_points.dice.average();
+        if self.hit_points.average == 0 {
+            return Err(ContentProblem::NoHitPoints);
+        }
+        let Some(dice) = self.hit_points.dice else {
+            return Ok(());
+        };
+        let dice_average: i64 = dice.average();
         if dice_average != i64::from(self.hit_points.average) {
             return Err(ContentProblem::HitPointAverageMismatch {
-                dice: self.hit_points.dice.to_string(),
+                dice: dice.to_string(),
                 dice_average,
                 written_average: self.hit_points.average,
             });

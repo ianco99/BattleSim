@@ -11,6 +11,8 @@ pub enum ContentProblem {
     EmptyDisplayName,
     #[error("{ability} is {score}, outside 1 to 30")]
     AbilityScoreOutOfRange { ability: Ability, score: u32 },
+    #[error("it has no hit points")]
+    NoHitPoints,
     #[error("{dice} averages {dice_average} hit points, but the file says {written_average}")]
     HitPointAverageMismatch {
         dice: String,

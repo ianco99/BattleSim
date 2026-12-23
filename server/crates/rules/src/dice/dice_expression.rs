@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::dice::DiceExpressionError;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS), ts(export, type = "string"))]
 #[serde(try_from = "String", into = "String")]
 pub struct DiceExpression {
     dice_count: u32,

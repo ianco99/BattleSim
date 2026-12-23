@@ -4,6 +4,7 @@ use crate::combatants::SavingThrow;
 use crate::effects::{Effect, EffectDuration, EffectEndTrigger, LastingEffect};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS), ts(export))]
 #[serde(deny_unknown_fields)]
 pub struct LastingEffectGroup {
     pub effect_id: String,

@@ -92,7 +92,7 @@
         { "option_names": ["Claws"], "count": 1 }
     ],
     "manual_features": [
-        { "display_name": "Web", "summary": "Only against a large or smaller creature." },
+        { "display_name": "Web", "summary": "Only against a Large or smaller creature." },
         {
             "display_name": "Spider Climb",
             "summary": "It climbs difficult surfaces, ceilings included, without a check."

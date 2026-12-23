@@ -7,6 +7,7 @@ pub mod equipment;
 mod manual_feature;
 pub mod monsters;
 pub mod spells;
+pub mod stat_block_text;
 
 pub use content_entry::ContentEntry;
 pub use content_error::ContentError;

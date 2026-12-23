@@ -5,6 +5,7 @@ use serde::{Deserialize, Serialize};
 use crate::dice::DiceExpression;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS), ts(export))]
 pub struct DiceRoll {
     expression: DiceExpression,
     die_results: Vec<u32>,

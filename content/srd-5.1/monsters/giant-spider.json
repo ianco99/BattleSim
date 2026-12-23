@@ -7,6 +7,7 @@
     "armor_class": 14,
     "hit_points": { "average": 26, "dice": "4d10+4" },
     "speed_in_feet": 30,
+    "special_speeds": [{ "movement_kind": "climbing", "in_feet": 30 }],
     "ability_scores": {
         "strength": 14,
         "dexterity": 16,

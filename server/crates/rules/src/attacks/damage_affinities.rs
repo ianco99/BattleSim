@@ -3,6 +3,7 @@ use serde::{Deserialize, Serialize};
 use crate::attacks::{DamageAdjustment, DamageType};
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS), ts(export))]
 #[serde(default, deny_unknown_fields)]
 pub struct DamageAffinities {
     pub vulnerabilities: Vec<DamageType>,

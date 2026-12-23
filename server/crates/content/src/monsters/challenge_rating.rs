@@ -1,11 +1,12 @@
 use std::fmt;
 
-use serde::Deserialize;
+use serde::{Deserialize, Serialize};
 
 use crate::monsters::ChallengeRatingError;
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize)]
-#[serde(try_from = "String")]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[cfg_attr(feature = "typescript", derive(ts_rs::TS), ts(export, type = "string"))]
+#[serde(try_from = "String", into = "String")]
 pub enum ChallengeRating {
     OneEighth,
     OneQuarter,
@@ -20,6 +21,15 @@ impl ChallengeRating {
     const HIGHEST_RATING: u32 = 30;
     const LOWEST_PROFICIENCY_BONUS: u32 = 2;
     const RATINGS_PER_PROFICIENCY_BONUS_POINT: u32 = 4;
+
+    pub fn rounded_down(&self) -> u32 {
+        match *self {
+            ChallengeRating::OneEighth | ChallengeRating::OneQuarter | ChallengeRating::OneHalf => {
+                0
+            }
+            ChallengeRating::Whole { rating } => rating,
+        }
+    }
 
     pub fn proficiency_bonus(&self) -> u32 {
         match *self {
@@ -52,6 +62,12 @@ impl TryFrom<String> for ChallengeRating {
             }
             _ => Err(ChallengeRatingError { text }),
         }
+    }
+}
+
+impl From<ChallengeRating> for String {
+    fn from(challenge_rating: ChallengeRating) -> String {
+        challenge_rating.to_string()
     }
 }
 
