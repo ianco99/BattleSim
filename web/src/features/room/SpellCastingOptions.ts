@@ -1,22 +1,14 @@
 import type { SpellSheet } from "../../protocol/generated/SpellSheet";
 
 export class SpellCastingOptions {
-    private readonly spellSlots: readonly number[];
+    private readonly castableLevelsOfEachSpell: readonly (readonly number[])[];
 
-    public constructor(spellSlots: readonly number[]) {
-        this.spellSlots = spellSlots;
+    public constructor(castableLevelsOfEachSpell: readonly (readonly number[])[]) {
+        this.castableLevelsOfEachSpell = castableLevelsOfEachSpell;
     }
 
-    public levelsFor(spell: SpellSheet): number[] {
-        if (spell.level === 0)
-            return [0];
-
-        const levels: number[] = [];
-        for (let level: number = spell.level; level <= this.spellSlots.length; level += 1) {
-            if ((this.spellSlots[level - 1] ?? 0) > 0)
-                levels.push(level);
-        }
-        return levels;
+    public levelsFor(spell: SpellSheet): readonly number[] {
+        return this.castableLevelsOfEachSpell[spell.spell_index] ?? [];
     }
 
     public static targetCount(spell: SpellSheet, castingLevel: number): number {

@@ -121,6 +121,15 @@ export class TableToolStore extends Store<TableToolState> {
                     },
                 });
                 break;
+            case "maneuver":
+                await this.submit({
+                    perform_maneuver: {
+                        combatant_id: tool.combatantID,
+                        target_id: targetID,
+                        maneuver: tool.action.maneuver,
+                    },
+                });
+                break;
             case "readied_attack":
                 await this.submit({ take_readied_attack: { combatant_id: tool.combatantID, target_id: targetID } });
                 break;

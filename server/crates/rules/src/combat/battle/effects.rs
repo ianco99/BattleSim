@@ -288,6 +288,7 @@ impl Battle {
             combatant_id,
             destination: destination.position(),
         });
+        self.release_grapples_out_of_reach_after_moving(combatant_id);
     }
 
     pub(super) fn roll_saving_throw(

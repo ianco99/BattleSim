@@ -1,7 +1,6 @@
 use crate::actions::ActionOption;
-use crate::attacks::AttackOutcome;
 use crate::battlefields::OccupiedSpace;
-use crate::combat::{Battle, BattleEvent, PendingAttack};
+use crate::combat::{Battle, BattleEvent, PendingAttack, ReactionOffer, RuleViolation};
 use crate::combatants::{Combatant, CombatantID, CreatureTrait, LifeState, SavingThrowThreat};
 use crate::effects::{Effect, EffectContext};
 
@@ -126,37 +125,39 @@ impl Battle {
         self.test_concentration_after_damage_since(first_new_event_index);
     }
 
-    pub(super) fn parries(
-        &mut self,
-        pending_attack: &PendingAttack,
-        outcome: AttackOutcome,
-    ) -> bool {
+    pub(super) fn parry_bonus_against(&self, pending_attack: &PendingAttack) -> Option<u32> {
         let target: &Combatant = &self.state.roster()[pending_attack.target_id];
         let attacker: &Combatant = &self.state.roster()[pending_attack.attacker_id];
-        if outcome != AttackOutcome::Hit
-            || pending_attack.prepared_attack.range.is_ranged()
+        if pending_attack.prepared_attack.range.is_ranged()
             || !target.can_take_reaction()
             || !target.can_see(attacker, self.state.ruleset())
         {
-            return false;
+            return None;
         }
 
-        for creature_trait in target.stat_block().traits.clone() {
-            if let CreatureTrait::Parry { armor_class_bonus } = creature_trait
-                && pending_attack.attack_total
-                    < i64::from(target.armor_class()) + i64::from(armor_class_bonus)
-            {
-                self.record(BattleEvent::ReactionUsed {
-                    combatant_id: pending_attack.target_id,
-                });
-                self.record(BattleEvent::TraitUsed {
-                    combatant_id: pending_attack.target_id,
-                    creature_trait,
-                });
-                return true;
+        for creature_trait in &target.stat_block().traits {
+            if let CreatureTrait::Parry { armor_class_bonus } = creature_trait {
+                return Some(*armor_class_bonus);
             }
         }
-        false
+        None
+    }
+
+    pub(super) fn resolve_parry(&mut self, combatant_id: CombatantID) -> Result<(), RuleViolation> {
+        self.state.require_in_progress()?;
+        self.state.roster().require(combatant_id)?;
+        let armor_class_bonus: u32 = self
+            .offer_to_answer_action(combatant_id)
+            .and_then(ReactionOffer::parry_bonus)
+            .ok_or(RuleViolation::NoReactionOffered { combatant_id })?;
+
+        self.record(BattleEvent::ReactionUsed { combatant_id });
+        self.record(BattleEvent::AttackParried {
+            combatant_id,
+            armor_class_bonus,
+        });
+        self.settle_consequences();
+        Ok(())
     }
 
     pub(super) fn resists_legendarily(

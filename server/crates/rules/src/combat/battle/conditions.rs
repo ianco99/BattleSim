@@ -29,12 +29,16 @@ impl Battle {
             self.state.roster().require(cause_id)?;
         }
 
-        self.apply_condition(
-            combatant_id,
-            condition,
-            &ConditionDuration::UntilRemoved,
-            combatant_id,
-        );
+        let (duration, source_id): (ConditionDuration, CombatantID) = match condition {
+            Condition::Grappled { grappler_id } => (
+                ConditionDuration::UntilEscaped {
+                    difficulty_class: None,
+                },
+                grappler_id,
+            ),
+            _ => (ConditionDuration::UntilRemoved, combatant_id),
+        };
+        self.apply_condition(combatant_id, condition, &duration, source_id);
         self.settle_consequences();
         Ok(())
     }
@@ -206,7 +210,11 @@ impl Battle {
         self.record(BattleEvent::ConditionApplied {
             combatant_id,
             condition,
-            ending: duration.ending_from(round_of_next_turn, source_id),
+            ending: duration.ending_from(
+                round_of_next_turn,
+                source_id,
+                self.maneuver_difficulty_class(source_id),
+            ),
         });
         if condition == Condition::Unconscious {
             self.apply_condition(
@@ -242,25 +250,34 @@ impl Battle {
         }
     }
 
-    pub(super) fn release_lost_grapples(&mut self) {
-        let mut released_grapples: Vec<(CombatantID, Condition)> = Vec::new();
+    pub(super) fn release_grapples_of_the_incapacitated(&mut self) {
+        for (combatant_id, grappler_id) in self.grapples() {
+            if !self.state.roster()[grappler_id].can_act() {
+                self.end_condition(combatant_id, Condition::Grappled { grappler_id });
+            }
+        }
+    }
+
+    pub(super) fn release_grapples_out_of_reach_after_moving(&mut self, moved_id: CombatantID) {
+        for (combatant_id, grappler_id) in self.grapples() {
+            let is_out_of_reach: bool = self.state.distance_between(grappler_id, combatant_id)
+                > self.state.roster()[grappler_id].longest_reach_in_feet();
+            if (combatant_id == moved_id || grappler_id == moved_id) && is_out_of_reach {
+                self.end_condition(combatant_id, Condition::Grappled { grappler_id });
+            }
+        }
+    }
+
+    fn grapples(&self) -> Vec<(CombatantID, CombatantID)> {
+        let mut grapples: Vec<(CombatantID, CombatantID)> = Vec::new();
         for combatant in self.state.roster().combatants() {
             for active_condition in combatant.conditions().all() {
                 if let Condition::Grappled { grappler_id } = active_condition.condition() {
-                    let grappler: &Combatant = &self.state.roster()[grappler_id];
-                    let is_out_of_reach: bool = active_condition.ending().has_escape_check()
-                        && self.state.distance_between(grappler_id, combatant.id())
-                            > grappler.longest_reach_in_feet();
-                    if !grappler.can_act() || is_out_of_reach {
-                        released_grapples.push((combatant.id(), active_condition.condition()));
-                    }
+                    grapples.push((combatant.id(), grappler_id));
                 }
             }
         }
-
-        for (combatant_id, condition) in released_grapples {
-            self.end_condition(combatant_id, condition);
-        }
+        grapples
     }
 
     pub(super) fn end_lost_dodges(&mut self) {

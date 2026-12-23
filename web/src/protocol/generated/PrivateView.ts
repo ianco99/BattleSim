@@ -3,4 +3,4 @@ import type { ActionOption } from "./ActionOption";
 import type { ReadiedAction } from "./ReadiedAction";
 import type { RemainingResource } from "./RemainingResource";
 
-export type PrivateView = { armor_class: number, speed_in_feet: number, spell_slots: Array<number>, resources: Array<RemainingResource>, expended_options: Array<ActionOption>, concentration: string | null, readied_action: ReadiedAction | null, exhaustion_level: number, has_used_reaction: boolean, };
+export type PrivateView = { armor_class: number, speed_in_feet: number, spell_slots: Array<number>, castable_levels_of_each_spell: Array<Array<number>>, resources: Array<RemainingResource>, expended_options: Array<ActionOption>, concentration: string | null, readied_action: ReadiedAction | null, exhaustion_level: number, has_used_reaction: boolean, };

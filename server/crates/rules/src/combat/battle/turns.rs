@@ -23,7 +23,7 @@ impl Battle {
         self.trigger_death_bursts();
         self.end_effects_on_the_dead();
         self.end_lost_concentrations();
-        self.release_lost_grapples();
+        self.release_grapples_of_the_incapacitated();
         self.end_lost_dodges();
         self.reveal_the_hidden_in_view();
         if !self.state.is_in_progress() {

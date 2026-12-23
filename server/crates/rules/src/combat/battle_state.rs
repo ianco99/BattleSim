@@ -395,6 +395,13 @@ impl BattleState {
                 }
                 self.stop_awaiting_reaction_of(*combatant_id);
             }
+            BattleEvent::AttackParried {
+                armor_class_bonus, ..
+            } => {
+                if let Some(interrupted_action) = &mut self.interrupted_action {
+                    interrupted_action.add_parry_bonus(*armor_class_bonus);
+                }
+            }
             BattleEvent::ReactionDeclined { combatant_id }
             | BattleEvent::ReactionOfferWithdrawn { combatant_id } => {
                 self.stop_awaiting_reaction_of(*combatant_id);

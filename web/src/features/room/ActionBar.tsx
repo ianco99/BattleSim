@@ -115,7 +115,8 @@ export function ActionBar(): ReactElement | null {
                     type="button"
                     className={isMoving ? "small" : "quiet small"}
                     aria-pressed={isMoving}
-                    disabled={turn.remaining_movement_in_feet === 0}
+                    disabled={turn.remaining_movement_in_feet === 0 || attacker.private?.speed_in_feet === 0}
+                    title={attacker.private?.speed_in_feet === 0 ? "Speed is 0" : undefined}
                     onClick={(): void => toolStore.startMoving(attacker.id)}
                 >
                     Move

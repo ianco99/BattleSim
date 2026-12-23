@@ -1,7 +1,7 @@
 use rules::actions::{ActionTargeting, CastingTime};
 use rules::combatants::StatBlock;
 use rules::effects::Effect;
-use rules::spells::{Spell, SpellResolution, Spellcasting};
+use rules::spells::{InnateCasting, Spell, SpellResolution, Spellcasting};
 use serde::Serialize;
 use ts_rs::TS;
 
@@ -12,6 +12,7 @@ pub struct SpellSheet {
     pub spell_id: String,
     pub name: String,
     pub level: u32,
+    pub innate_uses: Option<String>,
     pub casting_time: String,
     pub range: String,
     pub range_in_feet: u32,
@@ -47,6 +48,24 @@ impl SpellSheet {
             CastingTime::Reaction => "reaction",
             CastingTime::LongerThanATurn => "longer than a turn",
         }
+    }
+
+    fn describe_innate_uses(
+        spell: &Spell,
+        spellcasting: &Spellcasting,
+        stat_block: &StatBlock,
+    ) -> Option<String> {
+        let innate_casting: &InnateCasting = spellcasting.innate_casting_of(&spell.id)?;
+        let resource_name: &str = match &innate_casting.resource_cost {
+            Some(resource_cost) => &resource_cost.resource,
+            None => return Some(String::from("at will")),
+        };
+        for resource in &stat_block.resources {
+            if resource.name == resource_name {
+                return Some(format!("{} per day", resource.maximum));
+            }
+        }
+        None
     }
 
     fn create(
@@ -90,6 +109,7 @@ impl SpellSheet {
             spell_id: spell.id.clone(),
             name: spell.name.clone(),
             level: spell.level,
+            innate_uses: SpellSheet::describe_innate_uses(spell, spellcasting, stat_block),
             casting_time: SpellSheet::describe_casting_time(spell.casting_time).to_string(),
             range: spell.range.to_string(),
             range_in_feet: spell.range.in_feet(),

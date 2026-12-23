@@ -3,8 +3,8 @@ use std::slice;
 
 use crate::actions::{ActionAim, ActionOption, ActionTargeting, CastingTime, ReactionTrigger};
 use crate::combat::{
-    Battle, BattleEvent, PendingAction, PendingSpell, PlannedSpell, PreparedAttack,
-    ReactionSpellOffer, RuleViolation, TargetSearch,
+    Battle, BattleEvent, PendingAction, PendingSpell, PlannedSpell, PreparedAttack, ReactionOffer,
+    RuleViolation, TargetSearch,
 };
 use crate::combatants::{Combatant, CombatantID, LifeState, SavingThrow};
 use crate::effects::{Effect, EffectContext, EffectEndTrigger};
@@ -355,7 +355,7 @@ impl Battle {
         spell_index: usize,
         planned_spell: &PlannedSpell,
     ) {
-        let offers: Vec<ReactionSpellOffer> = self.reaction_spell_offers(
+        let offers: Vec<ReactionOffer> = self.reaction_spell_offers(
             &planned_spell.target_ids,
             &ReactionTrigger::TargetedBySpell {
                 spell_id: planned_spell.spell.id.clone(),

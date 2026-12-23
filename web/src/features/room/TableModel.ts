@@ -1,6 +1,7 @@
 import type { CombatantController } from "../../protocol/generated/CombatantController";
 import type { CombatantSheet } from "../../protocol/generated/CombatantSheet";
 import type { CombatantView } from "../../protocol/generated/CombatantView";
+import type { ConditionView } from "../../protocol/generated/ConditionView";
 import type { HealthView } from "../../protocol/generated/HealthView";
 import type { MemberView } from "../../protocol/generated/MemberView";
 import type { ReactionOfferView } from "../../protocol/generated/ReactionOfferView";
@@ -98,6 +99,21 @@ export class TableModel {
                 return combatant;
         }
         return null;
+    }
+
+    public combatantsHeldBy(grapplerID: number): CombatantView[] {
+        const heldCombatants: CombatantView[] = [];
+        for (const combatant of this.table.combatants) {
+            const isHeld: boolean = combatant.conditions.some(
+                (view: ConditionView): boolean =>
+                    typeof view.condition === "object" &&
+                    "grappled" in view.condition &&
+                    view.condition.grappled.grappler_id === grapplerID,
+            );
+            if (isHeld)
+                heldCombatants.push(combatant);
+        }
+        return heldCombatants;
     }
 
     public answerableOffers(): ReactionOfferView[] {

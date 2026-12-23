@@ -1,4 +1,5 @@
 import type { ActionTargeting } from "../../protocol/generated/ActionTargeting";
+import type { Maneuver } from "../../protocol/generated/Maneuver";
 import type { Position } from "../../protocol/generated/Position";
 import type { StrokeKind } from "../../protocol/generated/StrokeKind";
 
@@ -7,6 +8,7 @@ export type AimedAction =
     | { kind: "special_action"; specialActionIndex: number }
     | { kind: "spell"; spellIndex: number; castingLevel: number }
     | { kind: "help"; isBonusAction: boolean }
+    | { kind: "maneuver"; maneuver: Maneuver }
     | { kind: "aggressive_move" }
     | { kind: "readied_attack" };
 

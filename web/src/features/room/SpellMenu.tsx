@@ -13,7 +13,9 @@ export interface SpellMenuProperties {
 export function SpellMenu(properties: SpellMenuProperties): ReactElement {
     const { toolStore }: OpenRoom = useRoom();
     const combatant: CombatantView = properties.combatant;
-    const options: SpellCastingOptions = new SpellCastingOptions(combatant.private?.spell_slots ?? []);
+    const options: SpellCastingOptions = new SpellCastingOptions(
+        combatant.private?.castable_levels_of_each_spell ?? [],
+    );
     const [spellIndex, setSpellIndex]: [number | null, Dispatch<SetStateAction<number | null>>] = useState<
         number | null
     >(null);
@@ -26,7 +28,7 @@ export function SpellMenu(properties: SpellMenuProperties): ReactElement {
     const spell: SpellSheet | undefined = castableSpells.find(
         (candidate: SpellSheet) => candidate.spell_index === spellIndex,
     );
-    const levels: number[] = spell === undefined ? [] : options.levelsFor(spell);
+    const levels: readonly number[] = spell === undefined ? [] : options.levelsFor(spell);
     const castingLevel: number | undefined =
         chosenLevel !== null && levels.includes(chosenLevel) ? chosenLevel : levels[0];
 
@@ -73,13 +75,14 @@ export function SpellMenu(properties: SpellMenuProperties): ReactElement {
                     >
                         {candidate.level === 0 ? "cantrip" : `level ${candidate.level}`} – {candidate.name}
                         {candidate.casting_time === "bonus action" ? " (bonus action)" : ""}
+                        {candidate.innate_uses === null ? "" : ` (${candidate.innate_uses})`}
                         {candidate.is_run_by_hand ? " (by hand)" : ""}
                     </option>
                 ))}
             </select>
             {spell !== undefined && spell.level > 0 && levels.length > 0 && (
                 <select
-                    aria-label="Spell slot"
+                    aria-label="Casting level"
                     value={castingLevel}
                     onChange={(event: ChangeEvent<HTMLSelectElement>): void =>
                         setChosenLevel(Number(event.target.value))
@@ -87,7 +90,7 @@ export function SpellMenu(properties: SpellMenuProperties): ReactElement {
                 >
                     {levels.map((level: number) => (
                         <option key={level} value={level}>
-                            level {level} slot
+                            at level {level}
                         </option>
                     ))}
                 </select>

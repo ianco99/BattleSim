@@ -22,7 +22,7 @@ pub enum ConditionEnding {
         binding: Binding,
     },
     WhenEscaped {
-        difficulty_class: Option<u32>,
+        difficulty_class: u32,
     },
     WithGrapple {
         grappler_id: CombatantID,
@@ -116,17 +116,9 @@ impl fmt::Display for ConditionEnding {
                 escape_check: None,
                 binding,
             } => write!(formatter, "until an attack destroys the {binding}"),
-            ConditionEnding::WhenEscaped {
-                difficulty_class: Some(difficulty_class),
-            } => write!(
+            ConditionEnding::WhenEscaped { difficulty_class } => write!(
                 formatter,
-                "until a DC {difficulty_class} Athletics or Acrobatics check breaks the hold"
-            ),
-            ConditionEnding::WhenEscaped {
-                difficulty_class: None,
-            } => write!(
-                formatter,
-                "until an Athletics or Acrobatics check beats the grappler"
+                "until a DC {difficulty_class} strength or dexterity saving throw breaks the hold"
             ),
             ConditionEnding::WithGrapple { .. } => write!(formatter, "until the grapple ends"),
             ConditionEnding::WithEffect { .. } => write!(formatter, "until the effect ends"),

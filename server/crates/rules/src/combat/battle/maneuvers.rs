@@ -130,15 +130,8 @@ impl Battle {
             return !target.can_act() || self.wins_contest(combatant_id, target_id);
         }
 
-        let ability: Ability = if target.saving_throw_bonus(Ability::Dexterity)
-            > target.saving_throw_bonus(Ability::Strength)
-        {
-            Ability::Dexterity
-        } else {
-            Ability::Strength
-        };
         let saving_throw: SavingThrow = SavingThrow {
-            ability,
+            ability: target.best_ability_to_resist_grapples(),
             difficulty_class: self.maneuver_difficulty_class(combatant_id),
         };
         let conditions: Vec<ConditionKind> = match maneuver {
@@ -156,7 +149,7 @@ impl Battle {
         )
     }
 
-    fn maneuver_difficulty_class(&self, combatant_id: CombatantID) -> u32 {
+    pub(super) fn maneuver_difficulty_class(&self, combatant_id: CombatantID) -> u32 {
         let combatant: &Combatant = &self.state.roster()[combatant_id];
         let difficulty_class: i64 = Battle::MANEUVER_BASE_DIFFICULTY_CLASS
             + combatant
@@ -175,18 +168,14 @@ impl Battle {
     ) {
         match maneuver {
             Maneuver::Grapple => {
-                let difficulty_class: Option<u32> = if self.state.ruleset().is_grappling_contested()
-                {
-                    None
-                } else {
-                    Some(self.maneuver_difficulty_class(combatant_id))
-                };
                 self.apply_condition(
                     target_id,
                     Condition::Grappled {
                         grappler_id: combatant_id,
                     },
-                    &ConditionDuration::UntilEscaped { difficulty_class },
+                    &ConditionDuration::UntilEscaped {
+                        difficulty_class: None,
+                    },
                     combatant_id,
                 );
             }
@@ -202,43 +191,25 @@ impl Battle {
         }
     }
 
-    pub(super) fn escape_grapple(
+    pub(super) fn try_to_escape(
         &mut self,
         combatant_id: CombatantID,
         condition: Condition,
-        difficulty_class: Option<u32>,
+        difficulty_class: u32,
     ) {
-        let grappler_id: Option<CombatantID> = condition.caused_by();
-        let is_free: bool = match (difficulty_class, grappler_id) {
-            (None, Some(grappler_id)) => self.wins_contest(combatant_id, grappler_id),
-            _ => {
-                let skill: Skill = self.state.roster()[combatant_id].best_skill_to_escape();
-                self.breaks_free_with(
-                    combatant_id,
-                    condition,
-                    skill,
-                    difficulty_class.unwrap_or(0),
-                )
-            }
+        let saving_throw: SavingThrow = SavingThrow {
+            ability: self.state.roster()[combatant_id].best_ability_to_resist_grapples(),
+            difficulty_class,
         };
-        if is_free {
+        if self.roll_saving_throw(combatant_id, saving_throw, &SavingThrowThreat::default()) {
             self.end_condition(combatant_id, condition);
         }
     }
 
     fn wins_contest(&mut self, challenger_id: CombatantID, defender_id: CombatantID) -> bool {
-        let challenger_skill: Skill = if self.is_grappled_by(challenger_id, defender_id) {
-            self.state.roster()[challenger_id].best_skill_to_escape()
-        } else {
-            Skill::Athletics
-        };
-        let defender_skill: Skill = if self.is_grappled_by(challenger_id, defender_id) {
-            Skill::Athletics
-        } else {
-            self.state.roster()[defender_id].best_skill_to_escape()
-        };
+        let defender_skill: Skill = self.state.roster()[defender_id].best_skill_against_maneuvers();
         let challenger_check: ContestedCheck =
-            self.roll_contested_check(challenger_id, challenger_skill);
+            self.roll_contested_check(challenger_id, Skill::Athletics);
         let defender_check: ContestedCheck = self.roll_contested_check(defender_id, defender_skill);
         let is_challenger_successful: bool =
             challenger_check.check_total > defender_check.check_total;
@@ -260,11 +231,7 @@ impl Battle {
             .has(Condition::Grappled { grappler_id })
     }
 
-    pub(super) fn roll_contested_check(
-        &mut self,
-        combatant_id: CombatantID,
-        skill: Skill,
-    ) -> ContestedCheck {
+    fn roll_contested_check(&mut self, combatant_id: CombatantID, skill: Skill) -> ContestedCheck {
         let ruleset: &dyn Ruleset = self.state.ruleset();
         let combatant: &Combatant = &self.state.roster()[combatant_id];
         let check_bonus: i64 =

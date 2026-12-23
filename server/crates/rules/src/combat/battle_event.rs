@@ -7,7 +7,7 @@ use crate::attacks::{AttackBonus, AttackOutcome, DamagePart, Multiattack};
 use crate::battlefields::Position;
 use crate::combat::{
     Battle, Maneuver, MoveStep, MovementSource, OpportunityAttackOffer, PendingAction,
-    ReactionSpellOffer, TurnSlot,
+    ReactionOffer, TurnSlot,
 };
 use crate::combatants::{
     AbilityCheck, CombatantID, ContestedCheck, CreatureTrait, DeathSavingThrowOutcome, LifeState,
@@ -138,7 +138,7 @@ pub enum BattleEvent {
     },
     ActionInterrupted {
         pending_action: Box<PendingAction>,
-        offers: Vec<ReactionSpellOffer>,
+        offers: Vec<ReactionOffer>,
     },
     AttackResumed {
         attacker_id: CombatantID,
@@ -169,6 +169,10 @@ pub enum BattleEvent {
     },
     ReactionUsed {
         combatant_id: CombatantID,
+    },
+    AttackParried {
+        combatant_id: CombatantID,
+        armor_class_bonus: u32,
     },
     ReactionDeclined {
         combatant_id: CombatantID,
@@ -402,6 +406,7 @@ impl BattleEvent {
             | BattleEvent::RechargeRolled { combatant_id, .. }
             | BattleEvent::TraitUsed { combatant_id, .. }
             | BattleEvent::ReactionUsed { combatant_id, .. }
+            | BattleEvent::AttackParried { combatant_id, .. }
             | BattleEvent::ReactionDeclined { combatant_id, .. }
             | BattleEvent::ReactionOfferWithdrawn { combatant_id, .. }
             | BattleEvent::ReactionRegained { combatant_id, .. }
@@ -878,6 +883,13 @@ impl BattleEvent {
                 creature_trait,
             } => format!(
                 "{} uses {creature_trait}",
+                battle.combatant_name(*combatant_id)
+            ),
+            BattleEvent::AttackParried {
+                combatant_id,
+                armor_class_bonus,
+            } => format!(
+                "{} parries, with +{armor_class_bonus} armor class against the attack",
                 battle.combatant_name(*combatant_id)
             ),
             BattleEvent::ReactionUsed { combatant_id } => {

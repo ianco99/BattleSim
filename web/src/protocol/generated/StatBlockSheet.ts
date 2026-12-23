@@ -6,6 +6,7 @@ import type { CreatureType } from "./CreatureType";
 import type { ResourceSheet } from "./ResourceSheet";
 import type { SkillSheet } from "./SkillSheet";
 import type { SpecialActionSheet } from "./SpecialActionSheet";
+import type { SpecialSpeed } from "./SpecialSpeed";
 import type { SpellSheet } from "./SpellSheet";
 
-export type StatBlockSheet = { name: string, size: CreatureSize, creature_type: CreatureType, armor_class: number, maximum_hit_points: number, speed_in_feet: number, proficiency_bonus: number, abilities: Array<AbilitySheet>, skills: Array<SkillSheet>, traits: Array<string>, resistances: Array<string>, immunities: Array<string>, vulnerabilities: Array<string>, condition_immunities: Array<string>, bonus_action_options: Array<string>, multiattack: string, attacks: Array<AttackSheet>, special_actions: Array<SpecialActionSheet>, resources: Array<ResourceSheet>, spell_difficulty_class: number | null, spell_slots: Array<number>, spells: Array<SpellSheet>, };
+export type StatBlockSheet = { name: string, size: CreatureSize, creature_type: CreatureType, armor_class: number, maximum_hit_points: number, speed_in_feet: number, special_speeds: Array<SpecialSpeed>, proficiency_bonus: number, abilities: Array<AbilitySheet>, skills: Array<SkillSheet>, traits: Array<string>, resistances: Array<string>, immunities: Array<string>, vulnerabilities: Array<string>, condition_immunities: Array<string>, bonus_action_options: Array<string>, multiattack: string, attacks: Array<AttackSheet>, special_actions: Array<SpecialActionSheet>, resources: Array<ResourceSheet>, spell_difficulty_class: number | null, spell_slots: Array<number>, spells: Array<SpellSheet>, };

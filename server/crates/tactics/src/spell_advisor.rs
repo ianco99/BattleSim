@@ -1,5 +1,4 @@
 use rules::actions::{ActionAim, ActionTargeting};
-use rules::attacks::AttackOutcome;
 use rules::combat::{Intent, PendingAction, PlannedSpell};
 use rules::combatants::{Combatant, CombatantID};
 use rules::effects::{Effect, LastingEffect};
@@ -81,12 +80,7 @@ impl<'battle> SpellAdvisor<'battle> {
                         armor_class += amount;
                     }
                 }
-                AttackOutcome::from_attack_roll(
-                    pending_attack.attack_roll,
-                    pending_attack.attack_total,
-                    armor_class,
-                    AttackOutcome::USUAL_LOWEST_CRITICAL_ROLL,
-                ) == AttackOutcome::Miss
+                pending_attack.would_miss_against(armor_class)
             }
         }
     }

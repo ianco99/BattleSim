@@ -10,7 +10,7 @@ use crate::tables::{Audience, TableSettings};
 #[ts(export)]
 pub enum DecisionKind {
     OpportunityAttack,
-    ReactionSpell,
+    InterruptedAction,
     ReadiedAction,
 }
 
@@ -20,6 +20,7 @@ pub struct ReactionOfferView {
     pub reactor_id: CombatantID,
     pub attack_indices: Vec<usize>,
     pub spell_indices: Vec<usize>,
+    pub parry_bonus: Option<u32>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, TS)]
@@ -60,10 +61,11 @@ impl DecisionView {
                     reactor_id: offer.reactor_id(),
                     attack_indices: Vec::new(),
                     spell_indices: offer.spell_indices().to_vec(),
+                    parry_bonus: offer.parry_bonus(),
                 });
             }
             return Some(DecisionView {
-                kind: DecisionKind::ReactionSpell,
+                kind: DecisionKind::InterruptedAction,
                 cause_id: interrupted_action.pending_action().actor_id(),
                 offers,
             });
@@ -76,6 +78,7 @@ impl DecisionView {
                     reactor_id: offer.reactor_id(),
                     attack_indices: offer.attack_indices().to_vec(),
                     spell_indices: Vec::new(),
+                    parry_bonus: None,
                 });
             }
             return Some(DecisionView {
@@ -93,6 +96,7 @@ impl DecisionView {
                 reactor_id: triggered_combatant_id,
                 attack_indices: Vec::new(),
                 spell_indices: Vec::new(),
+                parry_bonus: None,
             }],
         })
     }

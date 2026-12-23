@@ -87,7 +87,7 @@ impl Battle {
         &mut self,
         combatant_id: CombatantID,
     ) -> Result<(), RuleViolation> {
-        if self.spell_offer_to(combatant_id).is_none()
+        if self.offer_to_answer_action(combatant_id).is_none()
             && self.state.triggered_combatant_id() != Some(combatant_id)
         {
             self.require_reaction_offer(combatant_id)?;

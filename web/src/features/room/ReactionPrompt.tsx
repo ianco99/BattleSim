@@ -50,13 +50,15 @@ function ReactionOffer(properties: ReactionOfferProperties): ReactElement | null
         return null;
 
     const reactorID: number = reactor.id;
-    const options: SpellCastingOptions = new SpellCastingOptions(reactor.private?.spell_slots ?? []);
+    const options: SpellCastingOptions = new SpellCastingOptions(
+        reactor.private?.castable_levels_of_each_spell ?? [],
+    );
     const causeName: string = model.nameOf(decision.cause_id);
 
     function describeCause(): string {
         if (decision.kind === "opportunity_attack")
             return `${causeName} is leaving ${reactor?.name}'s reach.`;
-        if (decision.kind === "reaction_spell")
+        if (decision.kind === "interrupted_action")
             return `${reactor?.name} can answer what ${causeName} is doing.`;
         return `${reactor?.name}'s trigger happened.`;
     }
@@ -102,6 +104,15 @@ function ReactionOffer(properties: ReactionOfferProperties): ReactElement | null
                             Attack with {attack.name}
                         </button>
                     ))}
+                {offer.parry_bonus !== null && (
+                    <button
+                        type="button"
+                        className="small"
+                        onClick={(): void => void toolStore.submit({ parry: { combatant_id: reactorID } })}
+                    >
+                        Parry (+{offer.parry_bonus} armor class against this attack)
+                    </button>
+                )}
                 {sheet.stat_block.spells
                     .filter((spell: SpellSheet) => offer.spell_indices.includes(spell.spell_index))
                     .flatMap((spell: SpellSheet) =>

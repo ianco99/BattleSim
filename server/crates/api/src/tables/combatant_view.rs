@@ -47,6 +47,7 @@ pub struct PrivateView {
     pub armor_class: u32,
     pub speed_in_feet: u32,
     pub spell_slots: Vec<u32>,
+    pub castable_levels_of_each_spell: Vec<Vec<u32>>,
     pub resources: Vec<RemainingResource>,
     pub expended_options: Vec<ActionOption>,
     pub concentration: Option<String>,
@@ -129,6 +130,12 @@ impl PrivateView {
         for slot_level in 1..=PrivateView::HIGHEST_SLOT_LEVEL {
             spell_slots.push(combatant.spell_slots().count_at(slot_level));
         }
+        let mut castable_levels_of_each_spell: Vec<Vec<u32>> = Vec::new();
+        if let Some(spellcasting) = combatant.spellcasting() {
+            for spell in &spellcasting.spells {
+                castable_levels_of_each_spell.push(combatant.castable_levels_of(spell));
+            }
+        }
         let mut resources: Vec<RemainingResource> = Vec::new();
         for (name, count) in combatant.resource_counts_by_name() {
             resources.push(RemainingResource {
@@ -140,6 +147,7 @@ impl PrivateView {
             armor_class: combatant.armor_class(),
             speed_in_feet: combatant.speed_in_feet(battle.ruleset()),
             spell_slots,
+            castable_levels_of_each_spell,
             resources,
             expended_options: combatant.expended_action_options().to_vec(),
             concentration: combatant

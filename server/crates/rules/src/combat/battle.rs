@@ -307,6 +307,7 @@ impl Battle {
                 target_id,
                 attack_index,
             } => self.resolve_attack(attacker_id, target_id, attack_index)?,
+            Intent::Parry { combatant_id } => self.resolve_parry(combatant_id)?,
             Intent::PerformManeuver {
                 combatant_id,
                 target_id,

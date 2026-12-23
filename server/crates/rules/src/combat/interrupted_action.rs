@@ -1,18 +1,18 @@
 use serde::{Deserialize, Serialize};
 
-use crate::combat::{PendingAction, ReactionSpellOffer};
+use crate::combat::{PendingAction, ReactionOffer};
 use crate::combatants::CombatantID;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct InterruptedAction {
     pending_action: PendingAction,
-    offers: Vec<ReactionSpellOffer>,
+    offers: Vec<ReactionOffer>,
 }
 
 impl InterruptedAction {
     pub(crate) fn new(
         pending_action: PendingAction,
-        offers: Vec<ReactionSpellOffer>,
+        offers: Vec<ReactionOffer>,
     ) -> InterruptedAction {
         InterruptedAction {
             pending_action,
@@ -24,18 +24,24 @@ impl InterruptedAction {
         &self.pending_action
     }
 
-    pub fn offers(&self) -> &[ReactionSpellOffer] {
+    pub fn offers(&self) -> &[ReactionOffer] {
         &self.offers
     }
 
-    pub fn offer_to(&self, reactor_id: CombatantID) -> Option<&ReactionSpellOffer> {
+    pub fn offer_to(&self, reactor_id: CombatantID) -> Option<&ReactionOffer> {
         self.offers
             .iter()
-            .find(|offer: &&ReactionSpellOffer| offer.reactor_id() == reactor_id)
+            .find(|offer: &&ReactionOffer| offer.reactor_id() == reactor_id)
+    }
+
+    pub(crate) fn add_parry_bonus(&mut self, armor_class_bonus: u32) {
+        if let PendingAction::Attack(pending_attack) = &mut self.pending_action {
+            pending_attack.parry_bonus += armor_class_bonus;
+        }
     }
 
     pub(crate) fn remove_offer_to(&mut self, reactor_id: CombatantID) {
         self.offers
-            .retain(|offer: &ReactionSpellOffer| offer.reactor_id() != reactor_id);
+            .retain(|offer: &ReactionOffer| offer.reactor_id() != reactor_id);
     }
 }

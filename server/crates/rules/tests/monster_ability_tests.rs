@@ -193,8 +193,7 @@ fn nonmagical_attacks_are_resisted_unless_the_weapons_are_magic() {
     }
 }
 
-#[test]
-fn a_parry_turns_a_close_hit_into_a_miss_once_per_round() {
+fn against_a_duelist(attacker: StatBlockBuilder, distance_in_cells: u32, dice: &[u32]) -> Showdown {
     let duelist: StatBlock = StatBlockBuilder::new("Duelist")
         .hit_points(60)
         .armor_class(14)
@@ -202,21 +201,82 @@ fn a_parry_turns_a_close_hit_into_a_miss_once_per_round() {
             armor_class_bonus: 3,
         })
         .build();
-    let mut showdown: Showdown = against(
-        StatBlockBuilder::new("Attacker").attacks_tradable_for_maneuvers(2),
+    against(
+        attacker,
         duelist,
-        Showdown::cell(11, 10),
-        &[16, 16, 5],
-    );
-    showdown.attack_with(showdown.caster_id, showdown.other_ids[0]);
-    assert_eq!(showdown.damage_taken_by(showdown.other_ids[0]), 0);
+        Showdown::cell(10 + distance_in_cells, 10),
+        dice,
+    )
+}
+
+#[test]
+fn a_parry_is_offered_on_every_melee_hit_and_can_be_declined() {
+    for (attack_roll, is_parrying, expected_damage) in
+        [(16, true, 0), (16, false, 8), (18, true, 8), (20, true, 13)]
+    {
+        let mut showdown: Showdown =
+            against_a_duelist(StatBlockBuilder::new("Attacker"), 1, &[attack_roll, 5, 5]);
+        let duelist_id: CombatantID = showdown.other_ids[0];
+        showdown.attack_with(showdown.caster_id, duelist_id);
+        assert_eq!(showdown.damage_taken_by(duelist_id), 0);
+        assert!(showdown.battle.interrupted_action().is_some());
+
+        let answer: Intent = if is_parrying {
+            Intent::Parry {
+                combatant_id: duelist_id,
+            }
+        } else {
+            Intent::DeclineReaction {
+                combatant_id: duelist_id,
+            }
+        };
+        showdown.battle.submit(answer).unwrap();
+        assert_eq!(
+            showdown.damage_taken_by(duelist_id),
+            expected_damage,
+            "{attack_roll} {is_parrying}"
+        );
+        assert_eq!(
+            showdown.combatant(duelist_id).has_used_reaction(),
+            is_parrying
+        );
+        showdown.assert_replay_matches(Edition::Srd51);
+    }
+}
+
+#[test]
+fn a_parry_is_not_offered_against_arrows_or_without_a_reaction() {
+    let bow: AttackRange = AttackRange::Ranged {
+        normal_range_in_feet: 60,
+        long_range_in_feet: 120,
+    };
+    let archer: StatBlockBuilder = StatBlockBuilder::new("Archer").attack_range(bow);
+    let mut shot: Showdown = against_a_duelist(archer, 4, &[16, 5]);
+    shot.attack_with(shot.caster_id, shot.other_ids[0]);
+    assert!(shot.battle.interrupted_action().is_none());
+
+    let fighter: StatBlockBuilder =
+        StatBlockBuilder::new("Fighter").attacks_tradable_for_maneuvers(2);
+    let mut exchange: Showdown = against_a_duelist(fighter, 1, &[16, 16, 5]);
+    let duelist_id: CombatantID = exchange.other_ids[0];
+    exchange.attack_with(exchange.caster_id, duelist_id);
+    exchange
+        .battle
+        .submit(Intent::Parry {
+            combatant_id: duelist_id,
+        })
+        .unwrap();
+    exchange.attack_with(exchange.caster_id, duelist_id);
+    assert!(exchange.battle.interrupted_action().is_none());
+    assert_eq!(exchange.damage_taken_by(duelist_id), 8);
     assert!(
-        showdown
-            .combatant(showdown.other_ids[0])
-            .has_used_reaction()
+        exchange
+            .battle
+            .submit(Intent::Parry {
+                combatant_id: duelist_id,
+            })
+            .is_err()
     );
-    showdown.attack_with(showdown.caster_id, showdown.other_ids[0]);
-    assert_eq!(showdown.damage_taken_by(showdown.other_ids[0]), 8);
 }
 
 #[test]

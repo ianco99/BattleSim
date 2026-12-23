@@ -1,7 +1,7 @@
-use crate::actions::{ActionOption, ReactionTrigger};
+use crate::actions::ActionOption;
 use crate::attacks::{AttackCost, AttackDefinition, AttackOutcome, AttackRange, Multiattack};
 use crate::combat::{
-    Battle, BattleEvent, PendingAction, PendingAttack, PreparedAttack, ReactionSpellOffer,
+    Battle, BattleEvent, PendingAction, PendingAttack, PreparedAttack, ReactionOffer,
     RuleViolation, TurnState,
 };
 use crate::combatants::{Combatant, CombatantID, CreatureTrait, LifeState};
@@ -217,6 +217,7 @@ impl Battle {
             prepared_attack: prepared_attack.clone(),
             attack_roll,
             attack_total,
+            parry_bonus: 0,
             later_target_ids: later_target_ids.to_vec(),
         };
         let outcome: AttackOutcome = self.outcome_of(&pending_attack);
@@ -253,12 +254,11 @@ impl Battle {
             EffectEndTrigger::TargetIsAttackedBySource,
         );
 
-        if outcome == AttackOutcome::Miss || self.parries(&pending_attack, outcome) {
-            self.land_attack(&pending_attack, AttackOutcome::Miss);
+        if outcome == AttackOutcome::Miss {
+            self.land_attack(&pending_attack, outcome);
             return;
         }
-        let offers: Vec<ReactionSpellOffer> =
-            self.reaction_spell_offers(&[target_id], &ReactionTrigger::HitByAttack);
+        let offers: Vec<ReactionOffer> = self.offers_to_answer_hit(&pending_attack);
         if offers.is_empty() {
             self.land_attack(&pending_attack, outcome);
             return;
@@ -269,6 +269,10 @@ impl Battle {
         });
     }
 
+    pub(super) fn armor_class_against(&self, pending_attack: &PendingAttack) -> u32 {
+        self.state.roster()[pending_attack.target_id].armor_class() + pending_attack.parry_bonus
+    }
+
     pub(super) fn outcome_of(&self, pending_attack: &PendingAttack) -> AttackOutcome {
         let target: &Combatant = &self.state.roster()[pending_attack.target_id];
         let distance_in_feet: u32 = self
@@ -277,7 +281,7 @@ impl Battle {
         let outcome: AttackOutcome = AttackOutcome::from_attack_roll(
             pending_attack.attack_roll,
             pending_attack.attack_total,
-            target.armor_class(),
+            self.armor_class_against(pending_attack),
             self.state.roster()[pending_attack.attacker_id]
                 .lowest_critical_roll_with(pending_attack.prepared_attack.action_option),
         );

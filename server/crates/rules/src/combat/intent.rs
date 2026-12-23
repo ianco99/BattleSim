@@ -80,6 +80,9 @@ pub enum Intent {
         spell_index: usize,
         casting_level: u32,
     },
+    Parry {
+        combatant_id: CombatantID,
+    },
     EndConcentration {
         combatant_id: CombatantID,
     },
@@ -126,6 +129,7 @@ impl Intent {
             | Intent::Ready { combatant_id, .. }
             | Intent::DropProne { combatant_id, .. }
             | Intent::StandUp { combatant_id, .. }
+            | Intent::Parry { combatant_id }
             | Intent::PerformManeuver { combatant_id, .. }
             | Intent::ReleaseGrapple { combatant_id, .. }
             | Intent::UseSpecialAction { combatant_id, .. }

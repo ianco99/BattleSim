@@ -281,7 +281,16 @@ impl Combatant {
         longest_reach_in_feet
     }
 
-    pub fn best_skill_to_escape(&self) -> Skill {
+    pub fn best_ability_to_resist_grapples(&self) -> Ability {
+        if self.saving_throw_bonus(Ability::Dexterity) > self.saving_throw_bonus(Ability::Strength)
+        {
+            Ability::Dexterity
+        } else {
+            Ability::Strength
+        }
+    }
+
+    pub fn best_skill_against_maneuvers(&self) -> Skill {
         if self.skill_bonus(Skill::Acrobatics) > self.skill_bonus(Skill::Athletics) {
             Skill::Acrobatics
         } else {

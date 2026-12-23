@@ -1,4 +1,5 @@
-use rules::combatants::{CreatureSize, CreatureType, Skill, StatBlock};
+use rules::attacks::DamageType;
+use rules::combatants::{CreatureSize, CreatureType, Skill, SpecialSpeed, StatBlock};
 use serde::Serialize;
 use ts_rs::TS;
 
@@ -21,6 +22,7 @@ pub struct StatBlockSheet {
     pub armor_class: u32,
     pub maximum_hit_points: u32,
     pub speed_in_feet: u32,
+    pub special_speeds: Vec<SpecialSpeed>,
     pub proficiency_bonus: u32,
     pub abilities: Vec<AbilitySheet>,
     pub skills: Vec<SkillSheet>,
@@ -79,12 +81,23 @@ impl StatBlockSheet {
             armor_class: stat_block.armor_class,
             maximum_hit_points: stat_block.maximum_hit_points,
             speed_in_feet: stat_block.speed_in_feet,
+            special_speeds: stat_block.special_speeds.clone(),
             proficiency_bonus: stat_block.proficiency_bonus,
             abilities: AbilitySheet::all_of(stat_block),
             skills,
             traits: StatBlockSheet::names_of(&stat_block.traits),
-            resistances: StatBlockSheet::names_of(&stat_block.damage_affinities.resistances),
-            immunities: StatBlockSheet::names_of(&stat_block.damage_affinities.immunities),
+            resistances: StatBlockSheet::describe_affinities(
+                &stat_block.damage_affinities.resistances,
+                &stat_block
+                    .damage_affinities
+                    .resistances_to_nonmagical_attacks,
+            ),
+            immunities: StatBlockSheet::describe_affinities(
+                &stat_block.damage_affinities.immunities,
+                &stat_block
+                    .damage_affinities
+                    .immunities_to_nonmagical_attacks,
+            ),
             vulnerabilities: StatBlockSheet::names_of(
                 &stat_block.damage_affinities.vulnerabilities,
             ),
@@ -98,6 +111,17 @@ impl StatBlockSheet {
             spell_slots,
             spells: SpellSheet::all_of(stat_block),
         }
+    }
+
+    fn describe_affinities(
+        damage_types: &[DamageType],
+        nonmagical_damage_types: &[DamageType],
+    ) -> Vec<String> {
+        let mut descriptions: Vec<String> = StatBlockSheet::names_of(damage_types);
+        for damage_type in nonmagical_damage_types {
+            descriptions.push(format!("{damage_type} from nonmagical attacks"));
+        }
+        descriptions
     }
 
     fn names_of<TNamed: ToString>(named_values: &[TNamed]) -> Vec<String> {

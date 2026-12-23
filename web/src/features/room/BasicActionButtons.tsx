@@ -5,6 +5,7 @@ import type { CombatantSheet } from "../../protocol/generated/CombatantSheet";
 import type { CombatantView } from "../../protocol/generated/CombatantView";
 import type { ConditionView } from "../../protocol/generated/ConditionView";
 import type { Intent } from "../../protocol/generated/Intent";
+import type { Maneuver } from "../../protocol/generated/Maneuver";
 import type { ReadiedResponse } from "../../protocol/generated/ReadiedResponse";
 import { useRoom, type OpenRoom } from "./RoomContext";
 import type { TableToolStore } from "./TableToolStore";
@@ -15,7 +16,7 @@ export interface BasicActionButtonsProperties {
 }
 
 export function BasicActionButtons(properties: BasicActionButtonsProperties): ReactElement {
-    const { toolStore }: OpenRoom = useRoom();
+    const { toolStore, model }: OpenRoom = useRoom();
     const [isReadying, setIsReadying]: [boolean, Dispatch<SetStateAction<boolean>>] = useState<boolean>(false);
     const combatantID: number = properties.combatant.id;
     const bonusActionOptions: readonly string[] = properties.sheet.stat_block.bonus_action_options;
@@ -34,6 +35,22 @@ export function BasicActionButtons(properties: BasicActionButtonsProperties): Re
             combatantID,
             name: "Help",
             action: { kind: "help", isBonusAction },
+            targeting: {
+                creatures: { count: 1, can_repeat_targets: false, is_sight_required: false, creature_type: null },
+            },
+            normalRangeInFeet: 5,
+            longestRangeInFeet: 5,
+            maximumCount: 1,
+            chosenTargetIDs: [],
+        });
+    }
+
+    function chooseManeuverTarget(name: string, maneuver: Maneuver): void {
+        toolStore.use({
+            kind: "aim",
+            combatantID,
+            name,
+            action: { kind: "maneuver", maneuver },
             targeting: {
                 creatures: { count: 1, can_repeat_targets: false, is_sight_required: false, creature_type: null },
             },
@@ -98,6 +115,39 @@ export function BasicActionButtons(properties: BasicActionButtonsProperties): Re
                 {renderAction("Hide", (actionCost: ActionCost): void =>
                     submit({ hide: { combatant_id: combatantID, action_cost: actionCost } }),
                 )}
+                <button
+                    type="button"
+                    className="quiet small"
+                    onClick={(): void => chooseManeuverTarget("Grapple", "grapple")}
+                >
+                    Grapple
+                </button>
+                <button
+                    type="button"
+                    className="quiet small"
+                    onClick={(): void => chooseManeuverTarget("Shove prone", "knock_prone")}
+                >
+                    Shove prone
+                </button>
+                <button
+                    type="button"
+                    className="quiet small"
+                    onClick={(): void => chooseManeuverTarget("Shove away", "push_away")}
+                >
+                    Shove away
+                </button>
+                {model.combatantsHeldBy(combatantID).map((heldCombatant: CombatantView) => (
+                    <button
+                        key={`release-${heldCombatant.id}`}
+                        type="button"
+                        className="quiet small"
+                        onClick={(): void =>
+                            submit({ release_grapple: { combatant_id: combatantID, target_id: heldCombatant.id } })
+                        }
+                    >
+                        Release {heldCombatant.name}
+                    </button>
+                ))}
                 <button
                     type="button"
                     className="quiet small"

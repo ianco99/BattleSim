@@ -1,6 +1,7 @@
 use rules::actions::{ActionCost, BasicAction, ReadiedResponse};
 use rules::combat::{
-    Battle, Intent, InterruptedMove, OpportunityAttackOffer, ReactionSpellOffer, TurnState,
+    Battle, Intent, InterruptedMove, OpportunityAttackOffer, PendingAction, ReactionOffer,
+    TurnState,
 };
 use rules::combatants::{Combatant, CombatantID};
 use rules::conditions::Condition;
@@ -33,7 +34,7 @@ impl<'battle> AutomaticController<'battle> {
         if let Some(interrupted_action) = battle.interrupted_action()
             && let Some(offer) = interrupted_action.offer_to(combatant_id)
         {
-            return self.answers_to_spell_offer(offer);
+            return self.answers_to_action(offer);
         }
         if let Some(interrupted_move) = battle.interrupted_move()
             && let Some(offer) = interrupted_move.offer_to(combatant_id)
@@ -157,11 +158,29 @@ impl<'battle> AutomaticController<'battle> {
         false
     }
 
-    fn answers_to_spell_offer(&self, offer: &ReactionSpellOffer) -> Vec<Intent> {
-        vec![
+    fn answers_to_action(&self, offer: &ReactionOffer) -> Vec<Intent> {
+        let mut intents: Vec<Intent> = Vec::new();
+        if self.is_saved_by_parrying(offer) {
+            intents.push(Intent::Parry {
+                combatant_id: self.surroundings.combatant.id(),
+            });
+        }
+        intents.push(
             SpellAdvisor::new(self.surroundings).answer_to_offered_spells(offer.spell_indices()),
-            self.refusal(),
-        ]
+        );
+        intents.push(self.refusal());
+        intents
+    }
+
+    fn is_saved_by_parrying(&self, offer: &ReactionOffer) -> bool {
+        if let Some(parry_bonus) = offer.parry_bonus()
+            && let Some(interrupted_action) = self.surroundings.battle.interrupted_action()
+            && let PendingAction::Attack(pending_attack) = interrupted_action.pending_action()
+        {
+            return pending_attack
+                .would_miss_against(self.surroundings.combatant.armor_class() + parry_bonus);
+        }
+        false
     }
 
     fn answers_to_opportunity(

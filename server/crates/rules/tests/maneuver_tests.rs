@@ -1,10 +1,11 @@
 mod fixtures;
 
 use fixtures::{Showdown, StatBlockBuilder};
+use rules::actions::ActionCost;
 use rules::attacks::DamageType;
 use rules::battlefields::Position;
 use rules::combat::{BattleEvent, DungeonMasterCommand, Intent, Maneuver, RuleViolation};
-use rules::combatants::{CombatantID, CreatureSize, StatBlock};
+use rules::combatants::{CombatantID, CreatureSize, CreatureTrait, StatBlock};
 use rules::conditions::{Condition, ConditionDuration, ConditionKind};
 use rules::dice::DiceExpression;
 use rules::effects::Effect;
@@ -148,21 +149,125 @@ fn a_shove_pushes_the_target_one_square_away() {
 }
 
 #[test]
-fn a_grappled_creature_escapes_with_a_check() {
-    for (edition, dice, expected_is_held) in [
-        (Edition::Srd51, [10, 1, 14, 10].as_slice(), false),
-        (Edition::Srd51, [10, 1, 13, 10].as_slice(), true),
-        (Edition::Srd52, [1, 13].as_slice(), false),
-        (Edition::Srd52, [1, 12].as_slice(), true),
+fn a_grappled_creature_escapes_with_a_strength_or_dexterity_saving_throw() {
+    for (edition, grapple_dice) in [
+        (Edition::Srd51, [10, 1].as_slice()),
+        (Edition::Srd52, [1].as_slice()),
     ] {
-        let mut showdown: Showdown = face_off(edition, wrestler(), Showdown::sturdy("Enemy"), dice);
-        attempt(&mut showdown, Maneuver::Grapple).unwrap();
-        assert!(is_held(&showdown));
-        showdown.end_turn_of(showdown.caster_id);
-        break_free(&mut showdown);
-        assert_eq!(is_held(&showdown), expected_is_held, "{edition} {dice:?}");
-        showdown.assert_replay_matches(edition);
+        for (escape_roll, expected_is_held) in [(12, true), (13, false)] {
+            let mut dice: Vec<u32> = grapple_dice.to_vec();
+            dice.push(escape_roll);
+            let mut showdown: Showdown =
+                face_off(edition, wrestler(), Showdown::sturdy("Enemy"), &dice);
+            attempt(&mut showdown, Maneuver::Grapple).unwrap();
+            assert!(is_held(&showdown));
+            showdown.end_turn_of(showdown.caster_id);
+            break_free(&mut showdown);
+            assert_eq!(
+                is_held(&showdown),
+                expected_is_held,
+                "{edition} {escape_roll}"
+            );
+            showdown.assert_replay_matches(edition);
+        }
     }
+}
+
+#[test]
+fn an_escape_uses_the_better_of_strength_and_dexterity() {
+    let acrobat: StatBlock = StatBlockBuilder::new("Acrobat")
+        .hit_points(60)
+        .dexterity(18)
+        .build();
+    let mut showdown: Showdown = face_off(Edition::Srd52, wrestler(), acrobat, &[1, 9]);
+    attempt(&mut showdown, Maneuver::Grapple).unwrap();
+    showdown.end_turn_of(showdown.caster_id);
+    break_free(&mut showdown);
+    assert!(!is_held(&showdown));
+}
+
+#[test]
+fn a_grappled_creature_cannot_move_until_the_grapple_ends() {
+    for edition in [Edition::Srd51, Edition::Srd52] {
+        let runner: StatBlock = StatBlockBuilder::new("Runner")
+            .hit_points(60)
+            .creature_trait(CreatureTrait::Aggressive)
+            .build();
+        let mut showdown: Showdown = face_off(edition, wrestler(), runner, &[20, 1]);
+        let caster_id: CombatantID = showdown.caster_id;
+        let runner_id: CombatantID = showdown.other_ids[0];
+        showdown.apply_condition(
+            runner_id,
+            Condition::Grappled {
+                grappler_id: caster_id,
+            },
+        );
+        showdown.end_turn_of(caster_id);
+
+        let step: Vec<Position> = vec![Showdown::cell(11, 11)];
+        assert!(matches!(
+            showdown.battle.submit(Intent::Move {
+                combatant_id: runner_id,
+                waypoints: step.clone(),
+            }),
+            Err(RuleViolation::CannotMove { .. })
+        ));
+        assert!(matches!(
+            showdown.battle.submit(Intent::MoveAggressively {
+                combatant_id: runner_id,
+                target_id: caster_id,
+                waypoints: step.clone(),
+            }),
+            Err(RuleViolation::CannotMove { .. })
+        ));
+        showdown
+            .battle
+            .submit(Intent::Dash {
+                combatant_id: runner_id,
+                action_cost: ActionCost::Action,
+            })
+            .unwrap();
+        assert!(matches!(
+            showdown.battle.submit(Intent::Move {
+                combatant_id: runner_id,
+                waypoints: step.clone(),
+            }),
+            Err(RuleViolation::CannotMove { .. })
+        ));
+
+        showdown.command(DungeonMasterCommand::RemoveCondition {
+            combatant_id: runner_id,
+            condition: Condition::Grappled {
+                grappler_id: caster_id,
+            },
+        });
+        showdown
+            .battle
+            .submit(Intent::Move {
+                combatant_id: runner_id,
+                waypoints: step,
+            })
+            .unwrap();
+        assert_eq!(
+            showdown.combatant(runner_id).position(),
+            Showdown::cell(11, 11)
+        );
+    }
+}
+
+#[test]
+fn a_grapple_from_the_dungeon_master_can_be_escaped_too() {
+    let mut showdown: Showdown =
+        face_off(Edition::Srd51, wrestler(), Showdown::sturdy("Enemy"), &[13]);
+    showdown.apply_condition(
+        showdown.other_ids[0],
+        Condition::Grappled {
+            grappler_id: showdown.caster_id,
+        },
+    );
+    showdown.end_turn_of(showdown.caster_id);
+    break_free(&mut showdown);
+    assert!(!is_held(&showdown));
 }
 
 #[test]

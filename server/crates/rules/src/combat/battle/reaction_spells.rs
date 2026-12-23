@@ -2,7 +2,7 @@ use crate::actions::{ActionAim, ReactionTrigger};
 use crate::attacks::AttackOutcome;
 use crate::combat::{
     Battle, BattleEvent, InterruptedAction, PendingAction, PendingAttack, PendingSpell,
-    PlannedSpell, ReactionSpellOffer, RuleViolation,
+    PlannedSpell, ReactionOffer, RuleViolation,
 };
 use crate::combatants::{Combatant, CombatantID, LifeState};
 use crate::spells::{Spell, Spellcasting};
@@ -12,8 +12,8 @@ impl Battle {
         &self,
         target_ids: &[CombatantID],
         reaction_trigger: &ReactionTrigger,
-    ) -> Vec<ReactionSpellOffer> {
-        let mut offers: Vec<ReactionSpellOffer> = Vec::new();
+    ) -> Vec<ReactionOffer> {
+        let mut offers: Vec<ReactionOffer> = Vec::new();
         for (target_position, target_id) in target_ids.iter().enumerate() {
             if target_ids[..target_position].contains(target_id) {
                 continue;
@@ -21,10 +21,24 @@ impl Battle {
             let spell_indices: Vec<usize> =
                 self.castable_reaction_spells(*target_id, reaction_trigger);
             if !spell_indices.is_empty() {
-                offers.push(ReactionSpellOffer::new(*target_id, spell_indices));
+                offers.push(ReactionOffer::new(*target_id, spell_indices, None));
             }
         }
         offers
+    }
+
+    pub(super) fn offers_to_answer_hit(
+        &self,
+        pending_attack: &PendingAttack,
+    ) -> Vec<ReactionOffer> {
+        let target_id: CombatantID = pending_attack.target_id;
+        let spell_indices: Vec<usize> =
+            self.castable_reaction_spells(target_id, &ReactionTrigger::HitByAttack);
+        let parry_bonus: Option<u32> = self.parry_bonus_against(pending_attack);
+        if spell_indices.is_empty() && parry_bonus.is_none() {
+            return Vec::new();
+        }
+        vec![ReactionOffer::new(target_id, spell_indices, parry_bonus)]
     }
 
     fn castable_reaction_spells(
@@ -75,7 +89,7 @@ impl Battle {
         self.state.require_in_progress()?;
         self.state.roster().require(combatant_id)?;
 
-        let offer: &ReactionSpellOffer = match self.spell_offer_to(combatant_id) {
+        let offer: &ReactionOffer = match self.offer_to_answer_action(combatant_id) {
             Some(offer) => offer,
             None => return Err(RuleViolation::NoReactionOffered { combatant_id }),
         };
@@ -88,7 +102,10 @@ impl Battle {
         Ok(())
     }
 
-    pub(super) fn spell_offer_to(&self, combatant_id: CombatantID) -> Option<&ReactionSpellOffer> {
+    pub(super) fn offer_to_answer_action(
+        &self,
+        combatant_id: CombatantID,
+    ) -> Option<&ReactionOffer> {
         self.state.interrupted_action()?.offer_to(combatant_id)
     }
 
@@ -126,7 +143,7 @@ impl Battle {
             target_id: pending_attack.target_id,
             action_option: pending_attack.prepared_attack.action_option,
             attack_total: pending_attack.attack_total,
-            target_armor_class: self.state.roster()[pending_attack.target_id].armor_class(),
+            target_armor_class: self.armor_class_against(pending_attack),
             outcome,
         });
         if self.state.roster()[pending_attack.target_id].life_state() != LifeState::Dead {

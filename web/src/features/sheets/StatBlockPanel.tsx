@@ -3,6 +3,7 @@ import type { AbilitySheet } from "../../protocol/generated/AbilitySheet";
 import type { AttackSheet } from "../../protocol/generated/AttackSheet";
 import type { SkillSheet } from "../../protocol/generated/SkillSheet";
 import type { SpecialActionSheet } from "../../protocol/generated/SpecialActionSheet";
+import type { SpecialSpeed } from "../../protocol/generated/SpecialSpeed";
 import type { SpellSheet } from "../../protocol/generated/SpellSheet";
 import type { StatBlockSheet } from "../../protocol/generated/StatBlockSheet";
 import { SheetLine } from "./SheetLine";
@@ -35,7 +36,14 @@ export function StatBlockPanel(properties: StatBlockPanelProperties): ReactEleme
                 </div>
                 <div>
                     <dt>Speed</dt>
-                    <dd>{sheet.speed_in_feet} ft</dd>
+                    <dd>
+                        {sheet.speed_in_feet} ft
+                        {sheet.special_speeds.map((speed: SpecialSpeed) => (
+                            <span key={speed.movement_kind} className="hint">
+                                , {speed.movement_kind} {speed.in_feet} ft
+                            </span>
+                        ))}
+                    </dd>
                 </div>
                 <div>
                     <dt>Proficiency</dt>
@@ -129,6 +137,7 @@ export function StatBlockPanel(properties: StatBlockPanelProperties): ReactEleme
                         {sheet.spells.map((spell: SpellSheet) => (
                             <li key={spell.spell_index}>
                                 <strong>{spell.name}</strong> ({spell.level === 0 ? "cantrip" : `level ${spell.level}`},{" "}
+                                {spell.innate_uses !== null && `${spell.innate_uses}, `}
                                 {spell.casting_time}, {spell.range}).{" "}
                                 {[spell.resolution, spell.effects]
                                     .filter((text: string): boolean => text !== "")
