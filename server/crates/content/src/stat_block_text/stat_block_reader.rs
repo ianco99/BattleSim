@@ -1,9 +1,9 @@
-use crate::ContentLibrary;
 use crate::monsters::MonsterDefinition;
 use crate::stat_block_text::{
     EntryReader, HeaderReader, PhraseMatch, PhrasePatterns, PhraseReader, StatBlockEntry,
     StatBlockReading, StatBlockSection,
 };
+use crate::{ContentError, ContentLibrary};
 
 pub struct StatBlockReader {
     patterns: PhrasePatterns,
@@ -15,10 +15,10 @@ impl StatBlockReader {
     const CHALLENGE_FIELD_NAMES: [&str; 3] = ["challenge", "challenge rating", "cr"];
     const PROFICIENCY_FIELD_NAME: &str = "proficiency bonus";
 
-    pub fn create() -> Result<StatBlockReader, regex::Error> {
-        Ok(StatBlockReader {
-            patterns: PhrasePatterns::create()?,
-        })
+    pub fn create() -> Result<StatBlockReader, ContentError> {
+        let patterns: PhrasePatterns = PhrasePatterns::create()
+            .map_err(|source: regex::Error| ContentError::InvalidPattern { source })?;
+        Ok(StatBlockReader { patterns })
     }
 
     pub fn read(&self, text: &str, library: &ContentLibrary) -> StatBlockReading {

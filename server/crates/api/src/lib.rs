@@ -4,6 +4,7 @@ mod api_router;
 mod application_state;
 pub mod characters;
 pub mod compendium;
+pub mod homebrew;
 mod json_body;
 pub mod rooms;
 mod server_configuration;

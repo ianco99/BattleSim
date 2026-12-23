@@ -209,7 +209,7 @@ async fn a_player_brings_an_own_character() {
     let stranger_request: Value = json!({ "add_character": { "character_id": character_id, "side_id": 0, "position": null } });
     assert_eq!(
         room.client.request(stranger_request).await,
-        Err(String::from("That character could not be read"))
+        Err(String::from("That creature could not be read"))
     );
 }
 

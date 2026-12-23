@@ -19,4 +19,6 @@ pub enum ContentError {
         path: PathBuf,
         source: ContentProblem,
     },
+    #[error("A pattern for stat block text is not valid: {source}")]
+    InvalidPattern { source: regex::Error },
 }

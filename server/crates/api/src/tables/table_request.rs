@@ -5,6 +5,7 @@ use serde::Deserialize;
 use ts_rs::TS;
 
 use crate::characters::CharacterID;
+use crate::homebrew::HomebrewMonsterID;
 use crate::tables::{
     BattlefieldSettings, ClaimSubject, CombatantController, MapPlacement, StrokeDraft,
 };
@@ -28,6 +29,14 @@ pub enum TableRequest {
     },
     AddMonsters {
         monster_id: String,
+        count: u32,
+        side_id: SideID,
+        position: Option<Position>,
+        is_automatic: bool,
+        is_concealed: bool,
+    },
+    AddHomebrewMonsters {
+        homebrew_monster_id: HomebrewMonsterID,
         count: u32,
         side_id: SideID,
         position: Option<Position>,

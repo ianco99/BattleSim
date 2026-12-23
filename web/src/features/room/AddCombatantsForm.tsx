@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent, type Dispatch, type ReactElement, type SetStateAction } from "react";
 import { NumberInput } from "../../layout/NumberInput";
 import type { CharacterView } from "../../protocol/generated/CharacterView";
+import type { HomebrewMonsterSummary } from "../../protocol/generated/HomebrewMonsterSummary";
 import type { MonsterSummary } from "../../protocol/generated/MonsterSummary";
 import { ApiRequestError } from "../../services/ApiRequestError";
 import type { ApplicationServices } from "../../services/ApplicationServices";
@@ -25,16 +26,21 @@ export function AddCombatantsForm(): ReactElement {
     const [characters, setCharacters]: [CharacterView[], Dispatch<SetStateAction<CharacterView[]>>] = useState<
         CharacterView[]
     >([]);
+    const [homebrewMonsters, setHomebrewMonsters]: [
+        HomebrewMonsterSummary[],
+        Dispatch<SetStateAction<HomebrewMonsterSummary[]>>,
+    ] = useState<HomebrewMonsterSummary[]>([]);
 
     useEffect((): void => {
-        async function loadCharacters(): Promise<void> {
+        async function loadOwnCreatures(): Promise<void> {
             try {
                 setCharacters(await services.apiClient.get<CharacterView[]>("/characters"));
+                setHomebrewMonsters(await services.apiClient.get<HomebrewMonsterSummary[]>("/homebrew/monsters"));
             } catch (error: unknown) {
                 connection.showProblem(ApiRequestError.messageOf(error));
             }
         }
-        void loadCharacters();
+        void loadOwnCreatures();
     }, []);
 
     const monsters: readonly MonsterSummary[] =
@@ -44,6 +50,10 @@ export function AddCombatantsForm(): ReactElement {
     );
     const ownCharacters: CharacterView[] = characters.filter(
         (character: CharacterView) => character.edition === model.table.edition,
+    );
+
+    const ownMonsters: HomebrewMonsterSummary[] = homebrewMonsters.filter(
+        (homebrewMonster: HomebrewMonsterSummary) => homebrewMonster.edition === model.table.edition,
     );
 
     return (
@@ -116,6 +126,32 @@ export function AddCombatantsForm(): ReactElement {
                     <li className="hint">{matchingMonsters.length - longestResultList} more: search to narrow it.</li>
                 )}
             </ul>
+            {ownMonsters.length > 0 && (
+                <div className="button-row">
+                    <span className="hint">My monsters:</span>
+                    {ownMonsters.map((homebrewMonster: HomebrewMonsterSummary) => (
+                        <button
+                            key={homebrewMonster.id}
+                            type="button"
+                            className="quiet small"
+                            onClick={(): void =>
+                                void connection.request({
+                                    add_homebrew_monsters: {
+                                        homebrew_monster_id: homebrewMonster.id,
+                                        count,
+                                        side_id: sideID,
+                                        position: null,
+                                        is_automatic: isAutomatic,
+                                        is_concealed: isConcealed,
+                                    },
+                                })
+                            }
+                        >
+                            {homebrewMonster.monster.display_name}
+                        </button>
+                    ))}
+                </div>
+            )}
             {ownCharacters.length > 0 && (
                 <div className="button-row">
                     <span className="hint">My characters:</span>

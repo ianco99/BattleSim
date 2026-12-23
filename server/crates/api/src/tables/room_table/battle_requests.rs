@@ -1,5 +1,4 @@
 use std::collections::BTreeMap;
-use std::sync::Arc;
 
 use content::ContentLibrary;
 use content::monsters::MonsterDefinition;
@@ -7,7 +6,6 @@ use rules::battlefields::Position;
 use rules::combat::{Battle, BattlePhase, DungeonMasterCommand, Intent, RuleViolation};
 use rules::combatants::{CombatantID, CreatureSize, SideID, StatBlock};
 
-use crate::compendium::Compendium;
 use crate::rooms::{RoomMember, RoomRole};
 use crate::tables::{
     Audience, BattleLog, BattlefieldSettings, ClaimRequest, ClaimSubject, CombatantController,
@@ -133,9 +131,24 @@ impl RoomTable {
         ])
     }
 
-    pub(super) fn add_monsters(
+    pub(super) fn find_monster(&self, monster_id: &str) -> Result<LoadedCreature, TableProblem> {
+        let library: &ContentLibrary = self.compendium.library(self.room.edition);
+        let monster: &MonsterDefinition =
+            library
+                .find_monster(monster_id)
+                .ok_or_else(|| TableProblem::UnknownMonster {
+                    monster_id: monster_id.to_string(),
+                })?;
+        Ok(LoadedCreature {
+            edition: self.room.edition,
+            stat_block: monster.create_stat_block(library),
+            features: CombatantFeature::of_monster(monster),
+        })
+    }
+
+    pub(super) fn add_copies(
         &mut self,
-        monster_id: &str,
+        loaded_creature: LoadedCreature,
         count: u32,
         side_id: SideID,
         position: Option<Position>,
@@ -148,22 +161,14 @@ impl RoomTable {
             });
         }
 
-        let compendium: Arc<Compendium> = Arc::clone(&self.compendium);
-        let library: &ContentLibrary = compendium.library(self.room.edition);
-        let monster: &MonsterDefinition =
-            library
-                .find_monster(monster_id)
-                .ok_or_else(|| TableProblem::UnknownMonster {
-                    monster_id: monster_id.to_string(),
-                })?;
         let mut stat_blocks: Vec<StatBlock> = Vec::new();
         for _ in 0..count {
-            stat_blocks.push(monster.create_stat_block(library));
+            stat_blocks.push(loaded_creature.stat_block.clone());
         }
         let record: CombatantRecord = CombatantRecord {
             controller,
             is_concealed,
-            features: CombatantFeature::of_monster(monster),
+            features: loaded_creature.features,
         };
         self.add_stat_blocks(stat_blocks, side_id, position, record)
     }
@@ -189,7 +194,7 @@ impl RoomTable {
         loaded_creature: Option<LoadedCreature>,
     ) -> Result<LoadedCreature, TableProblem> {
         let loaded_creature: LoadedCreature =
-            loaded_creature.ok_or(TableProblem::UnknownCharacter)?;
+            loaded_creature.ok_or(TableProblem::UnknownCreature)?;
         if loaded_creature.edition != self.room.edition {
             return Err(TableProblem::WrongEdition {
                 name: loaded_creature.stat_block.name,

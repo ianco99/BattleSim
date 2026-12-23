@@ -16,6 +16,14 @@ pub enum CombatantController {
 }
 
 impl CombatantController {
+    pub fn of_monster(is_automatic: bool) -> CombatantController {
+        if is_automatic {
+            CombatantController::Automatic
+        } else {
+            CombatantController::DungeonMaster
+        }
+    }
+
     pub fn is_player(&self) -> bool {
         matches!(self, CombatantController::Player { .. })
     }

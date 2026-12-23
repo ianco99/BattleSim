@@ -9,10 +9,12 @@ export interface NumberInputProperties {
 }
 
 export function NumberInput(properties: NumberInputProperties): ReactElement {
-    const [text, setText]: [string, Dispatch<SetStateAction<string>>] = useState<string>(String(properties.value));
+    const [writtenText, setWrittenText]: [string | null, Dispatch<SetStateAction<string | null>>] = useState<
+        string | null
+    >(null);
 
     function change(event: ChangeEvent<HTMLInputElement>): void {
-        setText(event.target.value);
+        setWrittenText(event.target.value);
         const value: number = event.target.valueAsNumber;
         const isUsable: boolean =
             Number.isInteger(value) && value >= properties.minimum && value <= properties.maximum;
@@ -27,9 +29,9 @@ export function NumberInput(properties: NumberInputProperties): ReactElement {
             min={properties.minimum}
             max={properties.maximum}
             aria-label={properties.label ?? undefined}
-            value={text}
+            value={writtenText ?? String(properties.value)}
             onChange={change}
-            onBlur={(): void => setText(String(properties.value))}
+            onBlur={(): void => setWrittenText(null)}
         />
     );
 }

@@ -5,7 +5,11 @@ use serde::{Deserialize, Serialize};
 use crate::attacks::MultiattackPart;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
-#[cfg_attr(feature = "typescript", derive(ts_rs::TS), ts(export))]
+#[cfg_attr(
+    feature = "typescript",
+    derive(ts_rs::TS),
+    ts(export, as = "Vec<MultiattackPart>")
+)]
 #[serde(transparent)]
 pub struct Multiattack {
     parts: Vec<MultiattackPart>,

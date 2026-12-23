@@ -5,12 +5,14 @@ use tokio::sync::{Mutex, mpsc};
 
 use crate::ApiError;
 use crate::characters::CharacterService;
+use crate::homebrew::HomebrewService;
 use crate::rooms::RoomID;
 use crate::tables::{LoadedTable, TableActor, TableCommand, TableStore};
 
 pub struct TableRegistry {
     table_store: Arc<TableStore>,
     character_service: Arc<CharacterService>,
+    homebrew_service: Arc<HomebrewService>,
     senders_by_room_id: Mutex<BTreeMap<RoomID, mpsc::Sender<TableCommand>>>,
 }
 
@@ -18,10 +20,12 @@ impl TableRegistry {
     pub fn new(
         table_store: Arc<TableStore>,
         character_service: Arc<CharacterService>,
+        homebrew_service: Arc<HomebrewService>,
     ) -> TableRegistry {
         TableRegistry {
             table_store,
             character_service,
+            homebrew_service,
             senders_by_room_id: Mutex::new(BTreeMap::new()),
         }
     }
@@ -39,6 +43,7 @@ impl TableRegistry {
             loaded_table,
             Arc::clone(&self.table_store),
             Arc::clone(&self.character_service),
+            Arc::clone(&self.homebrew_service),
         );
         senders_by_room_id.insert(room_id, sender.clone());
         Ok(sender)

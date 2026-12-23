@@ -2,12 +2,14 @@ use std::sync::Arc;
 
 use axum::extract::FromRef;
 use content::ContentError;
+use content::stat_block_text::StatBlockReader;
 use sqlx::PgPool;
 
 use crate::ServerConfiguration;
 use crate::accounts::AccountService;
 use crate::characters::CharacterService;
 use crate::compendium::Compendium;
+use crate::homebrew::HomebrewService;
 use crate::rooms::{MapService, RoomService};
 use crate::tables::{TableRegistry, TableStore};
 
@@ -17,6 +19,7 @@ pub struct ApplicationState {
     pub compendium: Arc<Compendium>,
     pub account_service: Arc<AccountService>,
     pub character_service: Arc<CharacterService>,
+    pub homebrew_service: Arc<HomebrewService>,
     pub room_service: Arc<RoomService>,
     pub map_service: Arc<MapService>,
     pub table_registry: Arc<TableRegistry>,
@@ -34,6 +37,11 @@ impl ApplicationState {
             database.clone(),
             Arc::clone(&compendium),
         ));
+        let homebrew_service: Arc<HomebrewService> = Arc::new(HomebrewService::new(
+            database.clone(),
+            Arc::clone(&compendium),
+            StatBlockReader::create()?,
+        ));
         let room_service: Arc<RoomService> = Arc::new(RoomService::new(database.clone()));
         let map_service: Arc<MapService> = Arc::new(MapService::new(database.clone()));
         let table_store: Arc<TableStore> = Arc::new(TableStore::new(
@@ -44,6 +52,7 @@ impl ApplicationState {
         let table_registry: Arc<TableRegistry> = Arc::new(TableRegistry::new(
             table_store,
             Arc::clone(&character_service),
+            Arc::clone(&homebrew_service),
         ));
 
         Ok(ApplicationState {
@@ -51,6 +60,7 @@ impl ApplicationState {
             compendium,
             account_service,
             character_service,
+            homebrew_service,
             room_service,
             map_service,
             table_registry,

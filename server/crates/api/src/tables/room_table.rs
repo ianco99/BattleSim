@@ -129,6 +129,13 @@ impl RoomTable {
                 owner_id: user_id,
                 character_id: *character_id,
             }),
+            TableRequest::AddHomebrewMonsters {
+                homebrew_monster_id,
+                ..
+            } => Some(CreatureReference::HomebrewMonster {
+                owner_id: user_id,
+                homebrew_monster_id: *homebrew_monster_id,
+            }),
             TableRequest::RequestClaim { subject } => {
                 RoomTable::creature_of_claim(user_id, *subject)
             }
@@ -188,19 +195,21 @@ impl RoomTable {
                 is_automatic,
                 is_concealed,
             } => {
-                let controller: CombatantController = if is_automatic {
-                    CombatantController::Automatic
-                } else {
-                    CombatantController::DungeonMaster
-                };
-                self.add_monsters(
-                    &monster_id,
-                    count,
-                    side_id,
-                    position,
-                    controller,
-                    is_concealed,
-                )
+                let monster: LoadedCreature = self.find_monster(&monster_id)?;
+                let controller: CombatantController = CombatantController::of_monster(is_automatic);
+                self.add_copies(monster, count, side_id, position, controller, is_concealed)
+            }
+            TableRequest::AddHomebrewMonsters {
+                count,
+                side_id,
+                position,
+                is_automatic,
+                is_concealed,
+                ..
+            } => {
+                let monster: LoadedCreature = self.require_loaded(loaded_creature)?;
+                let controller: CombatantController = CombatantController::of_monster(is_automatic);
+                self.add_copies(monster, count, side_id, position, controller, is_concealed)
             }
             TableRequest::AddCharacter {
                 side_id, position, ..

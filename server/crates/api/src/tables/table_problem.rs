@@ -16,9 +16,9 @@ pub enum TableProblem {
     UnknownCombatant,
     #[error("There is no monster called {monster_id}")]
     UnknownMonster { monster_id: String },
-    #[error("That character could not be read")]
-    UnknownCharacter,
-    #[error("{name} is a character for {needed_edition}, and this room plays {room_edition}")]
+    #[error("That creature could not be read")]
+    UnknownCreature,
+    #[error("{name} is made for {needed_edition}, and this room plays {room_edition}")]
     WrongEdition {
         name: String,
         needed_edition: String,

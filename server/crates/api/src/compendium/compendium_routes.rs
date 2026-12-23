@@ -1,10 +1,11 @@
 use std::sync::Arc;
 
-use axum::Router;
 use axum::extract::{Path, State};
 use axum::http::{HeaderName, header};
 use axum::response::IntoResponse;
 use axum::routing::get;
+use axum::{Json, Router};
+use content::monsters::MonsterDefinition;
 use rules::rulesets::Edition;
 
 use crate::compendium::Compendium;
@@ -19,7 +20,12 @@ impl CompendiumRoutes {
     ];
 
     pub fn create() -> Router<ApplicationState> {
-        Router::new().route("/compendium/{edition_id}", get(CompendiumRoutes::show))
+        Router::new()
+            .route("/compendium/{edition_id}", get(CompendiumRoutes::show))
+            .route(
+                "/compendium/{edition_id}/monsters/{monster_id}",
+                get(CompendiumRoutes::show_monster),
+            )
     }
 
     async fn show(
@@ -28,5 +34,17 @@ impl CompendiumRoutes {
     ) -> Result<impl IntoResponse, ApiError> {
         let edition: Edition = edition_id.parse::<Edition>().map_err(ApiError::not_found)?;
         Ok((CompendiumRoutes::HEADERS, compendium.write_view(edition)?))
+    }
+
+    async fn show_monster(
+        State(compendium): State<Arc<Compendium>>,
+        Path((edition_id, monster_id)): Path<(String, String)>,
+    ) -> Result<Json<MonsterDefinition>, ApiError> {
+        let edition: Edition = edition_id.parse::<Edition>().map_err(ApiError::not_found)?;
+        let monster: &MonsterDefinition = compendium
+            .library(edition)
+            .find_monster(&monster_id)
+            .ok_or_else(|| ApiError::not_found(format!("There is no monster {monster_id}")))?;
+        Ok(Json(monster.clone()))
     }
 }

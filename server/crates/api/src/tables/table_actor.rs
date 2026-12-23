@@ -9,6 +9,7 @@ use tokio::time::Instant;
 use crate::ApiError;
 use crate::accounts::UserID;
 use crate::characters::CharacterService;
+use crate::homebrew::HomebrewService;
 use crate::rooms::{RoomID, RoomMember};
 use crate::tables::{
     Audience, CombatantSheet, Connection, CreatureReference, KnownLog, LoadedCreature, LoadedTable,
@@ -22,6 +23,7 @@ pub struct TableActor {
     table: RoomTable,
     table_store: Arc<TableStore>,
     character_service: Arc<CharacterService>,
+    homebrew_service: Arc<HomebrewService>,
     receiver: mpsc::Receiver<TableCommand>,
     connections_by_id: BTreeMap<u64, Connection>,
     next_connection_id: u64,
@@ -43,6 +45,7 @@ impl TableActor {
         loaded_table: LoadedTable,
         table_store: Arc<TableStore>,
         character_service: Arc<CharacterService>,
+        homebrew_service: Arc<HomebrewService>,
     ) -> mpsc::Sender<TableCommand> {
         let (sender, receiver): (mpsc::Sender<TableCommand>, mpsc::Receiver<TableCommand>) =
             mpsc::channel(TableActor::COMMAND_CAPACITY);
@@ -52,6 +55,7 @@ impl TableActor {
             table: loaded_table.table,
             table_store,
             character_service,
+            homebrew_service,
             receiver,
             connections_by_id: BTreeMap::new(),
             next_connection_id: 0,
@@ -268,18 +272,28 @@ impl TableActor {
     }
 
     async fn load_creature(&self, creature_reference: CreatureReference) -> Option<LoadedCreature> {
-        let CreatureReference::Character {
-            owner_id,
-            character_id,
-        } = creature_reference;
-        match self
-            .character_service
-            .load_creature(owner_id, character_id)
-            .await
-        {
+        let loading: Result<LoadedCreature, ApiError> = match creature_reference {
+            CreatureReference::Character {
+                owner_id,
+                character_id,
+            } => {
+                self.character_service
+                    .load_creature(owner_id, character_id)
+                    .await
+            }
+            CreatureReference::HomebrewMonster {
+                owner_id,
+                homebrew_monster_id,
+            } => {
+                self.homebrew_service
+                    .load_creature(owner_id, homebrew_monster_id)
+                    .await
+            }
+        };
+        match loading {
             Ok(loaded_creature) => Some(loaded_creature),
             Err(error) => {
-                tracing::warn!(%character_id, %error, "a character could not be loaded");
+                tracing::warn!(?creature_reference, %error, "a creature could not be loaded");
                 None
             }
         }

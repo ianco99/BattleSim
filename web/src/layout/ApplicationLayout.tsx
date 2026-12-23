@@ -20,6 +20,7 @@ export function ApplicationLayout(properties: ApplicationLayoutProperties): Reac
                 <nav>
                     <NavLink to="/rooms">Rooms</NavLink>
                     <NavLink to="/characters">Characters</NavLink>
+                    <NavLink to="/homebrew">My monsters</NavLink>
                     <NavLink to="/license">License</NavLink>
                 </nav>
                 <div className="application-user">

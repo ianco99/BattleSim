@@ -3,6 +3,8 @@ import { Navigate, Route, Routes } from "react-router";
 import { SignInPage } from "./features/accounts/SignInPage";
 import { CharacterEditorPage } from "./features/characters/CharacterEditorPage";
 import { CharacterListPage } from "./features/characters/CharacterListPage";
+import { HomebrewEditorPage } from "./features/homebrew/HomebrewEditorPage";
+import { HomebrewListPage } from "./features/homebrew/HomebrewListPage";
 import { HomePage } from "./features/home/HomePage";
 import { LicensePage } from "./features/home/LicensePage";
 import { RoomPage } from "./features/room/RoomPage";
@@ -52,6 +54,9 @@ export function Application(): ReactElement {
                 <Route path="/characters" element={<CharacterListPage />} />
                 <Route path="/characters/new" element={<CharacterEditorPage key="new" />} />
                 <Route path="/characters/:characterID" element={<CharacterEditorPage />} />
+                <Route path="/homebrew" element={<HomebrewListPage />} />
+                <Route path="/homebrew/new" element={<HomebrewEditorPage key="new" />} />
+                <Route path="/homebrew/:homebrewMonsterID" element={<HomebrewEditorPage />} />
                 <Route path="/license" element={<LicensePage />} />
                 <Route path="*" element={<Navigate to="/" replace={true} />} />
             </Route>
