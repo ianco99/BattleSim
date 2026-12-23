@@ -1,8 +1,10 @@
 import type { ClientMessage } from "../protocol/generated/ClientMessage";
 import type { CombatantSheet } from "../protocol/generated/CombatantSheet";
+import type { DungeonMasterCommand } from "../protocol/generated/DungeonMasterCommand";
 import type { KnownLog } from "../protocol/generated/KnownLog";
 import type { LogLine } from "../protocol/generated/LogLine";
 import type { LogView } from "../protocol/generated/LogView";
+import type { Pointer } from "../protocol/generated/Pointer";
 import type { Preview } from "../protocol/generated/Preview";
 import type { PreviewRequest } from "../protocol/generated/PreviewRequest";
 import type { RoomMember } from "../protocol/generated/RoomMember";
@@ -12,6 +14,7 @@ import type { Stroke } from "../protocol/generated/Stroke";
 import type { TableRequest } from "../protocol/generated/TableRequest";
 import type { TableView } from "../protocol/generated/TableView";
 import type { LiveSocket } from "./LiveSocket";
+import { SharedPointerStore } from "./SharedPointerStore";
 import { Store } from "./Store";
 
 export type RoomConnectionStatus = "connecting" | "open" | "reconnecting" | "refused";
@@ -37,6 +40,7 @@ export class RoomConnection extends Store<RoomConnectionState> {
     private static readonly longestRetryDelayInMilliseconds: number = 15000;
     private static readonly openSocketState: number = 1;
 
+    public readonly sharedPointers: SharedPointerStore = new SharedPointerStore();
     private readonly createSocket: () => LiveSocket;
     private readonly sessionToken: string;
     private readonly requestAnswersByID: Map<number, (isAccepted: boolean) => void> = new Map<
@@ -86,6 +90,7 @@ export class RoomConnection extends Store<RoomConnectionState> {
         this.socket = null;
         socket?.close();
         this.forgetPendingAnswers();
+        this.sharedPointers.clear();
     }
 
     public request(request: TableRequest): Promise<boolean> {
@@ -100,11 +105,23 @@ export class RoomConnection extends Store<RoomConnectionState> {
         });
     }
 
-    public preview(preview: PreviewRequest): Promise<Preview | null> {
+    public command(command: DungeonMasterCommand): Promise<boolean> {
+        return this.request({ command_battle: { command } });
+    }
+
+    public commandTogether(commands: DungeonMasterCommand[]): Promise<boolean> {
+        return this.request({ command_battle_together: { commands, is_secret: false } });
+    }
+
+    public point(pointer: Pointer): void {
+        this.sendMessage({ type: "point", pointer });
+    }
+
+    public preview(preview: PreviewRequest, isFree: boolean): Promise<Preview | null> {
         return new Promise<Preview | null>((resolve: (preview: Preview | null) => void): void => {
             const requestID: number = this.takeRequestID();
             this.previewAnswersByID.set(requestID, resolve);
-            if (!this.sendMessage({ type: "preview", request_id: requestID, preview })) {
+            if (!this.sendMessage({ type: "preview", request_id: requestID, preview, is_free: isFree })) {
                 this.previewAnswersByID.delete(requestID);
                 resolve(null);
             }
@@ -156,8 +173,11 @@ export class RoomConnection extends Store<RoomConnectionState> {
                     ),
                 });
                 break;
-            case "strokes_cleared":
-                this.changeContent({ strokes: [] });
+            case "strokes_replaced":
+                this.changeContent({ strokes: message.strokes });
+                break;
+            case "pointed":
+                this.sharedPointers.show(message.shared_pointer);
                 break;
             case "request_accepted":
                 this.answerRequest(message.request_id, true);

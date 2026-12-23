@@ -1,14 +1,25 @@
 import type { SpellSheet } from "../../protocol/generated/SpellSheet";
 
 export class SpellCastingOptions {
-    private readonly castableLevelsOfEachSpell: readonly (readonly number[])[];
+    private static readonly highestLevel: number = 9;
 
-    public constructor(castableLevelsOfEachSpell: readonly (readonly number[])[]) {
+    private readonly castableLevelsOfEachSpell: readonly (readonly number[])[];
+    private readonly isIgnoringLimits: boolean;
+
+    public constructor(castableLevelsOfEachSpell: readonly (readonly number[])[], isIgnoringLimits: boolean) {
         this.castableLevelsOfEachSpell = castableLevelsOfEachSpell;
+        this.isIgnoringLimits = isIgnoringLimits;
     }
 
     public levelsFor(spell: SpellSheet): readonly number[] {
-        return this.castableLevelsOfEachSpell[spell.spell_index] ?? [];
+        if (!this.isIgnoringLimits)
+            return this.castableLevelsOfEachSpell[spell.spell_index] ?? [];
+        if (spell.level === 0)
+            return [0];
+        const levels: number[] = [];
+        for (let level: number = spell.level; level <= SpellCastingOptions.highestLevel; level++)
+            levels.push(level);
+        return levels;
     }
 
     public static targetCount(spell: SpellSheet, castingLevel: number): number {

@@ -7,7 +7,7 @@ use sqlx::{PgPool, Postgres, Transaction};
 use crate::ApiError;
 use crate::compendium::Compendium;
 use crate::rooms::{RoomID, RoomInformation, RoomMember, RoomService};
-use crate::tables::{LogEntry, RoomTable, Stroke, StrokeDraft, TableChange, TableSettings};
+use crate::tables::{LogEntry, RoomTable, Scene, Stroke, StrokeDraft, TableChange, TableSettings};
 
 pub struct TableStore {
     database: PgPool,
@@ -74,6 +74,7 @@ impl TableStore {
             members,
             settings.0,
             self.load_strokes(room_id).await?,
+            self.load_scenes(room_id).await?,
         );
         for stored_event in stored_events {
             table.repeat(
@@ -109,13 +110,20 @@ impl TableStore {
                     )
                     .await?;
                 }
-                TableChange::BattleRewound { event_count } => {
+                TableChange::EventsReplaced { first_event_index } => {
                     sqlx::query(
                         "DELETE FROM battle_events WHERE battle_id = $1 AND event_index >= $2",
                     )
                     .bind(current_battle_id)
-                    .bind(i64::try_from(*event_count).map_err(ApiError::internal)?)
+                    .bind(i64::try_from(*first_event_index).map_err(ApiError::internal)?)
                     .execute(&mut *transaction)
+                    .await?;
+                    TableStore::save_events(
+                        &mut transaction,
+                        current_battle_id,
+                        table,
+                        *first_event_index,
+                    )
                     .await?;
                 }
                 TableChange::BattleReplaced => {
@@ -149,19 +157,20 @@ impl TableStore {
                     .execute(&mut *transaction)
                     .await?;
                 }
-                TableChange::StrokesCleared => {
-                    sqlx::query("DELETE FROM room_strokes WHERE room_id = $1")
-                        .bind(room_id)
-                        .execute(&mut *transaction)
-                        .await?;
+                TableChange::StrokesReplaced => {
+                    TableStore::save_all_strokes(&mut transaction, room_id, table).await?;
                 }
+                TableChange::ScenesReplaced => {
+                    TableStore::save_all_scenes(&mut transaction, room_id, table).await?;
+                }
+                TableChange::CurtainMoved => {}
             }
         }
         transaction.commit().await?;
         Ok(current_battle_id)
     }
 
-    async fn load_strokes(&self, room_id: RoomID) -> Result<Vec<Stroke>, ApiError> {
+    async fn load_strokes(&self, room_id: RoomID) -> Result<Vec<Arc<Stroke>>, ApiError> {
         let stored_strokes: Vec<StoredStroke> = sqlx::query_as::<_, StoredStroke>(
             "SELECT stroke_id, payload FROM room_strokes WHERE room_id = $1 ORDER BY stroke_id",
         )
@@ -169,14 +178,85 @@ impl TableStore {
         .fetch_all(&self.database)
         .await?;
 
-        let mut strokes: Vec<Stroke> = Vec::new();
+        let mut strokes: Vec<Arc<Stroke>> = Vec::new();
         for stored_stroke in stored_strokes {
-            strokes.push(Stroke {
+            strokes.push(Arc::new(Stroke {
                 stroke_id: u32::try_from(stored_stroke.stroke_id).map_err(ApiError::internal)?,
                 shape: stored_stroke.payload.0,
-            });
+            }));
         }
         Ok(strokes)
+    }
+
+    async fn load_scenes(&self, room_id: RoomID) -> Result<Vec<Arc<Scene>>, ApiError> {
+        let payloads: Vec<Json<Scene>> = sqlx::query_scalar(
+            "SELECT payload FROM room_scenes WHERE room_id = $1 ORDER BY scene_id",
+        )
+        .bind(room_id)
+        .fetch_all(&self.database)
+        .await?;
+
+        let mut scenes: Vec<Arc<Scene>> = Vec::new();
+        for payload in payloads {
+            scenes.push(Arc::new(payload.0));
+        }
+        Ok(scenes)
+    }
+
+    async fn save_all_strokes(
+        transaction: &mut Transaction<'_, Postgres>,
+        room_id: RoomID,
+        table: &RoomTable,
+    ) -> Result<(), ApiError> {
+        let mut stroke_ids: Vec<i64> = Vec::new();
+        let mut payloads: Vec<Json<&StrokeDraft>> = Vec::new();
+        for stroke in table.strokes() {
+            stroke_ids.push(i64::from(stroke.stroke_id));
+            payloads.push(Json(&stroke.shape));
+        }
+        sqlx::query("DELETE FROM room_strokes WHERE room_id = $1")
+            .bind(room_id)
+            .execute(&mut **transaction)
+            .await?;
+        sqlx::query(
+            "INSERT INTO room_strokes (room_id, stroke_id, payload)
+             SELECT $1, stored.* FROM UNNEST($2::BIGINT[], $3::JSONB[])
+             AS stored (stroke_id, payload)",
+        )
+        .bind(room_id)
+        .bind(stroke_ids)
+        .bind(payloads)
+        .execute(&mut **transaction)
+        .await?;
+        Ok(())
+    }
+
+    async fn save_all_scenes(
+        transaction: &mut Transaction<'_, Postgres>,
+        room_id: RoomID,
+        table: &RoomTable,
+    ) -> Result<(), ApiError> {
+        let mut scene_ids: Vec<i64> = Vec::new();
+        let mut payloads: Vec<Json<&Scene>> = Vec::new();
+        for scene in table.scenes() {
+            scene_ids.push(i64::from(scene.scene_id));
+            payloads.push(Json(scene.as_ref()));
+        }
+        sqlx::query("DELETE FROM room_scenes WHERE room_id = $1")
+            .bind(room_id)
+            .execute(&mut **transaction)
+            .await?;
+        sqlx::query(
+            "INSERT INTO room_scenes (room_id, scene_id, payload)
+             SELECT $1, stored.* FROM UNNEST($2::BIGINT[], $3::JSONB[])
+             AS stored (scene_id, payload)",
+        )
+        .bind(room_id)
+        .bind(scene_ids)
+        .bind(payloads)
+        .execute(&mut **transaction)
+        .await?;
+        Ok(())
     }
 
     async fn save_events(

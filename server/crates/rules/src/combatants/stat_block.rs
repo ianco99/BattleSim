@@ -1,3 +1,5 @@
+use std::collections::BTreeMap;
+
 use serde::{Deserialize, Serialize};
 
 use crate::actions::{BasicAction, SpecialActionDefinition};
@@ -7,7 +9,7 @@ use crate::combatants::{
     SkillProficiency, SpecialSpeed,
 };
 use crate::conditions::ConditionKind;
-use crate::spells::Spellcasting;
+use crate::spells::{SpellSlots, Spellcasting};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct StatBlock {
@@ -51,5 +53,29 @@ impl StatBlock {
             return fastest_speed_in_feet;
         }
         usual_speed_in_feet
+    }
+
+    pub fn all_spell_slots(&self) -> SpellSlots {
+        match &self.spellcasting {
+            Some(spellcasting) => spellcasting.spell_slots.clone(),
+            None => SpellSlots::default(),
+        }
+    }
+
+    pub fn all_resource_counts(&self) -> BTreeMap<String, u32> {
+        let mut resource_counts_by_name: BTreeMap<String, u32> = BTreeMap::new();
+        for resource in &self.resources {
+            resource_counts_by_name.insert(resource.name.clone(), resource.maximum);
+        }
+        resource_counts_by_name
+    }
+
+    pub(crate) fn set_usual_speed(&mut self, speed_in_feet: u32) {
+        self.speed_in_feet = speed_in_feet;
+        for special_speed in &mut self.special_speeds {
+            if special_speed.movement_kind == MovementKind::Flying {
+                special_speed.in_feet = speed_in_feet;
+            }
+        }
     }
 }

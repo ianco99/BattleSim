@@ -1,3 +1,5 @@
+use std::fmt;
+
 use serde::{Deserialize, Serialize};
 
 use crate::battlefields::{OccupiedSpace, Position};
@@ -12,6 +14,20 @@ pub enum CreatureSize {
     Large,
     Huge,
     Gargantuan,
+}
+
+impl fmt::Display for CreatureSize {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        let name: &str = match self {
+            CreatureSize::Tiny => "tiny",
+            CreatureSize::Small => "small",
+            CreatureSize::Medium => "medium",
+            CreatureSize::Large => "large",
+            CreatureSize::Huge => "huge",
+            CreatureSize::Gargantuan => "gargantuan",
+        };
+        write!(formatter, "{name}")
+    }
 }
 
 impl CreatureSize {

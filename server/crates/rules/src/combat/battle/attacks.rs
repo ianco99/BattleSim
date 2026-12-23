@@ -38,6 +38,9 @@ impl Battle {
     ) -> Result<AttackDefinition, RuleViolation> {
         let active_turn: &TurnState = self.require_turn_to_act(attacker_id)?;
         let attack: AttackDefinition = self.require_ready_attack(attacker_id, attack_index)?;
+        if self.is_acting_freely(attacker_id) {
+            return Ok(attack);
+        }
         if active_turn.remaining_attacks().includes(&attack.name) {
             return Ok(attack);
         }
@@ -98,7 +101,7 @@ impl Battle {
         self.require_target_not_dead(target_id)?;
 
         let attacker: &Combatant = self.state.roster().require(attacker_id)?;
-        if attacker.conditions().is_charmed_by(target_id) {
+        if attacker.conditions().is_charmed_by(target_id) && !self.is_acting_freely(attacker_id) {
             return Err(RuleViolation::CharmedByTarget {
                 combatant_id: attacker_id,
                 charmer_id: target_id,
@@ -124,7 +127,7 @@ impl Battle {
         attack: &AttackDefinition,
     ) -> Result<(), RuleViolation> {
         let distance_in_feet: u32 = self.state.distance_between(attacker_id, target_id);
-        if !attack.range.can_reach(distance_in_feet) {
+        if !attack.range.can_reach(distance_in_feet) && !self.is_acting_freely(attacker_id) {
             return Err(RuleViolation::TargetOutOfRange {
                 target_id,
                 distance_in_feet,

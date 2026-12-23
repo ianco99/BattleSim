@@ -6,7 +6,7 @@ import { useRoom, type OpenRoom } from "./RoomContext";
 
 export interface AreaMoveButtonsProperties {
     combatantID: number;
-    turn: TurnView;
+    turn: TurnView | null;
     onMove: (area: AreaView, movement: AreaMovement) => void;
 }
 
@@ -16,10 +16,14 @@ export function AreaMoveButtons(properties: AreaMoveButtonsProperties): ReactEle
     if (movableAreas.length === 0)
         return null;
 
-    function isPaidFor(movement: AreaMovement): boolean {
-        if (movement.cost === "action")
-            return !properties.turn.has_used_action;
-        return movement.cost === null || !properties.turn.has_used_bonus_action;
+    function canMove(area: AreaView, movement: AreaMovement): boolean {
+        const turn: TurnView | null = properties.turn;
+        if (turn === null)
+            return true;
+        const hasUsedCost: boolean =
+            (movement.cost === "action" && turn.has_used_action) ||
+            (movement.cost === "bonus_action" && turn.has_used_bonus_action);
+        return !area.has_moved_this_turn && !hasUsedCost;
     }
 
     function describeCost(movement: AreaMovement): string {
@@ -39,7 +43,7 @@ export function AreaMoveButtons(properties: AreaMoveButtonsProperties): ReactEle
                         key={area.id}
                         type="button"
                         className="quiet small"
-                        disabled={area.has_moved_this_turn || !isPaidFor(movement)}
+                        disabled={!canMove(area, movement)}
                         onClick={(): void => properties.onMove(area, movement)}
                     >
                         Move {area.name} ({describeCost(movement)})

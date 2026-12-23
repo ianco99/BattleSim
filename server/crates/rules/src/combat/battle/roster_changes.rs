@@ -13,10 +13,6 @@ impl Battle {
         stat_block: StatBlock,
         position: Position,
     ) -> Result<CombatantID, RuleViolation> {
-        if let BattlePhase::Ended { .. } = self.state.phase() {
-            return Err(RuleViolation::BattleIsOver);
-        }
-
         self.state
             .check_space_is_free(stat_block.size.space_at(position), None)?;
 
@@ -27,11 +23,42 @@ impl Battle {
             stat_block: Box::new(stat_block),
             position,
         });
-        if self.state.is_in_progress() {
+        if self.state.phase() != BattlePhase::Setup {
             let initiative_entry: InitiativeEntry = self.roll_initiative_for(combatant_id);
             self.join_turn_order(initiative_entry);
+            self.start_turn_if_no_one_acts(combatant_id);
         }
         Ok(combatant_id)
+    }
+
+    pub fn add_away_combatant(
+        &mut self,
+        side_id: SideID,
+        stat_block: StatBlock,
+        position: Position,
+    ) -> CombatantID {
+        let combatant_id: CombatantID = self.state.roster().next_combatant_id();
+        self.record(BattleEvent::CombatantJoined {
+            combatant_id,
+            side_id,
+            stat_block: Box::new(stat_block),
+            position,
+        });
+        self.record(BattleEvent::CombatantSentAway { combatant_id });
+        combatant_id
+    }
+
+    pub fn leave_the_away_behind(&mut self) {
+        let mut away_combatant_ids: Vec<CombatantID> = Vec::new();
+        for combatant in self.state.roster().away_combatants() {
+            away_combatant_ids.push(combatant.id());
+        }
+        for combatant_id in away_combatant_ids {
+            self.record(BattleEvent::CombatantLeft { combatant_id });
+        }
+        if !self.state.is_ending_automatic() {
+            self.record(BattleEvent::AutomaticEndingChanged { is_enabled: true });
+        }
     }
 
     pub(super) fn roll_initiative_for(&mut self, combatant_id: CombatantID) -> InitiativeEntry {
@@ -59,21 +86,23 @@ impl Battle {
         &mut self,
         combatant_id: CombatantID,
     ) -> Result<(), RuleViolation> {
-        let combatant: &Combatant = self.state.roster().require(combatant_id)?;
-        if combatant.has_left() {
-            return Err(RuleViolation::UnknownCombatant { combatant_id });
+        if self.state.roster().find_away(combatant_id).is_some() {
+            self.record(BattleEvent::CombatantLeft { combatant_id });
+            self.settle_consequences();
+            return Ok(());
         }
+        self.require_present(combatant_id)?;
         self.state.require_no_awaited_reaction()?;
 
-        self.record(BattleEvent::CombatantLeft { combatant_id });
         if self.state.phase() == BattlePhase::Setup {
+            self.cut_ties_of(combatant_id);
+            self.record(BattleEvent::CombatantLeft { combatant_id });
             return Ok(());
         }
 
+        self.record(BattleEvent::CombatantLeft { combatant_id });
         self.settle_consequences();
-        if self.state.is_in_progress() {
-            self.leave_turn_order(combatant_id);
-        }
+        self.leave_turn_order(combatant_id);
         Ok(())
     }
 
@@ -85,7 +114,34 @@ impl Battle {
         Ok(())
     }
 
-    fn join_turn_order(&mut self, initiative_entry: InitiativeEntry) {
+    pub(super) fn resolve_resume_battle(&mut self) -> Result<(), RuleViolation> {
+        match self.state.phase() {
+            BattlePhase::Setup => return Err(RuleViolation::BattleNotStarted),
+            BattlePhase::InProgress => return Err(RuleViolation::BattleAlreadyStarted),
+            BattlePhase::Ended { .. } => {}
+        }
+
+        let is_one_side_left: bool =
+            self.state.roster().sides_still_standing().len() < Battle::MINIMUM_SIDES;
+        if is_one_side_left && self.state.is_ending_automatic() {
+            self.record(BattleEvent::AutomaticEndingChanged { is_enabled: false });
+        }
+        self.record(BattleEvent::BattleResumed);
+        self.settle_consequences();
+        if self.state.is_in_progress() && self.state.turn_tracker().active_turns().is_empty() {
+            self.advance_to_next_turn_slot();
+        }
+        Ok(())
+    }
+
+    pub(super) fn resolve_set_automatic_ending(&mut self, is_enabled: bool) {
+        if self.state.is_ending_automatic() != is_enabled {
+            self.record(BattleEvent::AutomaticEndingChanged { is_enabled });
+        }
+        self.settle_consequences();
+    }
+
+    pub(super) fn join_turn_order(&mut self, initiative_entry: InitiativeEntry) {
         let turn_tracker: &TurnTracker = self.state.turn_tracker();
         let mut turn_order: Vec<TurnSlot> = turn_tracker.turn_order().to_vec();
         let mut joining_slot_index: usize = turn_order.len();
@@ -101,7 +157,7 @@ impl Battle {
         );
 
         let mut current_slot_index: usize = turn_tracker.current_slot_index();
-        if joining_slot_index <= current_slot_index {
+        if joining_slot_index <= current_slot_index && !turn_tracker.turn_order().is_empty() {
             current_slot_index += 1;
         }
         self.record(BattleEvent::TurnOrderSet {
@@ -110,7 +166,17 @@ impl Battle {
         });
     }
 
-    fn leave_turn_order(&mut self, combatant_id: CombatantID) {
+    pub(super) fn start_turn_if_no_one_acts(&mut self, combatant_id: CombatantID) {
+        let turn_tracker: &TurnTracker = self.state.turn_tracker();
+        if !self.state.is_in_progress() || !turn_tracker.active_turns().is_empty() {
+            return;
+        }
+        if let Some(slot_index) = turn_tracker.slot_index_of(combatant_id) {
+            self.advance_to_turn_slot(slot_index);
+        }
+    }
+
+    pub(super) fn leave_turn_order(&mut self, combatant_id: CombatantID) {
         let turn_tracker: &TurnTracker = self.state.turn_tracker();
         let mut turn_order: Vec<TurnSlot> = Vec::new();
         let mut current_slot_index: usize = turn_tracker.current_slot_index();

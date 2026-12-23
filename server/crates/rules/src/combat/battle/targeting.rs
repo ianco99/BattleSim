@@ -22,14 +22,18 @@ impl Battle {
                 },
                 ActionAim::Creatures { target_ids },
             ) => {
-                Battle::require_target_count(
-                    target_ids,
-                    target_search.maximum_count,
-                    can_repeat_targets,
-                )?;
+                if !self.is_acting_freely(combatant_id) || target_ids.is_empty() {
+                    Battle::require_target_count(
+                        target_ids,
+                        target_search.maximum_count,
+                        can_repeat_targets,
+                    )?;
+                }
                 for target_id in target_ids {
                     self.require_suitable_target(target_search, *target_id, is_sight_required)?;
-                    self.require_creature_type(*target_id, creature_type)?;
+                    if !self.is_acting_freely(combatant_id) {
+                        self.require_creature_type(*target_id, creature_type)?;
+                    }
                 }
                 Ok(target_ids.clone())
             }
@@ -70,7 +74,7 @@ impl Battle {
             }
             (AreaShape::Wall { .. }, ActionAim::Wall { start, toward }) => {
                 self.require_wall_within(
-                    source_space,
+                    combatant_id,
                     *start,
                     *toward,
                     target_search.range_in_feet,
@@ -190,7 +194,7 @@ impl Battle {
             .state
             .battlefield()
             .distance_to_point_in_feet(self.state.roster()[combatant_id].space(), point);
-        if distance_in_feet > range_in_feet {
+        if distance_in_feet > range_in_feet && !self.is_acting_freely(combatant_id) {
             return Err(RuleViolation::PointBeyondRange {
                 point,
                 distance_in_feet,
@@ -202,7 +206,7 @@ impl Battle {
 
     fn require_wall_within(
         &self,
-        source_space: OccupiedSpace,
+        combatant_id: CombatantID,
         start: Position,
         toward: Position,
         range_in_feet: u32,
@@ -213,10 +217,10 @@ impl Battle {
             return Err(RuleViolation::WallWithoutDirection { start });
         }
         let distance_in_feet: u32 = self.state.battlefield().distance_between_spaces(
-            source_space,
+            self.state.roster()[combatant_id].space(),
             OccupiedSpace::new(start, OccupiedSpace::SMALLEST_SIDE_IN_FEET),
         );
-        if distance_in_feet > range_in_feet {
+        if distance_in_feet > range_in_feet && !self.is_acting_freely(combatant_id) {
             return Err(RuleViolation::PointBeyondRange {
                 point: start,
                 distance_in_feet,

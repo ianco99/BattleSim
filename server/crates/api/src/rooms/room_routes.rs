@@ -103,7 +103,7 @@ impl RoomRoutes {
             .require_dungeon_master(user.account.id, room_id)
             .await?;
         let map_image: MapImage = MapImage::read(bytes.to_vec())?;
-        let image_id: String = map_service.replace(room_id, map_image).await?;
+        let image_id: String = map_service.add(room_id, map_image).await?;
         Ok(Json(UploadedMap { image_id }))
     }
 

@@ -123,6 +123,19 @@ pub enum Intent {
 }
 
 impl Intent {
+    pub fn is_possible_at_any_time(&self) -> bool {
+        !matches!(
+            self,
+            Intent::EndTurn { .. }
+                | Intent::DeclineReaction { .. }
+                | Intent::Parry { .. }
+                | Intent::CastReactionSpell { .. }
+                | Intent::TakeOpportunityAttack { .. }
+                | Intent::TakeReadiedAttack { .. }
+                | Intent::TakeReadiedMove { .. }
+        )
+    }
+
     pub fn actor_id(&self) -> CombatantID {
         match self {
             Intent::Move { combatant_id, .. }

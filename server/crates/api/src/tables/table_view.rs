@@ -7,7 +7,8 @@ use ts_rs::TS;
 use crate::accounts::UserID;
 use crate::rooms::RoomRole;
 use crate::tables::{
-    AreaView, BattlefieldSettings, ClaimRequest, CombatantView, DecisionView, MapPlacement,
+    AreaView, AwayCombatantView, BattlefieldSettings, ClaimRequest, CombatantView, DecisionView,
+    MapPlacement, SceneView,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
@@ -67,6 +68,13 @@ pub struct TableView {
     pub are_hit_points_visible: bool,
     pub is_automatic_play_paused: bool,
     pub is_field_of_view_hiding_enabled: bool,
+    pub is_ending_automatic: bool,
+    pub is_curtain_drawn: bool,
+    pub can_players_move_freely: bool,
+    pub away_combatants: Vec<AwayCombatantView>,
+    pub scenes: Vec<SceneView>,
+    pub undo_label: Option<String>,
+    pub redo_label: Option<String>,
 }
 
 impl PhaseView {

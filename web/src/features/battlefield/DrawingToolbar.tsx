@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import { ToggleButton } from "../../layout/ToggleButton";
 import type { StrokeKind } from "../../protocol/generated/StrokeKind";
 import { useStore } from "../../services/useStore";
 import { useRoom, type OpenRoom } from "../room/RoomContext";
@@ -21,20 +22,15 @@ export function DrawingToolbar(): ReactElement {
     return (
         <div className="drawing-toolbar">
             <div className="button-row" role="group" aria-label="Drawing tools">
-                <ToolButton
-                    label="Pointer"
-                    isPressed={tool.kind !== "draw" && tool.kind !== "erase"}
-                    onPress={(): void => toolStore.cancel()}
-                />
                 {strokeKinds.map((strokeKind: StrokeKind) => (
-                    <ToolButton
+                    <ToggleButton
                         key={strokeKind}
                         label={labelByStrokeKind[strokeKind]}
                         isPressed={tool.kind === "draw" && tool.strokeKind === strokeKind}
                         onPress={(): void => toolStore.draw({ strokeKind })}
                     />
                 ))}
-                <ToolButton
+                <ToggleButton
                     label="Eraser"
                     isPressed={tool.kind === "erase"}
                     onPress={(): void => toolStore.use({ kind: "erase" })}
@@ -88,24 +84,5 @@ export function DrawingToolbar(): ReactElement {
                 </div>
             )}
         </div>
-    );
-}
-
-interface ToolButtonProperties {
-    label: string;
-    isPressed: boolean;
-    onPress: () => void;
-}
-
-function ToolButton(properties: ToolButtonProperties): ReactElement {
-    return (
-        <button
-            type="button"
-            className={properties.isPressed ? "small" : "quiet small"}
-            aria-pressed={properties.isPressed}
-            onClick={properties.onPress}
-        >
-            {properties.label}
-        </button>
     );
 }

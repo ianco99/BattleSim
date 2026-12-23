@@ -26,7 +26,9 @@ impl Battle {
         }
         let (_, spell): (&Spellcasting, &Spell) =
             self.state.roster().require_spell(caster_id, spell_index)?;
-        self.require_time_to_cast(caster_id, spell_index, spell)?;
+        if !self.is_acting_freely(caster_id) {
+            self.require_time_to_cast(caster_id, spell_index, spell)?;
+        }
         self.require_casting_level(caster_id, spell, casting_level)?;
         self.prepare_spell(caster_id, spell_index, casting_level, aim)
     }
@@ -334,7 +336,7 @@ impl Battle {
             });
         }
 
-        if spell.is_cantrip() {
+        if spell.is_cantrip() || self.is_acting_freely(caster_id) {
             return Ok(());
         }
         match self.innate_casting_of(caster_id, spell, casting_level) {

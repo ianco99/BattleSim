@@ -4,18 +4,36 @@ import type { CombatantSheet } from "../../protocol/generated/CombatantSheet";
 import type { CombatantView } from "../../protocol/generated/CombatantView";
 import type { ConditionView } from "../../protocol/generated/ConditionView";
 import type { PrivateView } from "../../protocol/generated/PrivateView";
-import type { RemainingResource } from "../../protocol/generated/RemainingResource";
 import { useStore } from "../../services/useStore";
 import { StatBlockPanel } from "../sheets/StatBlockPanel";
 import { CombatantTools } from "./CombatantTools";
+import { GroupPanel } from "./GroupPanel";
+import { HitPointTools } from "./HitPointTools";
+import { ResourceTools } from "./ResourceTools";
 import { useRoom, type OpenRoom } from "./RoomContext";
+import { SelectionShortcuts } from "./SelectionShortcuts";
 import { TableModel } from "./TableModel";
+import type { TableToolState } from "./TableToolStore";
 
 export function CombatantPanel(): ReactElement {
     const { connection, toolStore, model }: OpenRoom = useRoom();
-    const combatant: CombatantView | null = model.combatant(useStore(toolStore).selectedCombatantID);
+    const { selectedCombatantIDs }: TableToolState = useStore(toolStore);
+    const selectedCombatants: CombatantView[] = model.combatantsAmong(selectedCombatantIDs);
+    const combatant: CombatantView | null = selectedCombatants[0] ?? null;
+    if (selectedCombatants.length > 1 && model.isDungeonMaster)
+        return <GroupPanel combatants={selectedCombatants} />;
     if (combatant === null)
-        return <p className="hint">Select a combatant on the map or in the turn order.</p>;
+        return (
+            <div className="combatant-panel">
+                <p className="hint">Select a combatant on the map or in the turn order.</p>
+                {model.isDungeonMaster && (
+                    <>
+                        <p className="hint">Shift-click or shift-drag on the map to select several at once.</p>
+                        <SelectionShortcuts />
+                    </>
+                )}
+            </div>
+        );
 
     const sheet: CombatantSheet | null = model.sheet(combatant.id);
     const isOwnPlayerCombatant: boolean = !model.isDungeonMaster && model.isOwnCombatant(combatant);
@@ -27,7 +45,9 @@ export function CombatantPanel(): ReactElement {
                 <span>{TableModel.describeHealth(combatant.health)}</span>
             </div>
             <LifeStateLine combatant={combatant} />
+            {model.isDungeonMaster && <HitPointTools combatant={combatant} />}
             {combatant.private !== null && <PrivateLine details={combatant.private} />}
+            <ResourceTools combatant={combatant} />
             {combatant.conditions.length > 0 && (
                 <ul className="condition-list">
                     {combatant.conditions.map((condition: ConditionView) => (
@@ -91,12 +111,6 @@ function LifeStateLine(properties: { combatant: CombatantView }): ReactElement |
 
 function PrivateLine(properties: { details: PrivateView }): ReactElement {
     const details: PrivateView = properties.details;
-    const slots: string[] = [];
-    details.spell_slots.forEach((count: number, slotIndex: number): void => {
-        if (count > 0)
-            slots.push(`level ${slotIndex + 1}: ${count}`);
-    });
-
     return (
         <div className="private-lines">
             <p>
@@ -104,14 +118,6 @@ function PrivateLine(properties: { details: PrivateView }): ReactElement {
                 {details.has_used_reaction && " · reaction used"}
                 {details.exhaustion_level > 0 && ` · exhaustion ${details.exhaustion_level}`}
             </p>
-            {slots.length > 0 && <p className="hint">Spell slots: {slots.join(", ")}</p>}
-            {details.resources.length > 0 && (
-                <p className="hint">
-                    {details.resources
-                        .map((resource: RemainingResource) => `${resource.name}: ${resource.count}`)
-                        .join(", ")}
-                </p>
-            )}
             {details.concentration !== null && <p>Concentrating on {details.concentration}</p>}
             {details.readied_action !== null && <p>Readied: “{details.readied_action.trigger}”</p>}
         </div>

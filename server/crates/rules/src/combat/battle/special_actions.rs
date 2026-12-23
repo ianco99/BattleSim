@@ -56,6 +56,10 @@ impl Battle {
         combatant_id: CombatantID,
         special_action: &SpecialActionDefinition,
     ) -> Result<(), RuleViolation> {
+        if self.is_acting_freely(combatant_id) {
+            self.require_turn_to_act(combatant_id)?;
+            return Ok(());
+        }
         match special_action.cost {
             SpecialActionCost::Action => {
                 self.require_action_for(combatant_id, &special_action.name)?;
@@ -142,6 +146,9 @@ impl Battle {
             Some(resource_cost) => resource_cost,
             None => return Ok(()),
         };
+        if self.is_acting_freely(combatant_id) {
+            return Ok(());
+        }
         let remaining_count: u32 =
             self.state.roster()[combatant_id].resource_count(&resource_cost.resource);
         if remaining_count < resource_cost.amount {
@@ -251,7 +258,7 @@ impl Battle {
         action_option: ActionOption,
     ) -> Result<(), RuleViolation> {
         let combatant: &Combatant = self.state.roster().require(combatant_id)?;
-        if combatant.has_expended(action_option) {
+        if combatant.has_expended(action_option) && !self.is_acting_freely(combatant_id) {
             return Err(RuleViolation::NotRechargedYet {
                 combatant_id,
                 action_option,
@@ -267,7 +274,7 @@ impl Battle {
         range_in_feet: u32,
     ) -> Result<(), RuleViolation> {
         let distance_in_feet: u32 = self.state.distance_between(combatant_id, target_id);
-        if distance_in_feet > range_in_feet {
+        if distance_in_feet > range_in_feet && !self.is_acting_freely(combatant_id) {
             return Err(RuleViolation::TargetBeyondRange {
                 target_id,
                 distance_in_feet,
@@ -284,7 +291,8 @@ impl Battle {
     ) -> Result<(), RuleViolation> {
         let combatant: &Combatant = self.state.roster().require(combatant_id)?;
         let target: &Combatant = self.state.roster().require(target_id)?;
-        if !combatant.can_see(target, self.state.ruleset()) {
+        if !combatant.can_see(target, self.state.ruleset()) && !self.is_acting_freely(combatant_id)
+        {
             return Err(RuleViolation::CannotSeeTarget {
                 combatant_id,
                 target_id,

@@ -2,6 +2,7 @@ import { useState, type ChangeEvent, type Dispatch, type ReactElement, type SetS
 import type { CombatantSheet } from "../../protocol/generated/CombatantSheet";
 import type { CombatantView } from "../../protocol/generated/CombatantView";
 import type { SpellSheet } from "../../protocol/generated/SpellSheet";
+import { useStore } from "../../services/useStore";
 import { useRoom, type OpenRoom } from "./RoomContext";
 import { SpellCastingOptions } from "./SpellCastingOptions";
 
@@ -15,6 +16,7 @@ export function SpellMenu(properties: SpellMenuProperties): ReactElement {
     const combatant: CombatantView = properties.combatant;
     const options: SpellCastingOptions = new SpellCastingOptions(
         combatant.private?.castable_levels_of_each_spell ?? [],
+        useStore(toolStore).isIgnoringLimits,
     );
     const [spellIndex, setSpellIndex]: [number | null, Dispatch<SetStateAction<number | null>>] = useState<
         number | null

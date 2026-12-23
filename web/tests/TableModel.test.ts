@@ -40,22 +40,22 @@ describe("TableModel", () => {
         const model: TableModel = modelOf("player", everyone, [turnOf(3)]);
 
         expect(everyone.filter((combatant: CombatantView) => model.canControl(combatant))).toEqual([hero]);
-        expect(model.findActor(null)).toBe(hero);
-        expect(modelOf("player", everyone, [turnOf(4)]).findActor(4)).toBeNull();
+        expect(model.findActor(null, false)).toBe(hero);
+        expect(modelOf("player", everyone, [turnOf(4)]).findActor(4, false)).toBeNull();
     });
 
     test("the DM acts for a player only after selecting that combatant", () => {
         const model: TableModel = modelOf("dungeon_master", everyone, [turnOf(4)]);
 
-        expect(model.findActor(null)).toBeNull();
-        expect(model.findActor(4)).toBe(otherHero);
+        expect(model.findActor(null, false)).toBeNull();
+        expect(model.findActor(4, false)).toBe(otherHero);
     });
 
     test("in a shared turn the selected combatant acts", () => {
         const model: TableModel = modelOf("dungeon_master", everyone, [turnOf(1), turnOf(2)]);
 
-        expect(model.findActor(null)).toBe(ogre);
-        expect(model.findActor(1)).toBe(goblin);
+        expect(model.findActor(null, false)).toBe(ogre);
+        expect(model.findActor(1, false)).toBe(goblin);
     });
 
     test("initials keep the number of numbered monsters", () => {

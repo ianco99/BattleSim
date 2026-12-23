@@ -15,19 +15,31 @@ struct StoredMap {
 }
 
 impl MapService {
+    const MAXIMUM_MAPS: i64 = 12;
+    const UNUSED_MAPS_KEPT: i64 = 3;
+
     pub fn new(database: PgPool) -> MapService {
         MapService { database }
     }
 
-    pub async fn replace(&self, room_id: RoomID, map_image: MapImage) -> Result<String, ApiError> {
+    pub async fn add(&self, room_id: RoomID, map_image: MapImage) -> Result<String, ApiError> {
+        self.remove_unused_maps(room_id).await?;
+        let map_count: i64 =
+            sqlx::query_scalar("SELECT COUNT(*) FROM room_maps WHERE room_id = $1")
+                .bind(room_id)
+                .fetch_one(&self.database)
+                .await?;
+        if map_count >= MapService::MAXIMUM_MAPS {
+            return Err(ApiError::invalid_input(format!(
+                "A room holds at most {} maps. Remove one from a scene first",
+                MapService::MAXIMUM_MAPS
+            )));
+        }
+
         let image_id: String = SessionToken::generate()?.text().to_string();
         sqlx::query(
             "INSERT INTO room_maps (room_id, image_id, content_type, bytes)
-             VALUES ($1, $2, $3, $4)
-             ON CONFLICT (room_id) DO UPDATE
-             SET image_id = EXCLUDED.image_id,
-                 content_type = EXCLUDED.content_type,
-                 bytes = EXCLUDED.bytes",
+             VALUES ($1, $2, $3, $4)",
         )
         .bind(room_id)
         .bind(&image_id)
@@ -36,6 +48,32 @@ impl MapService {
         .execute(&self.database)
         .await?;
         Ok(image_id)
+    }
+
+    async fn remove_unused_maps(&self, room_id: RoomID) -> Result<(), ApiError> {
+        sqlx::query(
+            "WITH used_maps AS (
+                 SELECT settings -> 'map_placement' ->> 'image_id' AS image_id
+                 FROM rooms WHERE id = $1
+                 UNION
+                 SELECT payload -> 'map_placement' ->> 'image_id'
+                 FROM room_scenes WHERE room_id = $1
+             ),
+             unused_maps AS (
+                 SELECT image_id FROM room_maps
+                 WHERE room_id = $1 AND image_id NOT IN (
+                     SELECT image_id FROM used_maps WHERE image_id IS NOT NULL
+                 )
+                 ORDER BY created_at DESC
+                 OFFSET $2
+             )
+             DELETE FROM room_maps WHERE image_id IN (SELECT image_id FROM unused_maps)",
+        )
+        .bind(room_id)
+        .bind(MapService::UNUSED_MAPS_KEPT)
+        .execute(&self.database)
+        .await?;
+        Ok(())
     }
 
     pub async fn find(&self, image_id: &str) -> Result<MapImage, ApiError> {

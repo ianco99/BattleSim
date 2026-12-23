@@ -17,6 +17,18 @@ pub enum RuleViolation {
     BattleIsOver,
     #[error("A battle needs combatants on at least two sides")]
     NotEnoughSides,
+    #[error("No one was chosen")]
+    NoOneChosen,
+    #[error("Combatant {combatant_id} is not away")]
+    NotAway { combatant_id: CombatantID },
+    #[error("Combatant {combatant_id} can only do that as part of a turn or as a reaction")]
+    OnlyInTurn { combatant_id: CombatantID },
+    #[error("A hit point maximum has to be at least 1")]
+    NoMaximumHitPoints,
+    #[error("A name needs 1 to {longest_name} letters")]
+    UnusableName { longest_name: usize },
+    #[error("At most {maximum_count} dice can be rolled at once")]
+    TooManyDice { maximum_count: u32 },
     #[error("Combatant {combatant_id} does not exist")]
     UnknownCombatant { combatant_id: CombatantID },
     #[error("It is not combatant {combatant_id}'s turn")]

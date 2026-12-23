@@ -20,6 +20,7 @@ pub struct BattleState {
     interrupted_move: Option<InterruptedMove>,
     triggered_combatant_id: Option<CombatantID>,
     is_field_of_view_hiding_enabled: bool,
+    is_ending_automatic: bool,
 }
 
 impl BattleState {
@@ -35,6 +36,7 @@ impl BattleState {
             interrupted_move: None,
             triggered_combatant_id: None,
             is_field_of_view_hiding_enabled: false,
+            is_ending_automatic: true,
         }
     }
 
@@ -167,6 +169,18 @@ impl BattleState {
         self.is_field_of_view_hiding_enabled
     }
 
+    pub fn is_ending_automatic(&self) -> bool {
+        self.is_ending_automatic
+    }
+
+    pub fn start_free_turn_of(&mut self, combatant_id: CombatantID) {
+        self.turn_tracker.start_free_turn(combatant_id);
+    }
+
+    pub fn end_free_turn(&mut self) {
+        self.turn_tracker.end_free_turn();
+    }
+
     pub fn enemy_with_a_view_of(&self, combatant_id: CombatantID) -> Option<CombatantID> {
         let combatant: &Combatant = &self.roster[combatant_id];
         for other_combatant in self.roster.combatants() {
@@ -220,7 +234,9 @@ impl BattleState {
     }
 
     pub fn require_turn_of(&self, combatant_id: CombatantID) -> Result<&TurnState, RuleViolation> {
-        self.require_in_progress()?;
+        if !self.turn_tracker.is_acting_freely(combatant_id) {
+            self.require_in_progress()?;
+        }
         self.roster.require(combatant_id)?;
 
         let active_turn: &TurnState = match self.turn_tracker.find_active_turn(combatant_id) {
@@ -263,7 +279,8 @@ impl BattleState {
                 }
             }
             BattleEvent::CombatantLeft { combatant_id } => {
-                if self.phase == BattlePhase::Setup {
+                let is_away: bool = self.roster.find_away(*combatant_id).is_some();
+                if is_away || self.phase == BattlePhase::Setup {
                     self.roster.remove(*combatant_id);
                 } else if let Some(combatant) = self.roster.find_mut(*combatant_id) {
                     combatant.leave();
@@ -734,6 +751,47 @@ impl BattleState {
                     combatant.set_attack_bonus(*attack_index, *attack_bonus);
                 }
             }
+            BattleEvent::CombatantAdjusted {
+                combatant_id,
+                adjustment,
+            } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.adjust(adjustment);
+                }
+                if let Some(active_turn) = self.turn_tracker.find_active_turn_mut(*combatant_id) {
+                    active_turn.adjust(adjustment);
+                }
+            }
+            BattleEvent::CombatantRestored { combatant_id } => {
+                if let Some(combatant) = self.roster.find_mut(*combatant_id) {
+                    combatant.restore();
+                }
+            }
+            BattleEvent::CombatantSentAway { combatant_id } => {
+                self.roster.send_away(*combatant_id);
+                self.active_areas.remove_occupant_everywhere(*combatant_id);
+            }
+            BattleEvent::CombatantBroughtBack {
+                combatant_id,
+                position,
+            } => {
+                self.roster.bring_back(*combatant_id, *position);
+            }
+            BattleEvent::FreeActionStarted { combatant_id } => {
+                self.turn_tracker.start_free_turn(*combatant_id);
+            }
+            BattleEvent::FreeActionEnded { .. } => {
+                self.turn_tracker.end_free_turn();
+            }
+            BattleEvent::AutomaticEndingChanged { is_enabled } => {
+                self.is_ending_automatic = *is_enabled;
+            }
+            BattleEvent::BattleResumed => {
+                self.phase = BattlePhase::InProgress;
+            }
+            BattleEvent::CheckRolled { .. }
+            | BattleEvent::DiceRolled { .. }
+            | BattleEvent::EffectImprovised { .. } => {}
             BattleEvent::TurnEnded { combatant_id } => {
                 self.turn_tracker.end_turn(*combatant_id);
                 if let Some(combatant) = self.roster.find_mut(*combatant_id) {
@@ -744,7 +802,6 @@ impl BattleState {
                 self.phase = BattlePhase::Ended {
                     winning_side_id: *winning_side_id,
                 };
-                self.turn_tracker.end_every_turn();
                 self.interrupted_action = None;
                 self.interrupted_move = None;
                 self.triggered_combatant_id = None;

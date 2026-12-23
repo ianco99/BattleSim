@@ -3,10 +3,11 @@ use serde::{Deserialize, Serialize};
 use crate::areas::AreaID;
 use crate::attacks::{AttackBonus, DamageType};
 use crate::battlefields::Position;
-use crate::combat::TurnSlot;
-use crate::combatants::CombatantID;
+use crate::combat::{Intent, TurnSlot};
+use crate::combatants::{CheckKind, CombatantAdjustment, CombatantID, LifeState};
 use crate::conditions::Condition;
-use crate::effects::EffectSource;
+use crate::dice::DiceExpression;
+use crate::effects::{Effect, EffectSource};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS), ts(export))]
@@ -64,5 +65,48 @@ pub enum DungeonMasterCommand {
     },
     TriggerReadiedAction {
         combatant_id: CombatantID,
+    },
+    ActFreely {
+        intent: Intent,
+    },
+    AdjustCombatant {
+        combatant_id: CombatantID,
+        adjustment: CombatantAdjustment,
+    },
+    SetLifeState {
+        combatant_id: CombatantID,
+        life_state: LifeState,
+    },
+    RestoreCombatant {
+        combatant_id: CombatantID,
+    },
+    SendAway {
+        combatant_id: CombatantID,
+    },
+    BringBack {
+        combatant_id: CombatantID,
+        position: Position,
+    },
+    StartTurnOf {
+        combatant_id: CombatantID,
+    },
+    ResumeBattle,
+    SetAutomaticEnding {
+        is_enabled: bool,
+    },
+    ImproviseEffect {
+        name: String,
+        source_id: Option<CombatantID>,
+        target_ids: Vec<CombatantID>,
+        effects: Vec<Effect>,
+    },
+    RollChecks {
+        combatant_ids: Vec<CombatantID>,
+        check: CheckKind,
+        difficulty_class: Option<u32>,
+    },
+    RollDice {
+        label: String,
+        dice: DiceExpression,
     },
 }

@@ -12,7 +12,6 @@ import { useRoom, type OpenRoom } from "./RoomContext";
 import { TableModel } from "./TableModel";
 
 const longestResultList: number = 40;
-const sideIDs: readonly number[] = [0, 1, 2, 3];
 
 export function AddCombatantsForm(): ReactElement {
     const services: ApplicationServices = useServices();
@@ -72,7 +71,7 @@ export function AddCombatantsForm(): ReactElement {
                     value={sideID}
                     onChange={(event: ChangeEvent<HTMLSelectElement>): void => setSideID(Number(event.target.value))}
                 >
-                    {sideIDs.map((candidate: number) => (
+                    {TableModel.usualSideIDs.map((candidate: number) => (
                         <option key={candidate} value={candidate}>
                             {TableModel.sideName(candidate)}
                         </option>

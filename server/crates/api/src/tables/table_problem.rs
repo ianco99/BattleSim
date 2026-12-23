@@ -41,6 +41,26 @@ pub enum TableProblem {
     BattleOver,
     #[error("There is nothing to undo")]
     NothingToUndo,
+    #[error("There is nothing to redo")]
+    NothingToRedo,
+    #[error("The DM is preparing the scene")]
+    CurtainDrawn,
+    #[error("A scene needs a name of 1 to {longest_name} letters")]
+    SceneName { longest_name: usize },
+    #[error("A room holds at most {maximum_count} scenes")]
+    TooManyScenes { maximum_count: usize },
+    #[error("That scene no longer exists")]
+    UnknownScene,
+    #[error("The scene on the table cannot be removed")]
+    SceneOnTheTable,
+    #[error("Your token moves with your turn while the battle is on")]
+    TokenBoundToTurn,
+    #[error("That space is taken")]
+    SpaceTaken,
+    #[error("Do between 1 and {maximum_count} things at a time")]
+    WrongCommandCount { maximum_count: usize },
+    #[error("A roll is named with at most {longest_label} letters")]
+    LabelTooLong { longest_label: usize },
     #[error("Claiming is turned off")]
     ClaimingDisabled,
     #[error("You already asked for {name}")]

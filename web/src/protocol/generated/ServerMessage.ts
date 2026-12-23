@@ -4,7 +4,8 @@ import type { LogView } from "./LogView";
 import type { Preview } from "./Preview";
 import type { RoomMember } from "./RoomMember";
 import type { RoomView } from "./RoomView";
+import type { SharedPointer } from "./SharedPointer";
 import type { Stroke } from "./Stroke";
 import type { TableView } from "./TableView";
 
-export type ServerMessage = { "type": "welcome", member: RoomMember, room: RoomView, table: TableView, sheets: Array<CombatantSheet>, log: LogView, strokes: Array<Stroke>, } | { "type": "table_changed", table: TableView, } | { "type": "sheets_changed", sheets: Array<CombatantSheet>, } | { "type": "log_changed", log: LogView, } | { "type": "stroke_drawn", stroke: Stroke, } | { "type": "strokes_erased", stroke_ids: Array<number>, } | { "type": "strokes_cleared" } | { "type": "request_accepted", request_id: number, } | { "type": "request_rejected", request_id: number, message: string, } | { "type": "preview_ready", request_id: number, preview: Preview, } | { "type": "refused", message: string, };
+export type ServerMessage = { "type": "welcome", member: RoomMember, room: RoomView, table: TableView, sheets: Array<CombatantSheet>, log: LogView, strokes: Array<Stroke>, } | { "type": "table_changed", table: TableView, } | { "type": "sheets_changed", sheets: Array<CombatantSheet>, } | { "type": "log_changed", log: LogView, } | { "type": "stroke_drawn", stroke: Stroke, } | { "type": "strokes_erased", stroke_ids: Array<number>, } | { "type": "strokes_replaced", strokes: Array<Stroke>, } | { "type": "pointed", shared_pointer: SharedPointer, } | { "type": "request_accepted", request_id: number, } | { "type": "request_rejected", request_id: number, message: string, } | { "type": "preview_ready", request_id: number, preview: Preview, } | { "type": "refused", message: string, };

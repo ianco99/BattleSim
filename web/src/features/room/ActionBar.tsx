@@ -5,30 +5,32 @@ import type { AreaView } from "../../protocol/generated/AreaView";
 import type { AttackSheet } from "../../protocol/generated/AttackSheet";
 import type { CombatantSheet } from "../../protocol/generated/CombatantSheet";
 import type { CombatantView } from "../../protocol/generated/CombatantView";
-import type { ConditionView } from "../../protocol/generated/ConditionView";
 import type { SpecialActionSheet } from "../../protocol/generated/SpecialActionSheet";
 import type { TurnView } from "../../protocol/generated/TurnView";
 import { useStore } from "../../services/useStore";
 import { AreaMoveButtons } from "./AreaMoveButtons";
 import { BasicActionButtons } from "./BasicActionButtons";
+import { BindingButtons } from "./BindingButtons";
 import { useRoom, type OpenRoom } from "./RoomContext";
 import { SpellMenu } from "./SpellMenu";
 import type { TableToolState } from "./TableToolStore";
 import { ToolStatus } from "./ToolStatus";
+import { TurnTools } from "./TurnTools";
 
 export function ActionBar(): ReactElement | null {
     const { toolStore, model }: OpenRoom = useRoom();
-    const { tool, selectedCombatantID }: TableToolState = useStore(toolStore);
-    const actor: CombatantView | null = model.findActor(selectedCombatantID);
+    const { tool, selectedCombatantID, isIgnoringLimits }: TableToolState = useStore(toolStore);
+    const actor: CombatantView | null = model.findActor(selectedCombatantID, isIgnoringLimits);
     const turn: TurnView | null = actor === null ? null : model.activeTurnOf(actor.id);
     const sheet: CombatantSheet | null = actor === null ? null : model.sheet(actor.id);
 
-    if (!model.isInProgress())
+    if (!model.isInProgress() && !isIgnoringLimits)
         return null;
-    if (actor === null || turn === null || sheet === null)
+    if (actor === null || sheet === null || (turn === null && !isIgnoringLimits))
         return (
             <section className="action-bar" aria-label="Actions">
-                <h3>{model.describeActiveTurn()}</h3>
+                <h3>{model.isInProgress() ? model.describeActiveTurn() : "Acting without limits"}</h3>
+                {isIgnoringLimits && <p className="hint">Select any creature to act with it, whoever's turn it is.</p>}
                 {model.isDungeonMaster && (
                     <div className="button-row">
                         {model.table.active_turns.map((activeTurn: TurnView) => (
@@ -48,10 +50,13 @@ export function ActionBar(): ReactElement | null {
         );
 
     const attacker: CombatantView = actor;
+    const canMove: boolean =
+        isIgnoringLimits ||
+        (turn !== null && turn.remaining_movement_in_feet > 0 && attacker.private?.speed_in_feet !== 0);
     const isMoving: boolean = tool.kind === "move" && tool.combatantID === attacker.id;
 
     function isExpended(isMatching: (option: ActionOption) => boolean): boolean {
-        return attacker.private?.expended_options.some(isMatching) ?? false;
+        return !isIgnoringLimits && (attacker.private?.expended_options.some(isMatching) ?? false);
     }
 
     function aimAttack(attack: AttackSheet): void {
@@ -105,20 +110,18 @@ export function ActionBar(): ReactElement | null {
     return (
         <section className="action-bar" aria-label="Actions">
             <div className="action-bar-title">
-                <h3>{attacker.name}'s turn</h3>
-                <span className="hint">
-                    {turn.has_used_action ? "action used" : "action ready"} ·{" "}
-                    {turn.has_used_bonus_action ? "bonus action used" : "bonus action ready"} ·{" "}
-                    {turn.remaining_movement_in_feet} ft left
-                    {turn.has_used_action && turn.remaining_attacks !== "" && ` · still: ${turn.remaining_attacks}`}
-                </span>
-                <button
-                    type="button"
-                    className="end-turn"
-                    onClick={(): void => void toolStore.submit({ end_turn: { combatant_id: attacker.id } })}
-                >
-                    End turn
-                </button>
+                <h3>{turn === null ? attacker.name : `${attacker.name}'s turn`}</h3>
+                {isIgnoringLimits && <span className="badge is-free">no limits</span>}
+                {turn !== null && <TurnTools combatant={attacker} turn={turn} />}
+                {turn !== null && (
+                    <button
+                        type="button"
+                        className="end-turn"
+                        onClick={(): void => void toolStore.submit({ end_turn: { combatant_id: attacker.id } })}
+                    >
+                        End turn
+                    </button>
+                )}
             </div>
             <ToolStatus />
             <div className="button-row">
@@ -126,7 +129,7 @@ export function ActionBar(): ReactElement | null {
                     type="button"
                     className={isMoving ? "small" : "quiet small"}
                     aria-pressed={isMoving}
-                    disabled={turn.remaining_movement_in_feet === 0 || attacker.private?.speed_in_feet === 0}
+                    disabled={!canMove}
                     title={attacker.private?.speed_in_feet === 0 ? "Speed is 0" : undefined}
                     onClick={(): void => toolStore.startMoving(attacker.id)}
                 >
@@ -140,7 +143,9 @@ export function ActionBar(): ReactElement | null {
                         title={`${attack.range}, ${attack.effects}`}
                         disabled={isExpended(
                             (option: ActionOption) =>
-                                "attack" in option && option.attack.attack_index === attack.attack_index,
+                                typeof option === "object" &&
+                                "attack" in option &&
+                                option.attack.attack_index === attack.attack_index,
                         )}
                         onClick={(): void => aimAttack(attack)}
                     >
@@ -148,7 +153,10 @@ export function ActionBar(): ReactElement | null {
                     </button>
                 ))}
                 {sheet.stat_block.special_actions
-                    .filter((specialAction: SpecialActionSheet) => specialAction.cost !== "legendary action")
+                    .filter(
+                        (specialAction: SpecialActionSheet) =>
+                            isIgnoringLimits || specialAction.cost !== "legendary action",
+                    )
                     .map((specialAction: SpecialActionSheet) => (
                         <button
                             key={specialAction.special_action_index}
@@ -157,6 +165,7 @@ export function ActionBar(): ReactElement | null {
                             title={`${specialAction.cost}: ${specialAction.effects}`}
                             disabled={isExpended(
                                 (option: ActionOption) =>
+                                    typeof option === "object" &&
                                     "special_action" in option &&
                                     option.special_action.special_action_index === specialAction.special_action_index,
                             )}
@@ -167,47 +176,13 @@ export function ActionBar(): ReactElement | null {
                     ))}
             </div>
             {sheet.stat_block.spells.length > 0 && <SpellMenu combatant={attacker} sheet={sheet} />}
-            <AreaMoveButtons combatantID={attacker.id} turn={turn} onMove={aimArea} />
+            <AreaMoveButtons
+                combatantID={attacker.id}
+                turn={isIgnoringLimits ? null : turn}
+                onMove={aimArea}
+            />
             <BasicActionButtons combatant={attacker} sheet={sheet} />
-            {attacker.conditions
-                .filter((condition: ConditionView) => condition.binding_name !== null || condition.has_escape_check)
-                .map((condition: ConditionView) => (
-                    <div key={condition.description} className="button-row">
-                        {condition.has_escape_check && (
-                            <button
-                                type="button"
-                                className="quiet small"
-                                onClick={(): void =>
-                                    void toolStore.submit({
-                                        break_free: { combatant_id: attacker.id, condition: condition.condition },
-                                    })
-                                }
-                            >
-                                Break free ({condition.description})
-                            </button>
-                        )}
-                        {condition.binding_name !== null &&
-                            sheet.stat_block.attacks.map((attack: AttackSheet) => (
-                                <button
-                                    key={attack.attack_index}
-                                    type="button"
-                                    className="quiet small"
-                                    onClick={(): void =>
-                                        void toolStore.submit({
-                                            attack_binding: {
-                                                attacker_id: attacker.id,
-                                                bound_combatant_id: attacker.id,
-                                                condition: condition.condition,
-                                                attack_index: attack.attack_index,
-                                            },
-                                        })
-                                    }
-                                >
-                                    {attack.name} against the {condition.binding_name}
-                                </button>
-                            ))}
-                    </div>
-                ))}
+            <BindingButtons combatant={attacker} attacks={sheet.stat_block.attacks} />
         </section>
     );
 }

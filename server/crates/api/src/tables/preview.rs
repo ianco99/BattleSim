@@ -1,6 +1,6 @@
 use rules::actions::ActionAim;
-use rules::areas::AreaID;
-use rules::battlefields::Position;
+use rules::areas::{AreaID, AreaPlacement};
+use rules::battlefields::{AreaShape, Position};
 use rules::combatants::CombatantID;
 use serde::{Deserialize, Serialize};
 use ts_rs::TS;
@@ -29,6 +29,10 @@ pub enum PreviewRequest {
         area_id: AreaID,
         aim: ActionAim,
     },
+    Template {
+        shape: AreaShape,
+        placement: AreaPlacement,
+    },
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, TS)]
@@ -40,12 +44,13 @@ pub struct Preview {
 }
 
 impl PreviewRequest {
-    pub fn combatant_id(&self) -> CombatantID {
+    pub fn combatant_id(&self) -> Option<CombatantID> {
         match self {
             PreviewRequest::Move { combatant_id, .. }
             | PreviewRequest::SpecialAction { combatant_id, .. }
             | PreviewRequest::Spell { combatant_id, .. }
-            | PreviewRequest::MoveArea { combatant_id, .. } => *combatant_id,
+            | PreviewRequest::MoveArea { combatant_id, .. } => Some(*combatant_id),
+            PreviewRequest::Template { .. } => None,
         }
     }
 }

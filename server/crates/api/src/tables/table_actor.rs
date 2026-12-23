@@ -13,8 +13,8 @@ use crate::homebrew::HomebrewService;
 use crate::rooms::{RoomID, RoomMember};
 use crate::tables::{
     Audience, CombatantSheet, Connection, CreatureReference, KnownLog, LoadedCreature, LoadedTable,
-    LogView, Preview, PreviewRequest, RoomTable, ServerMessage, TableChange, TableCommand,
-    TableConnection, TableRequest, TableStore,
+    LogView, Pointer, Preview, PreviewRequest, RoomTable, ServerMessage, SharedPointer, Stroke,
+    TableChange, TableCommand, TableConnection, TableRequest, TableStore,
 };
 
 pub struct TableActor {
@@ -117,7 +117,12 @@ impl TableActor {
                 connection_id,
                 request_id,
                 preview_request,
-            } => self.answer_preview(connection_id, request_id, &preview_request),
+                is_free,
+            } => self.answer_preview(connection_id, request_id, &preview_request, is_free),
+            TableCommand::Point {
+                connection_id,
+                pointer,
+            } => self.share_pointer(connection_id, pointer),
             TableCommand::TakeSnapshot { reply } => {
                 reply.send(self.table.take_snapshot()).ok();
             }
@@ -158,7 +163,7 @@ impl TableActor {
             table: Box::new(self.table.view_for(audience)),
             sheets: self.table.sheets_for(audience),
             log: self.table.log_for(audience, known_log),
-            strokes: self.table.strokes().to_vec(),
+            strokes: self.table.strokes_for(audience),
         };
         self.send_to(connection_id, &welcome);
     }
@@ -197,12 +202,13 @@ impl TableActor {
         connection_id: u64,
         request_id: u32,
         preview_request: &PreviewRequest,
+        is_free: bool,
     ) {
         let user_id: UserID = match self.connections_by_id.get(&connection_id) {
             Some(connection) => connection.user_id,
             None => return,
         };
-        let preview: Preview = match self.table.preview(user_id, preview_request) {
+        let preview: Preview = match self.table.preview(user_id, preview_request, is_free) {
             Ok(preview) => preview,
             Err(problem) => Preview {
                 problem: Some(problem.to_string()),
@@ -328,7 +334,7 @@ impl TableActor {
                     self.share_log(Some(*first_event_index));
                     is_table_changed = true;
                 }
-                TableChange::BattleRewound { .. } | TableChange::BattleReplaced => {
+                TableChange::EventsReplaced { .. } | TableChange::BattleReplaced => {
                     self.share_log(None);
                     is_table_changed = true;
                 }
@@ -339,7 +345,10 @@ impl TableActor {
                         stroke_ids: stroke_ids.clone(),
                     });
                 }
-                TableChange::StrokesCleared => self.send_to_all(&ServerMessage::StrokesCleared),
+                TableChange::StrokesReplaced | TableChange::CurtainMoved => {
+                    self.share_all_strokes();
+                }
+                TableChange::ScenesReplaced => is_table_changed = true,
             }
         }
         if is_table_changed {
@@ -379,14 +388,46 @@ impl TableActor {
     }
 
     fn share_stroke(&mut self, stroke_id: u32) {
-        let drawn_stroke = self
+        for audience in Audience::ALL {
+            let drawn_stroke: Option<Stroke> = self
+                .table
+                .strokes_for(audience)
+                .into_iter()
+                .find(|stroke: &Stroke| stroke.stroke_id == stroke_id);
+            if let Some(stroke) = drawn_stroke {
+                self.send_to_audience(audience, &ServerMessage::StrokeDrawn { stroke });
+            }
+        }
+    }
+
+    fn share_all_strokes(&mut self) {
+        for audience in Audience::ALL {
+            let strokes: Vec<Stroke> = self.table.strokes_for(audience);
+            self.send_to_audience(audience, &ServerMessage::StrokesReplaced { strokes });
+        }
+    }
+
+    fn share_pointer(&mut self, connection_id: u64, pointer: Pointer) {
+        let connection: &mut Connection = match self.connections_by_id.get_mut(&connection_id) {
+            Some(connection) => connection,
+            None => return,
+        };
+        if !connection.can_point_again() {
+            return;
+        }
+        let user_id: UserID = connection.user_id;
+        let shared_pointer: Option<SharedPointer> = self
             .table
-            .strokes()
-            .iter()
-            .find(|stroke| stroke.stroke_id == stroke_id)
-            .cloned();
-        if let Some(stroke) = drawn_stroke {
-            self.send_to_all(&ServerMessage::StrokeDrawn { stroke });
+            .member(user_id)
+            .and_then(|member: &RoomMember| self.table.share_pointer(member, pointer));
+        if let Some(shared_pointer) = shared_pointer {
+            let is_for_everyone: bool = !self.table.settings().is_curtain_drawn;
+            let pointed: ServerMessage = ServerMessage::Pointed { shared_pointer };
+            if is_for_everyone {
+                self.send_to_all(&pointed);
+            } else {
+                self.send_to_audience(Audience::DungeonMaster, &pointed);
+            }
         }
     }
 

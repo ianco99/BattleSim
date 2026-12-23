@@ -27,6 +27,10 @@ export class ConditionChoices {
         return ConditionChoices.conditionsWithSource.includes(name);
     }
 
+    public static nameOf(condition: Condition): string {
+        return typeof condition === "string" ? condition : (Object.keys(condition)[0] ?? "");
+    }
+
     public static create(name: string, sourceID: number | null): Condition | null {
         const plainCondition: PlainCondition | undefined = ConditionChoices.plainConditions.find(
             (candidate: PlainCondition) => candidate === name,

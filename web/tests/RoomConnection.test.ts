@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import type { LogLine } from "../src/protocol/generated/LogLine";
 import { RoomConnection } from "../src/services/RoomConnection";
+import type { ShownPointer } from "../src/services/SharedPointerStore";
 import { FakeSocket } from "./FakeSocket";
 import { SampleTable } from "./SampleTable";
 
@@ -104,6 +105,32 @@ describe("RoomConnection", () => {
 
         vi.advanceTimersByTime(1000);
         expect(sockets.length).toBe(3);
+    });
+
+    test("shows one pointer per person and lets it fade", () => {
+        const socket: FakeSocket = enter();
+        for (const xInFeet of [10, 20])
+            socket.deliver({
+                type: "pointed",
+                shared_pointer: {
+                    user_id: 5,
+                    username: "someone else",
+                    pointer: { ping: { point: { x_in_feet: xInFeet, y_in_feet: 0 } } },
+                },
+            });
+
+        const shownPointers: readonly ShownPointer[] = connection.sharedPointers.getState();
+        expect(shownPointers.length).toBe(1);
+        expect(shownPointers[0]?.sharedPointer.pointer).toEqual({ ping: { point: { x_in_feet: 20, y_in_feet: 0 } } });
+
+        vi.advanceTimersByTime(5000);
+        expect(connection.sharedPointers.getState()).toEqual([]);
+    });
+
+    test("replaces the whole drawing after an undo", () => {
+        const socket: FakeSocket = enter();
+        socket.deliver({ type: "strokes_replaced", strokes: [] });
+        expect(connection.getState().content?.strokes).toEqual([]);
     });
 
     test("answers each request with its own result", async () => {

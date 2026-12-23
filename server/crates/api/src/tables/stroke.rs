@@ -37,12 +37,20 @@ pub struct Stroke {
     pub shape: StrokeDraft,
 }
 
+impl StrokePoint {
+    const FARTHEST_IN_FEET: f64 = 1000.0;
+
+    pub fn is_near_a_battlefield(&self) -> bool {
+        let coordinates = -StrokePoint::FARTHEST_IN_FEET..=StrokePoint::FARTHEST_IN_FEET;
+        coordinates.contains(&self.x_in_feet) && coordinates.contains(&self.y_in_feet)
+    }
+}
+
 impl StrokeDraft {
     const MAXIMUM_POINTS: usize = 1500;
     const COLOR_LENGTH: usize = 7;
     const COLOR_MARK: char = '#';
     const WIDEST_IN_FEET: f64 = 20.0;
-    const FARTHEST_IN_FEET: f64 = 1000.0;
 
     pub fn check(&self) -> Result<(), TableProblem> {
         let has_valid_color: bool = self.color.len() == StrokeDraft::COLOR_LENGTH
@@ -60,11 +68,8 @@ impl StrokeDraft {
             return Err(TableProblem::InvalidStroke);
         }
 
-        let coordinates = -StrokeDraft::FARTHEST_IN_FEET..=StrokeDraft::FARTHEST_IN_FEET;
-        for point in &self.points {
-            if !coordinates.contains(&point.x_in_feet) || !coordinates.contains(&point.y_in_feet) {
-                return Err(TableProblem::InvalidStroke);
-            }
+        if !self.points.iter().all(StrokePoint::is_near_a_battlefield) {
+            return Err(TableProblem::InvalidStroke);
         }
         Ok(())
     }

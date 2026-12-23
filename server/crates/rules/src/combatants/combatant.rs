@@ -9,8 +9,8 @@ use crate::attacks::{
 };
 use crate::battlefields::{Battlefield, OccupiedSpace, Position};
 use crate::combatants::{
-    Ability, AbilityCheck, CombatantID, CreatureSize, CreatureTrait, HitPoints, LifeState,
-    SavingThrowThreat, SideID, Skill, StatBlock,
+    Ability, AbilityCheck, CombatantAdjustment, CombatantID, CreatureSize, CreatureTrait,
+    HitPoints, LifeState, SavingThrowThreat, SideID, Skill, StatBlock,
 };
 use crate::conditions::{
     ActiveCondition, ActiveConditions, Condition, ConditionEnding, Exhaustion,
@@ -56,14 +56,8 @@ impl Combatant {
         position: Position,
     ) -> Combatant {
         let hit_points: HitPoints = HitPoints::new(stat_block.maximum_hit_points);
-        let spell_slots: SpellSlots = match &stat_block.spellcasting {
-            Some(spellcasting) => spellcasting.spell_slots.clone(),
-            None => SpellSlots::default(),
-        };
-        let mut resource_counts_by_name: BTreeMap<String, u32> = BTreeMap::new();
-        for resource in &stat_block.resources {
-            resource_counts_by_name.insert(resource.name.clone(), resource.maximum);
-        }
+        let spell_slots: SpellSlots = stat_block.all_spell_slots();
+        let resource_counts_by_name: BTreeMap<String, u32> = stat_block.all_resource_counts();
         Combatant {
             id,
             side_id,
@@ -355,7 +349,9 @@ impl Combatant {
             ActionOption::SpecialAction {
                 special_action_index,
             } => self.special_action(special_action_index)?.recharge,
-            ActionOption::Spell { .. } | ActionOption::Trait { .. } => None,
+            ActionOption::Spell { .. } | ActionOption::Trait { .. } | ActionOption::Improvised => {
+                None
+            }
         }
     }
 
@@ -629,10 +625,7 @@ impl Combatant {
                     return LifeState::Dead;
                 }
 
-                LifeState::Dying {
-                    successes: 0,
-                    failures: 0,
-                }
+                LifeState::BARELY_DYING
             }
             LifeState::Dying { .. } | LifeState::Stable => {
                 if amount >= self.hit_points.maximum() {
@@ -645,12 +638,70 @@ impl Combatant {
         }
     }
 
+    pub fn life_state_at_zero_hit_points(&self) -> LifeState {
+        if self.stat_block.can_make_death_saving_throws {
+            return LifeState::BARELY_DYING;
+        }
+        LifeState::Dead
+    }
+
     pub fn life_state_after_healing(&self, amount: u32) -> LifeState {
         if amount == 0 || self.life_state == LifeState::Dead {
             return self.life_state;
         }
 
         LifeState::Alive
+    }
+
+    pub(crate) fn adjust(&mut self, adjustment: &CombatantAdjustment) {
+        match adjustment {
+            CombatantAdjustment::HitPoints { current } => self.set_current_hit_points(*current),
+            CombatantAdjustment::MaximumHitPoints { maximum } => {
+                self.stat_block.maximum_hit_points = *maximum;
+                self.set_maximum_hit_points(*maximum);
+            }
+            CombatantAdjustment::TemporaryHitPoints { amount } => {
+                self.set_temporary_hit_points(*amount);
+            }
+            CombatantAdjustment::SpellSlots { slot_level, count } => {
+                self.set_spell_slot_count(*slot_level, *count);
+            }
+            CombatantAdjustment::Resource { resource, count } => {
+                self.set_resource_count(resource, *count);
+            }
+            CombatantAdjustment::ActionOption {
+                action_option,
+                is_ready: true,
+            } => self.regain(*action_option),
+            CombatantAdjustment::ActionOption {
+                action_option,
+                is_ready: false,
+            } => self.expend(*action_option),
+            CombatantAdjustment::Reaction { is_available } => {
+                self.has_used_reaction = !is_available;
+            }
+            CombatantAdjustment::Name { name } => self.stat_block.name = name.trim().to_string(),
+            CombatantAdjustment::Side { side_id } => self.side_id = *side_id,
+            CombatantAdjustment::ArmorClass { armor_class } => {
+                self.stat_block.armor_class = *armor_class;
+            }
+            CombatantAdjustment::Speed { in_feet } => self.stat_block.set_usual_speed(*in_feet),
+            CombatantAdjustment::Size { size } => self.stat_block.size = *size,
+            CombatantAdjustment::Action { .. }
+            | CombatantAdjustment::BonusAction { .. }
+            | CombatantAdjustment::Movement { .. } => {}
+        }
+    }
+
+    pub(crate) fn restore(&mut self) {
+        self.hit_points = HitPoints::new(self.stat_block.maximum_hit_points);
+        self.life_state = LifeState::Alive;
+        self.spell_slots = self.stat_block.all_spell_slots();
+        self.resource_counts_by_name = self.stat_block.all_resource_counts();
+        self.expended_action_options.clear();
+        self.has_used_reaction = false;
+        self.is_regeneration_stopped = false;
+        self.conditions.set_exhaustion(Exhaustion::default());
     }
 
     pub(crate) fn set_current_hit_points(&mut self, current_hit_points: u32) {

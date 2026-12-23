@@ -3,7 +3,8 @@ use ts_rs::TS;
 
 use crate::rooms::{RoomID, RoomMember};
 use crate::tables::{
-    CombatantSheet, LogLine, Preview, PreviewRequest, Stroke, TableRequest, TableView,
+    CombatantSheet, LogLine, Pointer, Preview, PreviewRequest, SharedPointer, Stroke, TableRequest,
+    TableView,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Deserialize, TS)]
@@ -28,6 +29,11 @@ pub enum ClientMessage {
     Preview {
         request_id: u32,
         preview: PreviewRequest,
+        #[serde(default)]
+        is_free: bool,
+    },
+    Point {
+        pointer: Pointer,
     },
 }
 
@@ -75,7 +81,12 @@ pub enum ServerMessage {
     StrokesErased {
         stroke_ids: Vec<u32>,
     },
-    StrokesCleared,
+    StrokesReplaced {
+        strokes: Vec<Stroke>,
+    },
+    Pointed {
+        shared_pointer: SharedPointer,
+    },
     RequestAccepted {
         request_id: u32,
     },

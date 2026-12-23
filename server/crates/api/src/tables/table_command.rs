@@ -3,7 +3,7 @@ use tokio::sync::{mpsc, oneshot};
 
 use crate::accounts::UserID;
 use crate::simulations::BattleSnapshot;
-use crate::tables::{KnownLog, PreviewRequest, TableProblem, TableRequest};
+use crate::tables::{KnownLog, Pointer, PreviewRequest, TableProblem, TableRequest};
 
 pub type SnapshotReply = Result<BattleSnapshot, TableProblem>;
 
@@ -30,6 +30,11 @@ pub enum TableCommand {
         connection_id: u64,
         request_id: u32,
         preview_request: PreviewRequest,
+        is_free: bool,
+    },
+    Point {
+        connection_id: u64,
+        pointer: Pointer,
     },
     TakeSnapshot {
         reply: oneshot::Sender<SnapshotReply>,

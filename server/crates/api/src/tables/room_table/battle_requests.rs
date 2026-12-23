@@ -3,14 +3,13 @@ use std::collections::BTreeMap;
 use content::ContentLibrary;
 use content::monsters::MonsterDefinition;
 use rules::battlefields::Position;
-use rules::combat::{Battle, BattlePhase, DungeonMasterCommand, Intent, RuleViolation};
+use rules::combat::{Battle, DungeonMasterCommand, Intent};
 use rules::combatants::{CombatantID, CreatureSize, SideID, StatBlock};
 
 use crate::rooms::{RoomMember, RoomRole};
 use crate::tables::{
-    Audience, BattleLog, BattlefieldSettings, ClaimRequest, ClaimSubject, CombatantController,
-    CombatantFeature, CombatantRecord, FreeSpaceFinder, LoadedCreature, RoomTable, TableChange,
-    TableProblem,
+    Audience, BattleLog, BattlefieldSettings, CombatantController, CombatantFeature,
+    CombatantRecord, FreeSpaceFinder, LoadedCreature, RoomTable, TableChange, TableProblem,
 };
 
 impl RoomTable {
@@ -23,42 +22,27 @@ impl RoomTable {
         intent: Intent,
     ) -> Result<Vec<TableChange>, TableProblem> {
         self.require_control(member, intent.actor_id())?;
+        if !member.is_dungeon_master() {
+            self.require_open_curtain()?;
+        }
         if let Err(violation) = self.battle.submit(intent) {
             return Err(self.explain(&violation, Audience::of(member)));
         }
-        Ok(vec![self.record_step()])
+        Ok(vec![self.record_step(false)])
     }
 
     pub(super) fn command_battle(
         &mut self,
         command: DungeonMasterCommand,
     ) -> Result<Vec<TableChange>, TableProblem> {
-        let removed_combatant_id: Option<CombatantID> = match &command {
-            DungeonMasterCommand::RemoveCombatant { combatant_id } => Some(*combatant_id),
-            _ => None,
-        };
-        if let Err(violation) = self.battle.submit_dungeon_master_command(command) {
-            return Err(self.explain(&violation, Audience::DungeonMaster));
-        }
-
-        let mut changes: Vec<TableChange> = vec![self.record_step()];
-        if let Some(removed_combatant_id) = removed_combatant_id {
-            let subject: ClaimSubject = ClaimSubject::Combatant {
-                combatant_id: removed_combatant_id,
-            };
-            self.settings
-                .claim_requests
-                .retain(|claim_request: &ClaimRequest| claim_request.subject != subject);
-            changes.push(TableChange::SettingsChanged);
-        }
-        Ok(changes)
+        self.command_battle_together(vec![command], false)
     }
 
     pub(super) fn start_battle(&mut self) -> Result<Vec<TableChange>, TableProblem> {
         if let Err(violation) = self.battle.start() {
             return Err(self.explain(&violation, Audience::DungeonMaster));
         }
-        Ok(vec![self.record_step()])
+        Ok(vec![self.record_step(false)])
     }
 
     pub(super) fn restart_battle(
@@ -73,6 +57,7 @@ impl RoomTable {
         let mut previous_records: BTreeMap<CombatantID, CombatantRecord> =
             std::mem::take(&mut self.settings.records_by_combatant_id);
         self.settings.claim_requests.clear();
+        let mut waiting_ids_by_previous_id: BTreeMap<CombatantID, CombatantID> = BTreeMap::new();
 
         let mut changes: Vec<TableChange> = vec![TableChange::BattleReplaced];
         if are_combatants_kept {
@@ -96,39 +81,32 @@ impl RoomTable {
                         .insert(added_combatant_id, record);
                 }
             }
-            changes.push(self.record_step());
+            for combatant in previous_battle.away_combatants() {
+                let added_combatant_id: CombatantID = self.battle.add_away_combatant(
+                    combatant.side_id(),
+                    combatant.stat_block().clone(),
+                    combatant.position(),
+                );
+                if let Some(record) = previous_records.remove(&combatant.id()) {
+                    self.settings
+                        .records_by_combatant_id
+                        .insert(added_combatant_id, record);
+                }
+                waiting_ids_by_previous_id.insert(combatant.id(), added_combatant_id);
+            }
+            if !previous_battle.is_ending_automatic() {
+                self.command(DungeonMasterCommand::SetAutomaticEnding { is_enabled: false })?;
+            }
+            if self.battle.event_log().is_empty() {
+                changes.push(TableChange::SettingsChanged);
+                return Ok(changes);
+            }
+            changes.push(self.record_step(false));
         }
+        self.replace_waiting(&waiting_ids_by_previous_id);
+        changes.push(TableChange::ScenesReplaced);
         changes.push(TableChange::SettingsChanged);
         Ok(changes)
-    }
-
-    pub(super) fn rewind(&mut self, step_count: u32) -> Result<Vec<TableChange>, TableProblem> {
-        let last_step_number: u32 = self.battle_log.last_step_number();
-        if step_count == 0 || last_step_number == 0 {
-            return Err(TableProblem::NothingToUndo);
-        }
-
-        let event_count: usize = self
-            .battle_log
-            .length_after_step(last_step_number.saturating_sub(step_count));
-        self.rebuild_battle(event_count);
-        self.battle_log.shorten(rand::random(), event_count);
-        self.settings
-            .records_by_combatant_id
-            .retain(|combatant_id: &CombatantID, _| self.battle.combatant(*combatant_id).is_some());
-        self.settings
-            .claim_requests
-            .retain(|claim_request: &ClaimRequest| match claim_request.subject {
-                ClaimSubject::Combatant { combatant_id } => {
-                    self.battle.combatant(combatant_id).is_some()
-                }
-                ClaimSubject::Character { .. } => true,
-            });
-        self.settings.is_automatic_play_paused = self.has_automatic_combatant();
-        Ok(vec![
-            TableChange::BattleRewound { event_count },
-            TableChange::SettingsChanged,
-        ])
     }
 
     pub(super) fn find_monster(&self, monster_id: &str) -> Result<LoadedCreature, TableProblem> {
@@ -155,11 +133,7 @@ impl RoomTable {
         controller: CombatantController,
         is_concealed: bool,
     ) -> Result<Vec<TableChange>, TableProblem> {
-        if count == 0 || count > RoomTable::MAXIMUM_MONSTERS_AT_ONCE {
-            return Err(TableProblem::WrongCount {
-                maximum_count: RoomTable::MAXIMUM_MONSTERS_AT_ONCE,
-            });
-        }
+        RoomTable::check_copy_count(count)?;
 
         let mut stat_blocks: Vec<StatBlock> = Vec::new();
         for _ in 0..count {
@@ -230,9 +204,6 @@ impl RoomTable {
         self.require_nothing_pending()?;
         self.settings.battlefield = battlefield;
         self.rebuild_battle(self.battle.event_log().len());
-        if let BattlePhase::Ended { .. } = self.battle.phase() {
-            return Ok(vec![TableChange::SettingsChanged]);
-        }
 
         let mut placed_combatants: Vec<(CombatantID, CreatureSize, Position)> = Vec::new();
         for combatant in self.battle.combatants() {
@@ -247,12 +218,14 @@ impl RoomTable {
         for (combatant_id, size, position) in placed_combatants {
             if self
                 .battle
-                .is_space_free(size.space_at(position), Some(combatant_id))
+                .battlefield()
+                .check_space(size.space_at(position))
+                .is_ok()
             {
                 continue;
             }
             let free_positions: Vec<Position> = FreeSpaceFinder::new(&self.battle, &self.settings)
-                .find_near(position, Some(combatant_id), &[size]);
+                .find_near(position, &[combatant_id], &[size]);
             if let Some(free_position) = free_positions.first()
                 && let Err(violation) = self.battle.submit_dungeon_master_command(
                     DungeonMasterCommand::PlaceCombatant {
@@ -266,12 +239,12 @@ impl RoomTable {
         }
         let mut changes: Vec<TableChange> = vec![TableChange::SettingsChanged];
         if self.battle.event_log().len() > self.battle_log.entries().len() {
-            changes.push(self.record_step());
+            changes.push(self.record_step(false));
         }
         Ok(changes)
     }
 
-    fn add_stat_blocks(
+    pub(super) fn add_stat_blocks(
         &mut self,
         stat_blocks: Vec<StatBlock>,
         side_id: SideID,
@@ -279,11 +252,6 @@ impl RoomTable {
         record: CombatantRecord,
     ) -> Result<Vec<TableChange>, TableProblem> {
         self.require_nothing_pending()?;
-        if let BattlePhase::Ended { .. } = self.battle.phase() {
-            return Err(TableProblem::RuleBroken {
-                message: RuleViolation::BattleIsOver.to_string(),
-            });
-        }
         if self.battle.combatants().len() + stat_blocks.len() > RoomTable::MAXIMUM_COMBATANTS {
             return Err(TableProblem::TooManyCombatants {
                 maximum_count: RoomTable::MAXIMUM_COMBATANTS,
@@ -296,8 +264,8 @@ impl RoomTable {
         let free_space_finder: FreeSpaceFinder<'_> =
             FreeSpaceFinder::new(&self.battle, &self.settings);
         let positions: Vec<Position> = match position {
-            Some(position) => free_space_finder.find_near(position, None, &sizes),
-            None => free_space_finder.find_starting_spots(side_id, &sizes),
+            Some(position) => free_space_finder.find_near(position, &[], &sizes),
+            None => free_space_finder.find_starting_spots(side_id, &[], &sizes),
         };
         if positions.len() < stat_blocks.len() {
             return Err(TableProblem::NoFreeSpace);
@@ -315,12 +283,21 @@ impl RoomTable {
                 Err(violation) => return Err(self.explain(&violation, Audience::DungeonMaster)),
             }
         }
-        Ok(vec![TableChange::SettingsChanged, self.record_step()])
+        Ok(vec![TableChange::SettingsChanged, self.record_step(false)])
+    }
+
+    pub(super) fn check_copy_count(count: u32) -> Result<(), TableProblem> {
+        if count == 0 || count > RoomTable::MAXIMUM_MONSTERS_AT_ONCE {
+            return Err(TableProblem::WrongCount {
+                maximum_count: RoomTable::MAXIMUM_MONSTERS_AT_ONCE,
+            });
+        }
+        Ok(())
     }
 
     fn unused_name(&self, base_name: &str, is_group: bool) -> String {
         let mut number: u32 = 1;
-        let mut name: String = if is_group {
+        let mut name: String = if is_group || self.is_numbered(base_name) {
             format!("{base_name} {number}")
         } else {
             base_name.to_string()
@@ -332,25 +309,37 @@ impl RoomTable {
         name
     }
 
+    fn is_numbered(&self, base_name: &str) -> bool {
+        for combatant in self
+            .battle
+            .combatants()
+            .chain(self.battle.away_combatants())
+        {
+            let name: &str = combatant.name();
+            if name != base_name
+                && RoomTable::name_without_number(name) == base_name
+                && !combatant.has_left()
+            {
+                return true;
+            }
+        }
+        false
+    }
+
     fn is_name_used(&self, name: &str) -> bool {
-        for combatant in self.battle.combatants() {
-            if combatant.name() == name {
+        for combatant in self
+            .battle
+            .combatants()
+            .chain(self.battle.away_combatants())
+        {
+            if combatant.name() == name && !combatant.has_left() {
                 return true;
             }
         }
         false
     }
 
-    fn has_automatic_combatant(&self) -> bool {
-        for record in self.settings.records_by_combatant_id.values() {
-            if record.controller == CombatantController::Automatic {
-                return true;
-            }
-        }
-        false
-    }
-
-    fn require_nothing_pending(&self) -> Result<(), TableProblem> {
+    pub(super) fn require_nothing_pending(&self) -> Result<(), TableProblem> {
         let is_reaction_pending: bool = self.battle.interrupted_action().is_some()
             || self.battle.interrupted_move().is_some()
             || self.battle.triggered_combatant_id().is_some();

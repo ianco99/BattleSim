@@ -3,6 +3,7 @@ use rules::battlefields::Position;
 use rules::combat::Battle;
 use rules::combatants::{Combatant, CombatantID, CreatureSize, HitPoints, LifeState, SideID};
 use rules::conditions::{ActiveCondition, Condition, ConditionEnding};
+use rules::spells::SpellSlots;
 use serde::Serialize;
 use ts_rs::TS;
 
@@ -41,6 +42,7 @@ pub struct ConditionView {
 pub struct RemainingResource {
     pub name: String,
     pub count: u32,
+    pub maximum: u32,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, TS)]
@@ -49,6 +51,7 @@ pub struct PrivateView {
     pub armor_class: u32,
     pub speed_in_feet: u32,
     pub spell_slots: Vec<u32>,
+    pub maximum_spell_slots: Vec<u32>,
     pub castable_levels_of_each_spell: Vec<Vec<u32>>,
     pub resources: Vec<RemainingResource>,
     pub expended_options: Vec<ActionOption>,
@@ -129,9 +132,12 @@ impl PrivateView {
     const HIGHEST_SLOT_LEVEL: u32 = 9;
 
     fn create(combatant: &Combatant, battle: &Battle) -> PrivateView {
+        let all_spell_slots: SpellSlots = combatant.stat_block().all_spell_slots();
         let mut spell_slots: Vec<u32> = Vec::new();
+        let mut maximum_spell_slots: Vec<u32> = Vec::new();
         for slot_level in 1..=PrivateView::HIGHEST_SLOT_LEVEL {
             spell_slots.push(combatant.spell_slots().count_at(slot_level));
+            maximum_spell_slots.push(all_spell_slots.count_at(slot_level));
         }
         let mut castable_levels_of_each_spell: Vec<Vec<u32>> = Vec::new();
         if let Some(spellcasting) = combatant.spellcasting() {
@@ -140,16 +146,18 @@ impl PrivateView {
             }
         }
         let mut resources: Vec<RemainingResource> = Vec::new();
-        for (name, count) in combatant.resource_counts_by_name() {
+        for resource in &combatant.stat_block().resources {
             resources.push(RemainingResource {
-                name: name.clone(),
-                count: *count,
+                name: resource.name.clone(),
+                count: combatant.resource_count(&resource.name),
+                maximum: resource.maximum,
             });
         }
         PrivateView {
             armor_class: combatant.armor_class(),
             speed_in_feet: combatant.speed_in_feet(battle.ruleset()),
             spell_slots,
+            maximum_spell_slots,
             castable_levels_of_each_spell,
             resources,
             expended_options: combatant.expended_action_options().to_vec(),

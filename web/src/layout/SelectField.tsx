@@ -1,4 +1,5 @@
-import type { ChangeEvent, ReactElement } from "react";
+import type { ReactElement } from "react";
+import { SelectInput } from "./SelectInput";
 
 export interface SelectFieldProperties<TValue extends string> {
     label: string;
@@ -8,24 +9,15 @@ export interface SelectFieldProperties<TValue extends string> {
 }
 
 export function SelectField<TValue extends string>(properties: SelectFieldProperties<TValue>): ReactElement {
-    function change(event: ChangeEvent<HTMLSelectElement>): void {
-        const chosenOption: TValue | undefined = properties.options.find(
-            (option: TValue) => option === event.target.value,
-        );
-        if (chosenOption !== undefined)
-            properties.onChange(chosenOption);
-    }
-
     return (
         <label className="field">
             <span>{properties.label}</span>
-            <select value={properties.value} onChange={change}>
-                {properties.options.map((option: TValue) => (
-                    <option key={option} value={option}>
-                        {option.replaceAll("_", " ")}
-                    </option>
-                ))}
-            </select>
+            <SelectInput
+                label={null}
+                value={properties.value}
+                options={properties.options}
+                onChange={properties.onChange}
+            />
         </label>
     );
 }

@@ -1,4 +1,6 @@
+mod absences;
 mod active_effects;
+mod adjustments;
 mod attacks;
 mod basic_actions;
 mod bindings;
@@ -8,7 +10,9 @@ mod creature_traits;
 mod creature_traits_with_effects;
 mod dungeon_master_commands;
 mod effects;
+mod free_actions;
 mod hit_points;
+mod improvisations;
 mod lasting_areas;
 mod maneuvers;
 mod movement;
@@ -25,11 +29,11 @@ mod turns;
 use std::collections::btree_map::Values;
 
 use crate::actions::ActionOption;
-use crate::areas::ActiveArea;
-use crate::battlefields::{Battlefield, OccupiedSpace};
+use crate::areas::{ActiveArea, AreaPlacement};
+use crate::battlefields::{AreaShape, Battlefield, OccupiedSpace};
 use crate::combat::{
-    BattleEvent, BattlePhase, BattleState, DungeonMasterCommand, InitiativeEntry, Intent,
-    InterruptedAction, InterruptedMove, RuleViolation, TurnSlot, TurnState, TurnTracker,
+    BattleEvent, BattlePhase, BattleState, CombatantRoster, DungeonMasterCommand, InitiativeEntry,
+    Intent, InterruptedAction, InterruptedMove, RuleViolation, TurnSlot, TurnState, TurnTracker,
 };
 use crate::combatants::{Combatant, CombatantID};
 use crate::dice::DiceRoller;
@@ -48,6 +52,7 @@ impl Battle {
     const UNKNOWN_TRAIT_NAME: &str = "an unknown trait";
     const UNKNOWN_SPECIAL_ACTION_NAME: &str = "an unknown special action";
     const UNKNOWN_SPELL_NAME: &str = "an unknown spell";
+    const IMPROVISED_EFFECT_NAME: &str = "improvised effect";
 
     pub fn new(
         ruleset: Box<dyn Ruleset>,
@@ -95,7 +100,26 @@ impl Battle {
     }
 
     pub fn active_turns(&self) -> &[TurnState] {
+        if !self.state.is_in_progress() {
+            return &[];
+        }
         self.state.turn_tracker().active_turns()
+    }
+
+    pub fn away_combatants(&self) -> Values<'_, CombatantID, Combatant> {
+        self.state.roster().away_combatants()
+    }
+
+    pub fn away_combatant(&self, combatant_id: CombatantID) -> Option<&Combatant> {
+        self.state.roster().find_away(combatant_id)
+    }
+
+    pub fn is_ending_automatic(&self) -> bool {
+        self.state.is_ending_automatic()
+    }
+
+    pub fn is_one_side_left(&self) -> bool {
+        self.state.roster().sides_still_standing().len() < Battle::MINIMUM_SIDES
     }
 
     pub fn awaited_combatant_ids(&self) -> Vec<CombatantID> {
@@ -158,20 +182,42 @@ impl Battle {
     }
 
     pub fn combatant_name(&self, combatant_id: CombatantID) -> &str {
-        match self.state.roster().find(combatant_id) {
+        let roster: &CombatantRoster = self.state.roster();
+        match roster
+            .find(combatant_id)
+            .or_else(|| roster.find_away(combatant_id))
+        {
             Some(combatant) => combatant.name(),
-            None => Battle::UNKNOWN_COMBATANT_NAME,
+            None => roster
+                .name_of_removed(combatant_id)
+                .unwrap_or(Battle::UNKNOWN_COMBATANT_NAME),
         }
     }
 
     pub fn is_space_free(
         &self,
         space: OccupiedSpace,
-        moving_combatant_id: Option<CombatantID>,
+        moving_combatant_ids: &[CombatantID],
     ) -> bool {
         self.state
-            .check_space_is_free(space, moving_combatant_id)
+            .check_space_is_free_apart_from(space, moving_combatant_ids)
             .is_ok()
+    }
+
+    pub fn combatant_ids_covered_by(
+        &self,
+        shape: AreaShape,
+        placement: AreaPlacement,
+    ) -> Vec<CombatantID> {
+        let mut covered_ids: Vec<CombatantID> = Vec::new();
+        for combatant in self.state.roster().combatants() {
+            if !combatant.has_left()
+                && placement.is_covering(shape, combatant.space(), self.state.battlefield())
+            {
+                covered_ids.push(combatant.id());
+            }
+        }
+        covered_ids
     }
 
     pub fn attack_name(&self, combatant_id: CombatantID, attack_index: usize) -> &str {
@@ -223,6 +269,7 @@ impl Battle {
             ActionOption::Trait { trait_index } => {
                 return self.trait_name(combatant_id, trait_index);
             }
+            ActionOption::Improvised => return Battle::IMPROVISED_EFFECT_NAME,
         };
         let combatant: &Combatant = match self.state.roster().find(combatant_id) {
             Some(combatant) => combatant,
@@ -240,7 +287,10 @@ impl Battle {
             return Err(RuleViolation::BattleAlreadyStarted);
         }
 
-        if self.state.roster().sides_still_standing().len() < Battle::MINIMUM_SIDES {
+        if self.state.roster().combatant_ids().is_empty() {
+            return Err(RuleViolation::NoOneChosen);
+        }
+        if self.is_one_side_left() && self.state.is_ending_automatic() {
             return Err(RuleViolation::NotEnoughSides);
         }
 
@@ -388,10 +438,6 @@ impl Battle {
         &mut self,
         command: DungeonMasterCommand,
     ) -> Result<Vec<BattleEvent>, RuleViolation> {
-        if let BattlePhase::Ended { .. } = self.state.phase() {
-            return Err(RuleViolation::BattleIsOver);
-        }
-
         let first_new_event_index: usize = self.event_log.len();
 
         match command {
@@ -440,6 +486,46 @@ impl Battle {
             DungeonMasterCommand::RevealCombatant { combatant_id } => {
                 self.resolve_reveal_combatant(combatant_id)?
             }
+            DungeonMasterCommand::ActFreely { intent } => self.resolve_act_freely(intent)?,
+            DungeonMasterCommand::AdjustCombatant {
+                combatant_id,
+                adjustment,
+            } => self.resolve_adjust_combatant(combatant_id, adjustment)?,
+            DungeonMasterCommand::SetLifeState {
+                combatant_id,
+                life_state,
+            } => self.resolve_set_life_state(combatant_id, life_state)?,
+            DungeonMasterCommand::RestoreCombatant { combatant_id } => {
+                self.resolve_restore_combatant(combatant_id)?
+            }
+            DungeonMasterCommand::SendAway { combatant_id } => {
+                self.resolve_send_away(combatant_id)?
+            }
+            DungeonMasterCommand::BringBack {
+                combatant_id,
+                position,
+            } => self.resolve_bring_back(combatant_id, position)?,
+            DungeonMasterCommand::StartTurnOf { combatant_id } => {
+                self.resolve_start_turn_of(combatant_id)?
+            }
+            DungeonMasterCommand::ResumeBattle => self.resolve_resume_battle()?,
+            DungeonMasterCommand::SetAutomaticEnding { is_enabled } => {
+                self.resolve_set_automatic_ending(is_enabled)
+            }
+            DungeonMasterCommand::ImproviseEffect {
+                name,
+                source_id,
+                target_ids,
+                effects,
+            } => self.resolve_improvise_effect(name, source_id, target_ids, &effects)?,
+            DungeonMasterCommand::RollChecks {
+                combatant_ids,
+                check,
+                difficulty_class,
+            } => self.resolve_roll_checks(&combatant_ids, check, difficulty_class)?,
+            DungeonMasterCommand::RollDice { label, dice } => {
+                self.resolve_roll_dice(label, dice)?
+            }
             DungeonMasterCommand::SetFieldOfViewHiding { is_enabled } => {
                 self.resolve_set_field_of_view_hiding(is_enabled)
             }
@@ -456,6 +542,12 @@ impl Battle {
     }
 
     fn record(&mut self, event: BattleEvent) {
+        if let Some(payer_id) = event.payer_id()
+            && self.is_acting_freely(payer_id)
+        {
+            return;
+        }
+
         self.state.apply(&event);
         self.event_log.push(event);
     }

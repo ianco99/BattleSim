@@ -9,6 +9,7 @@ pub struct TurnTracker {
     current_slot_index: usize,
     round: u32,
     active_turns: Vec<TurnState>,
+    free_turn: Option<TurnState>,
     combatants_with_a_turn_this_round: BTreeSet<CombatantID>,
 }
 
@@ -23,6 +24,7 @@ impl TurnTracker {
             current_slot_index: TurnTracker::FIRST_SLOT_INDEX,
             round: 0,
             active_turns: Vec::new(),
+            free_turn: None,
             combatants_with_a_turn_this_round: BTreeSet::new(),
         }
     }
@@ -58,15 +60,30 @@ impl TurnTracker {
         &self.active_turns
     }
 
-    pub fn find_active_turn(&self, combatant_id: CombatantID) -> Option<&TurnState> {
-        self.active_turns
+    pub fn slot_index_of(&self, combatant_id: CombatantID) -> Option<usize> {
+        self.turn_order
             .iter()
+            .position(|turn_slot: &TurnSlot| turn_slot.contains(combatant_id))
+    }
+
+    pub fn is_acting_freely(&self, combatant_id: CombatantID) -> bool {
+        match &self.free_turn {
+            Some(free_turn) => free_turn.combatant_id() == combatant_id,
+            None => false,
+        }
+    }
+
+    pub fn find_active_turn(&self, combatant_id: CombatantID) -> Option<&TurnState> {
+        self.free_turn
+            .iter()
+            .chain(self.active_turns.iter())
             .find(|active_turn: &&TurnState| active_turn.combatant_id() == combatant_id)
     }
 
     pub fn find_active_turn_mut(&mut self, combatant_id: CombatantID) -> Option<&mut TurnState> {
-        self.active_turns
+        self.free_turn
             .iter_mut()
+            .chain(self.active_turns.iter_mut())
             .find(|active_turn: &&mut TurnState| active_turn.combatant_id() == combatant_id)
     }
 
@@ -165,7 +182,11 @@ impl TurnTracker {
             .retain(|active_turn: &TurnState| active_turn.combatant_id() != combatant_id);
     }
 
-    pub fn end_every_turn(&mut self) {
-        self.active_turns.clear();
+    pub fn start_free_turn(&mut self, combatant_id: CombatantID) {
+        self.free_turn = Some(TurnState::without_limits(combatant_id));
+    }
+
+    pub fn end_free_turn(&mut self) {
+        self.free_turn = None;
     }
 }

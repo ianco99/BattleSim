@@ -15,6 +15,10 @@ pub enum LifeState {
 }
 
 impl LifeState {
+    pub const BARELY_DYING: LifeState = LifeState::Dying {
+        successes: 0,
+        failures: 0,
+    };
     pub const DEATH_SAVING_THROWS_TO_SETTLE: u32 = 3;
     const FAILURES_FROM_DAMAGE: u32 = 1;
     const FAILURES_FROM_CRITICAL_HIT: u32 = 2;

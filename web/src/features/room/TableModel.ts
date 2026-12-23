@@ -1,3 +1,4 @@
+import type { ActionOption } from "../../protocol/generated/ActionOption";
 import type { ActiveEffectView } from "../../protocol/generated/ActiveEffectView";
 import type { AreaView } from "../../protocol/generated/AreaView";
 import type { CombatantController } from "../../protocol/generated/CombatantController";
@@ -13,6 +14,7 @@ import type { RoomContent } from "../../services/RoomConnection";
 
 export class TableModel {
     public static readonly partySideID: number = 0;
+    public static readonly usualSideIDs: readonly number[] = [0, 1, 2, 3];
     private static readonly longestInitials: number = 3;
     private static readonly lastSideWithOwnColor: number = 3;
 
@@ -42,6 +44,16 @@ export class TableModel {
 
     public combatant(combatantID: number | null): CombatantView | null {
         return combatantID === null ? null : (this.combatantsByID.get(combatantID) ?? null);
+    }
+
+    public combatantsAmong(combatantIDs: readonly number[]): CombatantView[] {
+        const combatants: CombatantView[] = [];
+        for (const combatantID of combatantIDs) {
+            const combatant: CombatantView | undefined = this.combatantsByID.get(combatantID);
+            if (combatant !== undefined)
+                combatants.push(combatant);
+        }
+        return combatants;
     }
 
     public sheet(combatantID: number): CombatantSheet | null {
@@ -91,9 +103,22 @@ export class TableModel {
         return this.isDungeonMaster || this.isOwnCombatant(combatant);
     }
 
-    public findActor(selectedCombatantID: number | null): CombatantView | null {
+    public canDrag(combatant: CombatantView): boolean {
+        if (this.isDungeonMaster)
+            return true;
+        const canMoveNow: boolean = this.isInProgress()
+            ? this.activeTurnOf(combatant.id) !== null
+            : this.table.can_players_move_freely;
+        return this.canControl(combatant) && canMoveNow;
+    }
+
+    public findActor(selectedCombatantID: number | null, isIgnoringLimits: boolean): CombatantView | null {
         const selected: CombatantView | null = this.combatant(selectedCombatantID);
-        if (selected !== null && this.canControl(selected) && this.activeTurnOf(selected.id) !== null)
+        const canSelectedAct: boolean =
+            selected !== null &&
+            this.canControl(selected) &&
+            (isIgnoringLimits || this.activeTurnOf(selected.id) !== null);
+        if (canSelectedAct)
             return selected;
 
         for (const turn of this.table.active_turns) {
@@ -102,6 +127,37 @@ export class TableModel {
                 return combatant;
         }
         return null;
+    }
+
+    public describeOption(combatantID: number, option: ActionOption): string {
+        const sheet: CombatantSheet | null = this.sheet(combatantID);
+        if (sheet === null || typeof option === "string")
+            return "An improvised action";
+        if ("attack" in option)
+            return sheet.stat_block.attacks[option.attack.attack_index]?.name ?? "An attack";
+        if ("special_action" in option)
+            return sheet.stat_block.special_actions[option.special_action.special_action_index]?.name ?? "An action";
+        if ("spell" in option)
+            return sheet.stat_block.spells[option.spell.spell_index]?.name ?? "A spell";
+        return sheet.stat_block.traits[option.trait.trait_index] ?? "A trait";
+    }
+
+    public combatantIDsOfSide(sideID: number | null): number[] {
+        const combatantIDs: number[] = [];
+        for (const combatant of this.table.combatants) {
+            if (sideID === null || combatant.side_id === sideID)
+                combatantIDs.push(combatant.id);
+        }
+        return combatantIDs;
+    }
+
+    public sideIDs(): number[] {
+        const sideIDs: number[] = [];
+        for (const combatant of this.table.combatants) {
+            if (!sideIDs.includes(combatant.side_id))
+                sideIDs.push(combatant.side_id);
+        }
+        return sideIDs.sort((first: number, second: number) => first - second);
     }
 
     public movableAreasOf(combatantID: number): AreaView[] {

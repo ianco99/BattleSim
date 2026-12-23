@@ -18,6 +18,11 @@ pub struct TableSettings {
     pub is_claiming_enabled: bool,
     pub are_hit_points_visible: bool,
     pub is_automatic_play_paused: bool,
+    pub scene_id: u32,
+    pub scene_name: String,
+    pub next_scene_id: u32,
+    pub is_curtain_drawn: bool,
+    pub can_players_move_freely: bool,
 }
 
 impl Default for TableSettings {
@@ -31,6 +36,11 @@ impl Default for TableSettings {
             is_claiming_enabled: false,
             are_hit_points_visible: false,
             is_automatic_play_paused: false,
+            scene_id: TableSettings::FIRST_SCENE_ID,
+            scene_name: TableSettings::FIRST_SCENE_NAME.to_string(),
+            next_scene_id: TableSettings::FIRST_SCENE_ID + 1,
+            is_curtain_drawn: false,
+            can_players_move_freely: true,
         }
     }
 }
@@ -38,6 +48,8 @@ impl Default for TableSettings {
 impl TableSettings {
     const PARTY_SIDE: u32 = 0;
     const ENEMY_SIDE: u32 = 1;
+    const FIRST_SCENE_ID: u32 = 0;
+    const FIRST_SCENE_NAME: &'static str = "First scene";
 
     pub fn party_side_id() -> SideID {
         SideID::new(TableSettings::PARTY_SIDE)
@@ -48,6 +60,15 @@ impl TableSettings {
             TableSettings::PARTY_SIDE => "the party".to_string(),
             TableSettings::ENEMY_SIDE => "the enemies".to_string(),
             value => format!("side {}", value + 1),
+        }
+    }
+
+    pub fn with_live_parts_of(&self, current_settings: &TableSettings) -> TableSettings {
+        TableSettings {
+            claim_requests: current_settings.claim_requests.clone(),
+            next_claim_id: current_settings.next_claim_id,
+            is_automatic_play_paused: current_settings.is_automatic_play_paused,
+            ..self.clone()
         }
     }
 

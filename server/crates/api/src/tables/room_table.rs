@@ -1,14 +1,17 @@
 mod battle_requests;
 mod claims;
 mod drawing;
+mod history;
+mod lab_requests;
 mod previews;
+mod scenes;
 mod views;
 
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use rules::combat::{Battle, BattleEvent, BattlePhase, RuleViolation};
-use rules::combatants::CombatantID;
+use rules::combatants::{Combatant, CombatantID};
 use rules::dice::DiceRoller;
 use rules::rulesets::Edition;
 use tactics::AutomaticPlayer;
@@ -19,8 +22,9 @@ use crate::compendium::Compendium;
 use crate::rooms::{RoomInformation, RoomMember, RoomRole};
 use crate::simulations::BattleSnapshot;
 use crate::tables::{
-    Audience, BattleLog, CombatantController, CombatantNames, CreatureReference, LoadedCreature,
-    LogEntry, Stroke, TableChange, TableProblem, TableRequest, TableSettings,
+    Audience, BattleLog, ClaimRequest, ClaimSubject, CombatantController, CombatantNames,
+    CreatureReference, LoadedCreature, LogEntry, Scene, Stroke, TableChange, TableHistory,
+    TableMoment, TableProblem, TableRequest, TableSettings,
 };
 
 pub struct RoomTable {
@@ -31,7 +35,9 @@ pub struct RoomTable {
     settings: TableSettings,
     battle: Battle,
     battle_log: BattleLog,
-    strokes: Vec<Stroke>,
+    strokes: Vec<Arc<Stroke>>,
+    scenes: Vec<Arc<Scene>>,
+    history: TableHistory,
     automatic_player: AutomaticPlayer,
 }
 
@@ -41,7 +47,8 @@ impl RoomTable {
         compendium: Arc<Compendium>,
         members: Vec<RoomMember>,
         settings: TableSettings,
-        strokes: Vec<Stroke>,
+        strokes: Vec<Arc<Stroke>>,
+        scenes: Vec<Arc<Scene>>,
     ) -> RoomTable {
         let battle: Battle = RoomTable::create_battle(room.edition, &settings);
         RoomTable {
@@ -53,6 +60,8 @@ impl RoomTable {
             battle,
             battle_log: BattleLog::new(rand::random()),
             strokes,
+            scenes,
+            history: TableHistory::default(),
             automatic_player: AutomaticPlayer::default(),
         }
     }
@@ -101,8 +110,23 @@ impl RoomTable {
         }
     }
 
-    pub fn strokes(&self) -> &[Stroke] {
+    pub fn strokes(&self) -> &[Arc<Stroke>] {
         &self.strokes
+    }
+
+    pub fn strokes_for(&self, audience: Audience) -> Vec<Stroke> {
+        let mut shown_strokes: Vec<Stroke> = Vec::new();
+        if audience == Audience::Players && self.settings.is_curtain_drawn {
+            return shown_strokes;
+        }
+        for stroke in &self.strokes {
+            shown_strokes.push(stroke.as_ref().clone());
+        }
+        shown_strokes
+    }
+
+    pub fn scenes(&self) -> &[Arc<Scene>] {
+        &self.scenes
     }
 
     pub fn member(&self, user_id: UserID) -> Option<&RoomMember> {
@@ -117,6 +141,13 @@ impl RoomTable {
 
     pub fn set_members(&mut self, members: Vec<RoomMember>) -> Vec<TableChange> {
         self.members = members;
+        if self.forget_missing_players() {
+            return vec![TableChange::SettingsChanged];
+        }
+        Vec::new()
+    }
+
+    fn forget_missing_players(&mut self) -> bool {
         let mut player_ids: BTreeSet<UserID> = BTreeSet::new();
         for member in &self.members {
             if member.role == RoomRole::Player {
@@ -135,10 +166,46 @@ impl RoomTable {
         self.settings
             .claim_requests
             .retain(|claim_request| player_ids.contains(&claim_request.user_id));
-        if self.settings == previous_settings {
-            return Vec::new();
+        self.settings != previous_settings
+    }
+
+    fn forget_missing_combatants(&mut self) -> bool {
+        let battle: &Battle = &self.battle;
+        self.settings
+            .records_by_combatant_id
+            .retain(|combatant_id: &CombatantID, _| RoomTable::is_in(battle, *combatant_id));
+        self.settings
+            .claim_requests
+            .retain(|claim_request: &ClaimRequest| match claim_request.subject {
+                ClaimSubject::Combatant { combatant_id } => battle
+                    .combatant(combatant_id)
+                    .is_some_and(|combatant: &Combatant| !combatant.has_left()),
+                ClaimSubject::Character { .. } => true,
+            });
+
+        let mut missing_ids: Vec<CombatantID> = Vec::new();
+        for scene in &self.scenes {
+            for combatant_id in &scene.waiting_combatant_ids {
+                if self.battle.away_combatant(*combatant_id).is_none() {
+                    missing_ids.push(*combatant_id);
+                }
+            }
         }
-        vec![TableChange::SettingsChanged]
+        self.forget_waiting(&missing_ids)
+    }
+
+    fn is_in(battle: &Battle, combatant_id: CombatantID) -> bool {
+        battle.combatant(combatant_id).is_some() || battle.away_combatant(combatant_id).is_some()
+    }
+
+    fn pause_automatic_combatants(&mut self) {
+        for record in self.settings.records_by_combatant_id.values() {
+            if record.controller == CombatantController::Automatic {
+                self.settings.is_automatic_play_paused = true;
+                return;
+            }
+        }
+        self.settings.is_automatic_play_paused = false;
     }
 
     pub fn creature_needed_for(
@@ -183,22 +250,62 @@ impl RoomTable {
             .cloned()
             .ok_or(TableProblem::NotAMember)?;
         match request {
-            TableRequest::SubmitIntent { intent } => self.submit_intent(&member, intent),
-            TableRequest::RequestClaim { subject } => {
-                self.request_claim(&member, subject, loaded_creature)
+            TableRequest::Undo | TableRequest::Redo if !member.is_dungeon_master() => {
+                return Err(TableProblem::OnlyDungeonMaster);
             }
-            TableRequest::WithdrawClaim { claim_id } => self.withdraw_claim(&member, claim_id),
-            TableRequest::ReleaseCombatant { combatant_id } => {
-                self.release_combatant(&member, combatant_id)
+            TableRequest::Undo => return self.undo(),
+            TableRequest::Redo => return self.redo(),
+            _ => {}
+        }
+
+        let is_remembered: bool = request.is_remembered();
+        let label: Option<&'static str> = request.label();
+        let moment: TableMoment = self.take_moment(request.is_replacing_events());
+        match self.perform(&member, request, loaded_creature) {
+            Ok(changes) => {
+                if is_remembered {
+                    self.remember_since(moment, label);
+                }
+                Ok(changes)
             }
-            _ if !member.is_dungeon_master() => Err(TableProblem::OnlyDungeonMaster),
-            _ => self.handle_dungeon_master_request(&member, request, loaded_creature),
+            Err(problem) => {
+                self.return_to(moment);
+                Err(problem)
+            }
         }
     }
 
-    fn handle_dungeon_master_request(
+    fn perform(
         &mut self,
         member: &RoomMember,
+        request: TableRequest,
+        loaded_creature: Option<LoadedCreature>,
+    ) -> Result<Vec<TableChange>, TableProblem> {
+        match request {
+            TableRequest::SubmitIntent { intent } => self.submit_intent(member, intent),
+            TableRequest::RollDice {
+                label,
+                dice,
+                is_secret,
+            } => self.roll_dice(member, &label, dice, is_secret),
+            TableRequest::MoveToken {
+                combatant_id,
+                position,
+            } => self.move_token(member, combatant_id, position),
+            TableRequest::RequestClaim { subject } => {
+                self.request_claim(member, subject, loaded_creature)
+            }
+            TableRequest::WithdrawClaim { claim_id } => self.withdraw_claim(member, claim_id),
+            TableRequest::ReleaseCombatant { combatant_id } => {
+                self.release_combatant(member, combatant_id)
+            }
+            _ if !member.is_dungeon_master() => Err(TableProblem::OnlyDungeonMaster),
+            _ => self.perform_for_dungeon_master(request, loaded_creature),
+        }
+    }
+
+    fn perform_for_dungeon_master(
+        &mut self,
         request: TableRequest,
         loaded_creature: Option<LoadedCreature>,
     ) -> Result<Vec<TableChange>, TableProblem> {
@@ -208,7 +315,32 @@ impl RoomTable {
             TableRequest::RestartBattle {
                 are_combatants_kept,
             } => self.restart_battle(are_combatants_kept),
-            TableRequest::RewindSteps { step_count } => self.rewind(step_count),
+            TableRequest::GoBackToStep { step_number } => self.go_back_to_step(step_number),
+            TableRequest::CommandBattleTogether {
+                commands,
+                is_secret,
+            } => self.command_battle_together(commands, is_secret),
+            TableRequest::DuplicateCombatant {
+                combatant_id,
+                count,
+            } => self.duplicate_combatant(combatant_id, count),
+            TableRequest::BringBackCombatants {
+                combatant_ids,
+                position,
+            } => self.bring_back(&combatant_ids, position),
+            TableRequest::AddScene { name, battlefield } => self.add_scene(&name, battlefield),
+            TableRequest::RenameScene { scene_id, name } => self.rename_scene(scene_id, &name),
+            TableRequest::RemoveScene { scene_id } => self.remove_scene(scene_id),
+            TableRequest::SwitchScene {
+                scene_id,
+                companion_ids,
+                is_curtain_drawn,
+            } => self.switch_scene(scene_id, &companion_ids, is_curtain_drawn),
+            TableRequest::SetCurtain { is_drawn } => Ok(self.set_curtain(is_drawn)),
+            TableRequest::SetPlayersMoveFreely { is_enabled } => {
+                self.settings.can_players_move_freely = is_enabled;
+                Ok(vec![TableChange::SettingsChanged])
+            }
             TableRequest::AddMonsters {
                 monster_id,
                 count,
@@ -283,17 +415,21 @@ impl RoomTable {
             TableRequest::EraseStrokes { stroke_ids } => self.erase_strokes(stroke_ids),
             TableRequest::ClearStrokes => {
                 self.strokes.clear();
-                Ok(vec![TableChange::StrokesCleared])
+                Ok(vec![TableChange::StrokesReplaced])
             }
             TableRequest::SubmitIntent { .. }
+            | TableRequest::RollDice { .. }
+            | TableRequest::MoveToken { .. }
+            | TableRequest::Undo
+            | TableRequest::Redo
             | TableRequest::RequestClaim { .. }
             | TableRequest::WithdrawClaim { .. }
-            | TableRequest::ReleaseCombatant { .. } => self.handle(member.user_id, request, None),
+            | TableRequest::ReleaseCombatant { .. } => Err(TableProblem::OnlyPlayer),
         }
     }
 
     pub fn next_automatic_combatant_id(&self) -> Option<CombatantID> {
-        if self.settings.is_automatic_play_paused {
+        if self.settings.is_automatic_play_paused || self.battle.is_one_side_left() {
             return None;
         }
         self.battle
@@ -309,8 +445,13 @@ impl RoomTable {
             Some(combatant_id) => combatant_id,
             None => return Ok(Vec::new()),
         };
+        let moment: TableMoment = self.take_moment(false);
         match self.automatic_player.act(&mut self.battle, combatant_id) {
-            Ok(_) => Ok(vec![self.record_step()]),
+            Ok(_) => {
+                let step_recorded: TableChange = self.record_step(false);
+                self.remember_since(moment, None);
+                Ok(vec![step_recorded])
+            }
             Err(violation) => {
                 self.settings.is_automatic_play_paused = true;
                 Err(self.explain(&violation, Audience::DungeonMaster))
@@ -318,12 +459,12 @@ impl RoomTable {
         }
     }
 
-    fn record_step(&mut self) -> TableChange {
+    fn record_step(&mut self, is_secret: bool) -> TableChange {
         let step_number: u32 = self.battle_log.last_step_number() + 1;
         let first_event_index: usize = self.battle_log.entries().len();
         let combatant_names: CombatantNames = CombatantNames::of(&self.battle);
         for event in &self.battle.event_log()[first_event_index..] {
-            let mut is_concealed: bool = false;
+            let mut is_concealed: bool = is_secret || self.settings.is_curtain_drawn;
             for combatant_id in event.involved_combatant_ids() {
                 is_concealed = is_concealed || self.settings.is_concealed(combatant_id);
             }

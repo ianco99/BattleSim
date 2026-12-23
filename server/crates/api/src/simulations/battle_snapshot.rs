@@ -14,11 +14,13 @@ pub struct BattleSnapshot {
 
 impl BattleSource for BattleSnapshot {
     fn create_battle(&self, dice_roller: DiceRoller) -> Battle {
-        Battle::replay(
+        let mut battle: Battle = Battle::replay(
             self.edition.create_ruleset(),
             self.battlefield.create_battlefield(),
             dice_roller,
             &self.events,
-        )
+        );
+        battle.leave_the_away_behind();
+        battle
     }
 }

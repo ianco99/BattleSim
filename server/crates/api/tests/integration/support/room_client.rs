@@ -93,11 +93,25 @@ impl RoomClient {
         }
     }
 
+    pub async fn command(&mut self, command: Value) -> Result<(), String> {
+        self.request(json!({ "command_battle": { "command": command } }))
+            .await
+    }
+
     pub async fn preview(&mut self, preview: Value) -> Value {
+        self.preview_as(preview, false).await
+    }
+
+    pub async fn preview_as(&mut self, preview: Value, is_free: bool) -> Value {
         let request_id: u64 = self.next_request_id;
         self.next_request_id += 1;
-        self.send(&json!({ "type": "preview", "request_id": request_id, "preview": preview }))
-            .await;
+        self.send(&json!({
+            "type": "preview",
+            "request_id": request_id,
+            "preview": preview,
+            "is_free": is_free,
+        }))
+        .await;
         loop {
             let message: Value = self.receive().await;
             if message["type"] == "preview_ready" && message["request_id"] == json!(request_id) {
@@ -171,7 +185,9 @@ impl RoomClient {
             "sheets_changed" => self.sheets = message["sheets"].clone(),
             "log_changed" => self.apply_log(&message["log"]),
             "stroke_drawn" => self.strokes.push(message["stroke"].clone()),
-            "strokes_cleared" => self.strokes.clear(),
+            "strokes_replaced" => {
+                self.strokes = message["strokes"].as_array().unwrap().clone();
+            }
             "strokes_erased" => {
                 let stroke_ids: Vec<Value> = message["stroke_ids"].as_array().unwrap().clone();
                 self.strokes

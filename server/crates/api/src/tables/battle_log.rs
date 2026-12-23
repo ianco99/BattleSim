@@ -7,7 +7,7 @@ use crate::tables::{Audience, CombatantNames, LogKind, LogLine, TableSettings};
 pub struct LogEntry {
     pub step_number: u32,
     pub is_concealed: bool,
-    is_said_by_next_line: bool,
+    is_said_by_other_lines: bool,
     kind: LogKind,
     text: String,
     text_without_hit_points: String,
@@ -30,12 +30,16 @@ impl LogEntry {
     ) -> LogEntry {
         let hit_points_side_id: Option<SideID> = event
             .hit_points_owner_id()
-            .and_then(|combatant_id: CombatantID| battle.combatant(combatant_id))
+            .and_then(|combatant_id: CombatantID| {
+                battle
+                    .combatant(combatant_id)
+                    .or_else(|| battle.away_combatant(combatant_id))
+            })
             .map(|combatant| combatant.side_id());
         LogEntry {
             step_number,
             is_concealed,
-            is_said_by_next_line: LogEntry::is_turn_of_one(event),
+            is_said_by_other_lines: LogEntry::repeats_other_lines(event),
             kind: LogKind::of(event),
             text: combatant_names.fill_in(&event.describe(battle)),
             text_without_hit_points: combatant_names
@@ -44,9 +48,10 @@ impl LogEntry {
         }
     }
 
-    fn is_turn_of_one(event: &BattleEvent) -> bool {
+    fn repeats_other_lines(event: &BattleEvent) -> bool {
         match event {
             BattleEvent::TurnSlotStarted { combatant_ids, .. } => combatant_ids.len() == 1,
+            BattleEvent::FreeActionStarted { .. } | BattleEvent::FreeActionEnded { .. } => true,
             _ => false,
         }
     }
@@ -101,6 +106,14 @@ impl BattleLog {
         length
     }
 
+    pub fn first_line_from(&self, first_sequence: usize) -> Option<&str> {
+        self.entries
+            .iter()
+            .skip(first_sequence)
+            .find(|entry: &&LogEntry| !entry.is_said_by_other_lines)
+            .map(|entry: &LogEntry| entry.text.as_str())
+    }
+
     pub fn shorten(&mut self, version: u32, length: usize) {
         self.version = version;
         self.entries.truncate(length);
@@ -115,7 +128,7 @@ impl BattleLog {
         let mut lines: Vec<LogLine> = Vec::new();
         for (sequence, entry) in self.entries.iter().enumerate().skip(first_sequence) {
             let is_kept_secret: bool = entry.is_concealed && audience == Audience::Players;
-            if is_kept_secret || entry.is_said_by_next_line {
+            if is_kept_secret || entry.is_said_by_other_lines {
                 continue;
             }
             lines.push(LogLine {

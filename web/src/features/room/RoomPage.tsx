@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type Dispatch, type ReactElement, type SetStateAction } from "react";
+import { useEffect, useMemo, type ReactElement } from "react";
 import { Link, useParams } from "react-router";
 import { Notice } from "../../layout/Notice";
 import type { ApplicationServices } from "../../services/ApplicationServices";
@@ -11,14 +11,17 @@ import { BattleLogPanel } from "./BattleLogPanel";
 import { CombatantPanel } from "./CombatantPanel";
 import { DungeonMasterPanel } from "./DungeonMasterPanel";
 import { InitiativeTracker } from "./InitiativeTracker";
+import { LabToolbar } from "./LabToolbar";
 import { PlayerPanel } from "./PlayerPanel";
+import { ProblemNotice } from "./ProblemNotice";
 import { ReactionPrompt } from "./ReactionPrompt";
 import { RoomContext, useRoom, type OpenRoom } from "./RoomContext";
+import { ScenePanel } from "./ScenePanel";
 import { TableModel } from "./TableModel";
-import { TableToolStore } from "./TableToolStore";
+import { TableShortcuts } from "./TableShortcuts";
+import { TableToolStore, type SidePanel, type TableToolState } from "./TableToolStore";
+import { ToolOptions } from "./ToolOptions";
 import "./room.css";
-
-type SidePanel = "combatant" | "log" | "table";
 
 export interface RoomPageProperties {
     sessionToken: string;
@@ -70,12 +73,26 @@ interface OpenRoomViewProperties {
 }
 
 function OpenRoomView(properties: OpenRoomViewProperties): ReactElement {
-    const { connection, model }: OpenRoom = useRoom();
-    const [panel, setPanel]: [SidePanel, Dispatch<SetStateAction<SidePanel>>] = useState<SidePanel>("table");
+    const openRoom: OpenRoom = useRoom();
+    const { connection, toolStore, model }: OpenRoom = openRoom;
+    const { panel, selectedCombatantIDs }: TableToolState = useStore(toolStore);
 
+    useEffect((): (() => void) => {
+        const shortcuts: TableShortcuts = new TableShortcuts(openRoom);
+        function handle(event: KeyboardEvent): void {
+            shortcuts.handle(event);
+        }
+        window.addEventListener("keydown", handle);
+        return (): void => window.removeEventListener("keydown", handle);
+    }, [openRoom]);
+
+    const panels: SidePanel[] = model.isDungeonMaster
+        ? ["table", "scenes", "combatant", "log"]
+        : ["table", "combatant", "log"];
     const panelNames: Record<SidePanel, string> = {
         table: model.isDungeonMaster ? "DM" : "Table",
-        combatant: "Combatant",
+        scenes: "Scenes",
+        combatant: selectedCombatantIDs.length > 1 ? `Group (${selectedCombatantIDs.length})` : "Combatant",
         log: "Log",
     };
 
@@ -96,38 +113,46 @@ function OpenRoomView(properties: OpenRoomViewProperties): ReactElement {
                         Automatic combatants are paused: resume
                     </button>
                 )}
+                {model.isDungeonMaster && model.isEnded() && (
+                    <button
+                        type="button"
+                        className="small"
+                        onClick={(): void => void connection.command("resume_battle")}
+                    >
+                        Continue the battle
+                    </button>
+                )}
                 {properties.state.status === "reconnecting" && (
                     <span className="is-problem" role="status">
                         Connection lost, reconnecting…
                     </span>
                 )}
             </header>
-            {properties.state.problem !== null && (
-                <p className="error-message room-problem" role="alert">
-                    {properties.state.problem}
-                    <button type="button" className="quiet small" onClick={(): void => connection.dismissProblem()}>
-                        Dismiss
-                    </button>
-                </p>
-            )}
             <div className="room-table">
                 <aside className="room-order" aria-label="Turn order">
                     <InitiativeTracker />
                 </aside>
                 <div className="room-stage">
-                    <BattlefieldView />
+                    <LabToolbar />
+                    <div className="room-battlefield">
+                        <BattlefieldView />
+                        <div className="battlefield-notices">
+                            <ProblemNotice />
+                            <ToolOptions />
+                        </div>
+                    </div>
                     {model.table.decision === null ? <ActionBar /> : <ReactionPrompt />}
                 </div>
                 <aside className="room-side">
                     <div className="tabs" role="tablist">
-                        {(["table", "combatant", "log"] satisfies SidePanel[]).map((candidate: SidePanel) => (
+                        {panels.map((candidate: SidePanel) => (
                             <button
                                 key={candidate}
                                 type="button"
                                 role="tab"
                                 aria-selected={panel === candidate}
                                 className="tab"
-                                onClick={(): void => setPanel(candidate)}
+                                onClick={(): void => toolStore.showPanel(candidate)}
                             >
                                 {panelNames[candidate]}
                             </button>
@@ -135,6 +160,7 @@ function OpenRoomView(properties: OpenRoomViewProperties): ReactElement {
                     </div>
                     <div className="room-side-content">
                         {panel === "table" && (model.isDungeonMaster ? <DungeonMasterPanel /> : <PlayerPanel />)}
+                        {panel === "scenes" && model.isDungeonMaster && <ScenePanel />}
                         {panel === "combatant" && <CombatantPanel />}
                         {panel === "log" && <BattleLogPanel />}
                     </div>

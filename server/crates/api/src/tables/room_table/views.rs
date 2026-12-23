@@ -35,6 +35,8 @@ impl RoomTable {
             }
         }
 
+        let is_for_dungeon_master: bool = audience == Audience::DungeonMaster;
+        let is_behind_curtain: bool = !is_for_dungeon_master && self.settings.is_curtain_drawn;
         TableView {
             edition: self.room.edition,
             phase: PhaseView::create(self.battle.phase()),
@@ -42,17 +44,44 @@ impl RoomTable {
             step_number: self.battle_log.last_step_number(),
             turn_order: self.turn_order_for(audience),
             active_turns: self.active_turns_for(audience),
-            decision: DecisionView::create(&self.battle, &self.settings, audience),
+            decision: if is_behind_curtain {
+                None
+            } else {
+                DecisionView::create(&self.battle, &self.settings, audience)
+            },
             combatants,
-            areas: AreaView::all_in(&self.battle, &self.settings, audience),
+            areas: if is_behind_curtain {
+                Vec::new()
+            } else {
+                AreaView::all_in(&self.battle, &self.settings, audience)
+            },
             battlefield: self.settings.battlefield,
-            map_placement: self.settings.map_placement.clone(),
+            map_placement: self
+                .settings
+                .map_placement
+                .clone()
+                .filter(|_| !is_behind_curtain),
             members: self.member_views(),
             claim_requests: self.settings.claim_requests.clone(),
             is_claiming_enabled: self.settings.is_claiming_enabled,
             are_hit_points_visible: self.settings.are_hit_points_visible,
             is_automatic_play_paused: self.settings.is_automatic_play_paused,
             is_field_of_view_hiding_enabled: self.battle.is_field_of_view_hiding_enabled(),
+            is_ending_automatic: self.battle.is_ending_automatic(),
+            is_curtain_drawn: self.settings.is_curtain_drawn,
+            can_players_move_freely: self.settings.can_players_move_freely,
+            away_combatants: if is_for_dungeon_master {
+                self.away_combatant_views()
+            } else {
+                Vec::new()
+            },
+            scenes: if is_for_dungeon_master {
+                self.scene_views()
+            } else {
+                Vec::new()
+            },
+            undo_label: self.undo_label().filter(|_| is_for_dungeon_master),
+            redo_label: self.redo_label().filter(|_| is_for_dungeon_master),
         }
     }
 
@@ -99,8 +128,15 @@ impl RoomTable {
     }
 
     fn is_shown_to(&self, combatant: &Combatant, audience: Audience) -> bool {
-        let is_concealed: bool = self.settings.is_concealed(combatant.id());
-        !combatant.has_left() && (audience == Audience::DungeonMaster || !is_concealed)
+        if combatant.has_left() {
+            return false;
+        }
+        if audience == Audience::DungeonMaster {
+            return true;
+        }
+        let is_behind_curtain: bool = self.settings.is_curtain_drawn
+            && !CombatantView::is_open_to(combatant, &self.settings, audience);
+        !self.settings.is_concealed(combatant.id()) && !is_behind_curtain
     }
 
     fn turn_order_for(&self, audience: Audience) -> Vec<TurnSlotView> {

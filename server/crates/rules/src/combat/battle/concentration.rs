@@ -11,7 +11,6 @@ impl Battle {
         &mut self,
         combatant_id: CombatantID,
     ) -> Result<(), RuleViolation> {
-        self.state.require_in_progress()?;
         let combatant: &Combatant = self.state.roster().require(combatant_id)?;
         if combatant.concentration().is_none() {
             return Err(RuleViolation::NotConcentrating { combatant_id });

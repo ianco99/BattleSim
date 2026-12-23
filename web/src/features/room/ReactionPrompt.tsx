@@ -52,6 +52,7 @@ function ReactionOffer(properties: ReactionOfferProperties): ReactElement | null
     const reactorID: number = reactor.id;
     const options: SpellCastingOptions = new SpellCastingOptions(
         reactor.private?.castable_levels_of_each_spell ?? [],
+        false,
     );
     const causeName: string = model.nameOf(decision.cause_id);
 

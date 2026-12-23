@@ -69,6 +69,7 @@ impl Battle {
                 .size
                 .steps_apart(combatant.stat_block().size)
                 > Battle::LARGEST_SIZE_DIFFERENCE_FOR_MANEUVERS
+            && !self.is_acting_freely(combatant_id)
         {
             return Err(RuleViolation::TargetTooLargeForManeuver {
                 combatant_id,

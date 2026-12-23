@@ -164,10 +164,16 @@ impl RoomSocket {
             Some(ClientMessage::Preview {
                 request_id,
                 preview,
+                is_free,
             }) => TableCommand::Preview {
                 connection_id,
                 request_id,
                 preview_request: preview,
+                is_free,
+            },
+            Some(ClientMessage::Point { pointer }) => TableCommand::Point {
+                connection_id,
+                pointer,
             },
             Some(ClientMessage::SignIn { .. }) | None => return false,
         };

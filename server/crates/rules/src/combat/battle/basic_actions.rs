@@ -87,7 +87,8 @@ impl Battle {
 
         self.require_living_enemy(combatant_id, target_id)?;
         let distance_in_feet: u32 = self.state.distance_between(combatant_id, target_id);
-        if distance_in_feet > Battle::HELP_DISTANCE_IN_FEET {
+        if distance_in_feet > Battle::HELP_DISTANCE_IN_FEET && !self.is_acting_freely(combatant_id)
+        {
             return Err(RuleViolation::TargetTooFarToHelpAgainst {
                 target_id,
                 distance_in_feet,
@@ -164,7 +165,7 @@ impl Battle {
         combatant_id: CombatantID,
     ) -> Result<&TurnState, RuleViolation> {
         let active_turn: &TurnState = self.state.require_turn_of(combatant_id)?;
-        if !self.state.roster()[combatant_id].can_act() {
+        if !self.state.roster()[combatant_id].can_act() && !self.is_acting_freely(combatant_id) {
             return Err(RuleViolation::Incapacitated { combatant_id });
         }
         Ok(active_turn)
@@ -198,7 +199,9 @@ impl Battle {
         basic_action: BasicAction,
     ) -> Result<&TurnState, RuleViolation> {
         let active_turn: &TurnState = self.require_unused_bonus_action(combatant_id)?;
-        if !self.state.roster()[combatant_id].can_take_as_bonus_action(basic_action) {
+        if !self.state.roster()[combatant_id].can_take_as_bonus_action(basic_action)
+            && !self.is_acting_freely(combatant_id)
+        {
             return Err(RuleViolation::NotABonusAction {
                 combatant_id,
                 basic_action,

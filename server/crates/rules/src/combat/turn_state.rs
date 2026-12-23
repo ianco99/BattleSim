@@ -2,7 +2,7 @@ use serde::{Deserialize, Serialize};
 
 use crate::attacks::Multiattack;
 use crate::battlefields::Position;
-use crate::combatants::CombatantID;
+use crate::combatants::{CombatantAdjustment, CombatantID};
 use crate::spells::SpellCastThisTurn;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -19,6 +19,12 @@ pub struct TurnState {
 }
 
 impl TurnState {
+    const LEAST_LIMITLESS_MOVEMENT_IN_FEET: u32 = u32::MAX / 2;
+
+    pub fn is_movement_limitless(remaining_movement_in_feet: u32) -> bool {
+        remaining_movement_in_feet >= TurnState::LEAST_LIMITLESS_MOVEMENT_IN_FEET
+    }
+
     pub(crate) fn new(combatant_id: CombatantID, movement_in_feet: u32) -> TurnState {
         TurnState {
             combatant_id,
@@ -30,6 +36,14 @@ impl TurnState {
             remaining_attacks: Multiattack::default(),
             spells_cast: Vec::new(),
             walked_positions: Vec::new(),
+        }
+    }
+
+    pub(crate) fn without_limits(combatant_id: CombatantID) -> TurnState {
+        TurnState {
+            has_disengaged: true,
+            has_attacked: true,
+            ..TurnState::new(combatant_id, u32::MAX)
         }
     }
 
@@ -83,6 +97,22 @@ impl TurnState {
 
     pub(crate) fn regain_action(&mut self) {
         self.has_used_action = false;
+    }
+
+    pub(crate) fn adjust(&mut self, adjustment: &CombatantAdjustment) {
+        match adjustment {
+            CombatantAdjustment::Action { is_available } => {
+                self.has_used_action = !is_available;
+                self.remaining_attacks = Multiattack::default();
+            }
+            CombatantAdjustment::BonusAction { is_available } => {
+                self.has_used_bonus_action = !is_available;
+            }
+            CombatantAdjustment::Movement { remaining_in_feet } => {
+                self.remaining_movement_in_feet = *remaining_in_feet;
+            }
+            _ => {}
+        }
     }
 
     pub(crate) fn mark_attacked(&mut self) {

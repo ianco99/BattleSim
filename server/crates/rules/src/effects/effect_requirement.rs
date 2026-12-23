@@ -70,7 +70,7 @@ impl fmt::Display for EffectRequirement {
                 write!(formatter, "against creatures it grapples")
             }
             EffectRequirement::TargetIsNoLargerThan { size } => {
-                write!(formatter, "against {size:?} or smaller creatures")
+                write!(formatter, "against {size} or smaller creatures")
             }
             EffectRequirement::TargetIsNot { creature_type } => {
                 write!(formatter, "except against {creature_type:?}")

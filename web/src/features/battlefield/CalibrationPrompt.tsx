@@ -2,11 +2,11 @@ import { useState, type Dispatch, type ReactElement, type SetStateAction } from 
 import { NumberInput } from "../../layout/NumberInput";
 import type { MapPlacement } from "../../protocol/generated/MapPlacement";
 import { useRoom, type OpenRoom } from "../room/RoomContext";
-import type { CalibrationBox } from "./BattlefieldView";
+import type { MapBox } from "./MapBox";
 import { MapCalibration } from "./MapCalibration";
 
 export interface CalibrationPromptProperties {
-    box: CalibrationBox;
+    box: MapBox;
     placement: MapPlacement;
     onFinished: () => void;
 }

@@ -68,6 +68,26 @@ export class BattlefieldGeometry {
         return nearestPoint;
     }
 
+    public measuringPointAt(point: MapVector): MapVector {
+        const space: Position = this.spaceAt(point, BattlefieldGeometry.cellSizeInFeet);
+        return this.middleOf(space, BattlefieldGeometry.cellSizeInFeet);
+    }
+
+    public distanceBetween(start: MapVector, end: MapVector): number {
+        const offset: MapVector = end.minus(start);
+        const distance: number = this.isGrid
+            ? Math.max(Math.abs(offset.x), Math.abs(offset.y))
+            : offset.length();
+        return Math.round(distance);
+    }
+
+    public isInsideSpace(point: MapVector, position: Position, spaceSideInFeet: number): boolean {
+        const offset: MapVector = point.minus(this.middleOf(position, spaceSideInFeet));
+        return this.isGrid
+            ? Math.max(Math.abs(offset.x), Math.abs(offset.y)) < spaceSideInFeet / 2
+            : offset.length() < spaceSideInFeet / 2;
+    }
+
     public areaPointAt(point: MapVector): Position {
         if (!this.isGrid)
             return this.nearestFoot(point);

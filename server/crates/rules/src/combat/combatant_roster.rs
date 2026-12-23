@@ -4,6 +4,7 @@ use std::ops::Index;
 
 use crate::actions::SpecialActionDefinition;
 use crate::attacks::AttackDefinition;
+use crate::battlefields::Position;
 use crate::combat::RuleViolation;
 use crate::combatants::{Combatant, CombatantID, SideID};
 use crate::effects::EffectSource;
@@ -11,6 +12,8 @@ use crate::spells::{Spell, Spellcasting};
 
 pub struct CombatantRoster {
     combatants_by_id: BTreeMap<CombatantID, Combatant>,
+    away_combatants_by_id: BTreeMap<CombatantID, Combatant>,
+    removed_names_by_id: BTreeMap<CombatantID, String>,
     next_combatant_id: u32,
 }
 
@@ -18,6 +21,8 @@ impl CombatantRoster {
     pub fn new() -> CombatantRoster {
         CombatantRoster {
             combatants_by_id: BTreeMap::new(),
+            away_combatants_by_id: BTreeMap::new(),
+            removed_names_by_id: BTreeMap::new(),
             next_combatant_id: 0,
         }
     }
@@ -32,7 +37,35 @@ impl CombatantRoster {
     }
 
     pub fn remove(&mut self, combatant_id: CombatantID) {
-        self.combatants_by_id.remove(&combatant_id);
+        let removed_combatant: Option<Combatant> = self
+            .combatants_by_id
+            .remove(&combatant_id)
+            .or_else(|| self.away_combatants_by_id.remove(&combatant_id));
+        if let Some(combatant) = removed_combatant {
+            self.removed_names_by_id
+                .insert(combatant_id, combatant.name().to_string());
+        }
+    }
+
+    pub fn send_away(&mut self, combatant_id: CombatantID) {
+        if let Some(combatant) = self.combatants_by_id.remove(&combatant_id) {
+            self.away_combatants_by_id.insert(combatant_id, combatant);
+        }
+    }
+
+    pub fn bring_back(&mut self, combatant_id: CombatantID, position: Position) {
+        if let Some(mut combatant) = self.away_combatants_by_id.remove(&combatant_id) {
+            combatant.set_position(position);
+            self.combatants_by_id.insert(combatant_id, combatant);
+        }
+    }
+
+    pub fn find_away(&self, combatant_id: CombatantID) -> Option<&Combatant> {
+        self.away_combatants_by_id.get(&combatant_id)
+    }
+
+    pub fn away_combatants(&self) -> Values<'_, CombatantID, Combatant> {
+        self.away_combatants_by_id.values()
     }
 
     pub fn find(&self, combatant_id: CombatantID) -> Option<&Combatant> {
@@ -143,6 +176,22 @@ impl CombatantRoster {
             }
         }
         sides_still_standing
+    }
+
+    pub fn sides_still_standing_anywhere(&self) -> BTreeSet<SideID> {
+        let mut sides_still_standing: BTreeSet<SideID> = self.sides_still_standing();
+        for combatant in self.away_combatants_by_id.values() {
+            if !combatant.is_down() {
+                sides_still_standing.insert(combatant.side_id());
+            }
+        }
+        sides_still_standing
+    }
+
+    pub fn name_of_removed(&self, combatant_id: CombatantID) -> Option<&str> {
+        self.removed_names_by_id
+            .get(&combatant_id)
+            .map(String::as_str)
     }
 
     pub fn helper_ids_for(

@@ -92,7 +92,12 @@ impl Battle {
     }
 
     fn end_battle_if_one_side_remains(&mut self) {
-        let sides_still_standing: BTreeSet<SideID> = self.state.roster().sides_still_standing();
+        if !self.state.is_ending_automatic() {
+            return;
+        }
+
+        let sides_still_standing: BTreeSet<SideID> =
+            self.state.roster().sides_still_standing_anywhere();
         if sides_still_standing.len() >= Battle::MINIMUM_SIDES {
             return;
         }
@@ -101,11 +106,18 @@ impl Battle {
         self.record(BattleEvent::BattleEnded { winning_side_id });
     }
 
-    fn advance_to_next_turn_slot(&mut self) {
-        let slot_count: usize = self.state.turn_tracker().turn_order().len();
+    pub(super) fn advance_to_next_turn_slot(&mut self) {
+        self.advance_to_turn_slot(self.state.turn_tracker().current_slot_index() + 1);
+    }
 
+    pub(super) fn advance_to_turn_slot(&mut self, slot_index: usize) {
+        let slot_count: usize = self.state.turn_tracker().turn_order().len();
+        if slot_count == 0 {
+            return;
+        }
+
+        let mut next_slot_index: usize = slot_index;
         for _ in 0..=slot_count {
-            let mut next_slot_index: usize = self.state.turn_tracker().current_slot_index() + 1;
             if next_slot_index >= slot_count {
                 next_slot_index = TurnTracker::FIRST_SLOT_INDEX;
                 self.record(BattleEvent::RoundStarted {
@@ -119,7 +131,39 @@ impl Battle {
             {
                 return;
             }
+            next_slot_index = self.state.turn_tracker().current_slot_index() + 1;
         }
+    }
+
+    pub(super) fn resolve_start_turn_of(
+        &mut self,
+        combatant_id: CombatantID,
+    ) -> Result<(), RuleViolation> {
+        self.state.require_in_progress()?;
+        let combatant: &Combatant = self.require_present(combatant_id)?;
+        if combatant.life_state() == LifeState::Dead {
+            return Err(RuleViolation::TargetIsDead {
+                target_id: combatant_id,
+            });
+        }
+        self.state.require_no_awaited_reaction()?;
+        let slot_index: usize = match self.state.turn_tracker().slot_index_of(combatant_id) {
+            Some(slot_index) => slot_index,
+            None => return Err(RuleViolation::TurnOrderMissesCombatant { combatant_id }),
+        };
+
+        let mut acting_combatant_ids: Vec<CombatantID> = Vec::new();
+        for active_turn in self.state.turn_tracker().active_turns() {
+            acting_combatant_ids.push(active_turn.combatant_id());
+        }
+        for acting_combatant_id in acting_combatant_ids {
+            self.end_turn(acting_combatant_id);
+        }
+        self.settle_deaths();
+        if self.state.is_in_progress() {
+            self.advance_to_turn_slot(slot_index);
+        }
+        Ok(())
     }
 
     pub(super) fn begin_turn_slot(&mut self, slot_index: usize) {

@@ -74,7 +74,9 @@ async fn players_only_control_what_the_dungeon_master_gave_them() {
         json!("clear_strokes"),
         TestRoom::monsters("wolf", 1, 0, false),
         json!({ "command_battle": { "command": "end_battle" } }),
-        json!({ "rewind_steps": { "step_count": 1 } }),
+        json!("undo"),
+        json!("redo"),
+        json!({ "go_back_to_step": { "step_number": 0 } }),
         json!({ "set_controller": { "combatant_id": 0, "controller": "automatic" } }),
     ] {
         assert_eq!(
@@ -227,7 +229,7 @@ async fn undoing_steps_brings_back_the_state_before_them() {
     );
 
     room.client
-        .request(json!({ "rewind_steps": { "step_count": 2 } }))
+        .request(json!({ "go_back_to_step": { "step_number": 1 } }))
         .await
         .unwrap();
     assert_eq!(
@@ -239,15 +241,17 @@ async fn undoing_steps_brings_back_the_state_before_them() {
         .wait_until(|client: &RoomClient| client.log.len() == 1)
         .await;
 
-    room.client
-        .request(json!({ "rewind_steps": { "step_count": 1 } }))
-        .await
-        .unwrap();
+    room.client.request(json!("undo")).await.unwrap();
+    assert_eq!(
+        room.client.combatant("Ogre")["health"]["exact"]["current"],
+        30
+    );
+    for _ in 0..3 {
+        room.client.request(json!("undo")).await.unwrap();
+    }
     assert!(room.client.combatant_names().is_empty());
     assert_eq!(
-        room.client
-            .request(json!({ "rewind_steps": { "step_count": 1 } }))
-            .await,
+        room.client.request(json!("undo")).await,
         Err(String::from("There is nothing to undo"))
     );
 }
@@ -295,10 +299,7 @@ async fn a_client_that_reconnects_only_gets_the_new_lines() {
     assert_eq!(continued.log.len(), 1);
     assert!(continued.log_text().contains("20"));
 
-    room.client
-        .request(json!({ "rewind_steps": { "step_count": 1 } }))
-        .await
-        .unwrap();
+    room.client.request(json!("undo")).await.unwrap();
     let restarted: RoomClient =
         RoomClient::connect_knowing(&server, &room.dungeon_master, room.id, known_log).await;
     assert!(restarted.log_text().contains("joins"));
@@ -327,10 +328,7 @@ async fn automatic_combatants_fight_until_the_battle_ends() {
         .wait_until(|client: &RoomClient| client.log_text().contains("attacks"))
         .await;
 
-    room.client
-        .request(json!({ "rewind_steps": { "step_count": 1 } }))
-        .await
-        .unwrap();
+    room.client.request(json!("undo")).await.unwrap();
     assert_eq!(room.client.table["is_automatic_play_paused"], true);
 }
 

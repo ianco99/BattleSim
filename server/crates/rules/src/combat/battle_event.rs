@@ -8,11 +8,11 @@ use crate::attacks::{AttackBonus, AttackOutcome, DamagePart, Multiattack};
 use crate::battlefields::Position;
 use crate::combat::{
     Battle, Maneuver, MoveStep, MovementSource, OpportunityAttackOffer, PendingAction,
-    ReactionOffer, TurnSlot,
+    ReactionOffer, TurnSlot, TurnState,
 };
 use crate::combatants::{
-    AbilityCheck, CombatantID, ContestedCheck, CreatureTrait, DeathSavingThrowOutcome, LifeState,
-    SavingThrow, SideID, StatBlock,
+    AbilityCheck, CheckKind, CombatantAdjustment, CombatantID, ContestedCheck, CreatureTrait,
+    DeathSavingThrowOutcome, LifeState, SavingThrow, SideID, StatBlock,
 };
 use crate::conditions::{Condition, ConditionEnding};
 use crate::dice::{D20Roll, DiceRoll};
@@ -406,6 +406,48 @@ pub enum BattleEvent {
         attack_index: usize,
         attack_bonus: AttackBonus,
     },
+    CombatantAdjusted {
+        combatant_id: CombatantID,
+        adjustment: CombatantAdjustment,
+    },
+    CombatantRestored {
+        combatant_id: CombatantID,
+    },
+    CombatantSentAway {
+        combatant_id: CombatantID,
+    },
+    CombatantBroughtBack {
+        combatant_id: CombatantID,
+        position: Position,
+    },
+    FreeActionStarted {
+        combatant_id: CombatantID,
+    },
+    FreeActionEnded {
+        combatant_id: CombatantID,
+    },
+    AutomaticEndingChanged {
+        is_enabled: bool,
+    },
+    BattleResumed,
+    CheckRolled {
+        combatant_id: CombatantID,
+        check: CheckKind,
+        check_roll: D20Roll,
+        check_bonus: i64,
+        roll_modifiers: Vec<RollModifier>,
+        check_total: i64,
+        difficulty_class: Option<u32>,
+    },
+    DiceRolled {
+        label: String,
+        dice_roll: DiceRoll,
+    },
+    EffectImprovised {
+        name: String,
+        source_id: Option<CombatantID>,
+        target_ids: Vec<CombatantID>,
+    },
     TurnEnded {
         combatant_id: CombatantID,
     },
@@ -473,7 +515,23 @@ impl BattleEvent {
             | BattleEvent::HitPointsRestored { combatant_id, .. }
             | BattleEvent::LifeStateChanged { combatant_id, .. }
             | BattleEvent::AttackBonusChanged { combatant_id, .. }
+            | BattleEvent::CombatantAdjusted { combatant_id, .. }
+            | BattleEvent::CombatantRestored { combatant_id, .. }
+            | BattleEvent::CombatantSentAway { combatant_id, .. }
+            | BattleEvent::CombatantBroughtBack { combatant_id, .. }
+            | BattleEvent::FreeActionStarted { combatant_id, .. }
+            | BattleEvent::FreeActionEnded { combatant_id, .. }
+            | BattleEvent::CheckRolled { combatant_id, .. }
             | BattleEvent::TurnEnded { combatant_id, .. } => vec![*combatant_id],
+            BattleEvent::EffectImprovised {
+                source_id,
+                target_ids,
+                ..
+            } => {
+                let mut combatant_ids: Vec<CombatantID> = target_ids.clone();
+                combatant_ids.extend(source_id);
+                combatant_ids
+            }
             BattleEvent::TurnSlotStarted { combatant_ids, .. } => combatant_ids.clone(),
             BattleEvent::SpecialActionUsed {
                 combatant_id,
@@ -605,6 +663,9 @@ impl BattleEvent {
             }
             BattleEvent::RoundStarted { .. }
             | BattleEvent::FieldOfViewHidingChanged { .. }
+            | BattleEvent::AutomaticEndingChanged { .. }
+            | BattleEvent::BattleResumed
+            | BattleEvent::DiceRolled { .. }
             | BattleEvent::BattleEnded { .. } => Vec::new(),
         }
     }
@@ -629,6 +690,23 @@ impl BattleEvent {
             | BattleEvent::HitPointsRestored { combatant_id, .. }
             | BattleEvent::MaximumHitPointsChanged { combatant_id, .. } => Some(*combatant_id),
             BattleEvent::DamageDealt { target_id, .. } => Some(*target_id),
+            BattleEvent::CombatantAdjusted {
+                combatant_id,
+                adjustment,
+            } if adjustment.is_about_hit_points() => Some(*combatant_id),
+            _ => None,
+        }
+    }
+
+    pub fn payer_id(&self) -> Option<CombatantID> {
+        match self {
+            BattleEvent::ActionUsed { combatant_id }
+            | BattleEvent::BonusActionUsed { combatant_id }
+            | BattleEvent::ReactionUsed { combatant_id }
+            | BattleEvent::MultiattackProgressed { combatant_id, .. }
+            | BattleEvent::ResourceSpent { combatant_id, .. }
+            | BattleEvent::SpellSlotExpended { combatant_id, .. }
+            | BattleEvent::ActionOptionExpended { combatant_id, .. } => Some(*combatant_id),
             _ => None,
         }
     }
@@ -664,6 +742,12 @@ impl BattleEvent {
                 "{} now has {remaining_hit_points} of at most {maximum_hit_points} HP",
                 battle.combatant_name(*combatant_id)
             ),
+            BattleEvent::CombatantAdjusted {
+                combatant_id,
+                adjustment,
+            } if adjustment.is_about_hit_points() => {
+                format!("{} {adjustment}", battle.combatant_name(*combatant_id))
+            }
             _ => self.describe_without_hit_points(battle),
         }
     }
@@ -1034,8 +1118,9 @@ impl BattleEvent {
                 remaining_movement_in_feet,
                 ..
             } => format!(
-                "{} moves to {destination} for {movement_cost_in_feet} ft, {remaining_movement_in_feet} ft of movement left",
-                battle.combatant_name(*combatant_id)
+                "{} moves to {destination} for {movement_cost_in_feet} ft{}",
+                battle.combatant_name(*combatant_id),
+                BattleEvent::describe_movement_left(*remaining_movement_in_feet)
             ),
             BattleEvent::MoveInterrupted {
                 combatant_id,
@@ -1067,8 +1152,9 @@ impl BattleEvent {
                 extra_movement_in_feet,
                 remaining_movement_in_feet,
             } => format!(
-                "{} dashes for {extra_movement_in_feet} ft more, {remaining_movement_in_feet} ft of movement left",
-                battle.combatant_name(*combatant_id)
+                "{} dashes for {extra_movement_in_feet} ft more{}",
+                battle.combatant_name(*combatant_id),
+                BattleEvent::describe_movement_left(*remaining_movement_in_feet)
             ),
             BattleEvent::DodgeStarted { combatant_id } => format!(
                 "{} dodges until their next turn",
@@ -1258,8 +1344,9 @@ impl BattleEvent {
                 movement_cost_in_feet,
                 remaining_movement_in_feet,
             } => format!(
-                "{} stands up for {movement_cost_in_feet} ft, {remaining_movement_in_feet} ft of movement left",
-                battle.combatant_name(*combatant_id)
+                "{} stands up for {movement_cost_in_feet} ft{}",
+                battle.combatant_name(*combatant_id),
+                BattleEvent::describe_movement_left(*remaining_movement_in_feet)
             ),
             BattleEvent::AttackRolled {
                 attacker_id,
@@ -1358,6 +1445,69 @@ impl BattleEvent {
                 battle.combatant_name(*combatant_id),
                 battle.attack_name(*combatant_id, *attack_index)
             ),
+            BattleEvent::CombatantAdjusted {
+                combatant_id,
+                adjustment,
+            } => BattleEvent::describe_adjustment(battle, *combatant_id, adjustment),
+            BattleEvent::CombatantRestored { combatant_id } => {
+                format!("{} is fully restored", battle.combatant_name(*combatant_id))
+            }
+            BattleEvent::CombatantSentAway { combatant_id } => {
+                format!("{} is away", battle.combatant_name(*combatant_id))
+            }
+            BattleEvent::CombatantBroughtBack {
+                combatant_id,
+                position,
+            } => format!(
+                "{} is back, at {position}",
+                battle.combatant_name(*combatant_id)
+            ),
+            BattleEvent::FreeActionStarted { combatant_id } => format!(
+                "{} acts at the DM's word, at no cost",
+                battle.combatant_name(*combatant_id)
+            ),
+            BattleEvent::FreeActionEnded { combatant_id } => format!(
+                "{} is done acting at the DM's word",
+                battle.combatant_name(*combatant_id)
+            ),
+            BattleEvent::AutomaticEndingChanged { is_enabled: true } => {
+                String::from("The battle ends when one side remains")
+            }
+            BattleEvent::AutomaticEndingChanged { is_enabled: false } => {
+                String::from("The battle goes on until the DM ends it")
+            }
+            BattleEvent::BattleResumed => String::from("The battle goes on"),
+            BattleEvent::CheckRolled {
+                combatant_id,
+                check,
+                check_roll,
+                check_bonus,
+                roll_modifiers,
+                check_total,
+                difficulty_class,
+            } => format!(
+                "{} makes a {check}: d20 {check_roll} {check_bonus:+}{}, total {check_total}{}",
+                battle.combatant_name(*combatant_id),
+                BattleEvent::describe_roll_modifiers(battle, roll_modifiers),
+                BattleEvent::describe_check_outcome(*check_total, *difficulty_class)
+            ),
+            BattleEvent::DiceRolled { label, dice_roll } => {
+                format!("{label} {dice_roll}, total {}", dice_roll.total())
+            }
+            BattleEvent::EffectImprovised {
+                name,
+                source_id,
+                target_ids,
+            } => {
+                let targets: String = BattleEvent::describe_spell_targets(battle, target_ids);
+                match source_id {
+                    Some(source_id) => format!(
+                        "{name}, caused by {}, affects {targets}",
+                        battle.combatant_name(*source_id)
+                    ),
+                    None => format!("{name} affects {targets}"),
+                }
+            }
             BattleEvent::TurnEnded { combatant_id } => {
                 format!("{} ends their turn", battle.combatant_name(*combatant_id))
             }
@@ -1365,8 +1515,53 @@ impl BattleEvent {
                 Some(winning_side_id) => {
                     format!("The battle is over, won by side {winning_side_id}")
                 }
-                None => String::from("The battle is over: no one is left standing"),
+                None => String::from("The battle is over"),
             },
+        }
+    }
+
+    fn describe_movement_left(remaining_movement_in_feet: u32) -> String {
+        if TurnState::is_movement_limitless(remaining_movement_in_feet) {
+            return String::new();
+        }
+        format!(", {remaining_movement_in_feet} ft of movement left")
+    }
+
+    fn describe_adjustment(
+        battle: &Battle,
+        combatant_id: CombatantID,
+        adjustment: &CombatantAdjustment,
+    ) -> String {
+        let name: &str = battle.combatant_name(combatant_id);
+        if adjustment.is_about_hit_points() {
+            return format!("{name}'s hit points change");
+        }
+        match adjustment {
+            CombatantAdjustment::Name { name: new_name } => {
+                format!("A combatant is now called {new_name}")
+            }
+            CombatantAdjustment::ActionOption {
+                action_option,
+                is_ready,
+            } => {
+                let option_name: &str = battle.action_option_name(combatant_id, *action_option);
+                if *is_ready {
+                    format!("{name} can use {option_name} again")
+                } else {
+                    format!("{name} cannot use {option_name} for now")
+                }
+            }
+            _ => format!("{name} {adjustment}"),
+        }
+    }
+
+    fn describe_check_outcome(check_total: i64, difficulty_class: Option<u32>) -> String {
+        match difficulty_class {
+            Some(difficulty_class) if check_total >= i64::from(difficulty_class) => {
+                format!(" against DC {difficulty_class}, success")
+            }
+            Some(difficulty_class) => format!(" against DC {difficulty_class}, failure"),
+            None => String::new(),
         }
     }
 

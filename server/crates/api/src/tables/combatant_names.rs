@@ -22,7 +22,11 @@ impl CombatantNames {
             names.push((combatant.id(), combatant.name().to_string()));
             side_ids.insert(combatant.side_id());
         }
-        names.reverse();
+        for combatant in battle.away_combatants() {
+            names.push((combatant.id(), combatant.name().to_string()));
+            side_ids.insert(combatant.side_id());
+        }
+        names.sort_by_key(|(combatant_id, _)| std::cmp::Reverse(*combatant_id));
 
         let mut area_names: Vec<(AreaID, String)> = Vec::new();
         for active_area in battle.active_areas() {

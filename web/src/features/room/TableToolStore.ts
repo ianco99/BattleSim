@@ -1,30 +1,101 @@
+import type { MapVector } from "../battlefield/MapVector";
 import type { ActionAim } from "../../protocol/generated/ActionAim";
+import type { AreaPlacement } from "../../protocol/generated/AreaPlacement";
+import type { AreaShape } from "../../protocol/generated/AreaShape";
 import type { Intent } from "../../protocol/generated/Intent";
 import type { Position } from "../../protocol/generated/Position";
 import type { Preview } from "../../protocol/generated/Preview";
 import type { PreviewRequest } from "../../protocol/generated/PreviewRequest";
 import type { RoomConnection } from "../../services/RoomConnection";
 import { Store } from "../../services/Store";
-import type { AimRequest, AimTool, DrawTool, MoveTool, TableTool } from "./TableTool";
+import type { AimRequest, AimTool, DrawTool, MeasureTool, MoveTool, TableTool, TemplateTool } from "./TableTool";
+
+export interface RefusedIntent {
+    intent: Intent;
+    problem: string;
+}
+
+export type SidePanel = "table" | "scenes" | "combatant" | "log";
 
 export interface TableToolState {
+    panel: SidePanel;
     tool: TableTool;
     selectedCombatantID: number | null;
+    selectedCombatantIDs: readonly number[];
+    isIgnoringLimits: boolean;
+    refusedIntent: RefusedIntent | null;
     preview: Preview | null;
 }
 
 export class TableToolStore extends Store<TableToolState> {
+    private static readonly intentsBoundToTheirMoment: readonly string[] = [
+        "cast_reaction_spell",
+        "decline_reaction",
+        "end_turn",
+        "parry",
+        "take_opportunity_attack",
+        "take_readied_attack",
+        "take_readied_move",
+    ];
+
     private readonly roomConnection: RoomConnection;
+    private lastTemplateShape: AreaShape = { sphere: { radius_in_feet: 20 } };
+    private lastDrawTool: DrawTool = {
+        kind: "draw",
+        strokeKind: "freehand",
+        color: "#ebe8e1",
+        widthInFeet: 0.6,
+        isFilled: false,
+    };
     private isPreviewPending: boolean = false;
     private nextPreviewRequest: PreviewRequest | null = null;
 
     public constructor(roomConnection: RoomConnection) {
-        super({ tool: { kind: "select" }, selectedCombatantID: null, preview: null });
+        super({
+            panel: "table",
+            tool: { kind: "select" },
+            selectedCombatantID: null,
+            selectedCombatantIDs: [],
+            isIgnoringLimits: false,
+            refusedIntent: null,
+            preview: null,
+        });
         this.roomConnection = roomConnection;
     }
 
+    public showPanel(panel: SidePanel): void {
+        this.setState({ ...this.getState(), panel });
+    }
+
+    public inspect(combatantID: number): void {
+        this.select(combatantID);
+        this.showPanel("combatant");
+    }
+
     public select(combatantID: number | null): void {
-        this.setState({ ...this.getState(), selectedCombatantID: combatantID });
+        this.selectTogether(combatantID === null ? [] : [combatantID]);
+    }
+
+    public selectTogether(combatantIDs: readonly number[]): void {
+        this.setState({
+            ...this.getState(),
+            selectedCombatantID: combatantIDs[combatantIDs.length - 1] ?? null,
+            selectedCombatantIDs: combatantIDs,
+        });
+    }
+
+    public toggleSelected(combatantID: number): void {
+        const selectedCombatantIDs: readonly number[] = this.getState().selectedCombatantIDs;
+        this.selectTogether(
+            selectedCombatantIDs.includes(combatantID)
+                ? selectedCombatantIDs.filter((selectedID: number) => selectedID !== combatantID)
+                : [...selectedCombatantIDs, combatantID],
+        );
+    }
+
+    public ignoreLimits(isIgnoringLimits: boolean): void {
+        this.setState({ ...this.getState(), isIgnoringLimits });
+        this.cancel();
     }
 
     public use(tool: TableTool): void {
@@ -34,6 +105,45 @@ export class TableToolStore extends Store<TableToolState> {
 
     public cancel(): void {
         this.use({ kind: "select" });
+    }
+
+    public measure(corners: readonly MapVector[]): void {
+        this.use({ kind: "measure", corners, isFinished: false });
+    }
+
+    public finishMeasuring(tool: MeasureTool, lastCorner: MapVector): void {
+        const corners: readonly MapVector[] = [...tool.corners, lastCorner];
+        this.use({ kind: "measure", corners, isFinished: true });
+        this.roomConnection.point({
+            ruler: {
+                points: corners.map((corner: MapVector) => ({ x_in_feet: corner.x, y_in_feet: corner.y })),
+            },
+        });
+    }
+
+    public startTemplate(): void {
+        this.use({ kind: "template", shape: this.lastTemplateShape, sourceSpace: null, placement: null });
+    }
+
+    public changeTemplate(tool: TemplateTool, shape: AreaShape): void {
+        const isSameKind: boolean = Object.keys(shape)[0] === Object.keys(tool.shape)[0];
+        this.lastTemplateShape = shape;
+        if (!isSameKind)
+            this.startTemplate();
+        else if (tool.placement === null)
+            this.use({ ...tool, shape });
+        else
+            this.placeTemplate({ ...tool, shape }, tool.placement);
+    }
+
+    public previewTemplate(tool: TemplateTool, placement: AreaPlacement): void {
+        this.requestPreview({ template: { shape: tool.shape, placement } });
+    }
+
+    public placeTemplate(tool: TemplateTool, placement: AreaPlacement): void {
+        const placedTool: TemplateTool = { ...tool, placement };
+        this.use(placedTool);
+        this.previewTemplate(placedTool, placement);
     }
 
     public startAiming(request: AimRequest): void {
@@ -53,12 +163,8 @@ export class TableToolStore extends Store<TableToolState> {
     }
 
     public draw(change: Partial<Omit<DrawTool, "kind">>): void {
-        const tool: TableTool = this.getState().tool;
-        const drawTool: DrawTool =
-            tool.kind === "draw"
-                ? tool
-                : { kind: "draw", strokeKind: "freehand", color: "#ebe8e1", widthInFeet: 0.6, isFilled: false };
-        this.use({ ...drawTool, ...change });
+        this.lastDrawTool = { ...this.lastDrawTool, ...change };
+        this.use(this.lastDrawTool);
     }
 
     public previewMove(tool: MoveTool, destination: Position): void {
@@ -193,9 +299,32 @@ export class TableToolStore extends Store<TableToolState> {
 
     public async submit(intent: Intent): Promise<void> {
         const toolAtSubmission: TableTool = this.getState().tool;
-        const isAccepted: boolean = await this.roomConnection.request({ submit_intent: { intent } });
+        const canIgnoreLimits: boolean = !TableToolStore.isBoundToItsMoment(intent);
+        const isFree: boolean = canIgnoreLimits && this.getState().isIgnoringLimits;
+        const isAccepted: boolean = isFree
+            ? await this.roomConnection.command({ act_freely: { intent } })
+            : await this.roomConnection.request({ submit_intent: { intent } });
+        const problem: string | null = this.roomConnection.getState().problem;
+        const refusedIntent: RefusedIntent | null =
+            isAccepted || isFree || !canIgnoreLimits || problem === null ? null : { intent, problem };
+        this.setState({ ...this.getState(), refusedIntent });
         if (isAccepted && this.getState().tool === toolAtSubmission)
             this.cancel();
+    }
+
+    public async submitAnyway(refusedIntent: RefusedIntent): Promise<void> {
+        this.setState({ ...this.getState(), refusedIntent: null });
+        this.roomConnection.dismissProblem();
+        const isAccepted: boolean = await this.roomConnection.command({
+            act_freely: { intent: refusedIntent.intent },
+        });
+        if (isAccepted)
+            this.cancel();
+    }
+
+    private static isBoundToItsMoment(intent: Intent): boolean {
+        const name: string = Object.keys(intent)[0] ?? "";
+        return TableToolStore.intentsBoundToTheirMoment.includes(name);
     }
 
     private async addTarget(tool: AimTool, targetID: number): Promise<void> {
@@ -226,7 +355,10 @@ export class TableToolStore extends Store<TableToolState> {
             const previewRequest: PreviewRequest = this.nextPreviewRequest;
             this.nextPreviewRequest = null;
             const toolAtRequest: TableTool = this.getState().tool;
-            const preview: Preview | null = await this.roomConnection.preview(previewRequest);
+            const preview: Preview | null = await this.roomConnection.preview(
+                previewRequest,
+                this.getState().isIgnoringLimits,
+            );
             if (this.getState().tool === toolAtRequest)
                 this.setState({ ...this.getState(), preview });
         }

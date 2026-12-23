@@ -21,11 +21,35 @@
     color: var(--danger);
 }
 
-.room-problem {
+.room-battlefield {
+    position: relative;
     display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+.battlefield-notices {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    max-width: calc(100% - 20px);
+    pointer-events: none;
+}
+
+.battlefield-notices > * {
+    pointer-events: auto;
+}
+
+.problem-notice {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
     gap: 12px;
+    background: var(--surface);
 }
 
 .room-table {
@@ -67,13 +91,200 @@
     min-height: 0;
 }
 
+.lab-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.toolbar-gap {
+    width: 10px;
+}
+
+.tool-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: rgb(29 32 39 / 93%);
+}
+
+.number-field input {
+    width: 76px;
+}
+
+.editable-value {
+    width: 54px;
+    padding: 3px 6px;
+    text-align: center;
+}
+
+.editable-value.is-large {
+    width: 74px;
+    font-size: 1.25rem;
+    font-weight: 600;
+}
+
+.editable-value.is-wide {
+    width: 100%;
+    text-align: left;
+}
+
+.hit-point-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.resource-tools {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.pip-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.pips {
+    display: inline-flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.pip {
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    border: 2px solid var(--accent);
+    border-radius: 50%;
+    background: transparent;
+}
+
+.pip.is-available {
+    background: var(--accent);
+}
+
+.turn-tools {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+}
+
+.use-toggle {
+    padding: 2px 9px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font-size: 0.82rem;
+    text-decoration: line-through;
+}
+
+.use-toggle.is-available {
+    border-color: var(--success);
+    color: var(--text);
+    text-decoration: none;
+}
+
+.badge.is-free {
+    border-color: var(--accent);
+    color: var(--accent);
+}
+
+.chip {
+    padding: 2px 10px;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    background: var(--raised);
+    color: var(--text);
+    font-size: 0.85rem;
+    font-weight: 400;
+}
+
+.improvise-form,
+.journey,
+.dice-roller {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.scene-list {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.scene-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+}
+
+.scene-card > .combatant-title {
+    width: 100%;
+}
+
+.scene-card > .combatant-title > button {
+    flex: none;
+}
+
+.scene-card.is-current {
+    border-color: var(--accent);
+}
+
+.log-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    height: 100%;
+}
+
+.dice-roller {
+    padding-top: 10px;
+    border-top: 1px solid var(--border);
+}
+
+.go-back {
+    margin: -4px 0 -4px 4px;
+    padding: 4px 14px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 1rem;
+    opacity: 0;
+}
+
+.battle-log li:hover .go-back,
+.go-back:focus-visible {
+    opacity: 1;
+}
+
 .tabs {
     display: flex;
     border-bottom: 1px solid var(--border);
 }
 
 .tabs .tab {
-    flex: 1;
+    flex: 1 1 auto;
+    padding-inline: 8px;
+    white-space: nowrap;
     border: 0;
     border-bottom: 2px solid transparent;
     border-radius: 0;
@@ -165,8 +376,9 @@
 .battle-log {
     display: flex;
     flex-direction: column;
+    flex: 1;
     gap: 2px;
-    height: 100%;
+    min-height: 0;
     margin: 0;
     overflow-y: auto;
     padding: 0;
@@ -386,8 +598,25 @@
         grid-template-columns: minmax(0, 1fr);
     }
 
+    .room-stage {
+        height: auto;
+    }
+
+    .room-battlefield {
+        flex: none;
+        height: 50vh;
+    }
+
+    .action-bar {
+        flex: none;
+    }
+
     .room-side {
         max-height: none;
+    }
+
+    .battle-log {
+        max-height: 60vh;
     }
 }
 

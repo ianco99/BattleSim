@@ -332,9 +332,6 @@ impl Battle {
     }
 
     fn update_areas(&mut self, can_act: bool) {
-        if !self.state.is_in_progress() {
-            return;
-        }
         let mut settled_event_count: usize = usize::MAX;
         while settled_event_count != self.event_log.len() {
             settled_event_count = self.event_log.len();

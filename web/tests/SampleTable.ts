@@ -23,6 +23,13 @@ export class SampleTable {
             are_hit_points_visible: false,
             is_automatic_play_paused: false,
             is_field_of_view_hiding_enabled: false,
+            is_ending_automatic: true,
+            is_curtain_drawn: false,
+            can_players_move_freely: true,
+            away_combatants: [],
+            scenes: [],
+            undo_label: null,
+            redo_label: null,
             ...change,
         };
     }

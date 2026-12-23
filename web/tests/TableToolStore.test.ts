@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, test } from "vitest";
+import { MapVector } from "../src/features/battlefield/MapVector";
 import type { AimTool } from "../src/features/room/TableTool";
-import { TableToolStore } from "../src/features/room/TableToolStore";
+import { TableToolStore, type RefusedIntent } from "../src/features/room/TableToolStore";
+import type { AreaPlacement } from "../src/protocol/generated/AreaPlacement";
+import type { Intent } from "../src/protocol/generated/Intent";
+import type { TableRequest } from "../src/protocol/generated/TableRequest";
 import { RoomConnection } from "../src/services/RoomConnection";
 import { FakeSocket } from "./FakeSocket";
 import { SampleTable } from "./SampleTable";
@@ -73,11 +77,13 @@ describe("TableToolStore", () => {
                 type: "preview",
                 request_id: 1,
                 preview: { move: { combatant_id: 1, waypoints: [{ x_in_feet: 5, y_in_feet: 0 }] } },
+                is_free: false,
             },
             {
                 type: "preview",
                 request_id: 2,
                 preview: { move: { combatant_id: 1, waypoints: [{ x_in_feet: 15, y_in_feet: 0 }] } },
+                is_free: false,
             },
         ]);
     });
@@ -119,4 +125,89 @@ describe("TableToolStore", () => {
         await choose(8);
         expect(toolStore.getState().tool).toMatchObject({ chosenTargetIDs: [8, 8] });
     });
+
+    test("acts freely while limits are ignored, but still ends turns by the rules", () => {
+        toolStore.ignoreLimits(true);
+        void toolStore.submit({ stand_up: { combatant_id: 1 } });
+        void toolStore.submit({ end_turn: { combatant_id: 1 } });
+
+        expect(sentRequests()).toEqual([
+            { command_battle: { command: { act_freely: { intent: { stand_up: { combatant_id: 1 } } } } } },
+            { submit_intent: { intent: { end_turn: { combatant_id: 1 } } } },
+        ]);
+    });
+
+    test("a refused action can be done anyway", async () => {
+        const attack: Intent = { attack: { attacker_id: 1, target_id: 2, attack_index: 0 } };
+        const submission: Promise<void> = toolStore.submit(attack);
+        socket.deliver({ type: "request_rejected", request_id: 1, message: "Too far away" });
+        await submission;
+
+        const refusedIntent: RefusedIntent | null = toolStore.getState().refusedIntent;
+        expect(refusedIntent).toEqual({ intent: attack, problem: "Too far away" });
+        if (refusedIntent === null)
+            return;
+
+        void toolStore.submitAnyway(refusedIntent);
+        expect(toolStore.getState().refusedIntent).toBeNull();
+        expect(sentRequests()[1]).toEqual({ command_battle: { command: { act_freely: { intent: attack } } } });
+    });
+
+    test("the last creature added to a selection is the main one", () => {
+        toolStore.select(3);
+        toolStore.toggleSelected(5);
+        expect(toolStore.getState()).toMatchObject({ selectedCombatantID: 5, selectedCombatantIDs: [3, 5] });
+
+        toolStore.toggleSelected(5);
+        expect(toolStore.getState()).toMatchObject({ selectedCombatantID: 3, selectedCombatantIDs: [3] });
+    });
+
+    test("shares a finished measurement with the table", () => {
+        toolStore.measure([new MapVector(2.5, 2.5)]);
+        const tool = toolStore.getState().tool;
+        if (tool.kind !== "measure")
+            throw new Error("The store is not measuring");
+
+        toolStore.finishMeasuring(tool, new MapVector(17.5, 2.5));
+        expect(socket.sentMessages).toEqual([
+            {
+                type: "point",
+                pointer: {
+                    ruler: {
+                        points: [
+                            { x_in_feet: 2.5, y_in_feet: 2.5 },
+                            { x_in_feet: 17.5, y_in_feet: 2.5 },
+                        ],
+                    },
+                },
+            },
+        ]);
+    });
+
+    test("a resized template stays where it was placed", () => {
+        toolStore.startTemplate();
+        const tool = toolStore.getState().tool;
+        if (tool.kind !== "template")
+            throw new Error("The store has no template");
+        const placement: AreaPlacement = { at_point: { center: { x_in_feet: 20, y_in_feet: 20 } } };
+        toolStore.placeTemplate(tool, placement);
+
+        const placedTool = toolStore.getState().tool;
+        if (placedTool.kind !== "template")
+            throw new Error("The template is gone");
+        toolStore.changeTemplate(placedTool, { sphere: { radius_in_feet: 10 } });
+        expect(toolStore.getState().tool).toMatchObject({ shape: { sphere: { radius_in_feet: 10 } }, placement });
+
+        toolStore.changeTemplate(placedTool, { cone: { length_in_feet: 10 } });
+        expect(toolStore.getState().tool).toMatchObject({ placement: null });
+    });
+
+    function sentRequests(): TableRequest[] {
+        const requests: TableRequest[] = [];
+        for (const message of socket.sentMessages) {
+            if (message.type === "request")
+                requests.push(message.request);
+        }
+        return requests;
+    }
 });

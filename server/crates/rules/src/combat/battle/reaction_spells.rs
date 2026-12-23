@@ -14,6 +14,10 @@ impl Battle {
         reaction_trigger: &ReactionTrigger,
     ) -> Vec<ReactionOffer> {
         let mut offers: Vec<ReactionOffer> = Vec::new();
+        if !self.state.is_in_progress() {
+            return offers;
+        }
+
         for (target_position, target_id) in target_ids.iter().enumerate() {
             if target_ids[..target_position].contains(target_id) {
                 continue;
@@ -31,6 +35,10 @@ impl Battle {
         &self,
         pending_attack: &PendingAttack,
     ) -> Vec<ReactionOffer> {
+        if !self.state.is_in_progress() {
+            return Vec::new();
+        }
+
         let target_id: CombatantID = pending_attack.target_id;
         let spell_indices: Vec<usize> =
             self.castable_reaction_spells(target_id, &ReactionTrigger::HitByAttack);

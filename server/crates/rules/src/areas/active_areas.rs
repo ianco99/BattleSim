@@ -46,6 +46,16 @@ impl ActiveAreas {
         area_ids
     }
 
+    pub fn area_ids_of(&self, combatant_id: CombatantID) -> Vec<AreaID> {
+        let mut area_ids: Vec<AreaID> = Vec::new();
+        for active_area in &self.active_areas {
+            if active_area.source.combatant_id == combatant_id {
+                area_ids.push(active_area.id);
+            }
+        }
+        area_ids
+    }
+
     pub fn movement_cost_per_foot_at(
         &self,
         position: Position,

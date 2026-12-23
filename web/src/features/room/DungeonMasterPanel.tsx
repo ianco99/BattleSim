@@ -1,10 +1,8 @@
 import type { ReactElement } from "react";
+import { SettingCheckbox } from "../../layout/SettingCheckbox";
 import type { AreaView } from "../../protocol/generated/AreaView";
-import { DrawingToolbar } from "../battlefield/DrawingToolbar";
 import { AddCombatantsForm } from "./AddCombatantsForm";
-import { BattlefieldForm } from "./BattlefieldForm";
 import { ClaimList } from "./ClaimList";
-import { MapForm } from "./MapForm";
 import { MemberPanel } from "./MemberPanel";
 import { useRoom, type OpenRoom } from "./RoomContext";
 import { SimulationPanel } from "./SimulationPanel";
@@ -25,23 +23,18 @@ export function DungeonMasterPanel(): ReactElement {
                             Start the battle
                         </button>
                     )}
-                    <button
-                        type="button"
-                        className="quiet small"
-                        disabled={model.table.step_number === 0}
-                        onClick={(): void => void connection.request({ rewind_steps: { step_count: 1 } })}
-                    >
-                        Undo last step
-                    </button>
                     {model.isInProgress() && (
                         <button
                             type="button"
                             className="quiet small"
-                            onClick={(): void =>
-                                void connection.request({ command_battle: { command: "end_battle" } })
-                            }
+                            onClick={(): void => void connection.command("end_battle")}
                         >
                             End the battle
+                        </button>
+                    )}
+                    {model.isEnded() && (
+                        <button type="button" onClick={(): void => void connection.command("resume_battle")}>
+                            Continue the battle
                         </button>
                     )}
                     <button
@@ -81,9 +74,21 @@ export function DungeonMasterPanel(): ReactElement {
                     label="Creatures in plain view cannot hide"
                     isChecked={model.table.is_field_of_view_hiding_enabled}
                     onChange={(isChecked: boolean): void =>
-                        void connection.request({
-                            command_battle: { command: { set_field_of_view_hiding: { is_enabled: isChecked } } },
-                        })
+                        void connection.command({ set_field_of_view_hiding: { is_enabled: isChecked } })
+                    }
+                />
+                <SettingCheckbox
+                    label="The battle ends by itself when one side is left"
+                    isChecked={model.table.is_ending_automatic}
+                    onChange={(isChecked: boolean): void =>
+                        void connection.command({ set_automatic_ending: { is_enabled: isChecked } })
+                    }
+                />
+                <SettingCheckbox
+                    label="Players move their own tokens outside a battle"
+                    isChecked={model.table.can_players_move_freely}
+                    onChange={(isChecked: boolean): void =>
+                        void connection.request({ set_players_move_freely: { is_enabled: isChecked } })
                     }
                 />
             </section>
@@ -97,9 +102,7 @@ export function DungeonMasterPanel(): ReactElement {
                                 type="button"
                                 className="quiet small"
                                 onClick={(): void =>
-                                    void connection.request({
-                                        command_battle: { command: { end_area: { area_id: area.id } } },
-                                    })
+                                    void connection.command({ end_area: { area_id: area.id } })
                                 }
                             >
                                 End {area.name}
@@ -128,36 +131,6 @@ export function DungeonMasterPanel(): ReactElement {
                 <summary>Players</summary>
                 <MemberPanel />
             </details>
-            <details>
-                <summary>Battlefield and map</summary>
-                <BattlefieldForm key={JSON.stringify(model.table.battlefield)} />
-                <MapForm />
-            </details>
-            <details open={!("grid" in model.table.battlefield)}>
-                <summary>Draw on the battlefield</summary>
-                <DrawingToolbar />
-            </details>
         </div>
-    );
-}
-
-interface SettingCheckboxProperties {
-    label: string;
-    isChecked: boolean;
-    onChange: (isChecked: boolean) => void;
-}
-
-function SettingCheckbox(properties: SettingCheckboxProperties): ReactElement {
-    return (
-        <label className="setting">
-            <input
-                type="checkbox"
-                checked={properties.isChecked}
-                onChange={(event: React.ChangeEvent<HTMLInputElement>): void =>
-                    properties.onChange(event.target.checked)
-                }
-            />
-            {properties.label}
-        </label>
     );
 }

@@ -1,3 +1,5 @@
+use std::sync::Arc;
+
 use crate::tables::{RoomTable, Stroke, StrokeDraft, TableChange, TableProblem};
 
 impl RoomTable {
@@ -17,7 +19,7 @@ impl RoomTable {
             Some(last_stroke) => last_stroke.stroke_id + 1,
             None => 0,
         };
-        self.strokes.push(Stroke { stroke_id, shape });
+        self.strokes.push(Arc::new(Stroke { stroke_id, shape }));
         Ok(vec![TableChange::StrokeDrawn { stroke_id }])
     }
 
@@ -26,7 +28,7 @@ impl RoomTable {
         stroke_ids: Vec<u32>,
     ) -> Result<Vec<TableChange>, TableProblem> {
         self.strokes
-            .retain(|stroke: &Stroke| !stroke_ids.contains(&stroke.stroke_id));
+            .retain(|stroke: &Arc<Stroke>| !stroke_ids.contains(&stroke.stroke_id));
         Ok(vec![TableChange::StrokesErased { stroke_ids }])
     }
 }

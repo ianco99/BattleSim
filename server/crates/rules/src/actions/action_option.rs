@@ -10,6 +10,7 @@ pub enum ActionOption {
     SpecialAction { special_action_index: usize },
     Spell { spell_index: usize },
     Trait { trait_index: usize },
+    Improvised,
 }
 
 impl ActionOption {
@@ -31,6 +32,7 @@ impl fmt::Display for ActionOption {
             } => write!(formatter, "special action {special_action_index}"),
             ActionOption::Spell { spell_index } => write!(formatter, "spell {spell_index}"),
             ActionOption::Trait { trait_index } => write!(formatter, "trait {trait_index}"),
+            ActionOption::Improvised => write!(formatter, "an improvised effect"),
         }
     }
 }

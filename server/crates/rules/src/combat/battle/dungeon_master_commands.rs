@@ -25,8 +25,10 @@ impl Battle {
             current_slot_index,
         });
 
-        for combatant_id in newly_joined_combatant_ids {
-            self.begin_turn(combatant_id);
+        if self.state.is_in_progress() {
+            for combatant_id in newly_joined_combatant_ids {
+                self.begin_turn(combatant_id);
+            }
         }
 
         Ok(())
@@ -39,7 +41,8 @@ impl Battle {
     ) -> Result<(), RuleViolation> {
         let combatant: &Combatant = self.state.roster().require(combatant_id)?;
         self.state
-            .check_space_is_free(combatant.space_at(position), Some(combatant_id))?;
+            .battlefield()
+            .check_space(combatant.space_at(position))?;
 
         if self.state.is_move_interrupted(combatant_id) {
             self.record(BattleEvent::MoveStopped { combatant_id });

@@ -21,7 +21,12 @@ impl<'table> FreeSpaceFinder<'table> {
         }
     }
 
-    pub fn find_starting_spots(&self, side_id: SideID, sizes: &[CreatureSize]) -> Vec<Position> {
+    pub fn find_starting_spots(
+        &self,
+        side_id: SideID,
+        moving_combatant_ids: &[CombatantID],
+        sizes: &[CreatureSize],
+    ) -> Vec<Position> {
         let tenths: u32 = if side_id == TableSettings::party_side_id() {
             FreeSpaceFinder::PARTY_TENTHS_OF_THE_WIDTH
         } else {
@@ -31,13 +36,13 @@ impl<'table> FreeSpaceFinder<'table> {
             self.battlefield.width_in_feet() * tenths / FreeSpaceFinder::TENTHS,
             self.battlefield.height_in_feet() / 2,
         );
-        self.find_near(starting_point, None, sizes)
+        self.find_near(starting_point, moving_combatant_ids, sizes)
     }
 
     pub fn find_near(
         &self,
         starting_point: Position,
-        moving_combatant_id: Option<CombatantID>,
+        moving_combatant_ids: &[CombatantID],
         sizes: &[CreatureSize],
     ) -> Vec<Position> {
         let mut spots: Vec<Position> = self.battlefield.standing_spots();
@@ -51,7 +56,7 @@ impl<'table> FreeSpaceFinder<'table> {
         for size in sizes {
             for spot in &spots {
                 let space: OccupiedSpace = size.space_at(*spot);
-                if self.battle.is_space_free(space, moving_combatant_id)
+                if self.battle.is_space_free(space, moving_combatant_ids)
                     && !self.is_overlapping_any(space, &chosen_spaces)
                 {
                     chosen_spaces.push(space);

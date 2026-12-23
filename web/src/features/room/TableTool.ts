@@ -1,5 +1,9 @@
+import type { MapVector } from "../battlefield/MapVector";
 import type { ActionTargeting } from "../../protocol/generated/ActionTargeting";
+import type { AreaPlacement } from "../../protocol/generated/AreaPlacement";
+import type { AreaShape } from "../../protocol/generated/AreaShape";
 import type { Maneuver } from "../../protocol/generated/Maneuver";
+import type { OccupiedSpace } from "../../protocol/generated/OccupiedSpace";
 import type { Position } from "../../protocol/generated/Position";
 import type { StrokeKind } from "../../protocol/generated/StrokeKind";
 
@@ -44,10 +48,26 @@ export interface DrawTool {
     isFilled: boolean;
 }
 
+export interface MeasureTool {
+    kind: "measure";
+    corners: readonly MapVector[];
+    isFinished: boolean;
+}
+
+export interface TemplateTool {
+    kind: "template";
+    shape: AreaShape;
+    sourceSpace: OccupiedSpace | null;
+    placement: AreaPlacement | null;
+}
+
 export type TableTool =
     | { kind: "select" }
+    | MeasureTool
+    | TemplateTool
     | MoveTool
     | AimTool
     | DrawTool
+    | { kind: "ping" }
     | { kind: "erase" }
     | { kind: "calibrate" };
