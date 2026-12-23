@@ -13,6 +13,7 @@ import { BasicActionButtons } from "./BasicActionButtons";
 import { BindingButtons } from "./BindingButtons";
 import { useRoom, type OpenRoom } from "./RoomContext";
 import { SpellMenu } from "./SpellMenu";
+import { SpellRepeatButtons } from "./SpellRepeatButtons";
 import type { TableToolState } from "./TableToolStore";
 import { ToolStatus } from "./ToolStatus";
 import { TurnTools } from "./TurnTools";
@@ -175,6 +176,7 @@ export function ActionBar(): ReactElement | null {
                         </button>
                     ))}
             </div>
+            <SpellRepeatButtons combatant={attacker} sheet={sheet} turn={isIgnoringLimits ? null : turn} />
             {sheet.stat_block.spells.length > 0 && <SpellMenu combatant={attacker} sheet={sheet} />}
             <AreaMoveButtons
                 combatantID={attacker.id}

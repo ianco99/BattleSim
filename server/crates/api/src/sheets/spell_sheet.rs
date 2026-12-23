@@ -1,7 +1,7 @@
 use rules::actions::{ActionTargeting, CastingTime};
 use rules::combatants::StatBlock;
 use rules::effects::Effect;
-use rules::spells::{InnateCasting, Spell, SpellResolution, Spellcasting};
+use rules::spells::{InnateCasting, Spell, SpellRepeat, SpellResolution, Spellcasting};
 use serde::Serialize;
 use ts_rs::TS;
 
@@ -21,6 +21,7 @@ pub struct SpellSheet {
     pub resolution: String,
     pub effects: String,
     pub is_concentration: bool,
+    pub repeat: Option<SpellRepeat>,
     pub is_castable_in_battle: bool,
     pub is_run_by_hand: bool,
 }
@@ -151,6 +152,7 @@ impl SpellSheet {
             is_run_by_hand: descriptions.is_empty(),
             effects: descriptions.join(SpellSheet::DESCRIPTION_SEPARATOR),
             is_concentration: spell.duration.is_concentration(),
+            repeat: spell.repeat,
             is_castable_in_battle: spell.casting_time != CastingTime::LongerThanATurn,
         }
     }

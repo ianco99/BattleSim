@@ -81,6 +81,11 @@ pub enum Intent {
         spell_index: usize,
         casting_level: u32,
     },
+    RepeatSpell {
+        caster_id: CombatantID,
+        spell_index: usize,
+        aim: ActionAim,
+    },
     Parry {
         combatant_id: CombatantID,
     },
@@ -163,9 +168,9 @@ impl Intent {
             Intent::Attack { attacker_id, .. } | Intent::AttackBinding { attacker_id, .. } => {
                 *attacker_id
             }
-            Intent::CastSpell { caster_id, .. } | Intent::CastReactionSpell { caster_id, .. } => {
-                *caster_id
-            }
+            Intent::CastSpell { caster_id, .. }
+            | Intent::CastReactionSpell { caster_id, .. }
+            | Intent::RepeatSpell { caster_id, .. } => *caster_id,
         }
     }
 }

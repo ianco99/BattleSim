@@ -4,7 +4,7 @@ use crate::actions::{ActionTargeting, CastingTime, ReactionTrigger};
 use crate::areas::LastingArea;
 use crate::combatants::{Ability, AbilityCheck, SavingThrow};
 use crate::effects::{Effect, EffectDuration, EffectEndTrigger, LastingEffect, LastingEffectGroup};
-use crate::spells::{SpellRange, SpellResolution, SpellScaling};
+use crate::spells::{SpellRange, SpellRepeat, SpellResolution, SpellScaling};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct Spell {
@@ -23,6 +23,7 @@ pub struct Spell {
     pub end_triggers: Vec<EffectEndTrigger>,
     pub escape_ability: Option<Ability>,
     pub lasting_area: Option<LastingArea>,
+    pub repeat: Option<SpellRepeat>,
     pub is_spellcasting_modifier_added: bool,
     pub scaling: SpellScaling,
     pub outlasts_its_targets: bool,
@@ -146,7 +147,9 @@ impl Spell {
 
     fn upgrade_count(&self, casting_level: u32, caster_level: u32) -> u32 {
         if !self.is_cantrip() {
-            return casting_level.saturating_sub(self.level);
+            return self
+                .scaling
+                .upgrades_from(casting_level.saturating_sub(self.level));
         }
 
         let mut upgrade_count: u32 = 0;

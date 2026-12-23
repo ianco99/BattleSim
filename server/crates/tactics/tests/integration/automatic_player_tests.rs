@@ -142,6 +142,7 @@ fn automatic_caster_of(library: &ContentLibrary, spell_id: &str) -> StatBlock {
         .unwrap()
         .create_stat_block(library);
     stat_block.maximum_hit_points = 300;
+    stat_block.attacks.clear();
     stat_block.ability_scores.constitution = 30;
     stat_block.spellcasting = Some(Spellcasting {
         ability: Ability::Intelligence,
@@ -191,6 +192,33 @@ fn an_automatic_caster_uses_and_steers_lasting_areas() {
         assert!(
             has_steered || !does_steer,
             "{edition} {spell_id} never moves"
+        );
+    }
+}
+
+#[test]
+fn an_automatic_caster_uses_a_spell_again_instead_of_casting_it_anew() {
+    for (edition, spell_id) in [
+        (Edition::Srd51, "spiritual-weapon"),
+        (Edition::Srd52, "spiritual-weapon"),
+        (Edition::Srd51, "call-lightning"),
+        (Edition::Srd52, "call-lightning"),
+        (Edition::Srd51, "heat-metal"),
+        (Edition::Srd52, "heat-metal"),
+    ] {
+        let events: Vec<BattleEvent> = events_of_automatic_caster(edition, spell_id);
+        let cast_count: usize = events
+            .iter()
+            .filter(|event: &&BattleEvent| matches!(event, BattleEvent::SpellCast { .. }))
+            .count();
+        let repeat_count: usize = events
+            .iter()
+            .filter(|event: &&BattleEvent| matches!(event, BattleEvent::SpellRepeated { .. }))
+            .count();
+        assert!(cast_count > 0, "{edition} {spell_id} is never cast");
+        assert!(
+            repeat_count > 0,
+            "{edition} {spell_id}: cast {cast_count} times, repeated {repeat_count} times"
         );
     }
 }

@@ -80,6 +80,15 @@ impl RoomTable {
                     .plan_spell(*combatant_id, *spell_index, *casting_level, aim)?
                     .target_ids;
             }
+            PreviewRequest::SpellRepeat {
+                combatant_id,
+                spell_index,
+                aim,
+            } => {
+                preview.target_ids = battle
+                    .plan_spell_repeat(*combatant_id, *spell_index, aim)?
+                    .target_ids;
+            }
             PreviewRequest::MoveArea {
                 combatant_id,
                 area_id,

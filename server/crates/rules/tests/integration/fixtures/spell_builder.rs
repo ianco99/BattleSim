@@ -1,4 +1,4 @@
-use rules::actions::{ActionTargeting, CastingTime, ReactionTrigger};
+use rules::actions::{ActionCost, ActionTargeting, CastingTime, ReactionTrigger};
 use rules::areas::LastingArea;
 use rules::attacks::DamageType;
 use rules::battlefields::AreaShape;
@@ -6,7 +6,9 @@ use rules::combatants::{Ability, CreatureType};
 use rules::conditions::ConditionKind;
 use rules::dice::DiceExpression;
 use rules::effects::{Effect, EffectDuration, EffectEndTrigger, LastingEffect};
-use rules::spells::{Spell, SpellAttackKind, SpellRange, SpellResolution, SpellScaling};
+use rules::spells::{
+    RepeatTargets, Spell, SpellAttackKind, SpellRange, SpellRepeat, SpellResolution, SpellScaling,
+};
 
 pub struct SpellBuilder {
     spell: Spell,
@@ -46,7 +48,9 @@ impl SpellBuilder {
                     additional_dice: 1,
                     additional_amount: 0,
                     additional_targets: 0,
+                    slot_levels_per_upgrade: 1,
                 },
+                repeat: None,
                 outlasts_its_targets: false,
             },
         }
@@ -383,11 +387,112 @@ impl SpellBuilder {
         )
     }
 
+    pub fn dancing_blade() -> SpellBuilder {
+        SpellBuilder::new(
+            "Dancing Blade",
+            1,
+            SpellRange::Distance { in_feet: 60 },
+            SpellBuilder::creatures(1, true),
+            SpellResolution::AttackRoll {
+                kind: SpellAttackKind::Melee,
+            },
+            SpellBuilder::damage("1d8", DamageType::Force),
+        )
+        .cast_as_bonus_action()
+        .enduring(EffectDuration::Rounds { count: 2 })
+        .repeated(ActionCost::BonusAction, RepeatTargets::Any)
+    }
+
+    pub fn burning_metal() -> SpellBuilder {
+        SpellBuilder::new(
+            "Burning Metal",
+            1,
+            SpellRange::Distance { in_feet: 60 },
+            SpellBuilder::creatures(1, true),
+            SpellResolution::Automatic,
+            SpellBuilder::damage("2d8", DamageType::Fire),
+        )
+        .enduring(SpellBuilder::ONE_MINUTE_OF_CONCENTRATION)
+        .repeated(ActionCost::BonusAction, RepeatTargets::Same)
+    }
+
+    pub fn quarry() -> SpellBuilder {
+        let mut quarry: SpellBuilder = SpellBuilder::new(
+            "Quarry",
+            1,
+            SpellRange::Distance { in_feet: 90 },
+            SpellBuilder::creatures(1, true),
+            SpellResolution::Automatic,
+            Vec::new(),
+        )
+        .cast_as_bonus_action()
+        .enduring(SpellBuilder::ONE_MINUTE_OF_CONCENTRATION)
+        .repeated(ActionCost::BonusAction, RepeatTargets::NewOnceFallen);
+        quarry.spell.lasting_effects = vec![LastingEffect::ExtraDamageFromSource {
+            dice: DiceExpression::parse("1d6").unwrap(),
+            damage_type: DamageType::Force,
+        }];
+        quarry
+    }
+
+    pub fn draining_blade() -> SpellBuilder {
+        let mut effects: Vec<Effect> = SpellBuilder::damage("3d6", DamageType::Necrotic);
+        effects.push(Effect::HealSourceByDamage {
+            damage_type: Some(DamageType::Necrotic),
+            is_halved: true,
+        });
+        SpellBuilder::new(
+            "Draining Blade",
+            1,
+            SpellRange::Touch,
+            SpellBuilder::creatures(1, false),
+            SpellResolution::AttackRoll {
+                kind: SpellAttackKind::Melee,
+            },
+            effects,
+        )
+        .cast_as_bonus_action()
+        .enduring(SpellBuilder::ONE_MINUTE_OF_CONCENTRATION)
+        .repeated(ActionCost::Action, RepeatTargets::Any)
+    }
+
+    pub fn idle_when_cast(mut self) -> SpellBuilder {
+        if let Some(repeat) = &mut self.spell.repeat {
+            repeat.is_idle_when_cast = true;
+        }
+        self
+    }
+
+    pub fn upgraded_every(mut self, slot_levels: u32) -> SpellBuilder {
+        self.spell.scaling.slot_levels_per_upgrade = slot_levels;
+        self
+    }
+
+    fn cast_as_bonus_action(mut self) -> SpellBuilder {
+        self.spell.casting_time = CastingTime::BonusAction;
+        self
+    }
+
+    fn enduring(mut self, duration: EffectDuration) -> SpellBuilder {
+        self.spell.duration = duration;
+        self
+    }
+
+    fn repeated(mut self, cost: ActionCost, targets: RepeatTargets) -> SpellBuilder {
+        self.spell.repeat = Some(SpellRepeat {
+            cost,
+            targets,
+            is_idle_when_cast: false,
+        });
+        self
+    }
+
     fn more_targets_when_upcast(mut self) -> SpellBuilder {
         self.spell.scaling = SpellScaling {
             additional_dice: 0,
             additional_amount: 0,
             additional_targets: 1,
+            slot_levels_per_upgrade: 1,
         };
         self
     }

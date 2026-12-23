@@ -10,12 +10,9 @@
     "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
     "resolution": "automatic",
     "duration": { "concentration": { "rounds": 600 } },
-    "lasting_effects": [{ "extra_damage_from_source": { "dice": "1d6", "damage_type": "force" } }],
-    "manual_features": [
-        {
-            "display_name": "Run by Hand",
-            "summary": "Moving the mark to a new target is run by hand."
-        }
+    "lasting_effects": [
+        { "extra_damage_from_source": { "dice": "1d6", "damage_type": "force" } }
     ],
+    "repeat": { "cost": "bonus_action", "targets": "new_once_fallen" },
     "description": "You magically mark one creature you can see within range as your quarry. Until the spell ends, you deal an extra 1d6 Force damage to the target whenever you hit it with an attack roll. You also have Advantage on any Wisdom (Perception or Survival) check you make to find it.\nIf the target drops to 0 Hit Points before this spell ends, you can take a Bonus Action to move the mark to a new creature you can see within range.\nYour Concentration can last longer with a spell slot of level 3-4 (up to 8 hours) or 5+ (up to 24 hours)."
 }

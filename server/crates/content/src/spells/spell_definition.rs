@@ -2,7 +2,7 @@ use rules::actions::{ActionTargeting, CastingTime, ReactionTrigger};
 use rules::areas::LastingArea;
 use rules::combatants::Ability;
 use rules::effects::{Effect, EffectDuration, EffectEndTrigger, LastingEffect};
-use rules::spells::{Spell, SpellRange, SpellResolution, SpellScaling};
+use rules::spells::{Spell, SpellRange, SpellRepeat, SpellResolution, SpellScaling};
 use serde::Deserialize;
 
 use crate::spells::{SpellComponents, SpellSchool};
@@ -37,6 +37,8 @@ pub struct SpellDefinition {
     #[serde(default)]
     pub lasting_area: Option<LastingArea>,
     #[serde(default)]
+    pub repeat: Option<SpellRepeat>,
+    #[serde(default)]
     pub is_spellcasting_modifier_added: bool,
     #[serde(default)]
     pub scaling: SpellScaling,
@@ -66,6 +68,7 @@ impl SpellDefinition {
             end_triggers: self.end_triggers.clone(),
             escape_ability: self.escape_ability,
             lasting_area: self.lasting_area.clone(),
+            repeat: self.repeat,
             is_spellcasting_modifier_added: self.is_spellcasting_modifier_added,
             scaling: self.scaling,
             outlasts_its_targets: self.outlasts_its_targets,
@@ -118,7 +121,7 @@ impl SpellDefinition {
         };
         let is_nothing_lasting: bool =
             self.lasting_effects.is_empty() && self.lasting_area.is_none();
-        if does_last == is_nothing_lasting && !self.outlasts_its_targets {
+        if does_last == is_nothing_lasting && !self.outlasts_its_targets && self.repeat.is_none() {
             return Err(ContentProblem::SpellDurationDoesNotFitItsEffects);
         }
 
@@ -131,6 +134,24 @@ impl SpellDefinition {
         );
         if !does_last && (is_saving_throw_repeated || !self.end_triggers.is_empty()) {
             return Err(ContentProblem::NothingLeftToEnd);
+        }
+        if self.scaling.slot_levels_per_upgrade == 0 {
+            return Err(ContentProblem::SpellNeverUpgrades);
+        }
+        Ok(())
+    }
+
+    fn check_repeat(&self) -> Result<(), ContentProblem> {
+        if self.repeat.is_none() {
+            return Ok(());
+        }
+        let can_be_repeated: bool = self.duration != EffectDuration::Instantaneous
+            && self.lasting_area.is_none()
+            && self.targeting != ActionTargeting::Oneself
+            && !self.does_nothing()
+            && !self.outlasts_its_targets;
+        if !can_be_repeated {
+            return Err(ContentProblem::RepeatDoesNotFitItsSpell);
         }
         Ok(())
     }
@@ -197,6 +218,7 @@ impl ContentEntry for SpellDefinition {
         self.check_reaction()?;
         self.check_duration()?;
         self.check_lasting_area()?;
+        self.check_repeat()?;
         self.check_targeting()
     }
 }

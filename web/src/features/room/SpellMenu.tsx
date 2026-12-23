@@ -34,16 +34,24 @@ export function SpellMenu(properties: SpellMenuProperties): ReactElement {
     const castingLevel: number | undefined =
         chosenLevel !== null && levels.includes(chosenLevel) ? chosenLevel : levels[0];
 
+    function needsNoAim(chosenSpell: SpellSheet): boolean {
+        return chosenSpell.targeting === "self" || chosenSpell.repeat?.is_idle_when_cast === true;
+    }
+
+    function castOnOneself(chosenSpell: SpellSheet, level: number): void {
+        void toolStore.submit({
+            cast_spell: {
+                caster_id: combatant.id,
+                spell_index: chosenSpell.spell_index,
+                casting_level: level,
+                aim: "oneself",
+            },
+        });
+    }
+
     function cast(chosenSpell: SpellSheet, level: number): void {
-        if (chosenSpell.targeting === "self") {
-            void toolStore.submit({
-                cast_spell: {
-                    caster_id: combatant.id,
-                    spell_index: chosenSpell.spell_index,
-                    casting_level: level,
-                    aim: "oneself",
-                },
-            });
+        if (needsNoAim(chosenSpell)) {
+            castOnOneself(chosenSpell, level);
             return;
         }
         toolStore.startAiming({
@@ -97,7 +105,17 @@ export function SpellMenu(properties: SpellMenuProperties): ReactElement {
             )}
             {spell !== undefined && castingLevel !== undefined && (
                 <button type="button" className="small" onClick={(): void => cast(spell, castingLevel)}>
-                    {spell.targeting === "self" ? "Cast" : "Aim"}
+                    {needsNoAim(spell) ? "Cast" : "Aim"}
+                </button>
+            )}
+            {spell?.repeat?.targets === "any" && !needsNoAim(spell) && castingLevel !== undefined && (
+                <button
+                    type="button"
+                    className="quiet small"
+                    title="Casts it without attacking yet"
+                    onClick={(): void => castOnOneself(spell, castingLevel)}
+                >
+                    Cast only
                 </button>
             )}
             {spell !== undefined && (

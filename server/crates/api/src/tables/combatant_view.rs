@@ -8,7 +8,8 @@ use serde::Serialize;
 use ts_rs::TS;
 
 use crate::tables::{
-    ActiveEffectView, Audience, CombatantController, CombatantNames, TableSettings,
+    ActiveEffectView, Audience, CombatantController, CombatantNames, RepeatableSpellView,
+    TableSettings,
 };
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
@@ -53,6 +54,7 @@ pub struct PrivateView {
     pub spell_slots: Vec<u32>,
     pub maximum_spell_slots: Vec<u32>,
     pub castable_levels_of_each_spell: Vec<Vec<u32>>,
+    pub repeatable_spells: Vec<RepeatableSpellView>,
     pub resources: Vec<RemainingResource>,
     pub expended_options: Vec<ActionOption>,
     pub concentration: Option<String>,
@@ -159,6 +161,7 @@ impl PrivateView {
             spell_slots,
             maximum_spell_slots,
             castable_levels_of_each_spell,
+            repeatable_spells: RepeatableSpellView::all_of(combatant, battle),
             resources,
             expended_options: combatant.expended_action_options().to_vec(),
             concentration: combatant

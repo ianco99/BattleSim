@@ -264,6 +264,21 @@ pub enum RuleViolation {
     },
     #[error("Combatant {combatant_id} is not under that effect")]
     NotUnderEffect { combatant_id: CombatantID },
+    #[error("Combatant {combatant_id} has no spell {spell_index} that can act again")]
+    NoSpellToRepeat {
+        combatant_id: CombatantID,
+        spell_index: usize,
+    },
+    #[error("Spell {spell_index} of combatant {combatant_id} can act again from round {round} on")]
+    SpellRepeatsLater {
+        combatant_id: CombatantID,
+        spell_index: usize,
+        round: u32,
+    },
+    #[error("The spell only acts again on the creatures it was cast on, not on {target_id}")]
+    NotAnEarlierTarget { target_id: CombatantID },
+    #[error("The spell cannot move on while combatant {target_id} is standing")]
+    EarlierTargetStanding { target_id: CombatantID },
     #[error("Combatant {combatant_id} cannot break free from being {condition} with a check")]
     NoEscapeCheck {
         combatant_id: CombatantID,

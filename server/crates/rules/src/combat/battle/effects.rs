@@ -121,10 +121,18 @@ impl Battle {
                         DamagePart::amount_of(&damage_parts, *damage_type),
                     );
                 }
-                Effect::HealSourceByDamage { damage_type } => {
+                Effect::HealSourceByDamage {
+                    damage_type,
+                    is_halved,
+                } => {
+                    let damage_amount: u32 = DamagePart::amount_of(&damage_parts, *damage_type);
                     self.restore_hit_points(
                         context.source.combatant_id,
-                        DamagePart::amount_of(&damage_parts, *damage_type),
+                        if *is_halved {
+                            damage_amount / 2
+                        } else {
+                            damage_amount
+                        },
                         None,
                     );
                 }

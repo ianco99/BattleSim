@@ -63,6 +63,10 @@ pub enum ContentProblem {
     LastingAreaDoesNothing,
     #[error("the lasting area does not fit the rest of the spell")]
     LastingAreaDoesNotFitItsSpell,
+    #[error("the spell acts again on later turns, but that does not fit the rest of it")]
+    RepeatDoesNotFitItsSpell,
+    #[error("the spell needs a number of slot levels above 0 for each upgrade")]
+    SpellNeverUpgrades,
     #[error("the spell lasts no rounds")]
     SpellLastsNoRounds,
     #[error("the spell repeats a saving throw or ends early, but it does not last")]

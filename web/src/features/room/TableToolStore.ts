@@ -185,6 +185,10 @@ export class TableToolStore extends Store<TableToolState> {
                     aim,
                 },
             });
+        else if (tool.action.kind === "spell_repeat")
+            this.requestPreview({
+                spell_repeat: { combatant_id: tool.combatantID, spell_index: tool.action.spellIndex, aim },
+            });
         else if (tool.action.kind === "special_action")
             this.requestPreview({
                 special_action: {
@@ -262,6 +266,7 @@ export class TableToolStore extends Store<TableToolState> {
                 break;
             case "special_action":
             case "spell":
+            case "spell_repeat":
                 await this.addTarget(tool, targetID);
                 break;
             case "move_area":
@@ -278,6 +283,10 @@ export class TableToolStore extends Store<TableToolState> {
                     casting_level: tool.action.castingLevel,
                     aim,
                 },
+            });
+        else if (tool.action.kind === "spell_repeat")
+            await this.submit({
+                repeat_spell: { caster_id: tool.combatantID, spell_index: tool.action.spellIndex, aim },
             });
         else if (tool.action.kind === "special_action")
             await this.submit({

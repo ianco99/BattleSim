@@ -13,13 +13,15 @@
     "range": { "distance": { "in_feet": 60 } },
     "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
     "resolution": { "attack_roll": { "kind": "melee" } },
-    "effects": [{ "damage": { "dice": "3d10", "damage_type": "force" } }],
+    "effects": [
+        { "damage": { "dice": "3d10", "damage_type": "force" } }
+    ],
     "duration": { "concentration": { "rounds": 10 } },
-    "outlasts_its_targets": true,
+    "repeat": { "cost": "bonus_action" },
     "manual_features": [
         {
             "display_name": "Run by Hand",
-            "summary": "Moving the sword and attacking again on later turns are run by hand."
+            "summary": "The sword has no place on the map: every attack may reach anyone within the spell's range. By the rules it moves up to 20 ft and then hits something next to it."
         }
     ],
     "description": "You create a sword-shaped plane of force that hovers within range. It lasts for the duration.\nWhen the sword appears, you make a melee spell attack against a target of your choice within 5 feet of the sword. On a hit, the target takes 3d10 force damage. Until the spell ends, you can use a bonus action on each of your turns to move the sword up to 20 feet to a spot you can see and repeat this attack against the same target or a different one."

@@ -22,6 +22,7 @@ mod reactions;
 mod readied_actions;
 mod roster_changes;
 mod special_actions;
+mod spell_repeats;
 mod spells;
 mod targeting;
 mod turns;
@@ -390,6 +391,11 @@ impl Battle {
                 spell_index,
                 casting_level,
             } => self.resolve_cast_reaction_spell(caster_id, spell_index, casting_level)?,
+            Intent::RepeatSpell {
+                caster_id,
+                spell_index,
+                aim,
+            } => self.resolve_repeat_spell(caster_id, spell_index, aim)?,
             Intent::MoveArea {
                 combatant_id,
                 area_id,

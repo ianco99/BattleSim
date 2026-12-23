@@ -124,6 +124,7 @@ fn a_draining_attack_lowers_the_maximum_and_heals_the_attacker() {
                 },
                 Effect::HealSourceByDamage {
                     damage_type: Some(DamageType::Necrotic),
+                    is_halved: false,
                 },
             ]);
     let mut showdown: Showdown = against(

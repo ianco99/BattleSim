@@ -34,5 +34,6 @@ mod readied_action_tests;
 mod recharge_tests;
 mod roster_change_tests;
 mod special_action_tests;
+mod spell_repeat_tests;
 mod spell_tests;
 mod turn_order_tests;

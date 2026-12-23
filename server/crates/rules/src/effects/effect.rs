@@ -70,6 +70,8 @@ pub enum Effect {
     HealSourceByDamage {
         #[serde(default)]
         damage_type: Option<DamageType>,
+        #[serde(default)]
+        is_halved: bool,
     },
     RequireSavingThrow {
         saving_throw: SavingThrow,

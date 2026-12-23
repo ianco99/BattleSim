@@ -2,8 +2,8 @@ use rules::actions::{ActionAim, ActionTargeting};
 use rules::battlefields::{AreaShape, Position};
 use rules::combat::{Intent, PendingAction, PlannedSpell};
 use rules::combatants::{Combatant, CombatantID};
-use rules::effects::{Effect, LastingEffect};
-use rules::spells::{Spell, SpellResolution, Spellcasting};
+use rules::effects::{Effect, EffectSource, LastingEffect};
+use rules::spells::{RepeatTargets, Spell, SpellResolution, Spellcasting};
 
 use crate::effect_appraiser::EffectAppraiser;
 use crate::hit_chance::HitChance;
@@ -16,7 +16,7 @@ pub(crate) struct SpellAdvisor<'battle> {
 
 impl<'battle> SpellAdvisor<'battle> {
     const PRICE_OF_A_SLOT_LEVEL: i64 = 3;
-    const TIMES_A_LASTING_AREA_IS_EXPECTED_TO_ACT: i64 = 2;
+    const TIMES_A_LASTING_SPELL_IS_EXPECTED_TO_ACT: i64 = 2;
 
     pub fn new(surroundings: Surroundings<'battle>) -> SpellAdvisor<'battle> {
         SpellAdvisor { surroundings }
@@ -34,6 +34,14 @@ impl<'battle> SpellAdvisor<'battle> {
             let is_blocked_by_concentration: bool =
                 caster.concentration().is_some() && spell.duration.is_concentration();
             let does_nothing: bool = spell.effects.is_empty() && spell.lasting_effects.is_empty();
+            let can_repeat_it: bool = caster
+                .active_effects()
+                .repeatable_spell_from(EffectSource::of_spell(caster.id(), spell_index))
+                .is_some();
+            if can_repeat_it {
+                ranked_spells.extend(self.ranked_repeats(spell_index, spell, spellcasting));
+                continue;
+            }
             if is_blocked_by_concentration || does_nothing {
                 continue;
             }
@@ -95,11 +103,7 @@ impl<'battle> SpellAdvisor<'battle> {
         casting_level: u32,
     ) -> Vec<RankedIntent> {
         let caster_id: CombatantID = self.surroundings.combatant.id();
-        let candidates: Vec<&Combatant> = if spell.is_harmful() {
-            self.surroundings.standing_enemies()
-        } else {
-            self.surroundings.allies()
-        };
+        let candidates: Vec<&Combatant> = self.candidates_for(spell);
         let mut ranked_castings: Vec<RankedIntent> = Vec::new();
         for candidate in &candidates {
             let aim: ActionAim = self.aim_at(
@@ -116,7 +120,11 @@ impl<'battle> SpellAdvisor<'battle> {
                     .plan_spell(caster_id, spell_index, casting_level, &aim)
             {
                 ranked_castings.push(RankedIntent {
-                    value: self.value_of(&planned_spell, spellcasting),
+                    value: self.value_of(&planned_spell, spellcasting)
+                        * SpellAdvisor::times_expected_to_act(spell)
+                        - HitChance::CERTAIN.applied_to(
+                            i64::from(casting_level) * SpellAdvisor::PRICE_OF_A_SLOT_LEVEL,
+                        ),
                     intent: Intent::CastSpell {
                         caster_id,
                         spell_index,
@@ -127,6 +135,55 @@ impl<'battle> SpellAdvisor<'battle> {
             }
         }
         ranked_castings
+    }
+
+    fn ranked_repeats(
+        &self,
+        spell_index: usize,
+        spell: &Spell,
+        spellcasting: &Spellcasting,
+    ) -> Vec<RankedIntent> {
+        let caster_id: CombatantID = self.surroundings.combatant.id();
+        let candidates: Vec<&Combatant> = self.candidates_for(spell);
+        let mut ranked_repeats: Vec<RankedIntent> = Vec::new();
+        for candidate in &candidates {
+            let aim: ActionAim = match spell.targeting {
+                ActionTargeting::Creatures { .. } => ActionAim::Creatures {
+                    target_ids: vec![candidate.id()],
+                },
+                _ => self.aim_at(
+                    candidate,
+                    &candidates,
+                    spell_index,
+                    spell,
+                    spellcasting,
+                    spell.level,
+                ),
+            };
+            if let Ok(planned_spell) =
+                self.surroundings
+                    .battle
+                    .plan_spell_repeat(caster_id, spell_index, &aim)
+            {
+                ranked_repeats.push(RankedIntent {
+                    value: self.value_of(&planned_spell, spellcasting),
+                    intent: Intent::RepeatSpell {
+                        caster_id,
+                        spell_index,
+                        aim,
+                    },
+                });
+            }
+        }
+        ranked_repeats
+    }
+
+    fn candidates_for(&self, spell: &Spell) -> Vec<&'battle Combatant> {
+        if spell.is_harmful() {
+            self.surroundings.standing_enemies()
+        } else {
+            self.surroundings.allies()
+        }
     }
 
     fn aim_at(
@@ -251,12 +308,18 @@ impl<'battle> SpellAdvisor<'battle> {
             value += appraiser.value_of(&lasting_effects, target, chance);
         }
         if planned_spell.active_area.is_some() {
-            value *= SpellAdvisor::TIMES_A_LASTING_AREA_IS_EXPECTED_TO_ACT;
+            value *= SpellAdvisor::TIMES_A_LASTING_SPELL_IS_EXPECTED_TO_ACT;
         }
         value
-            - HitChance::CERTAIN.applied_to(
-                i64::from(planned_spell.casting_level) * SpellAdvisor::PRICE_OF_A_SLOT_LEVEL,
-            )
+    }
+
+    fn times_expected_to_act(spell: &Spell) -> i64 {
+        match spell.repeat {
+            Some(repeat) if repeat.targets != RepeatTargets::NewOnceFallen => {
+                SpellAdvisor::TIMES_A_LASTING_SPELL_IS_EXPECTED_TO_ACT
+            }
+            _ => 1,
+        }
     }
 
     fn chances_against(target: &Combatant, planned_spell: &PlannedSpell) -> (HitChance, HitChance) {

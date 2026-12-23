@@ -26,6 +26,7 @@ impl Battle {
         }
         self.trigger_death_bursts();
         self.end_effects_on_the_dead();
+        self.end_repeats_without_targets();
         self.end_lost_concentrations();
         self.release_grapples_of_the_incapacitated();
         self.end_lost_dodges();
@@ -74,6 +75,7 @@ impl Battle {
         self.settle_areas();
         self.trigger_death_bursts();
         self.end_effects_on_the_dead();
+        self.end_repeats_without_targets();
         self.end_lost_concentrations();
         if self.state.is_in_progress() {
             self.end_battle_if_one_side_remains();

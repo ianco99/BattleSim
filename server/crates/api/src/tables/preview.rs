@@ -24,6 +24,11 @@ pub enum PreviewRequest {
         casting_level: u32,
         aim: ActionAim,
     },
+    SpellRepeat {
+        combatant_id: CombatantID,
+        spell_index: usize,
+        aim: ActionAim,
+    },
     MoveArea {
         combatant_id: CombatantID,
         area_id: AreaID,
@@ -49,6 +54,7 @@ impl PreviewRequest {
             PreviewRequest::Move { combatant_id, .. }
             | PreviewRequest::SpecialAction { combatant_id, .. }
             | PreviewRequest::Spell { combatant_id, .. }
+            | PreviewRequest::SpellRepeat { combatant_id, .. }
             | PreviewRequest::MoveArea { combatant_id, .. } => Some(*combatant_id),
             PreviewRequest::Template { .. } => None,
         }

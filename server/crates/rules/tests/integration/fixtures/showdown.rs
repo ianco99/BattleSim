@@ -143,6 +143,20 @@ impl Showdown {
         )
     }
 
+    pub fn repeat_on(
+        &mut self,
+        spell_index: usize,
+        target_ids: &[CombatantID],
+    ) -> Result<Vec<BattleEvent>, RuleViolation> {
+        self.battle.submit(Intent::RepeatSpell {
+            caster_id: self.caster_id,
+            spell_index,
+            aim: ActionAim::Creatures {
+                target_ids: target_ids.to_vec(),
+            },
+        })
+    }
+
     pub fn combatant(&self, combatant_id: CombatantID) -> &Combatant {
         self.battle.combatant(combatant_id).unwrap()
     }

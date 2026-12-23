@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import type { AreaMovement } from "../../protocol/generated/AreaMovement";
 import type { AreaView } from "../../protocol/generated/AreaView";
 import type { TurnView } from "../../protocol/generated/TurnView";
+import { ActionPrice } from "./ActionPrice";
 import { useRoom, type OpenRoom } from "./RoomContext";
 
 export interface AreaMoveButtonsProperties {
@@ -17,19 +18,9 @@ export function AreaMoveButtons(properties: AreaMoveButtonsProperties): ReactEle
         return null;
 
     function canMove(area: AreaView, movement: AreaMovement): boolean {
-        const turn: TurnView | null = properties.turn;
-        if (turn === null)
+        if (properties.turn === null)
             return true;
-        const hasUsedCost: boolean =
-            (movement.cost === "action" && turn.has_used_action) ||
-            (movement.cost === "bonus_action" && turn.has_used_bonus_action);
-        return !area.has_moved_this_turn && !hasUsedCost;
-    }
-
-    function describeCost(movement: AreaMovement): string {
-        if (movement.cost === null)
-            return "free";
-        return movement.cost === "action" ? "action" : "bonus action";
+        return !area.has_moved_this_turn && new ActionPrice(movement.cost).canBePaidIn(properties.turn);
     }
 
     return (
@@ -46,7 +37,7 @@ export function AreaMoveButtons(properties: AreaMoveButtonsProperties): ReactEle
                         disabled={!canMove(area, movement)}
                         onClick={(): void => properties.onMove(area, movement)}
                     >
-                        Move {area.name} ({describeCost(movement)})
+                        Move {area.name} ({new ActionPrice(movement.cost).description})
                     </button>
                 );
             })}

@@ -30,6 +30,11 @@ impl Battle {
             self.require_time_to_cast(caster_id, spell_index, spell)?;
         }
         self.require_casting_level(caster_id, spell, casting_level)?;
+        if let Some(repeat) = spell.repeat
+            && repeat.is_cast_idle_with(aim)
+        {
+            return self.prepare_idle_spell(caster_id, spell_index, casting_level, aim);
+        }
         self.prepare_spell(caster_id, spell_index, casting_level, aim)
     }
 
@@ -75,18 +80,32 @@ impl Battle {
             range_in_feet: spell.range.in_feet(),
             is_harmful: spell.is_harmful(),
         };
-        let mut planned_spell: PlannedSpell = PlannedSpell {
-            spell: spell.clone(),
-            casting_level,
-            target_ids: self.find_targets(target_search, aim)?,
-            effects,
-            attack_bonus: caster.spell_attack_bonus(spellcasting)
-                - i64::from(caster.d20_penalty(self.state.ruleset())),
-            difficulty_class,
-            active_area: None,
-        };
+        let mut planned_spell: PlannedSpell =
+            self.spell_without_targets(caster_id, spellcasting, spell, casting_level);
+        planned_spell.effects = effects;
+        planned_spell.target_ids = self.find_targets(target_search, aim)?;
         planned_spell.active_area = self.plan_area(&planned_spell, target_search, aim)?;
         Ok(planned_spell)
+    }
+
+    pub(super) fn spell_without_targets(
+        &self,
+        caster_id: CombatantID,
+        spellcasting: &Spellcasting,
+        spell: &Spell,
+        casting_level: u32,
+    ) -> PlannedSpell {
+        let caster: &Combatant = &self.state.roster()[caster_id];
+        PlannedSpell {
+            spell: spell.clone(),
+            casting_level,
+            target_ids: Vec::new(),
+            effects: Vec::new(),
+            attack_bonus: caster.spell_attack_bonus(spellcasting)
+                - i64::from(caster.d20_penalty(self.state.ruleset())),
+            difficulty_class: caster.spell_difficulty_class(spellcasting),
+            active_area: None,
+        }
     }
 
     pub(super) fn resolve_cast_spell(
@@ -132,9 +151,19 @@ impl Battle {
             self.start_area(active_area);
         }
 
+        self.allow_repeats(caster_id, spell_index, &planned_spell);
+
+        let is_attack: bool = matches!(
+            planned_spell.spell.resolution,
+            SpellResolution::AttackRoll { .. }
+        );
+        if !is_attack {
+            self.end_effects_when(caster_id, EffectEndTrigger::TargetCastsSpell);
+        }
         if planned_spell.acts_at_once() {
             self.resolve_spell(caster_id, spell_index, &planned_spell);
-        } else {
+        }
+        if is_attack {
             self.end_effects_when(caster_id, EffectEndTrigger::TargetCastsSpell);
         }
 
@@ -148,7 +177,7 @@ impl Battle {
         }
     }
 
-    fn resolve_spell(
+    pub(super) fn resolve_spell(
         &mut self,
         caster_id: CombatantID,
         spell_index: usize,
@@ -156,19 +185,16 @@ impl Battle {
     ) {
         match planned_spell.spell.resolution {
             SpellResolution::Automatic => {
-                self.end_effects_when(caster_id, EffectEndTrigger::TargetCastsSpell);
                 self.resolve_automatic_spell(caster_id, spell_index, planned_spell);
             }
             SpellResolution::AttackRoll { kind } => {
                 self.make_spell_attacks(caster_id, spell_index, kind, planned_spell);
-                self.end_effects_when(caster_id, EffectEndTrigger::TargetCastsSpell);
             }
             SpellResolution::SavingThrow {
                 ability,
                 is_damage_halved_on_success,
                 ..
             } => {
-                self.end_effects_when(caster_id, EffectEndTrigger::TargetCastsSpell);
                 let saving_throw: SavingThrow = SavingThrow {
                     ability,
                     difficulty_class: planned_spell.difficulty_class,

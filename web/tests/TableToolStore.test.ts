@@ -126,6 +126,24 @@ describe("TableToolStore", () => {
         expect(toolStore.getState().tool).toMatchObject({ chosenTargetIDs: [8, 8] });
     });
 
+    test("uses an active spell again on the chosen target", async () => {
+        toolStore.use({ ...spellTool(1, false), action: { kind: "spell_repeat", spellIndex: 4 } });
+        await choose(8);
+        expect(socket.sentMessages).toEqual([
+            {
+                type: "request",
+                request_id: 1,
+                request: {
+                    submit_intent: {
+                        intent: {
+                            repeat_spell: { caster_id: 1, spell_index: 4, aim: { creatures: { target_ids: [8] } } },
+                        },
+                    },
+                },
+            },
+        ]);
+    });
+
     test("acts freely while limits are ignored, but still ends turns by the rules", () => {
         toolStore.ignoreLimits(true);
         void toolStore.submit({ stand_up: { combatant_id: 1 } });

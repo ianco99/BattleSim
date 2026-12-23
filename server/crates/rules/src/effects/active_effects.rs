@@ -4,6 +4,7 @@ use crate::conditions::ConditionKind;
 use crate::effects::{
     ActiveEffect, Effect, EffectEndTrigger, EffectSource, LastingEffect, TurnMoment,
 };
+use crate::spells::RepeatableSpell;
 
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ActiveEffects {
@@ -22,6 +23,15 @@ impl ActiveEffects {
             }
         }
         false
+    }
+
+    pub fn repeatable_spell_from(&self, source: EffectSource) -> Option<&RepeatableSpell> {
+        for active_effect in &self.active_effects {
+            if active_effect.source() == source {
+                return active_effect.repeatable_spell();
+            }
+        }
+        None
     }
 
     pub fn has_effect(&self, effect_id: &str) -> bool {
@@ -278,6 +288,14 @@ impl ActiveEffects {
     pub(crate) fn add(&mut self, active_effect: ActiveEffect) {
         self.remove(active_effect.source());
         self.active_effects.push(active_effect);
+    }
+
+    pub(crate) fn remember_targets(&mut self, source: EffectSource, target_ids: &[CombatantID]) {
+        for active_effect in &mut self.active_effects {
+            if active_effect.source() == source {
+                active_effect.remember_targets(target_ids);
+            }
+        }
     }
 
     pub(crate) fn remove(&mut self, source: EffectSource) {

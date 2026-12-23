@@ -11,6 +11,13 @@ pub struct EffectSource {
 }
 
 impl EffectSource {
+    pub fn of_spell(caster_id: CombatantID, spell_index: usize) -> EffectSource {
+        EffectSource {
+            combatant_id: caster_id,
+            action_option: ActionOption::Spell { spell_index },
+        }
+    }
+
     pub fn is_magical(&self) -> bool {
         self.action_option.is_spell()
     }

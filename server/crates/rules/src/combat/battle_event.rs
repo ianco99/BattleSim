@@ -122,6 +122,11 @@ pub enum BattleEvent {
         aim: ActionAim,
         target_ids: Vec<CombatantID>,
     },
+    SpellRepeated {
+        source: EffectSource,
+        aim: ActionAim,
+        target_ids: Vec<CombatantID>,
+    },
     SpellBlocked {
         caster_id: CombatantID,
         spell_index: usize,
@@ -543,6 +548,9 @@ impl BattleEvent {
                 target_ids,
                 ..
             } => BattleEvent::with_targets(*caster_id, target_ids),
+            BattleEvent::SpellRepeated {
+                source, target_ids, ..
+            } => BattleEvent::with_targets(source.combatant_id, target_ids),
             BattleEvent::SpellBlocked {
                 caster_id,
                 target_id,
@@ -928,6 +936,15 @@ impl BattleEvent {
                 "{} casts {} {}",
                 battle.combatant_name(*caster_id),
                 battle.spell_name(*caster_id, *spell_index),
+                BattleEvent::describe_aim(battle, aim, target_ids)
+            ),
+            BattleEvent::SpellRepeated {
+                source,
+                aim,
+                target_ids,
+            } => format!(
+                "{} acts again {}",
+                BattleEvent::describe_effect_source(battle, *source),
                 BattleEvent::describe_aim(battle, aim, target_ids)
             ),
             BattleEvent::SpellBlocked {

@@ -753,6 +753,14 @@ impl Combatant {
         self.conditions.remove_apart_from_effects(condition);
     }
 
+    pub(crate) fn remember_spell_targets(
+        &mut self,
+        source: EffectSource,
+        target_ids: &[CombatantID],
+    ) {
+        self.active_effects.remember_targets(source, target_ids);
+    }
+
     pub(crate) fn start_effect(&mut self, active_effect: ActiveEffect) {
         for condition in active_effect.imposed_conditions() {
             self.conditions.add(ActiveCondition::new(

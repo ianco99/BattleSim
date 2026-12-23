@@ -474,3 +474,50 @@ async fn create_fighter(server: &TestServer, user: &TestUser) -> Value {
     let character: Value = response.json().await.unwrap();
     character["id"].clone()
 }
+
+#[tokio::test]
+async fn a_spell_that_can_act_again_is_offered_to_its_caster() {
+    let server: TestServer = TestServer::start().await;
+    let mut room: TestRoom = TestRoom::create(&server).await;
+    room.add_monsters("cult-fanatic", 1, 1).await;
+    room.add_monsters("ogre", 1, 0).await;
+    room.client.request(json!("start_battle")).await.unwrap();
+    let fanatic_id: i64 = room.client.combatant_id("Cult Fanatic");
+    let ogre_id: i64 = room.client.combatant_id("Ogre");
+    let spells: &Vec<Value> = room.client.sheets.as_array().unwrap()[0]["stat_block"]["spells"]
+        .as_array()
+        .unwrap();
+    let spell: Value = spells
+        .iter()
+        .find(|spell: &&Value| spell["spell_id"] == "spiritual-weapon")
+        .unwrap()
+        .clone();
+    assert_eq!(spell["repeat"]["cost"], "bonus_action");
+    let aim: Value = json!({ "creatures": { "target_ids": [ogre_id] } });
+    room.client
+        .command(json!({ "act_freely": { "intent": { "cast_spell": {
+            "caster_id": fanatic_id,
+            "spell_index": spell["spell_index"],
+            "casting_level": 2,
+            "aim": aim,
+        }}}}))
+        .await
+        .unwrap();
+
+    let repeatable_spells: &Value =
+        &room.client.combatant("Cult Fanatic")["private"]["repeatable_spells"];
+    assert_eq!(repeatable_spells[0]["spell_index"], spell["spell_index"]);
+    assert_eq!(repeatable_spells[0]["casting_level"], 2);
+    let preview: Value = room
+        .client
+        .preview_as(
+            json!({ "spell_repeat": {
+                "combatant_id": fanatic_id,
+                "spell_index": spell["spell_index"],
+                "aim": aim,
+            }}),
+            true,
+        )
+        .await;
+    assert_eq!(preview["target_ids"], json!([ogre_id]), "{preview}");
+}

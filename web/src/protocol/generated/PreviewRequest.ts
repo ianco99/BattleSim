@@ -6,4 +6,4 @@ import type { AreaShape } from "./AreaShape";
 import type { CombatantID } from "./CombatantID";
 import type { Position } from "./Position";
 
-export type PreviewRequest = { "move": { combatant_id: CombatantID, waypoints: Array<Position>, } } | { "special_action": { combatant_id: CombatantID, special_action_index: number, aim: ActionAim, } } | { "spell": { combatant_id: CombatantID, spell_index: number, casting_level: number, aim: ActionAim, } } | { "move_area": { combatant_id: CombatantID, area_id: AreaID, aim: ActionAim, } } | { "template": { shape: AreaShape, placement: AreaPlacement, } };
+export type PreviewRequest = { "move": { combatant_id: CombatantID, waypoints: Array<Position>, } } | { "special_action": { combatant_id: CombatantID, special_action_index: number, aim: ActionAim, } } | { "spell": { combatant_id: CombatantID, spell_index: number, casting_level: number, aim: ActionAim, } } | { "spell_repeat": { combatant_id: CombatantID, spell_index: number, aim: ActionAim, } } | { "move_area": { combatant_id: CombatantID, area_id: AreaID, aim: ActionAim, } } | { "template": { shape: AreaShape, placement: AreaPlacement, } };

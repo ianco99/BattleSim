@@ -9,15 +9,12 @@
     "range": "touch",
     "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
     "resolution": { "attack_roll": { "kind": "melee" } },
-    "effects": [{ "damage": { "dice": "3d6", "damage_type": "necrotic" } }],
-    "duration": { "concentration": { "rounds": 10 } },
-    "scaling": { "additional_dice": 1 },
-    "outlasts_its_targets": true,
-    "manual_features": [
-        {
-            "display_name": "Run by Hand",
-            "summary": "Healing half of the damage, and attacking again on later turns, are run by hand."
-        }
+    "effects": [
+        { "damage": { "dice": "3d6", "damage_type": "necrotic" } },
+        { "heal_source_by_damage": { "damage_type": "necrotic", "is_halved": true } }
     ],
+    "duration": { "concentration": { "rounds": 10 } },
+    "repeat": { "cost": "action" },
+    "scaling": { "additional_dice": 1 },
     "description": "The touch of your shadow-wreathed hand can siphon life force from others to heal your wounds. Make a melee spell attack against a creature within your reach. On a hit, the target takes 3d6 necrotic damage, and you regain hit points equal to half the amount of necrotic damage dealt. Until the spell ends, you can make the attack again on each of your turns as an action.\nAt Higher Levels. When you cast this spell using a spell slot of 4th level or higher, the damage increases by 1d6 for each slot level above 3rd."
 }

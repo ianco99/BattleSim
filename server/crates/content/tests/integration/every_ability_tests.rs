@@ -10,8 +10,9 @@ use rules::combatants::{
     Ability, AbilityScores, Combatant, CombatantID, CreatureSize, CreatureType, SideID, StatBlock,
 };
 use rules::dice::DiceRoller;
+use rules::effects::EffectSource;
 use rules::rulesets::Edition;
-use rules::spells::{Spell, SpellSlots, Spellcasting};
+use rules::spells::{RepeatTargets, Spell, SpellRepeat, SpellSlots, Spellcasting};
 
 const CONTENT_FOLDER: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../content");
 const GRID_SIDE: u32 = 60;
@@ -260,6 +261,35 @@ impl Arena {
         }
     }
 
+    fn can_repeat_spell(&self) -> bool {
+        self.battle
+            .combatant(self.user_id)
+            .expect("the user is there")
+            .active_effects()
+            .repeatable_spell_from(EffectSource::of_spell(self.user_id, 0))
+            .is_some()
+    }
+
+    fn repeat_spell(&mut self, spell: &Spell, repeat: SpellRepeat, subject: &str) {
+        let outcome: Result<Vec<BattleEvent>, RuleViolation> = self
+            .battle
+            .submit_dungeon_master_command(DungeonMasterCommand::ActFreely {
+                intent: Intent::RepeatSpell {
+                    caster_id: self.user_id,
+                    spell_index: 0,
+                    aim: self.aim_for(spell.targeting),
+                },
+            });
+        if repeat.targets == RepeatTargets::NewOnceFallen {
+            assert!(
+                matches!(outcome, Err(RuleViolation::EarlierTargetStanding { .. })),
+                "{subject}: {outcome:?}"
+            );
+        } else {
+            assert!(outcome.is_ok(), "{subject}: {outcome:?}");
+        }
+    }
+
     fn assert_replays_from_json(&self, subject: &str) {
         let log_text: String =
             serde_json::to_string(self.battle.event_log()).expect("events can be saved");
@@ -311,6 +341,7 @@ fn every_spell_can_be_cast_and_replayed() {
     for edition in [Edition::Srd51, Edition::Srd52] {
         let library: ContentLibrary =
             ContentLibrary::load(edition, Path::new(CONTENT_FOLDER)).expect("the content loads");
+        let mut repeated_count: u32 = 0;
         for (seed, definition) in (1..).zip(library.spells()) {
             let spell: Spell = definition.create_spell();
             let mut arena: Arena = Arena::new(
@@ -319,11 +350,18 @@ fn every_spell_can_be_cast_and_replayed() {
                 Archmage::who_knows(&library, vec![spell.clone()]),
                 seed,
             );
+            let is_idle_at_first: bool = spell
+                .repeat
+                .is_some_and(|repeat: SpellRepeat| repeat.is_idle_when_cast);
             let intent: Intent = Intent::CastSpell {
                 caster_id: arena.user_id,
                 spell_index: 0,
                 casting_level: spell.level,
-                aim: arena.aim_for(spell.targeting),
+                aim: if is_idle_at_first {
+                    ActionAim::Oneself
+                } else {
+                    arena.aim_for(spell.targeting)
+                },
             };
             let outcome: Result<Vec<BattleEvent>, RuleViolation> = arena.battle.submit(intent);
             let subject: String = format!("{edition} {}", spell.id);
@@ -338,9 +376,16 @@ fn every_spell_can_be_cast_and_replayed() {
                 continue;
             }
             assert!(outcome.is_ok(), "{subject}: {outcome:?}");
+            if let Some(repeat) = spell.repeat
+                && arena.can_repeat_spell()
+            {
+                arena.repeat_spell(&spell, repeat, &subject);
+                repeated_count += 1;
+            }
             arena.play_on();
             arena.assert_replays_from_json(&subject);
         }
+        assert!(repeated_count >= 7, "only {repeated_count} spells repeated");
     }
 }
 

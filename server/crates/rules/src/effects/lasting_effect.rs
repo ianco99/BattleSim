@@ -7,6 +7,7 @@ use crate::combatants::Ability;
 use crate::conditions::ConditionKind;
 use crate::dice::DiceExpression;
 use crate::effects::{Effect, TurnMoment};
+use crate::spells::RepeatableSpell;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[cfg_attr(feature = "typescript", derive(ts_rs::TS), ts(export))]
@@ -91,6 +92,9 @@ pub enum LastingEffect {
     EachTurn {
         moment: TurnMoment,
         effects: Vec<Effect>,
+    },
+    CanRepeatSpell {
+        repeatable_spell: RepeatableSpell,
     },
 }
 
@@ -179,7 +183,8 @@ impl LastingEffect {
             | LastingEffect::WeaponHitEffects { .. }
             | LastingEffect::SpeedBonus { .. }
             | LastingEffect::SpeedDoubled
-            | LastingEffect::HeavilyObscured => false,
+            | LastingEffect::HeavilyObscured
+            | LastingEffect::CanRepeatSpell { .. } => false,
         }
     }
 
@@ -267,6 +272,7 @@ impl fmt::Display for LastingEffect {
             LastingEffect::HeavilyObscured => {
                 write!(formatter, "hidden from sight and unable to see out")
             }
+            LastingEffect::CanRepeatSpell { .. } => write!(formatter, "it can act again"),
             LastingEffect::EachTurn {
                 moment: TurnMoment::Start,
                 ..

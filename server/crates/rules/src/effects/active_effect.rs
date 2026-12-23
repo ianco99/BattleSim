@@ -1,10 +1,11 @@
 use serde::{Deserialize, Serialize};
 
-use crate::combatants::{AbilityCheck, SavingThrow};
+use crate::combatants::{AbilityCheck, CombatantID, SavingThrow};
 use crate::conditions::{Condition, ConditionKind};
 use crate::effects::{
     Effect, EffectEndTrigger, EffectEnding, EffectSource, LastingEffect, LastingEffectGroup,
 };
+use crate::spells::RepeatableSpell;
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ActiveEffect {
@@ -67,6 +68,23 @@ impl ActiveEffect {
 
     pub fn ends_when(&self, end_trigger: EffectEndTrigger) -> bool {
         self.end_triggers.contains(&end_trigger)
+    }
+
+    pub fn repeatable_spell(&self) -> Option<&RepeatableSpell> {
+        for effect in &self.effects {
+            if let LastingEffect::CanRepeatSpell { repeatable_spell } = effect {
+                return Some(repeatable_spell);
+            }
+        }
+        None
+    }
+
+    pub(crate) fn remember_targets(&mut self, target_ids: &[CombatantID]) {
+        for effect in &mut self.effects {
+            if let LastingEffect::CanRepeatSpell { repeatable_spell } = effect {
+                repeatable_spell.last_target_ids = target_ids.to_vec();
+            }
+        }
     }
 
     pub fn imposed_conditions(&self) -> Vec<Condition> {

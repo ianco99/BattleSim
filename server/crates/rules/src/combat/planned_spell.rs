@@ -20,7 +20,7 @@ impl PlannedSpell {
     pub fn acts_at_once(&self) -> bool {
         match &self.active_area {
             Some(active_area) => active_area.acts_when(AreaMoment::AreaAppears),
-            None => true,
+            None => !self.target_ids.is_empty(),
         }
     }
 }

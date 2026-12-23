@@ -386,6 +386,13 @@ impl BattleState {
                     target.start_effect(active_effect.clone());
                 }
             }
+            BattleEvent::SpellRepeated {
+                source, target_ids, ..
+            } => {
+                if let Some(caster) = self.roster.find_mut(source.combatant_id) {
+                    caster.remember_spell_targets(*source, target_ids);
+                }
+            }
             BattleEvent::ActiveEffectEnded { target_id, source } => {
                 if let Some(target) = self.roster.find_mut(*target_id) {
                     target.end_effect(*source);
