@@ -10,6 +10,7 @@ pub mod rooms;
 mod server_configuration;
 pub mod sheets;
 mod shutdown_signal;
+pub mod simulations;
 pub mod tables;
 
 pub use api_error::ApiError;

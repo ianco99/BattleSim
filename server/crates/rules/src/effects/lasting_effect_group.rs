@@ -1,3 +1,5 @@
+use std::fmt;
+
 use serde::{Deserialize, Serialize};
 
 use crate::combatants::SavingThrow;
@@ -16,4 +18,23 @@ pub struct LastingEffectGroup {
     pub effects_of_failing_again: Vec<Effect>,
     #[serde(default)]
     pub end_triggers: Vec<EffectEndTrigger>,
+}
+
+impl fmt::Display for LastingEffectGroup {
+    fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(
+            formatter,
+            "{} ({})",
+            LastingEffect::describe_all(&self.effects),
+            self.duration
+        )?;
+        if self.effects_of_failing_again.is_empty() {
+            return Ok(());
+        }
+        write!(
+            formatter,
+            ", then {} on another failure",
+            Effect::describe_all(&self.effects_of_failing_again)
+        )
+    }
 }

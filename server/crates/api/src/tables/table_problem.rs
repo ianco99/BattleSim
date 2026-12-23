@@ -37,6 +37,8 @@ pub enum TableProblem {
     },
     #[error("Answer the pending reaction first")]
     ReactionPending,
+    #[error("This battle is over. Start a new one first")]
+    BattleOver,
     #[error("There is nothing to undo")]
     NothingToUndo,
     #[error("Claiming is turned off")]

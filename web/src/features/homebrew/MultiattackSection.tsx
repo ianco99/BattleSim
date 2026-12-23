@@ -23,6 +23,11 @@ export function MultiattackSection(properties: MultiattackSectionProperties): Re
             optionNames.push(specialAction.name);
     }
 
+    function optionsOf(part: MultiattackPart): string[] {
+        const options: Set<string> = new Set<string>([...optionNames, ...part.option_names]);
+        return [...options];
+    }
+
     function changePart(partIndex: number, part: MultiattackPart): void {
         draftStore.changeDefinition({ multiattack: parts.with(partIndex, part) });
     }
@@ -48,7 +53,7 @@ export function MultiattackSection(properties: MultiattackSectionProperties): Re
                         onChange={(count: number): void => changePart(partIndex, { ...part, count })}
                     />
                     <div className="choice-grid">
-                        {optionNames.map((optionName: string) => (
+                        {optionsOf(part).map((optionName: string) => (
                             <ChoiceCheckbox
                                 key={optionName}
                                 isChosen={part.option_names.includes(optionName)}

@@ -56,7 +56,6 @@
     margin-bottom: 8px;
 }
 
-.homebrew-entry .field > span,
-.ability-grid .field > span {
+.character-editor .field > span::first-letter {
     text-transform: capitalize;
 }

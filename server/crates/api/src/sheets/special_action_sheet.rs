@@ -1,4 +1,4 @@
-use rules::actions::{ActionTargeting, SpecialActionCost, SpecialActionDefinition};
+use rules::actions::{ActionTargeting, Recharge, SpecialActionCost, SpecialActionDefinition};
 use rules::combatants::StatBlock;
 use rules::effects::Effect;
 use serde::Serialize;
@@ -13,6 +13,7 @@ pub struct SpecialActionSheet {
     pub targeting: ActionTargeting,
     pub range_in_feet: u32,
     pub effects: String,
+    pub recharge: Option<String>,
     pub resource: Option<String>,
     pub resource_amount: u32,
     pub manual_effect: Option<String>,
@@ -53,6 +54,9 @@ impl SpecialActionSheet {
             targeting: special_action.targeting,
             range_in_feet: special_action.range_in_feet,
             effects: Effect::describe_all(&special_action.all_effects()),
+            recharge: special_action
+                .recharge
+                .map(|recharge: Recharge| recharge.to_string()),
             resource,
             resource_amount,
             manual_effect: special_action.manual_effect.clone(),

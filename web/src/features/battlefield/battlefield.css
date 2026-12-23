@@ -85,19 +85,19 @@
 }
 
 .token.side-0 .token-body {
-    fill: #38699c;
+    fill: var(--side-0);
 }
 
 .token.side-1 .token-body {
-    fill: #98453b;
+    fill: var(--side-1);
 }
 
 .token.side-2 .token-body {
-    fill: #4c7a4f;
+    fill: var(--side-2);
 }
 
 .token.side-3 .token-body {
-    fill: #7a5a96;
+    fill: var(--side-3);
 }
 
 .token-ring {

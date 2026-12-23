@@ -314,12 +314,7 @@ impl fmt::Display for Effect {
             Effect::ApplyCondition { condition, .. } => write!(formatter, "{condition:?}"),
             Effect::StartLastingEffects {
                 lasting_effect_group,
-            } => write!(
-                formatter,
-                "{} ({})",
-                LastingEffect::describe_all(&lasting_effect_group.effects),
-                lasting_effect_group.duration
-            ),
+            } => write!(formatter, "{lasting_effect_group}"),
             Effect::GrantTemporaryHitPoints { dice } => {
                 write!(formatter, "{dice} temporary hit points")
             }

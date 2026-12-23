@@ -1,7 +1,7 @@
+use std::error::Error;
 use std::sync::Arc;
 
 use axum::extract::FromRef;
-use content::ContentError;
 use content::stat_block_text::StatBlockReader;
 use sqlx::PgPool;
 
@@ -11,6 +11,7 @@ use crate::characters::CharacterService;
 use crate::compendium::Compendium;
 use crate::homebrew::HomebrewService;
 use crate::rooms::{MapService, RoomService};
+use crate::simulations::SimulationService;
 use crate::tables::{TableRegistry, TableStore};
 
 #[derive(Clone, FromRef)]
@@ -21,6 +22,7 @@ pub struct ApplicationState {
     pub character_service: Arc<CharacterService>,
     pub homebrew_service: Arc<HomebrewService>,
     pub room_service: Arc<RoomService>,
+    pub simulation_service: Arc<SimulationService>,
     pub map_service: Arc<MapService>,
     pub table_registry: Arc<TableRegistry>,
 }
@@ -29,7 +31,7 @@ impl ApplicationState {
     pub fn create(
         configuration: ServerConfiguration,
         database: PgPool,
-    ) -> Result<ApplicationState, ContentError> {
+    ) -> Result<ApplicationState, Box<dyn Error>> {
         let compendium: Arc<Compendium> =
             Arc::new(Compendium::load(&configuration.content_folder)?);
         let account_service: Arc<AccountService> = Arc::new(AccountService::new(database.clone()));
@@ -62,6 +64,7 @@ impl ApplicationState {
             character_service,
             homebrew_service,
             room_service,
+            simulation_service: Arc::new(SimulationService::create()?),
             map_service,
             table_registry,
         })

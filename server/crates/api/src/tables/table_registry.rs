@@ -1,13 +1,14 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use tokio::sync::{Mutex, mpsc};
+use tokio::sync::{Mutex, mpsc, oneshot};
 
 use crate::ApiError;
 use crate::characters::CharacterService;
 use crate::homebrew::HomebrewService;
 use crate::rooms::RoomID;
-use crate::tables::{LoadedTable, TableActor, TableCommand, TableStore};
+use crate::simulations::BattleSnapshot;
+use crate::tables::{LoadedTable, SnapshotReply, TableActor, TableCommand, TableStore};
 
 pub struct TableRegistry {
     table_store: Arc<TableStore>,
@@ -47,6 +48,22 @@ impl TableRegistry {
         );
         senders_by_room_id.insert(room_id, sender.clone());
         Ok(sender)
+    }
+
+    pub async fn take_snapshot(&self, room_id: RoomID) -> Result<BattleSnapshot, ApiError> {
+        let sender: mpsc::Sender<TableCommand> = self.open(room_id).await?;
+        let (reply, snapshot): (
+            oneshot::Sender<SnapshotReply>,
+            oneshot::Receiver<SnapshotReply>,
+        ) = oneshot::channel();
+        sender
+            .send(TableCommand::TakeSnapshot { reply })
+            .await
+            .map_err(ApiError::internal)?;
+        snapshot
+            .await
+            .map_err(ApiError::internal)?
+            .map_err(ApiError::invalid_input)
     }
 
     pub async fn refresh_members(&self, room_id: RoomID) {

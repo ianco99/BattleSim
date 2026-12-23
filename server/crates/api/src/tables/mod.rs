@@ -53,7 +53,7 @@ pub use room_table::RoomTable;
 pub use stroke::{Stroke, StrokeDraft, StrokeKind, StrokePoint};
 pub use table_actor::TableActor;
 pub use table_change::TableChange;
-pub use table_command::{TableCommand, TableConnection};
+pub use table_command::{SnapshotReply, TableCommand, TableConnection};
 pub use table_message::{ClientMessage, KnownLog, LogView, RoomView, ServerMessage};
 pub use table_problem::TableProblem;
 pub use table_registry::TableRegistry;

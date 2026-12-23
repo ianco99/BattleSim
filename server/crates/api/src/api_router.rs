@@ -12,6 +12,7 @@ use crate::characters::CharacterRoutes;
 use crate::compendium::CompendiumRoutes;
 use crate::homebrew::HomebrewRoutes;
 use crate::rooms::RoomRoutes;
+use crate::simulations::SimulationRoutes;
 
 pub struct ApiRouter;
 
@@ -31,6 +32,7 @@ impl ApiRouter {
             .merge(CompendiumRoutes::create())
             .merge(HomebrewRoutes::create())
             .merge(RoomRoutes::create())
+            .merge(SimulationRoutes::create())
             .layer(RequestBodyLimitLayer::new(ApiRouter::MAXIMUM_BODY_IN_BYTES))
             .merge(RoomRoutes::create_uploads())
             .layer(cross_origin_layer)

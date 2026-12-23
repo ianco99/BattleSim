@@ -2,7 +2,10 @@ use axum::extract::ws::Utf8Bytes;
 use tokio::sync::{mpsc, oneshot};
 
 use crate::accounts::UserID;
-use crate::tables::{KnownLog, PreviewRequest, TableRequest};
+use crate::simulations::BattleSnapshot;
+use crate::tables::{KnownLog, PreviewRequest, TableProblem, TableRequest};
+
+pub type SnapshotReply = Result<BattleSnapshot, TableProblem>;
 
 pub struct TableConnection {
     pub connection_id: u64,
@@ -27,6 +30,9 @@ pub enum TableCommand {
         connection_id: u64,
         request_id: u32,
         preview_request: PreviewRequest,
+    },
+    TakeSnapshot {
+        reply: oneshot::Sender<SnapshotReply>,
     },
     RefreshMembers,
     Close,

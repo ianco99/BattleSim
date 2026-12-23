@@ -390,3 +390,73 @@
         max-height: none;
     }
 }
+
+.simulation {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+}
+
+.win-chances {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.win-chance-label {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+}
+
+.win-chance-track {
+    display: block;
+    height: 10px;
+    margin-top: 4px;
+    border-radius: 0 4px 4px 0;
+    background: var(--raised);
+}
+
+.win-chance-bar {
+    display: block;
+    height: 100%;
+    border-radius: 0 4px 4px 0;
+}
+
+.win-chance-bar.side-0 {
+    background: var(--side-0);
+}
+
+.win-chance-bar.side-1 {
+    background: var(--side-1);
+}
+
+.win-chance-bar.side-2 {
+    background: var(--side-2);
+}
+
+.win-chance-bar.side-3 {
+    background: var(--side-3);
+}
+
+.chances-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.87rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.chances-table th,
+.chances-table td {
+    padding: 4px 6px;
+    border-bottom: 1px solid var(--border);
+    text-align: right;
+}
+
+.chances-table th:first-child {
+    font-weight: normal;
+    text-align: left;
+}

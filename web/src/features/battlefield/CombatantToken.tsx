@@ -21,7 +21,7 @@ export function CombatantToken(properties: CombatantTokenProperties): ReactEleme
     const combatant: CombatantView = properties.combatant;
     const tokenRadiusInFeet: number = combatant.space_side_in_feet / 2 - gapToEdgeInFeet;
     const healthBarWidthInFeet: number = tokenRadiusInFeet * healthBarWidthPerRadius;
-    const classNames: string[] = ["token", `side-${Math.min(combatant.side_id, 3)}`];
+    const classNames: string[] = ["token", TableModel.sideClassName(combatant.side_id)];
     if (properties.isSelected)
         classNames.push("is-selected");
     if (properties.isActive)

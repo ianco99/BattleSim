@@ -118,6 +118,9 @@ impl TableActor {
                 request_id,
                 preview_request,
             } => self.answer_preview(connection_id, request_id, &preview_request),
+            TableCommand::TakeSnapshot { reply } => {
+                reply.send(self.table.take_snapshot()).ok();
+            }
             TableCommand::RefreshMembers => self.refresh_members().await,
             TableCommand::Close => self.close(TableActor::LOST_ROOM_MESSAGE),
         }

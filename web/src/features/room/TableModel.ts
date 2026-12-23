@@ -13,6 +13,7 @@ import type { RoomContent } from "../../services/RoomConnection";
 export class TableModel {
     public static readonly partySideID: number = 0;
     private static readonly longestInitials: number = 3;
+    private static readonly lastSideWithOwnColor: number = 3;
 
     public readonly table: TableView;
     public readonly userID: number;
@@ -162,6 +163,10 @@ export class TableModel {
         if (sideID === TableModel.partySideID)
             return "Party";
         return sideID === 1 ? "Enemies" : `Side ${sideID + 1}`;
+    }
+
+    public static sideClassName(sideID: number): string {
+        return `side-${Math.min(sideID, TableModel.lastSideWithOwnColor)}`;
     }
 
     public static describeEffects(activeEffects: readonly ActiveEffectView[]): string {

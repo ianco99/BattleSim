@@ -108,6 +108,7 @@ export function StatBlockPanel(properties: StatBlockPanelProperties): ReactEleme
                         {sheet.special_actions.map((specialAction: SpecialActionSheet) => (
                             <li key={specialAction.special_action_index}>
                                 <strong>{specialAction.name}</strong> ({specialAction.cost}
+                                {specialAction.recharge !== null && `, ${specialAction.recharge}`}
                                 {specialAction.resource !== null &&
                                     `, ${specialAction.resource_amount} ${specialAction.resource}`}
                                 ). {specialAction.effects}
@@ -142,7 +143,7 @@ export function StatBlockPanel(properties: StatBlockPanelProperties): ReactEleme
                                 {[spell.resolution, spell.effects]
                                     .filter((text: string): boolean => text !== "")
                                     .join(", ")}
-                                {spell.is_run_by_hand && "Run by hand."}
+                                {spell.is_run_by_hand && " Run by hand."}
                             </li>
                         ))}
                     </ul>

@@ -7,15 +7,17 @@ mod views;
 use std::collections::BTreeSet;
 use std::sync::Arc;
 
-use rules::combat::{Battle, BattleEvent, RuleViolation};
+use rules::combat::{Battle, BattleEvent, BattlePhase, RuleViolation};
 use rules::combatants::CombatantID;
 use rules::dice::DiceRoller;
 use rules::rulesets::Edition;
 use tactics::AutomaticPlayer;
+use tactics::simulation::BattleSource;
 
 use crate::accounts::UserID;
 use crate::compendium::Compendium;
 use crate::rooms::{RoomInformation, RoomMember, RoomRole};
+use crate::simulations::BattleSnapshot;
 use crate::tables::{
     Audience, BattleLog, CombatantController, CombatantNames, CreatureReference, LoadedCreature,
     LogEntry, Stroke, TableChange, TableProblem, TableRequest, TableSettings,
@@ -77,6 +79,26 @@ impl RoomTable {
 
     pub fn settings(&self) -> &TableSettings {
         &self.settings
+    }
+
+    pub fn take_snapshot(&self) -> Result<BattleSnapshot, TableProblem> {
+        let snapshot: BattleSnapshot = BattleSnapshot {
+            edition: self.room.edition,
+            battlefield: self.settings.battlefield,
+            events: self.battle.event_log().to_vec(),
+        };
+        match self.battle.phase() {
+            BattlePhase::Setup => {
+                let mut first_battle: Battle =
+                    snapshot.create_battle(DiceRoller::seeded(rand::random()));
+                if let Err(violation) = first_battle.start() {
+                    return Err(self.explain(&violation, Audience::DungeonMaster));
+                }
+                Ok(snapshot)
+            }
+            BattlePhase::InProgress => Ok(snapshot),
+            BattlePhase::Ended { .. } => Err(TableProblem::BattleOver),
+        }
     }
 
     pub fn strokes(&self) -> &[Stroke] {

@@ -6,6 +6,7 @@ import { ClaimList } from "./ClaimList";
 import { MapForm } from "./MapForm";
 import { MemberPanel } from "./MemberPanel";
 import { useRoom, type OpenRoom } from "./RoomContext";
+import { SimulationPanel } from "./SimulationPanel";
 import { TurnOrderEditor } from "./TurnOrderEditor";
 
 export function DungeonMasterPanel(): ReactElement {
@@ -93,6 +94,12 @@ export function DungeonMasterPanel(): ReactElement {
                 <details>
                     <summary>Turn order</summary>
                     <TurnOrderEditor />
+                </details>
+            )}
+            {model.table.combatants.length > 1 && !model.isEnded() && (
+                <details>
+                    <summary>Simulate the odds</summary>
+                    <SimulationPanel />
                 </details>
             )}
             <details open={true}>

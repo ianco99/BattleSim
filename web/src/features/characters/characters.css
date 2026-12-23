@@ -13,6 +13,13 @@
     min-width: 0;
 }
 
+.character-sheet {
+    position: sticky;
+    top: 12px;
+    max-height: calc(100vh - 24px);
+    overflow-y: auto;
+}
+
 .edition-choice {
     display: flex;
     flex-wrap: wrap;
@@ -105,5 +112,10 @@
 @media (max-width: 900px) {
     .character-editor {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .character-sheet {
+        position: static;
+        max-height: none;
     }
 }
