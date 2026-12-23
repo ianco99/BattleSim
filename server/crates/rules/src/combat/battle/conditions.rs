@@ -218,7 +218,7 @@ impl Battle {
             ending: duration.ending_from(
                 round_of_next_turn,
                 source_id,
-                self.maneuver_difficulty_class(source_id),
+                self.escape_difficulty_class(source_id, condition),
             ),
         });
         if condition == Condition::Unconscious {

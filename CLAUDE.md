@@ -94,7 +94,7 @@ CI (`.github/workflows`) runs fmt, clippy and tests for `server/`, and tests, bu
 - An area catches a creature when it covers the middle of any 5-ft square of its space (`AreaOfEffect::covers`). `MapPoint` counts half feet, so the middle of a square is a whole number. On the grid, a sphere is centered on a corner between squares.
 - A `LastingArea` in the data becomes an `ActiveArea` (`rules/src/areas`), fixed or moving with its caster. It acts at `AreaMoment`s (appearing, entering, turn start, turn end), at most once per creature and turn.
 - A move has a `MovementSource`: the turn's movement, or a special move (Aggressive, a readied move) with its own allowance that leaves the turn's movement alone.
-- A grapple is a condition held by another creature (`combat/battle/maneuvers.rs`). It ends when the DM ends it, when the target wins a Strength or Dexterity save, or when the two are apart.
+- A grapple is a condition held by another creature (`combat/battle/maneuvers.rs`). It ends when the DM ends it, when the grappler lets go or can no longer act, when the two are apart, or when the target escapes: an action and a Strength (Athletics) or Dexterity (Acrobatics) check. That check is against the difficulty class printed on the attack or, without one, whatever the edition says (2014: the grappler's Athletics; 2024: 8 + Strength + proficiency).
 - Hiding works anywhere by default. The DM can turn on `SetFieldOfViewHiding`, and then a creature an enemy can see cannot hide. `Combatant::has_in_view` answers that question.
 
 ### Creatures and content

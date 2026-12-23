@@ -15,6 +15,7 @@ const WEB_HIT_POINTS: u32 = 5;
 const STRENGTH_CHECK: AbilityCheck = AbilityCheck {
     ability: Ability::Strength,
     difficulty_class: 12,
+    skill: None,
 };
 
 fn cell(column: u32, row: u32) -> Position {

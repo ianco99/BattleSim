@@ -28,8 +28,9 @@ impl Battle {
             .ending()
             .clone();
         if let ConditionEnding::WhenEscaped { difficulty_class } = ending {
-            self.record(BattleEvent::ActionUsed { combatant_id });
-            self.try_to_escape(combatant_id, condition, difficulty_class);
+            if self.escapes_hold(combatant_id, condition, difficulty_class) {
+                self.end_condition(combatant_id, condition);
+            }
             return Ok(());
         }
         let escape_check: AbilityCheck = match ending.escape_check() {
@@ -48,7 +49,7 @@ impl Battle {
         Ok(())
     }
 
-    fn attempt_to_break_free(
+    pub(super) fn attempt_to_break_free(
         &mut self,
         combatant_id: CombatantID,
         condition: Condition,
@@ -56,11 +57,8 @@ impl Battle {
     ) -> bool {
         let ruleset: &dyn Ruleset = self.state.ruleset();
         let combatant: &Combatant = &self.state.roster()[combatant_id];
-        let check_bonus: i64 = combatant
-            .stat_block()
-            .ability_scores
-            .modifier(escape_check.ability)
-            - i64::from(combatant.d20_penalty(ruleset));
+        let check_bonus: i64 =
+            combatant.ability_check_bonus(escape_check) - i64::from(combatant.d20_penalty(ruleset));
         let advantage_state: AdvantageState = combatant.ability_check_advantage_state(ruleset);
 
         self.record(BattleEvent::ActionUsed { combatant_id });

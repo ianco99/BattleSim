@@ -151,6 +151,7 @@ impl Spell {
             escape_check: self.escape_ability.map(|ability: Ability| AbilityCheck {
                 ability,
                 difficulty_class,
+                skill: None,
             }),
             end_triggers: self.end_triggers.clone(),
         })

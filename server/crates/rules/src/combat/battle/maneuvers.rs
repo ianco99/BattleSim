@@ -2,7 +2,8 @@ use crate::attacks::Multiattack;
 use crate::battlefields::OccupiedSpace;
 use crate::combat::{Battle, BattleEvent, Maneuver, RuleViolation, TurnState};
 use crate::combatants::{
-    Ability, Combatant, CombatantID, ContestedCheck, SavingThrow, SavingThrowThreat, Skill,
+    Ability, AbilityCheck, Combatant, CombatantID, ContestedCheck, SavingThrow, SavingThrowThreat,
+    Skill,
 };
 use crate::conditions::{Condition, ConditionDuration, ConditionKind};
 use crate::dice::{AdvantageState, D20Roll};
@@ -128,7 +129,9 @@ impl Battle {
     ) -> bool {
         let target: &Combatant = &self.state.roster()[target_id];
         if self.state.ruleset().is_grappling_contested() {
-            return !target.can_act() || self.wins_contest(combatant_id, target_id);
+            let resisting_skill: Skill = target.best_skill_against_maneuvers();
+            return !target.can_act()
+                || self.wins_contest(combatant_id, Skill::Athletics, target_id, resisting_skill);
         }
 
         let saving_throw: SavingThrow = SavingThrow {
@@ -150,7 +153,7 @@ impl Battle {
         )
     }
 
-    pub(super) fn maneuver_difficulty_class(&self, combatant_id: CombatantID) -> u32 {
+    fn maneuver_difficulty_class(&self, combatant_id: CombatantID) -> u32 {
         let combatant: &Combatant = &self.state.roster()[combatant_id];
         let difficulty_class: i64 = Battle::MANEUVER_BASE_DIFFICULTY_CLASS
             + combatant
@@ -192,25 +195,50 @@ impl Battle {
         }
     }
 
-    pub(super) fn try_to_escape(
+    pub(super) fn escape_difficulty_class(
+        &self,
+        holder_id: CombatantID,
+        condition: Condition,
+    ) -> Option<u32> {
+        if self.state.ruleset().is_grappling_contested() && condition.caused_by().is_some() {
+            return None;
+        }
+        Some(self.maneuver_difficulty_class(holder_id))
+    }
+
+    pub(super) fn escapes_hold(
         &mut self,
         combatant_id: CombatantID,
         condition: Condition,
-        difficulty_class: u32,
-    ) {
-        let saving_throw: SavingThrow = SavingThrow {
-            ability: self.state.roster()[combatant_id].best_ability_to_resist_grapples(),
-            difficulty_class,
-        };
-        if self.roll_saving_throw(combatant_id, saving_throw, &SavingThrowThreat::default()) {
-            self.end_condition(combatant_id, condition);
+        difficulty_class: Option<u32>,
+    ) -> bool {
+        let escaping_skill: Skill =
+            self.state.roster()[combatant_id].best_skill_against_maneuvers();
+        if let (None, Some(grappler_id)) = (difficulty_class, condition.caused_by()) {
+            self.record(BattleEvent::ActionUsed { combatant_id });
+            return self.wins_contest(combatant_id, escaping_skill, grappler_id, Skill::Athletics);
         }
+
+        self.attempt_to_break_free(
+            combatant_id,
+            condition,
+            AbilityCheck {
+                ability: escaping_skill.ability(),
+                difficulty_class: difficulty_class.unwrap_or(0),
+                skill: Some(escaping_skill),
+            },
+        )
     }
 
-    fn wins_contest(&mut self, challenger_id: CombatantID, defender_id: CombatantID) -> bool {
-        let defender_skill: Skill = self.state.roster()[defender_id].best_skill_against_maneuvers();
+    fn wins_contest(
+        &mut self,
+        challenger_id: CombatantID,
+        challenger_skill: Skill,
+        defender_id: CombatantID,
+        defender_skill: Skill,
+    ) -> bool {
         let challenger_check: ContestedCheck =
-            self.roll_contested_check(challenger_id, Skill::Athletics);
+            self.roll_contested_check(challenger_id, challenger_skill);
         let defender_check: ContestedCheck = self.roll_contested_check(defender_id, defender_skill);
         let is_challenger_successful: bool =
             challenger_check.check_total > defender_check.check_total;

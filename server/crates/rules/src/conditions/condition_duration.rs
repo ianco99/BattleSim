@@ -31,7 +31,7 @@ impl ConditionDuration {
         &self,
         round_of_next_turn: u32,
         source_id: CombatantID,
-        source_difficulty_class: u32,
+        source_difficulty_class: Option<u32>,
     ) -> ConditionEnding {
         match self {
             ConditionDuration::UntilRemoved => ConditionEnding::WhenRemoved,
@@ -56,7 +56,7 @@ impl ConditionDuration {
                 binding: binding.clone(),
             },
             ConditionDuration::UntilEscaped { difficulty_class } => ConditionEnding::WhenEscaped {
-                difficulty_class: difficulty_class.unwrap_or(source_difficulty_class),
+                difficulty_class: difficulty_class.or(source_difficulty_class),
             },
             ConditionDuration::UntilGrappleEnds => ConditionEnding::WithGrapple {
                 grappler_id: source_id,

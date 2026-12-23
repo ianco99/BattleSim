@@ -239,6 +239,16 @@ impl Combatant {
         ability_modifier
     }
 
+    pub fn ability_check_bonus(&self, ability_check: AbilityCheck) -> i64 {
+        match ability_check.skill {
+            Some(skill) => self.skill_bonus(skill),
+            None => self
+                .stat_block
+                .ability_scores
+                .modifier(ability_check.ability),
+        }
+    }
+
     pub fn saving_throw_bonus(&self, ability: Ability) -> i64 {
         let ability_modifier: i64 = self.stat_block.ability_scores.modifier(ability);
         if self
