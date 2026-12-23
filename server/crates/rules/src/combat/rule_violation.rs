@@ -230,6 +230,8 @@ pub enum RuleViolation {
     },
     #[error("Combatant {target_id} is dead")]
     TargetIsDead { target_id: CombatantID },
+    #[error("Combatant {target_id} is not dying")]
+    TargetIsNotDying { target_id: CombatantID },
     #[error("Combatant {combatant_id} is dead and cannot regain hit points")]
     CannotHealTheDead { combatant_id: CombatantID },
     #[error("The turn order has a slot with no combatants")]

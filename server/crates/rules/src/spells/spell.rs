@@ -3,7 +3,10 @@ use serde::{Deserialize, Serialize};
 use crate::actions::{ActionTargeting, CastingTime, ReactionTrigger};
 use crate::areas::LastingArea;
 use crate::combatants::{Ability, AbilityCheck, SavingThrow};
-use crate::effects::{Effect, EffectDuration, EffectEndTrigger, LastingEffect, LastingEffectGroup};
+use crate::dice::DiceExpression;
+use crate::effects::{
+    Effect, EffectDuration, EffectEndTrigger, EffectRequirement, LastingEffect, LastingEffectGroup,
+};
 use crate::spells::{SpellRange, SpellRepeat, SpellResolution, SpellScaling};
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -19,6 +22,9 @@ pub struct Spell {
     pub resolution: SpellResolution,
     pub effects: Vec<Effect>,
     pub lasting_effects: Vec<LastingEffect>,
+    pub lasting_requirements: Vec<EffectRequirement>,
+    pub lasting_effects_after_failing_again: Vec<LastingEffect>,
+    pub later_saving_throw: Option<Ability>,
     pub duration: EffectDuration,
     pub end_triggers: Vec<EffectEndTrigger>,
     pub escape_ability: Option<Ability>,
@@ -121,7 +127,10 @@ impl Spell {
                 ability,
                 difficulty_class,
             }),
-            _ => None,
+            _ => self.later_saving_throw.map(|ability: Ability| SavingThrow {
+                ability,
+                difficulty_class,
+            }),
         };
         Some(LastingEffectGroup {
             effect_id: self.id.clone(),
@@ -136,13 +145,55 @@ impl Spell {
                 ),
             ),
             repeated_saving_throw,
-            effects_of_failing_again: Vec::new(),
+            effects_of_failing_again: self.effects_of_failing_again(),
             escape_check: self.escape_ability.map(|ability: Ability| AbilityCheck {
                 ability,
                 difficulty_class,
             }),
             end_triggers: self.end_triggers.clone(),
         })
+    }
+
+    pub fn start_of_lasting_part(&self, lasting_effect_group: LastingEffectGroup) -> Effect {
+        let mut effect: Effect = Effect::StartLastingEffects {
+            lasting_effect_group,
+        };
+        for requirement in &self.lasting_requirements {
+            effect = Effect::OnlyIf {
+                requirement: requirement.clone(),
+                effects: vec![effect],
+            };
+        }
+        effect
+    }
+
+    pub fn pool_when_cast(
+        &self,
+        dice: DiceExpression,
+        casting_level: u32,
+        caster_level: u32,
+    ) -> DiceExpression {
+        dice.strengthened(
+            self.additional_dice_when_cast(casting_level, caster_level),
+            0,
+        )
+    }
+
+    fn effects_of_failing_again(&self) -> Vec<Effect> {
+        if self.lasting_effects_after_failing_again.is_empty() {
+            return Vec::new();
+        }
+        vec![Effect::StartLastingEffects {
+            lasting_effect_group: LastingEffectGroup {
+                effect_id: self.id.clone(),
+                duration: self.duration,
+                effects: self.lasting_effects_after_failing_again.clone(),
+                repeated_saving_throw: None,
+                effects_of_failing_again: Vec::new(),
+                escape_check: None,
+                end_triggers: self.end_triggers.clone(),
+            },
+        }]
     }
 
     fn upgrade_count(&self, casting_level: u32, caster_level: u32) -> u32 {

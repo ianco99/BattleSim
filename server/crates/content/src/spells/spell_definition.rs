@@ -1,7 +1,7 @@
 use rules::actions::{ActionTargeting, CastingTime, ReactionTrigger};
 use rules::areas::LastingArea;
 use rules::combatants::Ability;
-use rules::effects::{Effect, EffectDuration, EffectEndTrigger, LastingEffect};
+use rules::effects::{Effect, EffectDuration, EffectEndTrigger, EffectRequirement, LastingEffect};
 use rules::spells::{Spell, SpellRange, SpellRepeat, SpellResolution, SpellScaling};
 use serde::Deserialize;
 
@@ -28,6 +28,12 @@ pub struct SpellDefinition {
     pub effects: Vec<Effect>,
     #[serde(default)]
     pub lasting_effects: Vec<LastingEffect>,
+    #[serde(default)]
+    pub lasting_requirements: Vec<EffectRequirement>,
+    #[serde(default)]
+    pub lasting_effects_after_failing_again: Vec<LastingEffect>,
+    #[serde(default)]
+    pub later_saving_throw: Option<Ability>,
     #[serde(default)]
     pub duration: EffectDuration,
     #[serde(default)]
@@ -64,6 +70,9 @@ impl SpellDefinition {
             resolution: self.resolution,
             effects: self.effects.clone(),
             lasting_effects: self.lasting_effects.clone(),
+            lasting_requirements: self.lasting_requirements.clone(),
+            lasting_effects_after_failing_again: self.lasting_effects_after_failing_again.clone(),
+            later_saving_throw: self.later_saving_throw,
             duration: self.duration,
             end_triggers: self.end_triggers.clone(),
             escape_ability: self.escape_ability,
@@ -91,7 +100,29 @@ impl SpellDefinition {
     }
 
     pub fn does_nothing(&self) -> bool {
-        self.effects.is_empty() && self.lasting_effects.is_empty() && self.lasting_area.is_none()
+        self.effects.is_empty()
+            && self.lasting_effects.is_empty()
+            && self.lasting_area.is_none()
+            && self.targeting != ActionTargeting::Space
+    }
+
+    fn check_later_saving_throws(&self) -> Result<(), ContentProblem> {
+        let is_saving_throw_repeated: bool = self.later_saving_throw.is_some()
+            || matches!(
+                self.resolution,
+                SpellResolution::SavingThrow {
+                    is_repeated_each_turn: true,
+                    ..
+                }
+            );
+        let is_later_part_lost: bool =
+            !self.lasting_effects_after_failing_again.is_empty() && !is_saving_throw_repeated;
+        let is_lasting_part_missing: bool = self.lasting_effects.is_empty()
+            && (is_saving_throw_repeated || !self.lasting_requirements.is_empty());
+        if is_later_part_lost || is_lasting_part_missing {
+            return Err(ContentProblem::LaterSavingThrowsDoNotFitTheSpell);
+        }
+        Ok(())
     }
 
     fn check_reaction(&self) -> Result<(), ContentProblem> {
@@ -184,6 +215,9 @@ impl SpellDefinition {
                 return Err(ContentProblem::SpellWithoutTargets);
             }
             ActionTargeting::Creatures { .. } => !is_cast_from_the_caster,
+            ActionTargeting::Space => {
+                !is_cast_from_the_caster && self.resolution == SpellResolution::Automatic
+            }
             ActionTargeting::Area { shape, .. } => {
                 shape.starts_at_its_user() == is_cast_from_the_caster
             }
@@ -219,6 +253,7 @@ impl ContentEntry for SpellDefinition {
         self.check_duration()?;
         self.check_lasting_area()?;
         self.check_repeat()?;
+        self.check_later_saving_throws()?;
         self.check_targeting()
     }
 }

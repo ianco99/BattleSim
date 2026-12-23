@@ -1,7 +1,7 @@
 use rules::attacks::DamageType;
 use rules::combatants::{Combatant, LifeState};
 use rules::conditions::ConditionKind;
-use rules::effects::{Effect, LastingEffect, LastingEffectGroup};
+use rules::effects::{Effect, EffectRequirement, LastingEffect, LastingEffectGroup};
 
 use crate::hit_chance::HitChance;
 use crate::surroundings::Surroundings;
@@ -48,6 +48,17 @@ impl<'battle> EffectAppraiser<'battle> {
             average_damage += match effect {
                 Effect::Damage { dice, damage_type } => {
                     EffectAppraiser::adjusted_damage(dice.average(), *damage_type, target)
+                }
+                Effect::Die => i64::from(target.hit_points().current()),
+                Effect::OnlyIf {
+                    requirement: EffectRequirement::TargetHasAtMost { hit_points },
+                    effects,
+                } => {
+                    if target.hit_points().current() <= *hit_points {
+                        self.average_damage(effects, target)
+                    } else {
+                        0
+                    }
                 }
                 Effect::OnlyIf { effects, .. } => self.average_damage(effects, target) / 2,
                 Effect::RequireSavingThrow {
@@ -166,6 +177,16 @@ impl<'battle> EffectAppraiser<'battle> {
                 }
                 Effect::EndCondition { condition } if target.conditions().has_kind(*condition) => {
                     EffectAppraiser::VALUE_OF_ENDING_A_CONDITION
+                }
+                Effect::EndFirstCondition { conditions }
+                    if conditions.iter().any(|condition: &ConditionKind| {
+                        target.conditions().has_kind(*condition)
+                    }) =>
+                {
+                    EffectAppraiser::VALUE_OF_ENDING_A_CONDITION
+                }
+                Effect::Stabilize if matches!(target.life_state(), LifeState::Dying { .. }) => {
+                    EffectAppraiser::VALUE_OF_SAVING_A_FALLEN_ALLY / 2
                 }
                 Effect::StartLastingEffects {
                     lasting_effect_group,

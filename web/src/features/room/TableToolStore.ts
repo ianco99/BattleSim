@@ -243,6 +243,9 @@ export class TableToolStore extends Store<TableToolState> {
                     },
                 });
                 break;
+            case "stabilize":
+                await this.submit({ stabilize: { combatant_id: tool.combatantID, target_id: targetID } });
+                break;
             case "maneuver":
                 await this.submit({
                     perform_maneuver: {

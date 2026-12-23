@@ -197,6 +197,9 @@ impl<'battle> SpellAdvisor<'battle> {
     ) -> ActionAim {
         match spell.targeting {
             ActionTargeting::Oneself => ActionAim::Oneself,
+            ActionTargeting::Space => ActionAim::Space {
+                position: candidate.position(),
+            },
             ActionTargeting::Creatures {
                 count,
                 can_repeat_targets: true,
@@ -291,9 +294,7 @@ impl<'battle> SpellAdvisor<'battle> {
             spellcasting.modifier(&self.surroundings.combatant.stat_block().ability_scores),
             planned_spell.difficulty_class,
         ) {
-            lasting_effects.push(Effect::StartLastingEffects {
-                lasting_effect_group,
-            });
+            lasting_effects.push(spell.start_of_lasting_part(lasting_effect_group));
         }
 
         let mut value: i64 = 0;
@@ -302,6 +303,9 @@ impl<'battle> SpellAdvisor<'battle> {
                 Some(target) => target,
                 None => continue,
             };
+            if !SpellAdvisor::is_within_usual_pool(target, planned_spell) {
+                continue;
+            }
             let (chance, chance_of_damage): (HitChance, HitChance) =
                 SpellAdvisor::chances_against(target, planned_spell);
             value += appraiser.value_of(&planned_spell.effects, target, chance_of_damage);
@@ -322,9 +326,20 @@ impl<'battle> SpellAdvisor<'battle> {
         }
     }
 
+    fn is_within_usual_pool(target: &Combatant, planned_spell: &PlannedSpell) -> bool {
+        match planned_spell.spell.resolution {
+            SpellResolution::HitPointPool { dice } => {
+                i64::from(target.hit_points().current()) <= dice.average()
+            }
+            _ => true,
+        }
+    }
+
     fn chances_against(target: &Combatant, planned_spell: &PlannedSpell) -> (HitChance, HitChance) {
         match planned_spell.spell.resolution {
-            SpellResolution::Automatic => (HitChance::CERTAIN, HitChance::CERTAIN),
+            SpellResolution::Automatic | SpellResolution::HitPointPool { .. } => {
+                (HitChance::CERTAIN, HitChance::CERTAIN)
+            }
             SpellResolution::AttackRoll { .. } => {
                 let hit_chance: HitChance =
                     HitChance::of_attack(planned_spell.attack_bonus, target.armor_class());

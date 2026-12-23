@@ -7,12 +7,24 @@
     "casting_time": "action",
     "components": { "is_verbal": true, "is_somatic": false },
     "range": { "distance": { "in_feet": 60 } },
-    "targeting": "self",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
     "resolution": "automatic",
-    "manual_features": [
+    "effects": [
         {
-            "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot. The DM applies what the description says."
+            "only_if": {
+                "requirement": { "target_has_at_most": { "hit_points": 100 } },
+                "effects": ["die"]
+            }
+        },
+        {
+            "only_if": {
+                "requirement": {
+                    "not": { "requirement": { "target_has_at_most": { "hit_points": 100 } } }
+                },
+                "effects": [
+                    { "damage": { "dice": "12d12", "damage_type": "psychic" } }
+                ]
+            }
         }
     ],
     "description": "You compel one creature you can see within range to die. If the target has 100 Hit Points or fewer, it dies. Otherwise, it takes 12d12 Psychic damage."

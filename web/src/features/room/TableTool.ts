@@ -14,6 +14,7 @@ export type AimedAction =
     | { kind: "spell_repeat"; spellIndex: number }
     | { kind: "move_area"; areaID: number }
     | { kind: "help"; isBonusAction: boolean }
+    | { kind: "stabilize" }
     | { kind: "maneuver"; maneuver: Maneuver }
     | { kind: "aggressive_move" }
     | { kind: "readied_attack" };

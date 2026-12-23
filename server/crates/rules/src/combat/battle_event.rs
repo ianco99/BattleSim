@@ -99,6 +99,10 @@ pub enum BattleEvent {
         combatant_id: CombatantID,
         destination: Position,
     },
+    CombatantTeleported {
+        combatant_id: CombatantID,
+        destination: Position,
+    },
     ManeuverAttempted {
         combatant_id: CombatantID,
         target_id: CombatantID,
@@ -131,6 +135,12 @@ pub enum BattleEvent {
         caster_id: CombatantID,
         spell_index: usize,
         target_id: CombatantID,
+    },
+    HitPointPoolRolled {
+        caster_id: CombatantID,
+        spell_index: usize,
+        dice_roll: DiceRoll,
+        affected_ids: Vec<CombatantID>,
     },
     ActiveEffectStarted {
         target_id: CombatantID,
@@ -487,6 +497,7 @@ impl BattleEvent {
             | BattleEvent::ActionRegained { combatant_id, .. }
             | BattleEvent::CombatantPushed { combatant_id, .. }
             | BattleEvent::CombatantDragged { combatant_id, .. }
+            | BattleEvent::CombatantTeleported { combatant_id, .. }
             | BattleEvent::SpellSlotExpended { combatant_id, .. }
             | BattleEvent::ConcentrationStarted { combatant_id, .. }
             | BattleEvent::ConcentrationEnded { combatant_id, .. }
@@ -556,6 +567,11 @@ impl BattleEvent {
                 target_id,
                 ..
             } => vec![*caster_id, *target_id],
+            BattleEvent::HitPointPoolRolled {
+                caster_id,
+                affected_ids,
+                ..
+            } => BattleEvent::with_targets(*caster_id, affected_ids),
             BattleEvent::ManeuverAttempted {
                 combatant_id,
                 target_id,
@@ -886,6 +902,13 @@ impl BattleEvent {
                 "{} is pushed to {destination}",
                 battle.combatant_name(*combatant_id)
             ),
+            BattleEvent::CombatantTeleported {
+                combatant_id,
+                destination,
+            } => format!(
+                "{} teleports to {destination}",
+                battle.combatant_name(*combatant_id)
+            ),
             BattleEvent::CombatantDragged {
                 combatant_id,
                 destination,
@@ -946,6 +969,21 @@ impl BattleEvent {
                 "{} acts again {}",
                 BattleEvent::describe_effect_source(battle, *source),
                 BattleEvent::describe_aim(battle, aim, target_ids)
+            ),
+            BattleEvent::HitPointPoolRolled {
+                caster_id,
+                spell_index,
+                dice_roll,
+                affected_ids,
+            } => format!(
+                "{} covers {dice_roll} hit points and affects {}",
+                battle.action_option_name(
+                    *caster_id,
+                    ActionOption::Spell {
+                        spell_index: *spell_index
+                    }
+                ),
+                BattleEvent::describe_spell_targets(battle, affected_ids)
             ),
             BattleEvent::SpellBlocked {
                 caster_id,
@@ -1592,6 +1630,7 @@ impl BattleEvent {
             ActionAim::Wall { start, toward } => {
                 format!("from {start} toward {toward} and catches {targets}")
             }
+            ActionAim::Space { position } => format!("to {position}"),
         }
     }
 

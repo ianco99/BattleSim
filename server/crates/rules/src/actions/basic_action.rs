@@ -13,6 +13,16 @@ pub enum BasicAction {
     Hide,
 }
 
+impl BasicAction {
+    pub const ALL: [BasicAction; 5] = [
+        BasicAction::Dash,
+        BasicAction::Disengage,
+        BasicAction::Dodge,
+        BasicAction::Help,
+        BasicAction::Hide,
+    ];
+}
+
 impl fmt::Display for BasicAction {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         let name: &str = match self {

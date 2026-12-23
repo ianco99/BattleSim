@@ -7,13 +7,15 @@
     "casting_time": "action",
     "components": { "is_verbal": true, "is_somatic": false },
     "range": { "distance": { "in_feet": 60 } },
-    "targeting": "self",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
     "resolution": "automatic",
-    "manual_features": [
-        {
-            "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot. The DM applies what the description says."
-        }
+    "lasting_effects": [
+        { "impose_condition": { "condition": "stunned" } }
     ],
+    "lasting_requirements": [
+        { "target_has_at_most": { "hit_points": 150 } }
+    ],
+    "later_saving_throw": "constitution",
+    "duration": { "rounds": { "count": 4800 } },
     "description": "You speak a word of power that can overwhelm the mind of one creature you can see within range, leaving it dumbfounded. If the target has 150 hit points or fewer, it is stunned. Otherwise, the spell has no effect.\nThe stunned target must make a constitution saving throw at the end of each of its turns. On a successful save, this stunning effect ends."
 }

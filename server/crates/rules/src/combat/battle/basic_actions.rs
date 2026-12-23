@@ -1,11 +1,12 @@
 use crate::actions::{ActionCost, BasicAction};
 use crate::combat::{Battle, BattleEvent, RuleViolation, TurnState};
-use crate::combatants::{Combatant, CombatantID, LifeState, Skill};
+use crate::combatants::{CheckKind, Combatant, CombatantID, LifeState, Skill};
 use crate::dice::{AdvantageState, D20Roll};
 use crate::rulesets::Ruleset;
 
 impl Battle {
     const HELP_DISTANCE_IN_FEET: u32 = 5;
+    const DIFFICULTY_CLASS_TO_STABILIZE: u32 = 10;
 
     pub(super) fn resolve_dash(
         &mut self,
@@ -120,6 +121,32 @@ impl Battle {
 
         self.record_action_cost(combatant_id, action_cost);
         self.attempt_to_hide(combatant_id);
+        Ok(())
+    }
+
+    pub(super) fn resolve_stabilize(
+        &mut self,
+        combatant_id: CombatantID,
+        target_id: CombatantID,
+    ) -> Result<(), RuleViolation> {
+        self.require_action(combatant_id)?;
+        let target: &Combatant = self.state.roster().require(target_id)?;
+        if !matches!(target.life_state(), LifeState::Dying { .. }) {
+            return Err(RuleViolation::TargetIsNotDying { target_id });
+        }
+        self.require_target_within(combatant_id, target_id, Battle::HELP_DISTANCE_IN_FEET)?;
+
+        self.record_action_cost(combatant_id, ActionCost::Action);
+        let check_total: i64 = self.roll_check(
+            combatant_id,
+            CheckKind::Skill {
+                skill: Skill::Medicine,
+            },
+            Some(Battle::DIFFICULTY_CLASS_TO_STABILIZE),
+        );
+        if check_total >= i64::from(Battle::DIFFICULTY_CLASS_TO_STABILIZE) {
+            self.stabilize(target_id);
+        }
         Ok(())
     }
 

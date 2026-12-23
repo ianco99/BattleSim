@@ -69,12 +69,12 @@ impl Battle {
         Ok(())
     }
 
-    fn roll_check(
+    pub(super) fn roll_check(
         &mut self,
         combatant_id: CombatantID,
         check: CheckKind,
         difficulty_class: Option<u32>,
-    ) {
+    ) -> i64 {
         let ruleset: &dyn Ruleset = self.state.ruleset();
         let combatant: &Combatant = &self.state.roster()[combatant_id];
         let (usual_bonus, advantage_state): (i64, AdvantageState) = match check {
@@ -116,6 +116,7 @@ impl Battle {
             check_total,
             difficulty_class,
         });
+        check_total
     }
 
     pub(super) fn resolve_roll_dice(

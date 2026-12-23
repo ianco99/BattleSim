@@ -11,7 +11,8 @@ export type TargetName =
     | "sphere at a point"
     | "square at a point"
     | "wall"
-    | "everyone near it";
+    | "everyone near it"
+    | "a free space to teleport to";
 
 export class TargetChoices {
     private static readonly usualLineWidth: number = 5;
@@ -28,11 +29,14 @@ export class TargetChoices {
         "square at a point",
         "wall",
         "everyone near it",
+        "a free space to teleport to",
     ];
 
     public static nameOf(targeting: ActionTargeting): TargetName {
         if (targeting === "self")
             return "itself";
+        if (targeting === "space")
+            return "a free space to teleport to";
         if ("creatures" in targeting)
             return targeting.creatures.count === 1 ? "one creature" : "several creatures";
         const shape: AreaShape = targeting.area.shape;
@@ -55,12 +59,13 @@ export class TargetChoices {
             targetName === "several creatures" ||
             targetName === "sphere at a point" ||
             targetName === "square at a point" ||
-            targetName === "wall"
+            targetName === "wall" ||
+            targetName === "a free space to teleport to"
         );
     }
 
     public static sizeOf(targeting: ActionTargeting): number | null {
-        if (targeting === "self" || "creatures" in targeting)
+        if (typeof targeting === "string" || "creatures" in targeting)
             return null;
         const shape: AreaShape = targeting.area.shape;
         if ("cone" in shape)
@@ -79,6 +84,8 @@ export class TargetChoices {
     public static create(targetName: TargetName, size: number, isSparingAllies: boolean): ActionTargeting {
         if (targetName === "itself")
             return "self";
+        if (targetName === "a free space to teleport to")
+            return "space";
         if (targetName === "one creature" || targetName === "several creatures")
             return {
                 creatures: {

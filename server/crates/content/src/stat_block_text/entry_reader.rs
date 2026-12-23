@@ -559,6 +559,15 @@ impl<'reading> EntryReader<'reading> {
             return;
         }
 
+        if let Some(teleport) = reader.find(&self.patterns.teleport)
+            && let Some(range_in_feet) = teleport.number(1)
+        {
+            special_action.targeting = ActionTargeting::Space;
+            special_action.range_in_feet = range_in_feet;
+            self.monster.special_actions.push(special_action);
+            return;
+        }
+
         if let Some((shape, range_in_feet)) = reader.read_area() {
             special_action.targeting = ActionTargeting::Area {
                 shape,

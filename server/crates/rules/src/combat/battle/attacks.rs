@@ -396,6 +396,9 @@ impl Battle {
             || target.active_effects().has_any(|effect: &LastingEffect| {
                 *effect == LastingEffect::AttackersHaveDisadvantage
             })
+            || target
+                .active_effects()
+                .is_giving_disadvantage_to(attacker.stat_block().creature_type)
             || target.conditions().is_harder_to_hit(distance_in_feet)
             || (target.is_dodging() && can_target_see_attacker);
         let is_elusive: bool = target.has_trait(CreatureTrait::Elusive) && target.can_act();

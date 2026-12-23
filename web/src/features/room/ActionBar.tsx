@@ -92,7 +92,10 @@ export function ActionBar(): ReactElement | null {
             targeting: specialAction.targeting,
             normalRangeInFeet: specialAction.range_in_feet,
             longestRangeInFeet: specialAction.range_in_feet,
-            maximumCount: "creatures" in specialAction.targeting ? specialAction.targeting.creatures.count : 1,
+            maximumCount:
+                typeof specialAction.targeting === "object" && "creatures" in specialAction.targeting
+                    ? specialAction.targeting.creatures.count
+                    : 1,
         });
     }
 

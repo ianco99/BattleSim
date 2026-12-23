@@ -7,12 +7,14 @@
     "casting_time": "action",
     "components": { "is_verbal": true, "is_somatic": false },
     "range": { "distance": { "in_feet": 60 } },
-    "targeting": "self",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
     "resolution": "automatic",
-    "manual_features": [
+    "effects": [
         {
-            "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot. The DM applies what the description says."
+            "only_if": {
+                "requirement": { "target_has_at_most": { "hit_points": 100 } },
+                "effects": ["die"]
+            }
         }
     ],
     "description": "You utter a word of power that can compel one creature you can see within range to die instantly. If the creature you choose has 100 hit points or fewer, it dies. Otherwise, the spell has no effect."

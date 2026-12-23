@@ -559,8 +559,19 @@ impl Combatant {
                 .has_any(|effect: &LastingEffect| *effect == LastingEffect::NoReactions)
     }
 
+    pub fn bonus_action_options(&self) -> Vec<BasicAction> {
+        let mut bonus_action_options: Vec<BasicAction> = Vec::new();
+        for basic_action in BasicAction::ALL {
+            if self.can_take_as_bonus_action(basic_action) {
+                bonus_action_options.push(basic_action);
+            }
+        }
+        bonus_action_options
+    }
+
     pub fn can_take_as_bonus_action(&self, basic_action: BasicAction) -> bool {
         self.stat_block.bonus_action_options.contains(&basic_action)
+            || self.active_effects.has_bonus_action_option(basic_action)
     }
 
     pub fn melee_attacks_losing_reach(
@@ -824,6 +835,9 @@ impl Combatant {
 
     pub(crate) fn set_life_state(&mut self, life_state: LifeState) {
         self.life_state = life_state;
+        if life_state == LifeState::Dead {
+            self.hit_points = self.hit_points.with_current(0);
+        }
     }
 
     pub(crate) fn leave(&mut self) {

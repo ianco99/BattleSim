@@ -7,12 +7,13 @@
     "casting_time": "action",
     "components": { "is_verbal": true, "is_somatic": true },
     "range": { "distance": { "in_feet": 15 } },
-    "targeting": "self",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
     "resolution": "automatic",
+    "effects": ["stabilize"],
     "manual_features": [
         {
-            "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot. The DM applies what the description says."
+            "display_name": "Longer Range",
+            "summary": "The range doubles at levels 5, 11 and 17: turn limits off to use it."
         }
     ],
     "description": "Choose a creature within range that has 0 Hit Points and isn't dead. The creature becomes Stable.\nCantrip Upgrade. The range doubles when you reach levels 5 (30 feet), 11 (60 feet), and 17 (120 feet)."

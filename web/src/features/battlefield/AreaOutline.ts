@@ -16,6 +16,13 @@ export class AreaOutline {
         this.geometry = geometry;
     }
 
+    public static ofSpace(space: OccupiedSpace, geometry: BattlefieldGeometry): string {
+        const middle: MapVector = geometry.middleOf(space.position, space.side_in_feet);
+        return geometry.isGrid
+            ? AreaOutline.square(middle, space.side_in_feet)
+            : AreaOutline.circle(middle, space.side_in_feet / 2);
+    }
+
     public static startsAtItsUser(shape: AreaShape): boolean {
         return AreaOutline.hasDirection(shape) || "emanation" in shape;
     }

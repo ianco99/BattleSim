@@ -7,12 +7,19 @@
     "casting_time": "bonus_action",
     "components": { "is_verbal": true, "is_somatic": true },
     "range": "touch",
-    "targeting": "self",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
     "resolution": "automatic",
+    "effects": [
+        {
+            "end_first_condition": {
+                "conditions": ["paralyzed", "blinded", "poisoned", "deafened"]
+            }
+        }
+    ],
     "manual_features": [
         {
-            "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot. The DM applies what the description says."
+            "display_name": "One Condition",
+            "summary": "It ends the first one the target has of: paralyzed, blinded, poisoned, deafened."
         }
     ],
     "description": "You touch a creature and end one condition on it: Blinded, Deafened, Paralyzed, or Poisoned."

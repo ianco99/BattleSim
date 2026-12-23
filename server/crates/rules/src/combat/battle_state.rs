@@ -695,6 +695,10 @@ impl BattleState {
             | BattleEvent::CombatantDragged {
                 combatant_id,
                 destination,
+            }
+            | BattleEvent::CombatantTeleported {
+                combatant_id,
+                destination,
             } => {
                 if let Some(combatant) = self.roster.find_mut(*combatant_id) {
                     combatant.set_position(*destination);
@@ -713,6 +717,7 @@ impl BattleState {
             | BattleEvent::BreakFreeAttempted { .. }
             | BattleEvent::SpecialActionUsed { .. }
             | BattleEvent::SpellBlocked { .. }
+            | BattleEvent::HitPointPoolRolled { .. }
             | BattleEvent::SavingThrowRolled { .. }
             | BattleEvent::SavingThrowFailedAutomatically { .. } => {}
             BattleEvent::DamageDealt {

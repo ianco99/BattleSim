@@ -24,6 +24,8 @@ export class AimPlanner {
             return tool.wallStart === null
                 ? `${tool.name}: click where the wall starts.`
                 : `${tool.name}: click which way the wall goes.`;
+        if (tool.targeting === "space")
+            return `${tool.name}: click the free space to appear in.`;
         if (AimPlanner.isAroundItsUser(tool))
             return `${tool.name}: click the battlefield to use it.`;
         if (!AimPlanner.isAimedAtCreatures(tool))
@@ -33,9 +35,16 @@ export class AimPlanner {
         return `${tool.name}: click its target.`;
     }
 
-    public static aimAt(tool: AimTool, geometry: BattlefieldGeometry, point: MapVector): ActionAim | null {
+    public static aimAt(
+        tool: AimTool,
+        geometry: BattlefieldGeometry,
+        point: MapVector,
+        ownSpaceSideInFeet: number,
+    ): ActionAim | null {
         if (tool.targeting === "self")
             return "oneself";
+        if (tool.targeting === "space")
+            return { space: { position: geometry.spaceAt(point, ownSpaceSideInFeet) } };
         if ("creatures" in tool.targeting)
             return null;
 
@@ -58,6 +67,16 @@ export class AimPlanner {
         geometry: BattlefieldGeometry,
         pointer: MapVector | null,
     ): string | null {
+        if (tool.targeting === "space")
+            return pointer === null
+                ? null
+                : AreaOutline.ofSpace(
+                      {
+                          position: geometry.spaceAt(pointer, combatant.space_side_in_feet),
+                          side_in_feet: combatant.space_side_in_feet,
+                      },
+                      geometry,
+                  );
         if (typeof tool.targeting !== "object" || !("area" in tool.targeting))
             return null;
 

@@ -40,7 +40,10 @@ impl SpecialActionDefinition {
     }
 
     pub fn does_nothing(&self) -> bool {
-        self.effects.is_empty() && self.lasting_effects.is_empty() && self.manual_effect.is_none()
+        self.effects.is_empty()
+            && self.lasting_effects.is_empty()
+            && self.manual_effect.is_none()
+            && self.targeting != ActionTargeting::Space
     }
 
     pub fn all_effects(&self) -> Vec<Effect> {

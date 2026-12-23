@@ -207,7 +207,12 @@ export function BattlefieldView(): ReactElement {
         } else if (tool.kind === "aim" && AimPlanner.isWaitingForWallStart(tool)) {
             toolStore.startWall(tool, geometry.spaceAt(point, BattlefieldGeometry.cellSizeInFeet));
         } else if (tool.kind === "aim") {
-            const aim: ActionAim | null = AimPlanner.aimAt(tool, geometry, point);
+            const aim: ActionAim | null = AimPlanner.aimAt(
+                tool,
+                geometry,
+                point,
+                spaceSideOf(tool.combatantID),
+            );
             if (aim !== null)
                 void toolStore.confirmAim(tool, aim);
         }
@@ -228,7 +233,12 @@ export function BattlefieldView(): ReactElement {
         else if (tool.kind === "move" && hasChangedSpace(previousPointer, point))
             toolStore.previewMove(tool, geometry.spaceAt(point, spaceSideOf(tool.combatantID)));
         else if (tool.kind === "aim" && hasChangedSpace(previousPointer, point)) {
-            const aim: ActionAim | null = AimPlanner.aimAt(tool, geometry, point);
+            const aim: ActionAim | null = AimPlanner.aimAt(
+                tool,
+                geometry,
+                point,
+                spaceSideOf(tool.combatantID),
+            );
             if (aim !== null)
                 toolStore.previewAim(tool, aim);
         } else if (tool.kind === "template" && tool.placement === null && hasChangedSpace(previousPointer, point)) {

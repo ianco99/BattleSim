@@ -41,6 +41,10 @@ pub enum Intent {
         combatant_id: CombatantID,
         action_cost: ActionCost,
     },
+    Stabilize {
+        combatant_id: CombatantID,
+        target_id: CombatantID,
+    },
     Ready {
         combatant_id: CombatantID,
         readied_action: ReadiedAction,
@@ -150,6 +154,7 @@ impl Intent {
             | Intent::Dodge { combatant_id, .. }
             | Intent::Help { combatant_id, .. }
             | Intent::Hide { combatant_id, .. }
+            | Intent::Stabilize { combatant_id, .. }
             | Intent::Ready { combatant_id, .. }
             | Intent::DropProne { combatant_id, .. }
             | Intent::StandUp { combatant_id, .. }

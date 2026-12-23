@@ -6,14 +6,8 @@
     "school": "conjuration",
     "casting_time": "bonus_action",
     "components": { "is_verbal": true, "is_somatic": false },
-    "range": "self",
-    "targeting": "self",
+    "range": { "distance": { "in_feet": 30 } },
+    "targeting": "space",
     "resolution": "automatic",
-    "manual_features": [
-        {
-            "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot. The DM applies what the description says."
-        }
-    ],
     "description": "Briefly surrounded by silvery mist, you teleport up to 30 feet to an unoccupied space you can see."
 }

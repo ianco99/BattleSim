@@ -86,6 +86,7 @@ impl<'battle> SpecialActionAdvisor<'battle> {
         };
         match special_action.targeting {
             ActionTargeting::Oneself => vec![ActionAim::Oneself],
+            ActionTargeting::Space => Vec::new(),
             ActionTargeting::Creatures {
                 count,
                 can_repeat_targets,

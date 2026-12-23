@@ -144,6 +144,23 @@ describe("TableToolStore", () => {
         ]);
     });
 
+    test("teleports to the chosen space", async () => {
+        const tool: AimTool = {
+            ...spellTool(1, false),
+            targeting: "space",
+        };
+        void toolStore.confirmAim(tool, { space: { position: { x_in_feet: 20, y_in_feet: 35 } } });
+        expect(socket.sentMessages).toMatchObject([
+            {
+                request: {
+                    submit_intent: {
+                        intent: { cast_spell: { aim: { space: { position: { x_in_feet: 20, y_in_feet: 35 } } } } },
+                    },
+                },
+            },
+        ]);
+    });
+
     test("acts freely while limits are ignored, but still ends turns by the rules", () => {
         toolStore.ignoreLimits(true);
         void toolStore.submit({ stand_up: { combatant_id: 1 } });

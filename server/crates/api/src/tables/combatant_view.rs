@@ -1,4 +1,4 @@
-use rules::actions::{ActionOption, ReadiedAction};
+use rules::actions::{ActionOption, BasicAction, ReadiedAction};
 use rules::battlefields::Position;
 use rules::combat::Battle;
 use rules::combatants::{Combatant, CombatantID, CreatureSize, HitPoints, LifeState, SideID};
@@ -55,6 +55,7 @@ pub struct PrivateView {
     pub maximum_spell_slots: Vec<u32>,
     pub castable_levels_of_each_spell: Vec<Vec<u32>>,
     pub repeatable_spells: Vec<RepeatableSpellView>,
+    pub bonus_action_options: Vec<BasicAction>,
     pub resources: Vec<RemainingResource>,
     pub expended_options: Vec<ActionOption>,
     pub concentration: Option<String>,
@@ -162,6 +163,7 @@ impl PrivateView {
             maximum_spell_slots,
             castable_levels_of_each_spell,
             repeatable_spells: RepeatableSpellView::all_of(combatant, battle),
+            bonus_action_options: combatant.bonus_action_options(),
             resources,
             expended_options: combatant.expended_action_options().to_vec(),
             concentration: combatant

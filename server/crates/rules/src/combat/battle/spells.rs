@@ -7,6 +7,8 @@ use crate::combat::{
     RuleViolation, TargetSearch,
 };
 use crate::combatants::{Combatant, CombatantID, LifeState, SavingThrow};
+use crate::conditions::ConditionKind;
+use crate::dice::{DiceExpression, DiceRoll};
 use crate::effects::{Effect, EffectContext, EffectEndTrigger};
 use crate::spells::{
     Concentration, InnateCasting, Spell, SpellAttackKind, SpellCastThisTurn, SpellResolution,
@@ -61,9 +63,7 @@ impl Battle {
             spellcasting_modifier,
             difficulty_class,
         ) {
-            effects.push(Effect::StartLastingEffects {
-                lasting_effect_group,
-            });
+            effects.push(spell.start_of_lasting_part(lasting_effect_group));
         }
 
         let maximum_count: u32 = match spell.targeting {
@@ -143,7 +143,7 @@ impl Battle {
                 casting_time: planned_spell.spell.casting_time,
             },
             casting_level: planned_spell.casting_level,
-            aim,
+            aim: aim.clone(),
             target_ids: planned_spell.target_ids.clone(),
         });
         self.start_concentration(caster_id, spell_index, &planned_spell);
@@ -162,6 +162,9 @@ impl Battle {
         }
         if planned_spell.acts_at_once() {
             self.resolve_spell(caster_id, spell_index, &planned_spell);
+        }
+        if let ActionAim::Space { position } = aim {
+            self.teleport(caster_id, position);
         }
         if is_attack {
             self.end_effects_when(caster_id, EffectEndTrigger::TargetCastsSpell);
@@ -189,6 +192,9 @@ impl Battle {
             }
             SpellResolution::AttackRoll { kind } => {
                 self.make_spell_attacks(caster_id, spell_index, kind, planned_spell);
+            }
+            SpellResolution::HitPointPool { dice } => {
+                self.spread_hit_point_pool(caster_id, spell_index, dice, planned_spell);
             }
             SpellResolution::SavingThrow {
                 ability,
@@ -472,6 +478,76 @@ impl Battle {
             }
         }
         self.test_concentration_after_damage_since(first_new_event_index);
+    }
+
+    fn spread_hit_point_pool(
+        &mut self,
+        caster_id: CombatantID,
+        spell_index: usize,
+        dice: DiceExpression,
+        planned_spell: &PlannedSpell,
+    ) {
+        let caster_level: u32 = match self.state.roster()[caster_id].spellcasting() {
+            Some(spellcasting) => spellcasting.caster_level,
+            None => return,
+        };
+        let dice_roll: DiceRoll = self.dice_roller.roll(planned_spell.spell.pool_when_cast(
+            dice,
+            planned_spell.casting_level,
+            caster_level,
+        ));
+        let mut remaining_hit_points: u32 = dice_roll.total_at_least_zero();
+        let mut affected_ids: Vec<CombatantID> = Vec::new();
+        for target_id in self.weakest_first(caster_id, spell_index, planned_spell) {
+            let hit_points: u32 = self.state.roster()[target_id].hit_points().current();
+            if hit_points > remaining_hit_points {
+                break;
+            }
+            remaining_hit_points -= hit_points;
+            affected_ids.push(target_id);
+        }
+        self.record(BattleEvent::HitPointPoolRolled {
+            caster_id,
+            spell_index,
+            dice_roll,
+            affected_ids: affected_ids.clone(),
+        });
+        self.apply_spell_automatically(
+            caster_id,
+            spell_index,
+            &PlannedSpell {
+                target_ids: affected_ids,
+                ..planned_spell.clone()
+            },
+        );
+    }
+
+    fn weakest_first(
+        &self,
+        caster_id: CombatantID,
+        spell_index: usize,
+        planned_spell: &PlannedSpell,
+    ) -> Vec<CombatantID> {
+        let caster: &Combatant = &self.state.roster()[caster_id];
+        let mut candidate_ids: Vec<CombatantID> = Vec::new();
+        for target_id in &planned_spell.target_ids {
+            let target: &Combatant = &self.state.roster()[*target_id];
+            let context: EffectContext = EffectContext::without_attack_roll(
+                caster_id,
+                ActionOption::Spell { spell_index },
+                *target_id,
+            );
+            let is_susceptible: bool =
+                !Effect::applicable_among(&planned_spell.effects, target, caster, context)
+                    .is_empty();
+            if is_susceptible && !target.conditions().has_kind(ConditionKind::Unconscious) {
+                candidate_ids.push(*target_id);
+            }
+        }
+        candidate_ids.sort_by_key(|candidate_id: &CombatantID| {
+            self.state.roster()[*candidate_id].hit_points().current()
+        });
+        candidate_ids
     }
 
     fn make_spell_attacks(

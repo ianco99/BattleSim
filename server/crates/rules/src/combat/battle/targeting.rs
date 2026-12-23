@@ -37,6 +37,14 @@ impl Battle {
                 }
                 Ok(target_ids.clone())
             }
+            (ActionTargeting::Space, ActionAim::Space { position }) => {
+                self.require_destination_within(
+                    combatant_id,
+                    *position,
+                    target_search.range_in_feet,
+                )?;
+                Ok(vec![combatant_id])
+            }
             (
                 ActionTargeting::Area {
                     shape,
@@ -197,6 +205,30 @@ impl Battle {
         if distance_in_feet > range_in_feet && !self.is_acting_freely(combatant_id) {
             return Err(RuleViolation::PointBeyondRange {
                 point,
+                distance_in_feet,
+                range_in_feet,
+            });
+        }
+        Ok(())
+    }
+
+    fn require_destination_within(
+        &self,
+        combatant_id: CombatantID,
+        destination: Position,
+        range_in_feet: u32,
+    ) -> Result<(), RuleViolation> {
+        let combatant: &Combatant = &self.state.roster()[combatant_id];
+        let destination_space: OccupiedSpace = combatant.space_at(destination);
+        self.state
+            .check_space_is_free(destination_space, Some(combatant_id))?;
+        let distance_in_feet: u32 = self
+            .state
+            .battlefield()
+            .distance_between_spaces(combatant.space(), destination_space);
+        if distance_in_feet > range_in_feet && !self.is_acting_freely(combatant_id) {
+            return Err(RuleViolation::PointBeyondRange {
+                point: destination,
                 distance_in_feet,
                 range_in_feet,
             });

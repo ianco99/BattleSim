@@ -43,6 +43,11 @@ pub enum Effect {
     EndCondition {
         condition: ConditionKind,
     },
+    EndFirstCondition {
+        conditions: Vec<ConditionKind>,
+    },
+    Stabilize,
+    Die,
     GrantAction,
     LoseAction,
     LoseBonusAction,
@@ -128,6 +133,8 @@ impl Effect {
                 | Effect::HealFromResource { .. }
                 | Effect::HealSourceByDamage { .. }
                 | Effect::EndCondition { .. }
+                | Effect::EndFirstCondition { .. }
+                | Effect::Stabilize
                 | Effect::GrantAction
                 | Effect::TakeBasicAction { .. }
                 | Effect::GrantAttacks { .. } => false,
@@ -139,6 +146,7 @@ impl Effect {
                 | Effect::RolledDamage { .. }
                 | Effect::ApplyCondition { .. }
                 | Effect::RequireSavingThrow { .. }
+                | Effect::Die
                 | Effect::LoseAction
                 | Effect::LoseBonusAction
                 | Effect::LoseConcentration
@@ -331,6 +339,15 @@ impl fmt::Display for Effect {
             }
             Effect::HealFromResource { resource } => write!(formatter, "heals from {resource}"),
             Effect::EndCondition { condition } => write!(formatter, "ends {condition:?}"),
+            Effect::EndFirstCondition { conditions } => {
+                let mut names: Vec<String> = Vec::new();
+                for condition in conditions {
+                    names.push(format!("{condition:?}"));
+                }
+                write!(formatter, "ends {}", names.join(" or "))
+            }
+            Effect::Stabilize => write!(formatter, "stabilizes the dying"),
+            Effect::Die => write!(formatter, "dies"),
             Effect::GrantAction => write!(formatter, "one more action"),
             Effect::LoseAction => write!(formatter, "loses the action"),
             Effect::LoseBonusAction => write!(formatter, "loses the bonus action"),

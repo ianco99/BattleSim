@@ -44,9 +44,7 @@ impl Battle {
             .battlefield()
             .check_space(combatant.space_at(position))?;
 
-        if self.state.is_move_interrupted(combatant_id) {
-            self.record(BattleEvent::MoveStopped { combatant_id });
-        }
+        self.stop_interrupted_move_of(combatant_id);
         self.record(BattleEvent::CombatantPlaced {
             combatant_id,
             position,

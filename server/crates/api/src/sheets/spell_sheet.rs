@@ -88,11 +88,12 @@ impl SpellSheet {
             modifier,
             difficulty_class,
         ) {
-            effects.push(Effect::StartLastingEffects {
-                lasting_effect_group,
-            });
+            effects.push(spell.start_of_lasting_part(lasting_effect_group));
         }
         let mut descriptions: Vec<String> = Vec::new();
+        if spell.targeting == ActionTargeting::Space {
+            descriptions.push(String::from("teleports to a free space"));
+        }
         if !effects.is_empty() {
             descriptions.push(Effect::describe_all(&effects));
         }
@@ -136,6 +137,9 @@ impl SpellSheet {
                     spellcasting
                         .attack_bonus(&stat_block.ability_scores, stat_block.proficiency_bonus)
                 ),
+                SpellResolution::HitPointPool { dice } => {
+                    format!("weakest first, {dice} hit points")
+                }
                 SpellResolution::SavingThrow {
                     ability,
                     is_damage_halved_on_success,

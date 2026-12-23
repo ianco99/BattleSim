@@ -36,8 +36,8 @@
     "special_actions": [
         {
             "name": "Teleport",
-            "targeting": "self",
-            "manual_effect": "It teleports up to 120 ft to a free space it can see."
+            "range_in_feet": 120,
+            "targeting": "space"
         },
         {
             "name": "Horror Nimbus",

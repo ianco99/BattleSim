@@ -11,14 +11,20 @@
         "material": "Holy water or powdered silver and iron, which the spell consumes"
     },
     "range": "touch",
-    "targeting": "self",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
     "resolution": "automatic",
+    "lasting_effects": [
+        {
+            "attackers_of_types_have_disadvantage": {
+                "creature_types": ["aberration", "celestial", "elemental", "fey", "fiend", "undead"]
+            }
+        }
+    ],
     "duration": { "concentration": { "rounds": 100 } },
-    "outlasts_its_targets": true,
     "manual_features": [
         {
-            "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot and keeps the concentration. The DM applies what the description says."
+            "display_name": "Charm, Fear and Possession",
+            "summary": "Those creatures also cannot charm, frighten or possess the target: the DM ends such an effect."
         }
     ],
     "description": "Until the spell ends, one willing creature you touch is protected against certain types of creatures: aberrations, celestials, elementals, fey, fiends, and undead.\nThe protection grants several benefits. Creatures of those types have disadvantage on attack rolls against the target. The target also can't be charmed, frightened, or possessed by them. If the target is already charmed, frightened, or possessed by such a creature, the target has advantage on any new saving throw against the relevant effect."

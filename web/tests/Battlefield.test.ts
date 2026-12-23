@@ -5,6 +5,7 @@ import { BattlefieldCamera } from "../src/features/battlefield/BattlefieldCamera
 import { BattlefieldGeometry } from "../src/features/battlefield/BattlefieldGeometry";
 import { MapCalibration } from "../src/features/battlefield/MapCalibration";
 import { MapVector } from "../src/features/battlefield/MapVector";
+import type { ActionAim } from "../src/protocol/generated/ActionAim";
 import type { AimTool } from "../src/features/room/TableTool";
 import type { MapPlacement } from "../src/protocol/generated/MapPlacement";
 import type { OccupiedSpace } from "../src/protocol/generated/OccupiedSpace";
@@ -150,13 +151,19 @@ describe("AimPlanner", () => {
 
     test("a wall is aimed with two clicks", () => {
         expect(AimPlanner.isWaitingForWallStart(wallTool)).toBe(true);
-        expect(AimPlanner.aimAt(wallTool, grid, new MapVector(12, 12))).toBeNull();
+        expect(AimPlanner.aimAt(wallTool, grid, new MapVector(12, 12), 5)).toBeNull();
 
         const startedTool: AimTool = { ...wallTool, wallStart: { x_in_feet: 10, y_in_feet: 10 } };
         expect(AimPlanner.isWaitingForWallStart(startedTool)).toBe(false);
-        expect(AimPlanner.aimAt(startedTool, grid, new MapVector(12, 12))).toBeNull();
-        expect(AimPlanner.aimAt(startedTool, grid, new MapVector(33, 12))).toEqual({
+        expect(AimPlanner.aimAt(startedTool, grid, new MapVector(12, 12), 5)).toBeNull();
+        expect(AimPlanner.aimAt(startedTool, grid, new MapVector(33, 12), 5)).toEqual({
             wall: { start: { x_in_feet: 10, y_in_feet: 10 }, toward: { x_in_feet: 30, y_in_feet: 10 } },
         });
+    });
+
+    test("a large creature teleports to the space around the pointer", () => {
+        const teleportTool: AimTool = { ...wallTool, name: "Teleport", targeting: "space" };
+        const aim: ActionAim | null = AimPlanner.aimAt(teleportTool, grid, new MapVector(30, 30), 10);
+        expect(aim).toEqual({ space: { position: { x_in_feet: 25, y_in_feet: 25 } } });
     });
 });

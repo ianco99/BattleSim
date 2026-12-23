@@ -2,4 +2,4 @@
 import type { CombatantID } from "./CombatantID";
 import type { Position } from "./Position";
 
-export type ActionAim = "oneself" | { "creatures": { target_ids: Array<CombatantID>, } } | { "point": { center: Position, } } | { "direction": { toward: Position, } } | { "wall": { start: Position, toward: Position, } };
+export type ActionAim = "oneself" | { "creatures": { target_ids: Array<CombatantID>, } } | { "point": { center: Position, } } | { "direction": { toward: Position, } } | { "space": { position: Position, } } | { "wall": { start: Position, toward: Position, } };

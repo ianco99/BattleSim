@@ -67,6 +67,8 @@ pub enum ContentProblem {
     RepeatDoesNotFitItsSpell,
     #[error("the spell needs a number of slot levels above 0 for each upgrade")]
     SpellNeverUpgrades,
+    #[error("the later saving throws do not fit the rest of the spell")]
+    LaterSavingThrowsDoNotFitTheSpell,
     #[error("the spell lasts no rounds")]
     SpellLastsNoRounds,
     #[error("the spell repeats a saving throw or ends early, but it does not last")]

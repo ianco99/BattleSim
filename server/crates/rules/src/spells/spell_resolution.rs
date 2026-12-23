@@ -1,6 +1,7 @@
 use serde::{Deserialize, Serialize};
 
 use crate::combatants::Ability;
+use crate::dice::DiceExpression;
 use crate::spells::SpellAttackKind;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -9,6 +10,9 @@ pub enum SpellResolution {
     Automatic,
     AttackRoll {
         kind: SpellAttackKind,
+    },
+    HitPointPool {
+        dice: DiceExpression,
     },
     SavingThrow {
         ability: Ability,

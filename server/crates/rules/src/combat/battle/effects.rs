@@ -84,6 +84,11 @@ impl Battle {
                 Effect::EndCondition { condition } => {
                     self.end_conditions_of_kind(context.target_id, *condition);
                 }
+                Effect::EndFirstCondition { conditions } => {
+                    self.end_first_condition_among(context.target_id, conditions);
+                }
+                Effect::Stabilize => self.stabilize(context.target_id),
+                Effect::Die => self.kill_at_once(context.target_id),
                 Effect::GrantAction => {
                     self.record(BattleEvent::ActionRegained {
                         combatant_id: context.target_id,
@@ -213,6 +218,22 @@ impl Battle {
         }
     }
 
+    fn end_first_condition_among(
+        &mut self,
+        combatant_id: CombatantID,
+        condition_kinds: &[ConditionKind],
+    ) {
+        for condition_kind in condition_kinds {
+            if self.state.roster()[combatant_id]
+                .conditions()
+                .has_kind(*condition_kind)
+            {
+                self.end_conditions_of_kind(combatant_id, *condition_kind);
+                return;
+            }
+        }
+    }
+
     fn grant_attacks(&mut self, combatant_id: CombatantID, attack_name: &str, count: u32) {
         let remaining_attacks: Multiattack =
             match self.state.turn_tracker().find_active_turn(combatant_id) {
@@ -308,14 +329,27 @@ impl Battle {
             return;
         }
 
-        if self.state.is_move_interrupted(combatant_id) {
-            self.record(BattleEvent::MoveStopped { combatant_id });
-        }
+        self.stop_interrupted_move_of(combatant_id);
         self.record(BattleEvent::CombatantPushed {
             combatant_id,
             destination: destination.position(),
         });
         self.release_grapples_out_of_reach_after_moving(combatant_id);
+    }
+
+    pub(super) fn teleport(&mut self, combatant_id: CombatantID, destination: Position) {
+        self.stop_interrupted_move_of(combatant_id);
+        self.record(BattleEvent::CombatantTeleported {
+            combatant_id,
+            destination,
+        });
+        self.release_grapples_out_of_reach_after_moving(combatant_id);
+    }
+
+    pub(super) fn stop_interrupted_move_of(&mut self, combatant_id: CombatantID) {
+        if self.state.is_move_interrupted(combatant_id) {
+            self.record(BattleEvent::MoveStopped { combatant_id });
+        }
     }
 
     pub(super) fn roll_saving_throw(

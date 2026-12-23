@@ -121,6 +121,9 @@ impl Arena {
                 shape: AreaShape::Emanation { .. },
                 ..
             } => ActionAim::Oneself,
+            ActionTargeting::Space => ActionAim::Space {
+                position: GridBattlefield::position_of_cell(30, 34),
+            },
             ActionTargeting::Creatures {
                 count,
                 can_repeat_targets,

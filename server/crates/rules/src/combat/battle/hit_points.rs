@@ -18,7 +18,8 @@ impl Battle {
         let amount: u32 = DamagePart::total_amount(&damage_parts);
         let has_withstood_the_damage: bool =
             self.withstands_with_undead_fortitude(target_id, &damage_parts, is_critical_hit)
-                || self.withstands_with_relentless_endurance(target_id, &damage_parts);
+                || self.withstands_with_relentless_endurance(target_id, &damage_parts)
+                || self.withstands_with_death_ward(target_id, amount);
         let target: &Combatant = &self.state.roster()[target_id];
         let (life_state_after, hit_points_after): (LifeState, HitPoints) =
             if has_withstood_the_damage {
@@ -46,6 +47,40 @@ impl Battle {
         self.change_life_state(target_id, life_state_after);
         if amount > 0 {
             self.end_effects_when(target_id, EffectEndTrigger::TargetIsDamaged);
+        }
+    }
+
+    fn withstands_with_death_ward(&mut self, combatant_id: CombatantID, amount: u32) -> bool {
+        let combatant: &Combatant = &self.state.roster()[combatant_id];
+        if combatant.is_down() || combatant.life_state_after_damage(amount, false).is_alive() {
+            return false;
+        }
+        self.use_up_death_ward(combatant_id)
+    }
+
+    fn use_up_death_ward(&mut self, combatant_id: CombatantID) -> bool {
+        match self.state.roster()[combatant_id]
+            .active_effects()
+            .source_of_death_ward()
+        {
+            Some(source) => {
+                self.end_effect_on(combatant_id, source);
+                true
+            }
+            None => false,
+        }
+    }
+
+    pub(super) fn kill_at_once(&mut self, combatant_id: CombatantID) {
+        if !self.use_up_death_ward(combatant_id) {
+            self.change_life_state(combatant_id, LifeState::Dead);
+        }
+    }
+
+    pub(super) fn stabilize(&mut self, combatant_id: CombatantID) {
+        let life_state: LifeState = self.state.roster()[combatant_id].life_state();
+        if let LifeState::Dying { .. } = life_state {
+            self.change_life_state(combatant_id, LifeState::Stable);
         }
     }
 

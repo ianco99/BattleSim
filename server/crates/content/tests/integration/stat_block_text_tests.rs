@@ -358,6 +358,20 @@ fn a_condition_that_is_only_mentioned_is_left_to_the_dungeon_master() {
 }
 
 #[test]
+fn a_plain_teleport_is_read() {
+    let text: String = MARSH_WARDEN.replace(
+        "Deep Breath (2/Day). The warden inhales the mist around it and learns where every creature stands.",
+        "Mist Step (Recharge 5-6). The warden magically teleports, along with any equipment it is wearing or carrying, up to 60 feet to an unoccupied space it can see.",
+    );
+    let (library, reading): (ContentLibrary, StatBlockReading) = read(Edition::Srd51, &text);
+    let mist_step: &SpecialActionDefinition = special_action(&reading.monster, "Mist Step");
+    assert_eq!(mist_step.targeting, ActionTargeting::Space);
+    assert_eq!(mist_step.range_in_feet, 60);
+    assert_eq!(mist_step.manual_effect, None);
+    library.check_monster(&reading.monster).unwrap();
+}
+
+#[test]
 fn missing_parts_are_listed() {
     let (_, reading): (ContentLibrary, StatBlockReading) = read(
         Edition::Srd51,

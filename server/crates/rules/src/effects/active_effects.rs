@@ -1,5 +1,6 @@
+use crate::actions::BasicAction;
 use crate::attacks::{AttackDefinition, AttackFilter, DamageType};
-use crate::combatants::{Ability, CombatantID};
+use crate::combatants::{Ability, CombatantID, CreatureType};
 use crate::conditions::ConditionKind;
 use crate::effects::{
     ActiveEffect, Effect, EffectEndTrigger, EffectSource, LastingEffect, TurnMoment,
@@ -93,6 +94,37 @@ impl ActiveEffects {
             }
         }
         minimum_armor_class
+    }
+
+    pub fn is_giving_disadvantage_to(&self, attacker_type: CreatureType) -> bool {
+        for (_, effect) in self.effects_that_count() {
+            if let LastingEffect::AttackersOfTypesHaveDisadvantage { creature_types } = effect
+                && creature_types.contains(&attacker_type)
+            {
+                return true;
+            }
+        }
+        false
+    }
+
+    pub fn has_bonus_action_option(&self, wanted_basic_action: BasicAction) -> bool {
+        for (_, effect) in self.effects_that_count() {
+            if let LastingEffect::BonusActionOption { basic_action } = effect
+                && *basic_action == wanted_basic_action
+            {
+                return true;
+            }
+        }
+        false
+    }
+
+    pub fn source_of_death_ward(&self) -> Option<EffectSource> {
+        for (source, effect) in self.effects_that_count() {
+            if *effect == LastingEffect::DeathWard {
+                return Some(source);
+            }
+        }
+        None
     }
 
     pub fn is_giving_advantage_to(&self, attacker_id: CombatantID) -> bool {

@@ -7,12 +7,20 @@
     "casting_time": "action",
     "components": { "is_verbal": true, "is_somatic": false },
     "range": { "distance": { "in_feet": 60 } },
-    "targeting": "self",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": true } },
     "resolution": "automatic",
+    "lasting_effects": [
+        { "impose_condition": { "condition": "stunned" } }
+    ],
+    "lasting_requirements": [
+        { "target_has_at_most": { "hit_points": 150 } }
+    ],
+    "later_saving_throw": "constitution",
+    "duration": { "rounds": { "count": 4800 } },
     "manual_features": [
         {
-            "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot. The DM applies what the description says."
+            "display_name": "More than 150 Hit Points",
+            "summary": "Such a target is not stunned, but its speed is 0 until the start of the caster's next turn: the DM applies it."
         }
     ],
     "description": "You overwhelm the mind of one creature you can see within range. If the target has 150 Hit Points or fewer, it has the Stunned condition. Otherwise, its Speed is 0 until the start of your next turn.\nThe Stunned target makes a Constitution saving throw at the end of each of its turns, ending the condition on itself on a success."

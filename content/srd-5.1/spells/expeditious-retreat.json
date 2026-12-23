@@ -9,13 +9,12 @@
     "range": "self",
     "targeting": "self",
     "resolution": "automatic",
-    "duration": { "concentration": { "rounds": 100 } },
-    "outlasts_its_targets": true,
-    "manual_features": [
-        {
-            "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot and keeps the concentration. The DM applies what the description says."
-        }
+    "effects": [
+        { "take_basic_action": { "basic_action": "dash" } }
     ],
+    "lasting_effects": [
+        { "bonus_action_option": { "basic_action": "dash" } }
+    ],
+    "duration": { "concentration": { "rounds": 100 } },
     "description": "This spell allows you to move at an incredible pace. When you cast this spell, and then as a bonus action on each of your turns until the spell ends, you can take the Dash action."
 }

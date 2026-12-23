@@ -31,6 +31,7 @@ fn describe_effects(effects: &[Effect]) -> String {
 fn describe_targets(spell: &Spell, casting_level: u32, caster_level: u32) -> String {
     match spell.targeting {
         ActionTargeting::Oneself => String::from("the caster"),
+        ActionTargeting::Space => String::from("a free space"),
         ActionTargeting::Area { shape, .. } => shape.to_string(),
         ActionTargeting::Creatures {
             count,
@@ -118,6 +119,7 @@ fn describe(definition: &SpellDefinition) -> String {
         SpellResolution::AttackRoll {
             kind: SpellAttackKind::Ranged,
         } => String::from("ranged attack"),
+        SpellResolution::HitPointPool { dice } => format!("{dice} hit points"),
         SpellResolution::SavingThrow {
             ability,
             is_damage_halved_on_success,

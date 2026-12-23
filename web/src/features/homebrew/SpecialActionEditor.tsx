@@ -36,7 +36,7 @@ export function SpecialActionEditor(properties: SpecialActionEditorProperties): 
     const targetName: TargetName = TargetChoices.nameOf(targeting);
     const areaSize: number | null = TargetChoices.sizeOf(targeting);
     const isSparingAllies: boolean =
-        targeting !== "self" && "area" in targeting && targeting.area.is_sparing_allies;
+        typeof targeting === "object" && "area" in targeting && targeting.area.is_sparing_allies;
     const costName: CostName = typeof specialAction.cost === "string" ? specialAction.cost : "part_of_multiattack";
     const ownResource: ResourcePool | undefined = properties.resources.find(
         (resource: ResourcePool) => resource.name === specialAction.resource_cost?.resource,
@@ -120,7 +120,7 @@ export function SpecialActionEditor(properties: SpecialActionEditorProperties): 
                         }
                     />
                 )}
-                {targeting !== "self" && "creatures" in targeting && targetName === "several creatures" && (
+                {typeof targeting === "object" && "creatures" in targeting && targetName === "several creatures" && (
                     <NumberField
                         label="How many"
                         value={targeting.creatures.count}

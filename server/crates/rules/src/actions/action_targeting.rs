@@ -22,6 +22,7 @@ pub enum ActionTargeting {
         #[serde(default)]
         is_sparing_allies: bool,
     },
+    Space,
 }
 
 impl Default for ActionTargeting {

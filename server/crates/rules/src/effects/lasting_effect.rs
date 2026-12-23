@@ -2,8 +2,9 @@ use std::fmt;
 
 use serde::{Deserialize, Serialize};
 
+use crate::actions::BasicAction;
 use crate::attacks::{AttackFilter, DamageType};
-use crate::combatants::Ability;
+use crate::combatants::{Ability, CreatureType};
 use crate::conditions::ConditionKind;
 use crate::dice::DiceExpression;
 use crate::effects::{Effect, TurnMoment};
@@ -39,6 +40,9 @@ pub enum LastingEffect {
     },
     AttackersHaveAdvantage,
     AttackersHaveDisadvantage,
+    AttackersOfTypesHaveDisadvantage {
+        creature_types: Vec<CreatureType>,
+    },
     SourceHasAdvantage,
     AttackAdvantage {
         #[serde(default)]
@@ -89,6 +93,10 @@ pub enum LastingEffect {
     NoHealing,
     NoVerbalSpells,
     HeavilyObscured,
+    BonusActionOption {
+        basic_action: BasicAction,
+    },
+    DeathWard,
     EachTurn {
         moment: TurnMoment,
         effects: Vec<Effect>,
@@ -173,6 +181,7 @@ impl LastingEffect {
             | LastingEffect::BaseArmorClassWithoutArmor { .. }
             | LastingEffect::MinimumArmorClass { .. }
             | LastingEffect::AttackersHaveDisadvantage
+            | LastingEffect::AttackersOfTypesHaveDisadvantage { .. }
             | LastingEffect::AttackAdvantage { .. }
             | LastingEffect::SavingThrowAdvantage { .. }
             | LastingEffect::ImmunityToSpell { .. }
@@ -184,6 +193,8 @@ impl LastingEffect {
             | LastingEffect::SpeedBonus { .. }
             | LastingEffect::SpeedDoubled
             | LastingEffect::HeavilyObscured
+            | LastingEffect::BonusActionOption { .. }
+            | LastingEffect::DeathWard
             | LastingEffect::CanRepeatSpell { .. } => false,
         }
     }
@@ -228,6 +239,10 @@ impl fmt::Display for LastingEffect {
             LastingEffect::AttackersHaveDisadvantage => {
                 write!(formatter, "attacks against them have disadvantage")
             }
+            LastingEffect::AttackersOfTypesHaveDisadvantage { creature_types } => write!(
+                formatter,
+                "attacks against them by {creature_types:?} have disadvantage"
+            ),
             LastingEffect::SourceHasAdvantage => {
                 write!(formatter, "the attacker has advantage against them")
             }
@@ -272,6 +287,10 @@ impl fmt::Display for LastingEffect {
             LastingEffect::HeavilyObscured => {
                 write!(formatter, "hidden from sight and unable to see out")
             }
+            LastingEffect::BonusActionOption { basic_action } => {
+                write!(formatter, "{basic_action} as a bonus action")
+            }
+            LastingEffect::DeathWard => write!(formatter, "saved from death once"),
             LastingEffect::CanRepeatSpell { .. } => write!(formatter, "it can act again"),
             LastingEffect::EachTurn {
                 moment: TurnMoment::Start,

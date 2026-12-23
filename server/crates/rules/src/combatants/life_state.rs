@@ -23,6 +23,10 @@ impl LifeState {
     const FAILURES_FROM_DAMAGE: u32 = 1;
     const FAILURES_FROM_CRITICAL_HIT: u32 = 2;
 
+    pub fn is_alive(&self) -> bool {
+        *self == LifeState::Alive
+    }
+
     pub fn is_down(&self) -> bool {
         *self != LifeState::Alive
     }

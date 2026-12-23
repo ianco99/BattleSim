@@ -5,7 +5,7 @@ use rules::battlefields::AreaShape;
 use rules::combatants::{Ability, CreatureType};
 use rules::conditions::ConditionKind;
 use rules::dice::DiceExpression;
-use rules::effects::{Effect, EffectDuration, EffectEndTrigger, LastingEffect};
+use rules::effects::{Effect, EffectDuration, EffectEndTrigger, EffectRequirement, LastingEffect};
 use rules::spells::{
     RepeatTargets, Spell, SpellAttackKind, SpellRange, SpellRepeat, SpellResolution, SpellScaling,
 };
@@ -39,6 +39,9 @@ impl SpellBuilder {
                 resolution,
                 effects,
                 lasting_effects: Vec::new(),
+                lasting_requirements: Vec::new(),
+                lasting_effects_after_failing_again: Vec::new(),
+                later_saving_throw: None,
                 duration: EffectDuration::Instantaneous,
                 end_triggers: Vec::new(),
                 escape_ability: None,
@@ -385,6 +388,89 @@ impl SpellBuilder {
             },
             SpellBuilder::damage("2d6", DamageType::Fire),
         )
+    }
+
+    pub fn shimmering_step() -> SpellBuilder {
+        SpellBuilder::new(
+            "Shimmering Step",
+            1,
+            SpellRange::Distance { in_feet: 30 },
+            ActionTargeting::Space,
+            SpellResolution::Automatic,
+            Vec::new(),
+        )
+        .cast_as_bonus_action()
+    }
+
+    pub fn automatic(name: &str, effects: Vec<Effect>) -> SpellBuilder {
+        SpellBuilder::new(
+            name,
+            1,
+            SpellRange::Distance { in_feet: 60 },
+            SpellBuilder::creatures(1, false),
+            SpellResolution::Automatic,
+            effects,
+        )
+    }
+
+    pub fn boon(name: &str, lasting_effect: LastingEffect) -> SpellBuilder {
+        let mut boon: SpellBuilder = SpellBuilder::automatic(name, Vec::new())
+            .enduring(EffectDuration::Rounds { count: 10 });
+        boon.spell.lasting_effects = vec![lasting_effect];
+        boon
+    }
+
+    pub fn slumber() -> SpellBuilder {
+        let mut slumber: SpellBuilder = SpellBuilder::boon(
+            "Slumber",
+            LastingEffect::ImposeCondition {
+                condition: ConditionKind::Unconscious,
+            },
+        );
+        slumber.spell.targeting = ActionTargeting::Area {
+            shape: AreaShape::Sphere { radius_in_feet: 20 },
+            is_sparing_allies: false,
+        };
+        slumber.spell.resolution = SpellResolution::HitPointPool {
+            dice: DiceExpression::parse("5d8").unwrap(),
+        };
+        slumber.spell.lasting_requirements = vec![EffectRequirement::TargetIsNot {
+            creature_type: CreatureType::Undead,
+        }];
+        slumber.spell.scaling.additional_dice = 2;
+        slumber
+    }
+
+    pub fn drowsiness() -> SpellBuilder {
+        let mut drowsiness: SpellBuilder = SpellBuilder::boon(
+            "Drowsiness",
+            LastingEffect::ImposeCondition {
+                condition: ConditionKind::Incapacitated,
+            },
+        );
+        drowsiness.spell.resolution = SpellResolution::SavingThrow {
+            ability: Ability::Wisdom,
+            is_damage_halved_on_success: false,
+            is_repeated_each_turn: true,
+        };
+        drowsiness.spell.lasting_effects_after_failing_again =
+            vec![LastingEffect::ImposeCondition {
+                condition: ConditionKind::Unconscious,
+            }];
+        drowsiness
+    }
+
+    pub fn word_of_stunning() -> SpellBuilder {
+        let mut word: SpellBuilder = SpellBuilder::boon(
+            "Word of Stunning",
+            LastingEffect::ImposeCondition {
+                condition: ConditionKind::Stunned,
+            },
+        );
+        word.spell.lasting_requirements =
+            vec![EffectRequirement::TargetHasAtMost { hit_points: 50 }];
+        word.spell.later_saving_throw = Some(Ability::Constitution);
+        word
     }
 
     pub fn dancing_blade() -> SpellBuilder {

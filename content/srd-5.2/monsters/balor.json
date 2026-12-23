@@ -103,8 +103,8 @@
         {
             "name": "Teleport",
             "cost": "bonus_action",
-            "targeting": "self",
-            "manual_effect": "It teleports up to 60 ft to a free space it can see."
+            "range_in_feet": 60,
+            "targeting": "space"
         }
     ],
     "manual_features": [

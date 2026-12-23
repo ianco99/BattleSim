@@ -225,7 +225,7 @@ impl Battle {
         self.record(BattleEvent::SpecialActionUsed {
             combatant_id,
             special_action_index,
-            aim,
+            aim: aim.clone(),
             target_ids: planned_special_action.target_ids.clone(),
         });
         self.expend_if_it_recharges(combatant_id, action_option);
@@ -246,6 +246,9 @@ impl Battle {
                 &effects,
                 EffectContext::without_attack_roll(combatant_id, action_option, target_id),
             );
+        }
+        if let ActionAim::Space { position } = aim {
+            self.teleport(combatant_id, position);
         }
         self.test_concentration_after_damage_since(first_new_event_index);
         self.settle_consequences();

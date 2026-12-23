@@ -7,12 +7,21 @@
     "casting_time": "action",
     "components": { "is_verbal": true, "is_somatic": true },
     "range": "touch",
-    "targeting": "self",
+    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
     "resolution": "automatic",
-    "manual_features": [
+    "effects": [
         {
-            "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot. The DM applies what the description says."
+            "only_if": {
+                "requirement": { "target_is_not": { "creature_type": "undead" } },
+                "effects": [
+                    {
+                        "only_if": {
+                            "requirement": { "target_is_not": { "creature_type": "construct" } },
+                            "effects": ["stabilize"]
+                        }
+                    }
+                ]
+            }
         }
     ],
     "description": "You touch a living creature that has 0 hit points. The creature becomes stable. This spell has no effect on undead or constructs."

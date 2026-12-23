@@ -354,6 +354,10 @@ impl Battle {
                 combatant_id,
                 action_cost,
             } => self.resolve_hide(combatant_id, action_cost)?,
+            Intent::Stabilize {
+                combatant_id,
+                target_id,
+            } => self.resolve_stabilize(combatant_id, target_id)?,
             Intent::Ready {
                 combatant_id,
                 readied_action,

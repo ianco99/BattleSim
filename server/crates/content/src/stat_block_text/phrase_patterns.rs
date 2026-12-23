@@ -62,6 +62,7 @@ pub struct PhrasePatterns {
     pub sphere: Regex,
     pub distance: Regex,
     pub single_attack: Regex,
+    pub teleport: Regex,
     pub counted_attacks: Regex,
     pub regeneration: Regex,
     pub regeneration_stop: Regex,
@@ -197,6 +198,9 @@ impl PhrasePatterns {
             distance: Regex::new(r"(?i)within (\d+) feet")?,
             single_attack: Regex::new(
                 r"(?i)makes? (?:a|one) (?:attack with its )?([a-z' -]+?)(?: attack)?\.",
+            )?,
+            teleport: Regex::new(
+                r"(?i)^the [a-z' -]+? (?:magically )?teleports,?(?: along with any equipment it is wearing or carrying,)? up to (\d+) feet to an unoccupied space it can see\.$",
             )?,
             counted_attacks: Regex::new(
                 r"(?i)\b(one|two|three|four|five|six|seven)\b(?: attacks?)?(?: with (?:its|the|their))? ?([a-z' -]*)",

@@ -21,9 +21,9 @@
                                 "special_action": {
                                     "name": "Cloud's Jaunt",
                                     "cost": "bonus_action",
-                                    "targeting": "self",
-                                    "resource_cost": { "resource": "Giant Ancestry", "amount": 1 },
-                                    "manual_effect": "Teleport up to 30 feet to a free space in sight. The DM moves the token."
+                                    "range_in_feet": 30,
+                                    "targeting": "space",
+                                    "resource_cost": { "resource": "Giant Ancestry", "amount": 1 }
                                 }
                             }
                         ]

@@ -14,6 +14,9 @@ pub enum EffectRequirement {
     AttackerMovedStraight { distance_in_feet: u32 },
     Not { requirement: Box<EffectRequirement> },
     SourceIsBloodied,
+    TargetCanBe { condition: ConditionKind },
+    TargetCanBeExhausted,
+    TargetHasAtMost { hit_points: u32 },
     TargetHasCondition { condition: ConditionKind },
     TargetIsBloodied,
     TargetIsGrappledBySource,
@@ -32,6 +35,14 @@ impl EffectRequirement {
             }
             EffectRequirement::Not { requirement } => !requirement.is_met(target, source, context),
             EffectRequirement::SourceIsBloodied => source.hit_points().is_bloodied(),
+            EffectRequirement::TargetCanBe { condition } => {
+                !target.stat_block().condition_immunities.contains(condition)
+                    && !target.active_effects().is_immune_to_condition(*condition)
+            }
+            EffectRequirement::TargetCanBeExhausted => !target.stat_block().is_immune_to_exhaustion,
+            EffectRequirement::TargetHasAtMost { hit_points } => {
+                target.hit_points().current() <= *hit_points
+            }
             EffectRequirement::TargetHasCondition { condition } => {
                 target.conditions().has_kind(*condition)
             }
@@ -62,6 +73,15 @@ impl fmt::Display for EffectRequirement {
             }
             EffectRequirement::Not { requirement } => write!(formatter, "except {requirement}"),
             EffectRequirement::SourceIsBloodied => write!(formatter, "while bloodied"),
+            EffectRequirement::TargetCanBe { condition } => {
+                write!(formatter, "against creatures that can be {condition:?}")
+            }
+            EffectRequirement::TargetCanBeExhausted => {
+                write!(formatter, "against creatures that can be exhausted")
+            }
+            EffectRequirement::TargetHasAtMost { hit_points } => {
+                write!(formatter, "at {hit_points} hit points or fewer")
+            }
             EffectRequirement::TargetHasCondition { condition } => {
                 write!(formatter, "against {condition:?} creatures")
             }

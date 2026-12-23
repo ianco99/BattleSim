@@ -1,5 +1,6 @@
 import { useState, type ChangeEvent, type Dispatch, type ReactElement, type SetStateAction } from "react";
 import type { ActionCost } from "../../protocol/generated/ActionCost";
+import type { BasicAction } from "../../protocol/generated/BasicAction";
 import type { AttackSheet } from "../../protocol/generated/AttackSheet";
 import type { CombatantSheet } from "../../protocol/generated/CombatantSheet";
 import type { CombatantView } from "../../protocol/generated/CombatantView";
@@ -19,7 +20,10 @@ export function BasicActionButtons(properties: BasicActionButtonsProperties): Re
     const { toolStore, model }: OpenRoom = useRoom();
     const [isReadying, setIsReadying]: [boolean, Dispatch<SetStateAction<boolean>>] = useState<boolean>(false);
     const combatantID: number = properties.combatant.id;
-    const bonusActionOptions: readonly string[] = properties.sheet.stat_block.bonus_action_options;
+    const bonusActionOptions: readonly BasicAction[] = properties.combatant.private?.bonus_action_options ?? [];
+    const isSomeoneDying: boolean = model.table.combatants.some(
+        (combatant: CombatantView) => typeof combatant.life_state === "object",
+    );
     const isProne: boolean = properties.combatant.conditions.some(
         (condition: ConditionView) => condition.condition === "prone",
     );
@@ -34,6 +38,20 @@ export function BasicActionButtons(properties: BasicActionButtonsProperties): Re
             combatantID,
             name: "Help",
             action: { kind: "help", isBonusAction },
+            targeting: {
+                creatures: { count: 1, can_repeat_targets: false, is_sight_required: false, creature_type: null },
+            },
+            normalRangeInFeet: 5,
+            longestRangeInFeet: 5,
+            maximumCount: 1,
+        });
+    }
+
+    function chooseDyingTarget(): void {
+        toolStore.startAiming({
+            combatantID,
+            name: "Stabilize",
+            action: { kind: "stabilize" },
             targeting: {
                 creatures: { count: 1, can_repeat_targets: false, is_sight_required: false, creature_type: null },
             },
@@ -71,13 +89,17 @@ export function BasicActionButtons(properties: BasicActionButtonsProperties): Re
         });
     }
 
-    function renderAction(name: string, perform: (actionCost: ActionCost) => void): ReactElement[] {
+    function renderAction(
+        name: string,
+        basicAction: BasicAction,
+        perform: (actionCost: ActionCost) => void,
+    ): ReactElement[] {
         const buttons: ReactElement[] = [
             <button key={name} type="button" className="quiet small" onClick={(): void => perform("action")}>
                 {name}
             </button>,
         ];
-        if (bonusActionOptions.includes(name))
+        if (bonusActionOptions.includes(basicAction))
             buttons.push(
                 <button
                     key={`${name}-bonus`}
@@ -94,20 +116,30 @@ export function BasicActionButtons(properties: BasicActionButtonsProperties): Re
     return (
         <>
             <div className="button-row">
-                {renderAction("Dash", (actionCost: ActionCost): void =>
+                {renderAction("Dash", "dash", (actionCost: ActionCost): void =>
                     submit({ dash: { combatant_id: combatantID, action_cost: actionCost } }),
                 )}
-                {renderAction("Disengage", (actionCost: ActionCost): void =>
+                {renderAction("Disengage", "disengage", (actionCost: ActionCost): void =>
                     submit({ disengage: { combatant_id: combatantID, action_cost: actionCost } }),
                 )}
-                {renderAction("Dodge", (actionCost: ActionCost): void =>
+                {renderAction("Dodge", "dodge", (actionCost: ActionCost): void =>
                     submit({ dodge: { combatant_id: combatantID, action_cost: actionCost } }),
                 )}
-                {renderAction("Help", (actionCost: ActionCost): void =>
+                {renderAction("Help", "help", (actionCost: ActionCost): void =>
                     chooseHelpTarget(actionCost === "bonus_action"),
                 )}
-                {renderAction("Hide", (actionCost: ActionCost): void =>
+                {renderAction("Hide", "hide", (actionCost: ActionCost): void =>
                     submit({ hide: { combatant_id: combatantID, action_cost: actionCost } }),
+                )}
+                {isSomeoneDying && (
+                    <button
+                        type="button"
+                        className="quiet small"
+                        title="Medicine check, DC 10"
+                        onClick={chooseDyingTarget}
+                    >
+                        Stabilize
+                    </button>
                 )}
                 <button
                     type="button"

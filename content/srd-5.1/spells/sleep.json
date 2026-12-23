@@ -11,13 +11,23 @@
         "material": "A pinch of fine sand, rose petals, or a cricket"
     },
     "range": { "distance": { "in_feet": 90 } },
-    "targeting": "self",
-    "resolution": "automatic",
+    "targeting": { "area": { "shape": { "sphere": { "radius_in_feet": 20 } } } },
+    "resolution": { "hit_point_pool": { "dice": "5d8" } },
+    "lasting_effects": [
+        { "impose_condition": { "condition": "unconscious" } }
+    ],
+    "lasting_requirements": [
+        { "target_is_not": { "creature_type": "undead" } },
+        { "target_can_be": { "condition": "charmed" } }
+    ],
+    "duration": { "rounds": { "count": 10 } },
+    "end_triggers": ["target_is_damaged"],
     "manual_features": [
         {
-            "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot. The DM applies what the description says."
+            "display_name": "Waking Up and Elves",
+            "summary": "Shaking someone awake takes an action, and magic cannot put elves to sleep: the DM ends the spell on them."
         }
     ],
+    "scaling": { "additional_dice": 2 },
     "description": "This spell sends creatures into a magical slumber. Roll 5d8; the total is how many hit points of creatures this spell can affect. Creatures within 20 feet of a point you choose within range are affected in ascending order of their current hit points (ignoring unconscious creatures).\nStarting with the creature that has the lowest current hit points, each creature affected by this spell falls unconscious until the spell ends, the sleeper takes damage, or someone uses an action to shake or slap the sleeper awake. Subtract each creature's hit points from the total before moving on to the creature with the next lowest hit points. A creature's hit points must be equal to or less than the remaining total for that creature to be affected.\nUndead and creatures immune to being charmed aren't affected by this spell.\nAt Higher Levels. When you cast this spell using a spell slot of 2nd level or higher, roll an additional 2d8 for each slot level above 1st."
 }

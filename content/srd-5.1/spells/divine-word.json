@@ -6,15 +6,104 @@
     "school": "evocation",
     "casting_time": "bonus_action",
     "components": { "is_verbal": true, "is_somatic": false },
-    "range": { "distance": { "in_feet": 30 } },
-    "targeting": { "creatures": { "count": 1, "is_sight_required": false } },
+    "range": "self",
+    "targeting": {
+        "area": { "shape": { "emanation": { "radius_in_feet": 30 } }, "is_sparing_allies": true }
+    },
     "resolution": {
         "saving_throw": { "ability": "charisma", "is_damage_halved_on_success": false }
     },
+    "effects": [
+        {
+            "only_if": {
+                "requirement": { "target_has_at_most": { "hit_points": 20 } },
+                "effects": ["die"]
+            }
+        },
+        {
+            "only_if": {
+                "requirement": { "target_has_at_most": { "hit_points": 30 } },
+                "effects": [
+                    {
+                        "start_lasting_effects": {
+                            "lasting_effect_group": {
+                                "effect_id": "divine-word",
+                                "duration": { "rounds": { "count": 600 } },
+                                "effects": [
+                                    { "impose_condition": { "condition": "blinded" } },
+                                    { "impose_condition": { "condition": "deafened" } },
+                                    { "impose_condition": { "condition": "stunned" } }
+                                ]
+                            }
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "only_if": {
+                "requirement": { "target_has_at_most": { "hit_points": 40 } },
+                "effects": [
+                    {
+                        "only_if": {
+                            "requirement": {
+                                "not": {
+                                    "requirement": { "target_has_at_most": { "hit_points": 30 } }
+                                }
+                            },
+                            "effects": [
+                                {
+                                    "start_lasting_effects": {
+                                        "lasting_effect_group": {
+                                            "effect_id": "divine-word",
+                                            "duration": { "rounds": { "count": 100 } },
+                                            "effects": [
+                                                { "impose_condition": { "condition": "blinded" } },
+                                                { "impose_condition": { "condition": "deafened" } }
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        },
+        {
+            "only_if": {
+                "requirement": { "target_has_at_most": { "hit_points": 50 } },
+                "effects": [
+                    {
+                        "only_if": {
+                            "requirement": {
+                                "not": {
+                                    "requirement": { "target_has_at_most": { "hit_points": 40 } }
+                                }
+                            },
+                            "effects": [
+                                {
+                                    "start_lasting_effects": {
+                                        "lasting_effect_group": {
+                                            "effect_id": "divine-word",
+                                            "duration": { "rounds": { "count": 10 } },
+                                            "effects": [
+                                                { "impose_condition": { "condition": "deafened" } }
+                                            ]
+                                        }
+                                    }
+                                }
+                            ]
+                        }
+                    }
+                ]
+            }
+        }
+    ],
     "manual_features": [
         {
-            "display_name": "Run by Hand",
-            "summary": "The engine spends the spell slot, rolls the saving throw. The DM applies what the description says."
+            "display_name": "Banishment",
+            "summary": "Celestials, elementals, fey and fiends that fail are also sent back to their own plane: the DM sends them away. The spell reaches every enemy within 30 ft."
         }
     ],
     "description": "You utter a divine word, imbued with the power that shaped the world at the dawn of creation. Choose any number of creatures you can see within range. Each creature that can hear you must make a Charisma saving throw. On a failed save, a creature suffers an effect based on its current hit points:\n- 50 hit points or fewer: deafened for 1 minute\n- 40 hit points or fewer: deafened and blinded for 10 minutes\n- 30 hit points or fewer: blinded, deafened, and stunned for 1 hour\n- 20 hit points or fewer: killed instantly\nRegardless of its current hit points, a celestial, an elemental, a fey, or a fiend that fails its save is forced back to its plane of origin (if it isn't there already) and can't return to your current plane for 24 hours by any means short of a wish spell."
