@@ -225,7 +225,7 @@ fn the_2014_spells_have_the_numbers_printed_in_the_srd() {
             ),
             (
                 "shield",
-                "level 1 Abjuration, reaction, self, automatic: the caster; stronger: the caster; 1 round(s): +5 AC, immune to magic-missile, when hit, against magic-missile",
+                "level 1 Abjuration, reaction, self, automatic: the caster; stronger: the caster; 1 round(s): +5 AC, immune to magic missile, when hit, against magic-missile",
             ),
             (
                 "shield-of-faith",
@@ -306,7 +306,7 @@ fn the_2024_spells_have_the_numbers_printed_in_the_srd() {
             ),
             (
                 "shield",
-                "level 1 Abjuration, reaction, self, automatic: the caster; stronger: the caster; 1 round(s): +5 AC, immune to magic-missile, when hit, against magic-missile",
+                "level 1 Abjuration, reaction, self, automatic: the caster; stronger: the caster; 1 round(s): +5 AC, immune to magic missile, when hit, against magic-missile",
             ),
             (
                 "shield-of-faith",

@@ -88,6 +88,10 @@
     overflow-y: auto;
 }
 
+.spell-list.is-searchable {
+    height: 420px;
+}
+
 .spell-row {
     display: flex;
     align-items: center;

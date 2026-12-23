@@ -553,3 +553,58 @@ async fn a_spell_that_can_act_again_is_offered_to_its_caster() {
         .await;
     assert_eq!(preview["target_ids"], json!([ogre_id]), "{preview}");
 }
+
+#[tokio::test]
+async fn only_the_dungeon_master_learns_how_an_enemy_could_react() {
+    let server: TestServer = TestServer::start().await;
+    let mut room: TestRoom = TestRoom::create(&server).await;
+    let (_, mut player) = room.join(&server, false).await;
+    room.add_monsters("mage", 1, 1).await;
+    room.add_monsters("ogre", 1, 0).await;
+    room.client.request(json!("start_battle")).await.unwrap();
+    let mage_id: i64 = room.client.combatant_id("Mage");
+    let ogre_id: i64 = room.client.combatant_id("Ogre");
+    while room.client.table["decision"].is_null() {
+        room.client
+            .command(json!({ "act_freely": { "intent": { "attack": {
+                "attacker_id": ogre_id,
+                "target_id": mage_id,
+                "attack_index": 0,
+            }}}}))
+            .await
+            .unwrap();
+    }
+
+    let interrupted_line: Value = room.client.table["decision"]["interrupted_line"].clone();
+    let interrupted_text: &str = interrupted_line.as_str().unwrap();
+    assert!(
+        interrupted_text.starts_with("Ogre attacks Mage with Greatclub"),
+        "{interrupted_text}"
+    );
+    assert!(interrupted_text.ends_with("hit"), "{interrupted_text}");
+    assert!(
+        room.client
+            .log_text()
+            .contains("Mage can react with Shield")
+    );
+
+    player
+        .wait_until(|client: &RoomClient| !client.table["decision"].is_null())
+        .await;
+    assert_eq!(player.table["decision"]["offers"], json!([]));
+    assert_eq!(
+        player.table["decision"]["interrupted_line"],
+        interrupted_line
+    );
+    room.client
+        .request(json!({ "submit_intent": { "intent": { "decline_reaction": {
+            "combatant_id": mage_id,
+        }}}}))
+        .await
+        .unwrap();
+    player
+        .wait_until(|client: &RoomClient| client.table["decision"].is_null())
+        .await;
+    assert!(player.log_text().contains("Ogre attacks Mage"));
+    assert!(!player.log_text().contains("react"));
+}

@@ -8,6 +8,7 @@ pub struct LogEntry {
     pub step_number: u32,
     pub is_concealed: bool,
     is_said_by_other_lines: bool,
+    is_interruption: bool,
     kind: LogKind,
     text: String,
     text_without_hit_points: String,
@@ -38,8 +39,9 @@ impl LogEntry {
             .map(|combatant| combatant.side_id());
         LogEntry {
             step_number,
-            is_concealed,
+            is_concealed: is_concealed || LogEntry::gives_away_a_reaction(event, battle),
             is_said_by_other_lines: LogEntry::repeats_other_lines(event),
+            is_interruption: matches!(event, BattleEvent::ActionInterrupted { .. }),
             kind: LogKind::of(event),
             text: combatant_names.fill_in(&event.describe(battle)),
             text_without_hit_points: combatant_names
@@ -54,6 +56,31 @@ impl LogEntry {
             BattleEvent::FreeActionStarted { .. } | BattleEvent::FreeActionEnded { .. } => true,
             _ => false,
         }
+    }
+
+    fn gives_away_a_reaction(event: &BattleEvent, battle: &Battle) -> bool {
+        let mut reactor_ids: Vec<CombatantID> = Vec::new();
+        match event {
+            BattleEvent::ActionInterrupted { offers, .. } => {
+                for offer in offers {
+                    reactor_ids.push(offer.reactor_id());
+                }
+            }
+            BattleEvent::ReactionDeclined { combatant_id }
+            | BattleEvent::ReactionOfferWithdrawn { combatant_id } => {
+                reactor_ids.push(*combatant_id);
+            }
+            _ => return false,
+        }
+        for reactor_id in reactor_ids {
+            let side_id: Option<SideID> = battle
+                .combatant(reactor_id)
+                .map(|combatant| combatant.side_id());
+            if side_id != Some(TableSettings::party_side_id()) {
+                return true;
+            }
+        }
+        false
     }
 
     fn text_for(&self, audience: Audience, settings: &TableSettings) -> &str {
@@ -112,6 +139,22 @@ impl BattleLog {
             .skip(first_sequence)
             .find(|entry: &&LogEntry| !entry.is_said_by_other_lines)
             .map(|entry: &LogEntry| entry.text.as_str())
+    }
+
+    pub fn interrupted_line_for(
+        &self,
+        audience: Audience,
+        settings: &TableSettings,
+    ) -> Option<String> {
+        let interruption_index: usize = self
+            .entries
+            .iter()
+            .rposition(|entry: &LogEntry| entry.is_interruption)?;
+        let interrupted_entry: &LogEntry = self.entries.get(interruption_index.checked_sub(1)?)?;
+        if interrupted_entry.is_concealed && audience == Audience::Players {
+            return None;
+        }
+        Some(interrupted_entry.text_for(audience, settings).to_string())
     }
 
     pub fn shorten(&mut self, version: u32, length: usize) {

@@ -4,6 +4,7 @@ import { HashRouter } from "react-router";
 import { Application } from "./Application";
 import { ApplicationConfiguration } from "./ApplicationConfiguration";
 import { MissingServerPage } from "./features/home/MissingServerPage";
+import { PageErrorBoundary } from "./layout/PageErrorBoundary";
 import { ApplicationServices } from "./services/ApplicationServices";
 import { ServicesContext } from "./services/ServicesContext";
 import "./styles/theme.css";
@@ -32,4 +33,8 @@ if (applicationConfiguration.apiBaseUrl !== null) {
 }
 
 const root: Root = createRoot(rootElement);
-root.render(<StrictMode>{page}</StrictMode>);
+root.render(
+    <StrictMode>
+        <PageErrorBoundary>{page}</PageErrorBoundary>
+    </StrictMode>,
+);

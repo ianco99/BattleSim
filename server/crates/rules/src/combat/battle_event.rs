@@ -1069,20 +1069,20 @@ impl BattleEvent {
                 battle.spell_name(*combatant_id, *spell_index)
             ),
             BattleEvent::ActionInterrupted { offers, .. } => {
-                let mut description: String = String::new();
+                let mut descriptions: Vec<String> = Vec::new();
                 for offer in offers {
+                    let reactor_name: &str = battle.combatant_name(offer.reactor_id());
+                    if offer.parry_bonus().is_some() {
+                        descriptions.push(format!("{reactor_name} can parry"));
+                    }
                     for spell_index in offer.spell_indices() {
-                        if !description.is_empty() {
-                            description.push_str(BattleEvent::REACTION_SEPARATOR);
-                        }
-                        description.push_str(&format!(
-                            "{} can react with {}",
-                            battle.combatant_name(offer.reactor_id()),
+                        descriptions.push(format!(
+                            "{reactor_name} can react with {}",
                             battle.spell_name(offer.reactor_id(), *spell_index)
                         ));
                     }
                 }
-                description
+                descriptions.join(BattleEvent::REACTION_SEPARATOR)
             }
             BattleEvent::AttackResumed {
                 attacker_id,

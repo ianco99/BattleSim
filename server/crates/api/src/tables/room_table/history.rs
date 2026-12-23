@@ -1,4 +1,5 @@
 use rand::random;
+use rules::combat::BattleEvent;
 
 use crate::tables::{
     Difference, HistoryEntry, LoggedEvent, RoomTable, TableChange, TableMoment, TableProblem,
@@ -7,6 +8,7 @@ use crate::tables::{
 
 impl RoomTable {
     const UNNAMED_CHANGE: &'static str = "The last change";
+    const START_OF_BATTLE: &'static str = "The battle starts";
 
     pub(super) fn take_moment(&self, are_events_kept: bool) -> TableMoment {
         TableMoment {
@@ -233,7 +235,24 @@ impl RoomTable {
     }
 
     fn label_of_events_from(&self, first_event_index: usize) -> String {
-        match self.battle_log.first_line_from(first_event_index) {
+        let first_event: Option<&BattleEvent> = self.battle.event_log().get(first_event_index);
+        if let Some(BattleEvent::InitiativeRolled { .. }) = first_event {
+            return RoomTable::START_OF_BATTLE.to_string();
+        }
+        let mut telling_event_index: usize = first_event_index;
+        for (event_index, event) in self
+            .battle
+            .event_log()
+            .iter()
+            .enumerate()
+            .skip(first_event_index)
+        {
+            if let BattleEvent::CombatantSentAway { .. } = event {
+                telling_event_index = event_index;
+                break;
+            }
+        }
+        match self.battle_log.first_line_from(telling_event_index) {
             Some(text) => text.to_string(),
             None => RoomTable::UNNAMED_CHANGE.to_string(),
         }

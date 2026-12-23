@@ -84,21 +84,23 @@ export function PlayerPanel(): ReactElement {
                             ))}
                         </div>
                     </section>
-                    <section>
-                        <h3>Play a combatant</h3>
-                        <div className="button-row">
-                            {freeCombatants.map((combatant: CombatantView) => (
-                                <button
-                                    key={combatant.id}
-                                    type="button"
-                                    className="quiet small"
-                                    onClick={(): void => claim({ combatant: { combatant_id: combatant.id } })}
-                                >
-                                    {combatant.name}
-                                </button>
-                            ))}
-                        </div>
-                    </section>
+                    {freeCombatants.length > 0 && (
+                        <section>
+                            <h3>Play a combatant</h3>
+                            <div className="button-row">
+                                {freeCombatants.map((combatant: CombatantView) => (
+                                    <button
+                                        key={combatant.id}
+                                        type="button"
+                                        className="quiet small"
+                                        onClick={(): void => claim({ combatant: { combatant_id: combatant.id } })}
+                                    >
+                                        {combatant.name}
+                                    </button>
+                                ))}
+                            </div>
+                        </section>
+                    )}
                 </>
             )}
             <section>

@@ -69,6 +69,19 @@ describe("TableModel", () => {
         expect(modelOf("player", everyone, [turnOf(4)], sheets).legendaryCombatants()).toEqual([]);
     });
 
+    test("every readied action is listed until it is used", () => {
+        const readiedGoblin: CombatantView = SampleTable.combatant(5, {
+            private: SampleTable.privateView({
+                readied_action: { trigger: "the door opens", response: "move" },
+            }),
+        });
+
+        expect(modelOf("dungeon_master", [ogre, readiedGoblin], [turnOf(2)], []).readiedCombatants()).toEqual([
+            readiedGoblin,
+        ]);
+        expect(modelOf("dungeon_master", everyone, [turnOf(2)], []).readiedCombatants()).toEqual([]);
+    });
+
     test("in a shared turn the selected combatant acts", () => {
         const model: TableModel = modelOf("dungeon_master", everyone, [turnOf(1), turnOf(2)]);
 

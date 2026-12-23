@@ -10,6 +10,10 @@ pub struct SpellScaling {
 }
 
 impl SpellScaling {
+    pub fn is_changing_the_spell(&self) -> bool {
+        self.additional_dice > 0 || self.additional_amount > 0 || self.additional_targets > 0
+    }
+
     pub fn upgrades_from(&self, additional_slot_levels: u32) -> u32 {
         additional_slot_levels / self.slot_levels_per_upgrade
     }

@@ -2,4 +2,4 @@
 import type { ActionTargeting } from "./ActionTargeting";
 import type { SpellRepeat } from "./SpellRepeat";
 
-export type SpellSheet = { spell_index: number, spell_id: string, name: string, level: number, innate_uses: string | null, casting_time: string, range: string, range_in_feet: number, targeting: ActionTargeting, additional_targets_per_level: number, resolution: string, effects: string, is_concentration: boolean, repeat: SpellRepeat | null, is_castable_in_battle: boolean, is_run_by_hand: boolean, };
+export type SpellSheet = { spell_index: number, spell_id: string, name: string, level: number, innate_uses: string | null, casting_time: string, range: string, range_in_feet: number, targeting: ActionTargeting, additional_targets_per_level: number, is_stronger_at_higher_levels: boolean, resolution: string, effects: string, is_concentration: boolean, repeat: SpellRepeat | null, is_castable_in_battle: boolean, is_run_by_hand: boolean, };

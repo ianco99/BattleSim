@@ -8,7 +8,7 @@ export function ClaimList(): ReactElement | null {
         return null;
 
     return (
-        <section aria-label="Claims">
+        <section aria-label="Claims" className="claim-list">
             {model.table.claim_requests.map((claim: ClaimRequest) => (
                 <div key={claim.claim_id} className="claim">
                     <span>

@@ -47,7 +47,7 @@ impl RoomTable {
             decision: if is_behind_curtain {
                 None
             } else {
-                DecisionView::create(&self.battle, &self.settings, audience)
+                DecisionView::create(&self.battle, &self.settings, &self.battle_log, audience)
             },
             combatants,
             areas: if is_behind_curtain {

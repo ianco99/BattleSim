@@ -18,6 +18,7 @@ pub struct SpellSheet {
     pub range_in_feet: u32,
     pub targeting: ActionTargeting,
     pub additional_targets_per_level: u32,
+    pub is_stronger_at_higher_levels: bool,
     pub resolution: String,
     pub effects: String,
     pub is_concentration: bool,
@@ -130,6 +131,7 @@ impl SpellSheet {
             } else {
                 spell.scaling.additional_targets
             },
+            is_stronger_at_higher_levels: spell.scaling.is_changing_the_spell(),
             resolution: match spell.resolution {
                 SpellResolution::Automatic => String::new(),
                 SpellResolution::AttackRoll { .. } => format!(

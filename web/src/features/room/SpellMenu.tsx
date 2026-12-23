@@ -65,14 +65,34 @@ export function SpellMenu(properties: SpellMenuProperties): ReactElement {
         });
     }
 
+    function choose(event: ChangeEvent<HTMLSelectElement>): void {
+        const chosenIndex: number | null = event.target.value === "" ? null : Number(event.target.value);
+        const chosenSpell: SpellSheet | undefined = castableSpells.find(
+            (candidate: SpellSheet) => candidate.spell_index === chosenIndex,
+        );
+        setSpellIndex(chosenIndex);
+        setChosenLevel(null);
+        toolStore.cancel();
+        if (chosenSpell === undefined || needsNoAim(chosenSpell))
+            return;
+        const lowestLevel: number | undefined = options.levelsFor(chosenSpell)[0];
+        if (lowestLevel !== undefined)
+            cast(chosenSpell, lowestLevel);
+    }
+
+    function chooseLevel(event: ChangeEvent<HTMLSelectElement>): void {
+        const level: number = Number(event.target.value);
+        setChosenLevel(level);
+        if (spell !== undefined && !needsNoAim(spell))
+            cast(spell, level);
+    }
+
     return (
         <div className="spell-menu">
             <select
                 aria-label="Spell"
                 value={spellIndex ?? ""}
-                onChange={(event: ChangeEvent<HTMLSelectElement>): void =>
-                    setSpellIndex(event.target.value === "" ? null : Number(event.target.value))
-                }
+                onChange={choose}
             >
                 <option value="">Cast a spell…</option>
                 {castableSpells.map((candidate: SpellSheet) => (
@@ -92,9 +112,7 @@ export function SpellMenu(properties: SpellMenuProperties): ReactElement {
                 <select
                     aria-label="Casting level"
                     value={castingLevel}
-                    onChange={(event: ChangeEvent<HTMLSelectElement>): void =>
-                        setChosenLevel(Number(event.target.value))
-                    }
+                    onChange={chooseLevel}
                 >
                     {levels.map((level: number) => (
                         <option key={level} value={level}>

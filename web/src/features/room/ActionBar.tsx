@@ -12,6 +12,7 @@ import { AreaMoveButtons } from "./AreaMoveButtons";
 import { BasicActionButtons } from "./BasicActionButtons";
 import { BindingButtons } from "./BindingButtons";
 import { LegendaryActionButtons } from "./LegendaryActionButtons";
+import { ReadiedActionButtons } from "./ReadiedActionButtons";
 import { useRoom, type OpenRoom } from "./RoomContext";
 import { SpellMenu } from "./SpellMenu";
 import { SpellRepeatButtons } from "./SpellRepeatButtons";
@@ -49,6 +50,7 @@ export function ActionBar(): ReactElement | null {
                     </div>
                 )}
                 <LegendaryActionButtons />
+                <ReadiedActionButtons />
                 {(tool.kind === "move" || tool.kind === "aim") && <ToolStatus />}
             </section>
         );
@@ -167,6 +169,7 @@ export function ActionBar(): ReactElement | null {
             <BasicActionButtons combatant={attacker} sheet={sheet} />
             <BindingButtons combatant={attacker} attacks={sheet.stat_block.attacks} />
             <LegendaryActionButtons />
+            <ReadiedActionButtons />
         </section>
     );
 }

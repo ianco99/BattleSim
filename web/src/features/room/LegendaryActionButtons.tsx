@@ -26,7 +26,7 @@ export function LegendaryActionButtons(): ReactElement | null {
     }
 
     return (
-        <section className="legendary-actions" aria-label="Legendary actions">
+        <section className="off-turn-actions" aria-label="Legendary actions">
             {legendaryCombatants.map((combatant: CombatantView) => (
                 <div key={combatant.id} className="button-row">
                     <span className="hint">

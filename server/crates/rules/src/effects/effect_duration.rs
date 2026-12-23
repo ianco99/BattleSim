@@ -53,6 +53,7 @@ impl fmt::Display for EffectDuration {
     fn fmt(&self, formatter: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             EffectDuration::Instantaneous => write!(formatter, "instantaneous"),
+            EffectDuration::Rounds { count: 1 } => write!(formatter, "1 round"),
             EffectDuration::Rounds { count } => write!(formatter, "{count} rounds"),
             EffectDuration::UntilEndOfNextTurn => write!(formatter, "until the next turn ends"),
             EffectDuration::Concentration { rounds } => {

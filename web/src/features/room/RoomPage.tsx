@@ -8,6 +8,7 @@ import { useStore } from "../../services/useStore";
 import { BattlefieldView } from "../battlefield/BattlefieldView";
 import { ActionBar } from "./ActionBar";
 import { BattleLogPanel } from "./BattleLogPanel";
+import { ClaimList } from "./ClaimList";
 import { CombatantPanel } from "./CombatantPanel";
 import { DungeonMasterPanel } from "./DungeonMasterPanel";
 import { InitiativeTracker } from "./InitiativeTracker";
@@ -163,6 +164,7 @@ function OpenRoomView(properties: OpenRoomViewProperties): ReactElement {
                             </button>
                         ))}
                     </div>
+                    {model.isDungeonMaster && <ClaimList />}
                     <div className="room-side-content">
                         {panel === "table" && (model.isDungeonMaster ? <DungeonMasterPanel /> : <PlayerPanel />)}
                         {panel === "scenes" && model.isDungeonMaster && <ScenePanel />}

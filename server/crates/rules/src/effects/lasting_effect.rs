@@ -255,7 +255,7 @@ impl fmt::Display for LastingEffect {
                 write!(formatter, "disadvantage on some saving throws")
             }
             LastingEffect::ImmunityToSpell { spell_id } => {
-                write!(formatter, "immune to {spell_id}")
+                write!(formatter, "immune to {}", spell_id.replace('-', " "))
             }
             LastingEffect::DamageResistance { damage_types } => write!(
                 formatter,

@@ -1,6 +1,7 @@
 import type { CombatantSheet } from "../src/protocol/generated/CombatantSheet";
 import type { CombatantView } from "../src/protocol/generated/CombatantView";
 import type { LogLine } from "../src/protocol/generated/LogLine";
+import type { PrivateView } from "../src/protocol/generated/PrivateView";
 import type { ServerMessage } from "../src/protocol/generated/ServerMessage";
 import type { SpecialActionSheet } from "../src/protocol/generated/SpecialActionSheet";
 import type { TableView } from "../src/protocol/generated/TableView";
@@ -55,6 +56,25 @@ export class SampleTable {
             active_effects: [],
             initiative_total: null,
             private: null,
+            ...change,
+        };
+    }
+
+    public static privateView(change: Partial<PrivateView>): PrivateView {
+        return {
+            armor_class: 10,
+            speed_in_feet: 30,
+            spell_slots: [],
+            maximum_spell_slots: [],
+            castable_levels_of_each_spell: [],
+            repeatable_spells: [],
+            bonus_action_options: [],
+            resources: [],
+            expended_options: [],
+            concentration: null,
+            readied_action: null,
+            exhaustion_level: 0,
+            has_used_reaction: false,
             ...change,
         };
     }

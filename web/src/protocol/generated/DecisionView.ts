@@ -3,4 +3,4 @@ import type { CombatantID } from "./CombatantID";
 import type { DecisionKind } from "./DecisionKind";
 import type { ReactionOfferView } from "./ReactionOfferView";
 
-export type DecisionView = { kind: DecisionKind, cause_id: CombatantID, offers: Array<ReactionOfferView>, };
+export type DecisionView = { kind: DecisionKind, cause_id: CombatantID, interrupted_line: string | null, offers: Array<ReactionOfferView>, };

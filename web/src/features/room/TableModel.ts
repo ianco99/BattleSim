@@ -140,6 +140,15 @@ export class TableModel {
         return legendaryActions;
     }
 
+    public readiedCombatants(): CombatantView[] {
+        const readiedCombatants: CombatantView[] = [];
+        for (const combatant of this.table.combatants) {
+            if (combatant.private?.readied_action != null)
+                readiedCombatants.push(combatant);
+        }
+        return readiedCombatants;
+    }
+
     public legendaryCombatants(): CombatantView[] {
         const legendaryCombatants: CombatantView[] = [];
         for (const combatant of this.table.combatants) {

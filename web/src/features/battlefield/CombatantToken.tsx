@@ -1,5 +1,7 @@
 import type { PointerEvent, ReactElement } from "react";
 import type { CombatantView } from "../../protocol/generated/CombatantView";
+import type { ConditionView } from "../../protocol/generated/ConditionView";
+import { ConditionChoices } from "../room/ConditionChoices";
 import { TableModel } from "../room/TableModel";
 import type { MapVector } from "./MapVector";
 
@@ -34,6 +36,15 @@ export function CombatantToken(properties: CombatantTokenProperties): ReactEleme
         classNames.push("is-hiding");
     if (TableModel.isDown(combatant))
         classNames.push("is-down");
+
+    function describeConditions(): string {
+        const firstCondition: ConditionView | undefined = combatant.conditions[0];
+        if (firstCondition === undefined)
+            return "";
+        if (combatant.conditions.length > 1)
+            return `${combatant.conditions.length} conditions`;
+        return ConditionChoices.nameOf(firstCondition.condition);
+    }
 
     return (
         <g
@@ -73,13 +84,9 @@ export function CombatantToken(properties: CombatantTokenProperties): ReactEleme
             <text className="token-name" y={tokenRadiusInFeet + 1.7}>
                 {combatant.name}
             </text>
-            {combatant.conditions.length > 0 && (
-                <text className="token-conditions" y={-tokenRadiusInFeet - 0.6}>
-                    {combatant.conditions.length === 1
-                        ? combatant.conditions[0]?.description
-                        : `${combatant.conditions.length} conditions`}
-                </text>
-            )}
+            <text className="token-conditions" y={-tokenRadiusInFeet - 0.6}>
+                {describeConditions()}
+            </text>
         </g>
     );
 }

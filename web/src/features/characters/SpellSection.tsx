@@ -76,7 +76,7 @@ export function SpellSection(properties: SpellSectionProperties): ReactElement |
                 value={searchText}
                 onChange={(event): void => setSearchText(event.target.value)}
             />
-            <ul className="spell-list">
+            <ul className="spell-list is-searchable">
                 {shownSpells.map((spell: SpellSummary) => (
                     <li key={spell.id}>
                         <div className="spell-row">

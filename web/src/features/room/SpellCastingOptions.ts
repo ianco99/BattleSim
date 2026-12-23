@@ -22,6 +22,11 @@ export class SpellCastingOptions {
         return levels;
     }
 
+    public worthwhileLevelsFor(spell: SpellSheet): readonly number[] {
+        const levels: readonly number[] = this.levelsFor(spell);
+        return spell.is_stronger_at_higher_levels ? levels : levels.slice(0, 1);
+    }
+
     public static targetCount(spell: SpellSheet, castingLevel: number): number {
         if (typeof spell.targeting !== "object" || !("creatures" in spell.targeting))
             return 1;

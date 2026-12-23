@@ -363,6 +363,23 @@ async fn a_creature_sent_away_comes_back_to_its_place() {
 }
 
 #[tokio::test]
+async fn undoing_names_the_creature_that_was_sent_away_in_its_turn() {
+    let server: TestServer = TestServer::start().await;
+    let mut room: TestRoom = TestRoom::create(&server).await;
+    room.add_monsters("ogre", 1, 0).await;
+    room.add_monsters("wolf", 1, 1).await;
+    room.client.request(json!("start_battle")).await.unwrap();
+    assert_eq!(room.client.table["undo_label"], "The battle starts");
+    let active_combatant_id: Value = room.client.table["active_turns"][0]["combatant_id"].clone();
+    room.client
+        .command(json!({ "send_away": { "combatant_id": active_combatant_id } }))
+        .await
+        .unwrap();
+    let undo_label: &str = room.client.table["undo_label"].as_str().unwrap();
+    assert!(!undo_label.contains("ends their turn"), "{undo_label}");
+}
+
+#[tokio::test]
 async fn a_template_tells_who_is_inside() {
     let server: TestServer = TestServer::start().await;
     let mut room: TestRoom = TestRoom::create(&server).await;

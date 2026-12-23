@@ -2,7 +2,6 @@ import type { ReactElement } from "react";
 import { SettingCheckbox } from "../../layout/SettingCheckbox";
 import type { AreaView } from "../../protocol/generated/AreaView";
 import { AddCombatantsForm } from "./AddCombatantsForm";
-import { ClaimList } from "./ClaimList";
 import { MemberPanel } from "./MemberPanel";
 import { useRoom, type OpenRoom } from "./RoomContext";
 import { SimulationPanel } from "./SimulationPanel";
@@ -14,7 +13,6 @@ export function DungeonMasterPanel(): ReactElement {
 
     return (
         <div className="panel-sections">
-            <ClaimList />
             <section>
                 <h3>Battle</h3>
                 <div className="button-row">

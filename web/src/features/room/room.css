@@ -80,6 +80,7 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
+    scrollbar-gutter: stable;
     padding: 14px;
 }
 
@@ -261,11 +262,17 @@
     border-top: 1px solid var(--border);
 }
 
+.battle-log li {
+    position: relative;
+}
+
 .go-back {
-    margin: -4px 0 -4px 4px;
-    padding: 4px 14px;
+    position: absolute;
+    right: 0;
+    bottom: -2px;
+    padding: 2px 10px;
     border: 0;
-    background: transparent;
+    background: var(--surface);
     color: var(--muted);
     font-size: 1rem;
     opacity: 0;
@@ -464,6 +471,15 @@
     user-select: all;
 }
 
+.claim-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 200px;
+    overflow-y: auto;
+    padding: 14px 14px 0;
+}
+
 .claim {
     display: flex;
     flex-wrap: wrap;
@@ -528,13 +544,13 @@
     gap: 6px;
 }
 
-.legendary-actions {
+.off-turn-actions {
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
-.legendary-actions .button-row {
+.off-turn-actions .button-row {
     align-items: center;
 }
 

@@ -60,7 +60,7 @@ function ReactionOffer(properties: ReactionOfferProperties): ReactElement | null
         if (decision.kind === "opportunity_attack")
             return `${causeName} is leaving ${reactor?.name}'s reach.`;
         if (decision.kind === "interrupted_action")
-            return `${reactor?.name} can answer what ${causeName} is doing.`;
+            return `${reactor?.name} can react. ${decision.interrupted_line ?? `${causeName} is doing something.`}`;
         return `${reactor?.name}'s trigger happened.`;
     }
 
@@ -115,7 +115,7 @@ function ReactionOffer(properties: ReactionOfferProperties): ReactElement | null
                 {sheet.stat_block.spells
                     .filter((spell: SpellSheet) => offer.spell_indices.includes(spell.spell_index))
                     .flatMap((spell: SpellSheet) =>
-                        options.levelsFor(spell).map((level: number) => (
+                        options.worthwhileLevelsFor(spell).map((level: number) => (
                             <button
                                 key={`${spell.spell_index}-${level}`}
                                 type="button"

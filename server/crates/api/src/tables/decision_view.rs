@@ -3,7 +3,7 @@ use rules::combatants::{CombatantID, SideID};
 use serde::Serialize;
 use ts_rs::TS;
 
-use crate::tables::{Audience, TableSettings};
+use crate::tables::{Audience, BattleLog, TableSettings};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, TS)]
 #[serde(rename_all = "snake_case")]
@@ -28,6 +28,7 @@ pub struct ReactionOfferView {
 pub struct DecisionView {
     pub kind: DecisionKind,
     pub cause_id: CombatantID,
+    pub interrupted_line: Option<String>,
     pub offers: Vec<ReactionOfferView>,
 }
 
@@ -35,9 +36,13 @@ impl DecisionView {
     pub fn create(
         battle: &Battle,
         settings: &TableSettings,
+        battle_log: &BattleLog,
         audience: Audience,
     ) -> Option<DecisionView> {
         let mut decision: DecisionView = DecisionView::find_pending(battle)?;
+        if decision.kind == DecisionKind::InterruptedAction {
+            decision.interrupted_line = battle_log.interrupted_line_for(audience, settings);
+        }
         if audience == Audience::Players {
             decision.offers.retain(|offer: &ReactionOfferView| {
                 let side_id: Option<SideID> = battle
@@ -67,6 +72,7 @@ impl DecisionView {
             return Some(DecisionView {
                 kind: DecisionKind::InterruptedAction,
                 cause_id: interrupted_action.pending_action().actor_id(),
+                interrupted_line: None,
                 offers,
             });
         }
@@ -84,6 +90,7 @@ impl DecisionView {
             return Some(DecisionView {
                 kind: DecisionKind::OpportunityAttack,
                 cause_id: interrupted_move.combatant_id(),
+                interrupted_line: None,
                 offers,
             });
         }
@@ -92,6 +99,7 @@ impl DecisionView {
         Some(DecisionView {
             kind: DecisionKind::ReadiedAction,
             cause_id: triggered_combatant_id,
+            interrupted_line: None,
             offers: vec![ReactionOfferView {
                 reactor_id: triggered_combatant_id,
                 attack_indices: Vec::new(),
